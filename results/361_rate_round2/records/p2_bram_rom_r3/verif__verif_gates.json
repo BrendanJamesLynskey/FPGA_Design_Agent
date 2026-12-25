@@ -1,0 +1,1523 @@
+{
+  "design": "p2_bram_rom_r3",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "bench_p2"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "36/36",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-02:hardware=pending",
+            "REQ-03:hardware=pending",
+            "REQ-09:hardware=pending",
+            "REQ-09B:hardware=pending",
+            "REQ-11:hardware=pending",
+            "REQ-11B:hardware=pending",
+            "REQ-11C:hardware=pending",
+            "REQ-13:hardware=pending",
+            "REQ-14B:hardware=pending",
+            "REQ-15:hardware=pending",
+            "REQ-16:hardware=pending",
+            "REQ-17:hardware=pending",
+            "REQ-18:hardware=pending",
+            "REQ-25:hardware=pending",
+            "REQ-26:hardware=pending",
+            "REQ-27:hardware=pending",
+            "REQ-27C:hardware=pending",
+            "REQ-27B:hardware=pending",
+            "REQ-29:analysis=pending",
+            "REQ-29B:analysis=pending",
+            "REQ-30:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "ROM holds 1,024 words of 32 bits loaded from data/rom_init.hex with $readmemh at configuration.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_rom",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "ROM holds 1,024 words of 32 bits loaded from data/rom_init.hex with $readmemh at configuration.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Before any write, RAM word i reads 0xC0DE0000 + i for every i from 0 to 1023.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_ram",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Before any write, RAM word i reads 0xC0DE0000 + i for every i from 0 to 1023.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Before any write, ROM word i reads equal to line i of data/rom_init.hex for every i from 0 to 1023.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_rom",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Before any write, ROM word i reads equal to line i of data/rom_init.hex for every i from 0 to 1023.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "MEM_ADDR is a 10-bit RW register at 0x010 that selects the word for ROM_DATA and RAM_DATA.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_rom",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "A read of ROM_DATA at 0x014 returns the ROM word at MEM_ADDR.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_rom",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "A read of ROM_DATA at 0x014 returns the ROM word at MEM_ADDR.",
+      "method": "formal",
+      "artefact": "bench_p2.test_rom",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the ROM read is checked against the model in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05B",
+      "text": "A read of ROM_DATA adds 1 to MEM_ADDR when AUTOINC is 1, wrapping 1023 to 0.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_rom",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05B",
+      "text": "A read of ROM_DATA adds 1 to MEM_ADDR when AUTOINC is 1, wrapping 1023 to 0.",
+      "method": "formal",
+      "artefact": "bench_p2.test_rom",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed; the full 1024-word autoinc sweep with wrap covers it.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A read or write of RAM_DATA at 0x018 accesses the RAM word at MEM_ADDR when the test is not BUSY.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_ram",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A read or write of RAM_DATA at 0x018 accesses the RAM word at MEM_ADDR when the test is not BUSY.",
+      "method": "formal",
+      "artefact": "bench_p2.test_ram",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed; the RAM sweep and pattern test are checked against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06B",
+      "text": "A read or write of RAM_DATA adds 1 to MEM_ADDR when AUTOINC is 1, wrapping 1023 to 0.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_ram",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06B",
+      "text": "A read or write of RAM_DATA adds 1 to MEM_ADDR when AUTOINC is 1, wrapping 1023 to 0.",
+      "method": "formal",
+      "artefact": "bench_p2.test_ram",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed; autoinc wrap is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "MEM_CTRL at 0x01C bit 0 is AUTOINC, RW, reset 0.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_values_and_scratch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "Writing MARCH_CTRL at 0x020 bit 0 = 1 starts the March test.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_clean",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08B",
+      "text": "Writing MARCH_CTRL bit 0 = 1 clears MARCH_ERRS to 0.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_clean",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08D",
+      "text": "Writing MARCH_CTRL bit 0 = 1 sets MARCH_FIRST_ERR to 0xFFFFFFFF.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_clean",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08C",
+      "text": "MARCH_CTRL bit 0 START reads back 0.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_clean",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "MARCH_CTRL bit 1 INJECT_FAULT is RW.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_fault",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "MARCH_CTRL bit 1 INJECT_FAULT is RW.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-09B",
+      "text": "With INJECT_FAULT=1 the checker compare is wrong once per pass at address 5.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_fault",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09B",
+      "text": "With INJECT_FAULT=1 the checker compare is wrong once per pass at address 5.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "MARCH_PASSES at 0x024 is RW.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_passes_zero",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10B",
+      "text": "The test runs exactly max(1, MARCH_PASSES) passes for values 0 to 65,535.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_passes_zero",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "MARCH_STATUS at 0x028 bit 0 reads BUSY.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_clean",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "MARCH_STATUS at 0x028 bit 0 reads BUSY.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-11B",
+      "text": "MARCH_STATUS bit 1 reads DONE.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_clean",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11B",
+      "text": "MARCH_STATUS bit 1 reads DONE.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-11C",
+      "text": "MARCH_STATUS bits 31:16 read the passes completed.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_clean",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11C",
+      "text": "MARCH_STATUS bits 31:16 read the passes completed.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The March test runs the March C- elements over all 1,024 RAM words, one RAM access per clock.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_clean",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The March test runs the March C- elements over all 1,024 RAM words, one RAM access per clock.",
+      "method": "formal",
+      "artefact": "bench_p2.test_march_clean",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed; a full march run is checked against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12B",
+      "text": "One pass is the full March C- sequence with the all-zero background followed by the same sequence with the all-one background.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_clean",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "MARCH_ERRS at 0x02C counts every word read back different from its expected value since START.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_fault",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "MARCH_ERRS at 0x02C counts every word read back different from its expected value since START.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "MARCH_FIRST_ERR at 0x030 holds the address of the first wrong word, or 0xFFFFFFFF if none.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_fault",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "MARCH_FIRST_ERR at 0x030 holds the address of the first wrong word, or 0xFFFFFFFF if none.",
+      "method": "formal",
+      "artefact": "bench_p2.test_march_fault",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed; first-error address is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14B",
+      "text": "With INJECT_FAULT=1 MARCH_FIRST_ERR reads 5 after the first pass.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_fault",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14B",
+      "text": "With INJECT_FAULT=1 MARCH_FIRST_ERR reads 5 after the first pass.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "A 200-pass run with INJECT_FAULT=0 ends with MARCH_ERRS = 0.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_clean",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "A 200-pass run with INJECT_FAULT=0 ends with MARCH_ERRS = 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "A 3-pass run with INJECT_FAULT=1 ends with MARCH_ERRS greater than 0.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_fault",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "A 3-pass run with INJECT_FAULT=1 ends with MARCH_ERRS greater than 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "After a completed March test every RAM word reads 0x00000000, with or without INJECT_FAULT.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_march_fault",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "After a completed March test every RAM word reads 0x00000000, with or without INJECT_FAULT.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "Host writes to RAM_DATA followed by reads return the written pattern.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_ram",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "Host writes to RAM_DATA followed by reads return the written pattern.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "data/jtag_bus.sv is instantiated unchanged.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-19B",
+      "text": "The jtag_bus module drives the register port of the design.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "Every register port signal (h_we, h_re, h_addr[11:0], h_wdata[31:0], h_rdata[31:0]) is synchronous to clk.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_values_and_scratch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "All registers are 32 bits wide on 4-byte steps.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_unmapped_and_readonly",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "A write takes effect 1 clock after h_we.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_values_and_scratch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "A write takes effect 1 clock after h_we.",
+      "method": "formal",
+      "artefact": "bench_p2.test_reset_values_and_scratch",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed; write latency is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "h_rdata shows the addressed register within 2 clocks after h_re.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_values_and_scratch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "h_rdata shows the addressed register within 2 clocks after h_re.",
+      "method": "formal",
+      "artefact": "bench_p2.test_reset_values_and_scratch",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed; read latency is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23B",
+      "text": "h_rdata holds the addressed register value until the next h_re.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_unmapped_and_readonly",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23B",
+      "text": "h_rdata holds the addressed register value until the next h_re.",
+      "method": "formal",
+      "artefact": "bench_p2.test_unmapped_and_readonly",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed; hold of h_rdata is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "Unmapped addresses read 0.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_unmapped_and_readonly",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "Unmapped addresses read 0.",
+      "method": "formal",
+      "artefact": "bench_p2.test_unmapped_and_readonly",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed; unmapped reads are checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24B",
+      "text": "Writes to unmapped addresses are ignored.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_unmapped_and_readonly",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24B",
+      "text": "Writes to unmapped addresses are ignored.",
+      "method": "formal",
+      "artefact": "bench_p2.test_unmapped_and_readonly",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed; unmapped writes are checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "ID at 0x000 reads 0x20920001.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_values_and_scratch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "ID at 0x000 reads 0x20920001.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "BUILD at 0x004 reads the USR_ACCESS word from the USR_ACCESSE2 primitive.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "SCRATCH at 0x008 is a 32-bit RW register.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_values_and_scratch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "SCRATCH at 0x008 is a 32-bit RW register.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-27C",
+      "text": "A read of SCRATCH returns the last value written.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_values_and_scratch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27C",
+      "text": "A read of SCRATCH returns the last value written.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-27B",
+      "text": "SCRATCH resets to 0.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_values_and_scratch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27B",
+      "text": "SCRATCH resets to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "The design has the 2-bit output led[1:0].",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "The design uses the 25 MHz clock on pin C3.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pending",
+      "detail": "gate post_route:setup has not run yet (post_route stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-29B",
+      "text": "The built design has a non-negative worst slack at 25 MHz.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pending",
+      "detail": "gate post_route:setup has not run yet (post_route stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "sfp_tx_disable is held at 1 at all times.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_values_and_scratch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "sfp_tx_disable is held at 1 at all times.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "The design uses 0 GT transceiver channels.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "The core rst input is active high.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_keeps_ram",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "The top-level module is p2_bram_rom_top in rtl/p2_bram_rom_top.sv.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "A bus reset through rst restores every register to its reset value.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_keeps_ram",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "A bus reset through rst keeps the RAM contents.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_reset_keeps_ram",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "START written while BUSY is ignored.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_busy_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "While BUSY, a host write to RAM_DATA is ignored.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_busy_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "While BUSY, a host read of RAM_DATA returns 0.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_busy_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "MEM_ADDR can be written while BUSY.",
+      "method": "simulation",
+      "artefact": "bench_p2.test_busy_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.rom[0]"
+        ],
+        "tests": [
+          "bench_p2.test_rom"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.ram[0]"
+        ],
+        "tests": [
+          "bench_p2.test_ram"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "registers.map.ROM_DATA"
+        ],
+        "tests": [
+          "bench_p2.test_rom"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "registers.map.MEM_ADDR"
+        ],
+        "tests": [
+          "bench_p2.test_rom",
+          "bench_p2.test_ram",
+          "bench_p2.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.rom[1]"
+        ],
+        "tests": [
+          "bench_p2.test_rom",
+          "bench_p2.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05B",
+        "spec": [
+          "behaviour.rom[1]"
+        ],
+        "tests": [
+          "bench_p2.test_rom"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "registers.map.RAM_DATA",
+          "behaviour.ram[1]"
+        ],
+        "tests": [
+          "bench_p2.test_ram",
+          "bench_p2.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06B",
+        "spec": [
+          "behaviour.ram[1]"
+        ],
+        "tests": [
+          "bench_p2.test_ram"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "registers.map.MEM_CTRL"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch",
+          "bench_p2.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "registers.map.MARCH_CTRL",
+          "behaviour.march[0]"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean",
+          "bench_p2.test_busy_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08B",
+        "spec": [
+          "behaviour.march[0]"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08D",
+        "spec": [
+          "behaviour.march[0]"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08C",
+        "spec": [
+          "behaviour.march[0]"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "registers.map.MARCH_CTRL"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch",
+          "bench_p2.test_march_fault"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09B",
+        "spec": [
+          "behaviour.march[5]"
+        ],
+        "tests": [
+          "bench_p2.test_march_fault"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "registers.map.MARCH_PASSES"
+        ],
+        "tests": [
+          "bench_p2.test_march_passes_zero",
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10B",
+        "spec": [
+          "behaviour.march[2]"
+        ],
+        "tests": [
+          "bench_p2.test_march_passes_zero",
+          "bench_p2.test_march_clean"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "registers.map.MARCH_STATUS",
+          "behaviour.misc[1]"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean",
+          "bench_p2.test_busy_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11B",
+        "spec": [
+          "registers.map.MARCH_STATUS"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11C",
+        "spec": [
+          "registers.map.MARCH_STATUS"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean",
+          "bench_p2.test_march_fault"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "timing.latency.march_step"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12B",
+        "spec": [
+          "behaviour.march[1]"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "registers.map.MARCH_ERRS",
+          "behaviour.march[4]"
+        ],
+        "tests": [
+          "bench_p2.test_march_fault",
+          "bench_p2.test_march_clean"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "registers.map.MARCH_FIRST_ERR"
+        ],
+        "tests": [
+          "bench_p2.test_march_fault",
+          "bench_p2.test_march_clean"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14B",
+        "spec": [
+          "behaviour.march[5]"
+        ],
+        "tests": [
+          "bench_p2.test_march_fault"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.march[4]"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "behaviour.march[5]"
+        ],
+        "tests": [
+          "bench_p2.test_march_fault"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "behaviour.march[3]"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean",
+          "bench_p2.test_march_fault"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "behaviour.ram[1]"
+        ],
+        "tests": [
+          "bench_p2.test_ram",
+          "bench_p2.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19B",
+        "spec": [
+          "behaviour.bus[1]"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "timing.latency.read"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch",
+          "bench_p2.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.bus[4]"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch",
+          "bench_p2.test_unmapped_and_readonly"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.bus[2]",
+          "timing.latency.write"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.bus[3]"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23B",
+        "spec": [
+          "behaviour.bus[3]"
+        ],
+        "tests": [
+          "bench_p2.test_unmapped_and_readonly"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "bench_p2.test_unmapped_and_readonly"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24B",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "bench_p2.test_unmapped_and_readonly"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "registers.map.ID"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "registers.map.BUILD"
+        ],
+        "tests": [
+          "bench_p2.test_unmapped_and_readonly"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "registers.map.SCRATCH"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27C",
+        "spec": [
+          "registers.map.SCRATCH"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27B",
+        "spec": [
+          "registers.map.SCRATCH"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.misc[1]"
+        ],
+        "tests": [
+          "bench_p2.test_march_clean"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29B",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.misc[0]"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.misc[0]"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch",
+          "bench_p2.test_reset_keeps_ram"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [
+          "behaviour.bus[1]"
+        ],
+        "tests": [
+          "bench_p2.test_reset_values_and_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [
+          "behaviour.bus[5]"
+        ],
+        "tests": [
+          "bench_p2.test_reset_keeps_ram"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-35",
+        "spec": [
+          "behaviour.bus[5]"
+        ],
+        "tests": [
+          "bench_p2.test_reset_keeps_ram"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-36",
+        "spec": [
+          "behaviour.march[0]"
+        ],
+        "tests": [
+          "bench_p2.test_busy_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-37",
+        "spec": [
+          "behaviour.ram[2]"
+        ],
+        "tests": [
+          "bench_p2.test_busy_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-38",
+        "spec": [
+          "behaviour.ram[2]"
+        ],
+        "tests": [
+          "bench_p2.test_busy_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-39",
+        "spec": [
+          "behaviour.ram[2]"
+        ],
+        "tests": [
+          "bench_p2.test_busy_behaviour"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

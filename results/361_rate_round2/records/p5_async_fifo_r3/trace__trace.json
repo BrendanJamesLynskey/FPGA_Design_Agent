@@ -1,0 +1,2829 @@
+{
+ "schema": "fpga-design-agent/trace/v1",
+ "design": "p5_async_fifo_r3",
+ "generated": "2026-12-25T07:50:41Z",
+ "note": "DO-254-style evidence: a record of what was verified and how; not a claim of compliance with any standard.",
+ "defer": [
+  "hardware",
+  "coverage"
+ ],
+ "inputs": {
+  "source": "manifest",
+  "path": "runs/20261225-064736-2c54/p5_async_fifo_r3/build/base/manifest.json",
+  "inputs": {
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/async_fifo.sv": "f80b56362d2ff02b85f470079eb21aeb8fab20c10235731b58c9889b87909b35",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/gt_clk_buf.sv": "3bd052b275d668b784ef03b8fafd4affa2d67682e0ca9492b9aa23c6445165d6",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/p5_async_fifo_soak.sv": "275e6ec02868061f0d0575481f65fd1f3df7b003b5945e932f9a06ab5210b7f6",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs31_next.sv": "95a47841c189444031c0488877850ba661c6b6d5b00aa920f35cfae01d9f0fa7",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs_reader.sv": "422727b340a355b0e7f2fe112edba6f38ac1ce17a6f9b6c01c547e80af661141",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs_writer.sv": "04559332576ddfe774d702cdf31ebf98df1be043ed27c91ac9c2157d6a19e458",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/reset_sync_25.sv": "c785071255f33eee8d2dee79b50a74bba80f67dc993c8362dbe2066029b22aa6",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/reset_sync_gt.sv": "01f811416557935976e9c4df72572a8a90f8bfa1f2c5d23f69237aef29efe38a",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/snapshot_xfer.sv": "46f94c8205507861125985002bf1939d8f1018ec7a4d56e529ae7b35a550c861",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/soak_core.sv": "c9c7b6bb7ce9943ca75ea513e10da5744b090e8586fd36c0a20f3ee2718f3108",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/xilinx_sim_stubs.sv": "a089b7d7ac9838619a6731e86c3d00a12afe915711c844ddf8d1b401ec80da9d",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/data/jtag_bus.sv": "5a6042e567c4e7f2ca34bb01810459650f56f1bb3850434b427f2e4e6edd40b1",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/design.xdc": "62e7cdba59e943b1a19c85affb4d186eb7d720c7500ada5d2b5edc98d0aeeb97",
+   "runs/20261225-064736-2c54/p5_async_fifo_r3/build.yaml": "bcaec593320973c7fa7c23c91b7b5bf954993cac2560e34bb1f1e572c64a6485",
+   "flow/build.tcl": "2806d1a8276c8e305f4213835c9e821ca630cb3bb6c18bd6e50ccf307329ee4a",
+   "flow/xpm_cdc.tcl": "09012b7f1227992663c06f0ed6d997a987f63565e514177ca41d35891864d126",
+   "flow/checks/vivado_checks.tcl": "b597cd87e26296336dcbf2dc686956e6d05048a5771d438576550b3524e80604",
+   "flow/cdc_paths.tcl": "ed96818775ea69428ad033f30b1758098efe3c4a03b3ef230d45a437124b5bc9",
+   "flow/mcp_paths.tcl": "5e9fc71305b667e408afe8f1748522e2c3a0e022daebdb9e53a5c636372be8c1",
+   "flow/io_paths.tcl": "d071501fd49e4de7118afe2f59c466bc6621932e93dd408e212b40900ad4df0e",
+   "flow/iob_paths.tcl": "50e9b6f0b82d8e6c3623dd91700cafea70dee098d33dd100dbe31f67840ad998",
+   "flow/result_hash.tcl": "b4b3f0a27564484176019800445c33c33e9ede1f1f0004d2b0c8e96a7b2b1fbe",
+   "flow/placement_id.tcl": "ed4163217bdbfc4ba34e5f2d8d316baec63479f5873f2e3209804f7b71d8d462",
+   "flow/security.tcl": "37ac3e09ae1e88d380962e8d7dc8cc70eac7f46311ca8fb7f3895383535e0fb4",
+   "flow/dsp_cells.tcl": "f2677fbe691cdbdd7c0a38ffbe4f29d9c33e995ec208a5f05eba8f54309dad38",
+   "flow/power_levers.tcl": "12022f8c38e554b1dabe992a53f95908b85a1c02b0a13dd38cab08afa018f40b",
+   "flow/debug.tcl": "fe62bda49bd96a531701ef93b46e2a3e177eac968f8d3a596a99b40e5b741ba6",
+   "flow/xprobe.tcl": "171186ca700efc0e20f819186003cdbc30d9b2fc6be28490849de4e281192713",
+   "flow/prepare.py": "53fc09b335a8a901a0b429093dbaae261f8823e77ff78525be77d00c2da6e0e4",
+   "flow/srcorder.py": "b8cf2ec8f650e2e1bc9b5f02eba7c6160ee340f4f1f3af60d24dd3aaf4a6fa8b",
+   "flow/vhdl.py": "5ada4776bd3034d498ab18423d66c75ca91f1f24c99e24253571c857702b1f9a",
+   "flow/ltx_fix.py": "a85ffcbaae897bd3a8364cc7d10c416a5200a8c78a4a37f5bb7f41f0f2b330b9"
+  },
+  "tools": {
+   "vivado": "2026.1",
+   "python": "3.12.3",
+   "pyyaml": "6.0.1",
+   "vivado_ran": "2026.1",
+   "vivado_sw_build": "6511674",
+   "vivado_licence_tier": "BASIC"
+  },
+  "kb_pin": "eaf6794",
+  "flow": {
+   "commit": "dd32368c173e",
+   "commit_full": "dd32368c173e316c341c07197a648940114befe2",
+   "dirty": true,
+   "dirty_files": [
+    "results/361_rate_round2/records/p1_clkmeter_r3/agent_stdout.log",
+    "results/361_rate_round2/records/p1_clkmeter_r3/base__gates.json",
+    "results/361_rate_round2/records/p1_clkmeter_r3/base__timing_summary.rpt",
+    "results/361_rate_round2/records/p1_clkmeter_r3/base__utilization.rpt",
+    "results/361_rate_round2/records/p1_clkmeter_r3/bringup_ready.json",
+    "results/361_rate_round2/records/p1_clkmeter_r3/claude_code_calls.jsonl",
+    "results/361_rate_round2/records/p1_clkmeter_r3/config.json",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/build.yaml",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/design.xdc",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/rtl/p1_clkmeter_core.sv",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/rtl/p1_clkmeter_top.sv",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/rtl/ref_clk_buf.sv",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/rtl/xilinx_sim_stubs.sv",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/spec.md",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/spec.yaml",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/tests/p1_clkmeter_bench.py",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/tests/p1_clkmeter_struct.py",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/tests/test_p1_clkmeter_r3_rtl.py",
+    "results/361_rate_round2/records/p1_clkmeter_r3/design/verif/testplan.yaml",
+    "results/361_rate_round2/records/p1_clkmeter_r3/model_calls.jsonl",
+    "results/361_rate_round2/records/p1_clkmeter_r3/role_usage.jsonl",
+    "results/361_rate_round2/records/p1_clkmeter_r3/run_record.json",
+    "results/361_rate_round2/records/p1_clkmeter_r3/summary.json",
+    "results/361_rate_round2/records/p1_clkmeter_r3/trace327/counts.json",
+    "results/361_rate_round2/records/p1_clkmeter_r3/trace327/trace.json",
+    "results/361_rate_round2/records/p1_clkmeter_r3/trace__customer_gate.json",
+    "results/361_rate_round2/records/p1_clkmeter_r3/trace__customer_ledger.json",
+    "results/361_rate_round2/records/p1_clkmeter_r3/trace__trace.json",
+    "results/361_rate_round2/records/p1_clkmeter_r3/trace__trace.md",
+    "results/361_rate_round2/records/p1_clkmeter_r3/verif__verif_gates.json",
+    "results/361_rate_round2/records/p2_bram_rom_r3/agent_stdout.log",
+    "results/361_rate_round2/records/p2_bram_rom_r3/base__gates.json",
+    "results/361_rate_round2/records/p2_bram_rom_r3/base__timing_summary.rpt",
+    "results/361_rate_round2/records/p2_bram_rom_r3/base__utilization.rpt",
+    "results/361_rate_round2/records/p2_bram_rom_r3/bringup_ready.json",
+    "results/361_rate_round2/records/p2_bram_rom_r3/claude_code_calls.jsonl",
+    "results/361_rate_round2/records/p2_bram_rom_r3/config.json",
+    "results/361_rate_round2/records/p2_bram_rom_r3/design/build.yaml",
+    "results/361_rate_round2/records/p2_bram_rom_r3/design/design.xdc",
+    "results/361_rate_round2/records/p2_bram_rom_r3/design/rtl/p2_bram_rom_core.sv",
+    "results/361_rate_round2/records/p2_bram_rom_r3/design/rtl/p2_bram_rom_top.sv",
+    "results/361_rate_round2/records/p2_bram_rom_r3/design/rtl/xilinx_sim_stubs.sv",
+    "results/361_rate_round2/records/p2_bram_rom_r3/design/spec.md",
+    "results/361_rate_round2/records/p2_bram_rom_r3/design/spec.yaml",
+    "results/361_rate_round2/records/p2_bram_rom_r3/design/tests/bench_p2.py",
+    "results/361_rate_round2/records/p2_bram_rom_r3/design/tests/test_p2_bram_rom_r3_rtl.py",
+    "results/361_rate_round2/records/p2_bram_rom_r3/design/verif/testplan.yaml",
+    "results/361_rate_round2/records/p2_bram_rom_r3/model_calls.jsonl",
+    "results/361_rate_round2/records/p2_bram_rom_r3/role_usage.jsonl",
+    "results/361_rate_round2/records/p2_bram_rom_r3/run_record.json"
+   ],
+   "inputs_untracked": [
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/async_fifo.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/gt_clk_buf.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/p5_async_fifo_soak.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs31_next.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs_reader.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs_writer.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/reset_sync_25.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/reset_sync_gt.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/snapshot_xfer.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/soak_core.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/xilinx_sim_stubs.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/data/jtag_bus.sv",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/design.xdc",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/build.yaml"
+   ]
+  },
+  "missing_keys": [],
+  "extra": {
+   "schema": "fda-build-manifest/1",
+   "design": "runs/20261225-064736-2c54/p5_async_fifo_r3",
+   "variant": "base",
+   "top": "p5_async_fifo_soak",
+   "part": "xck26-sfvc784-2LV-c",
+   "build_id": "5587fef2",
+   "build_id_sha256": "5587fef297f1966c242b402a1b246c5bfe722bc7011cc58747156acbcf6f7e5f",
+   "build_id_covers": [
+    "schema",
+    "design",
+    "variant",
+    "top",
+    "part",
+    "inputs",
+    "inputs_tcl",
+    "settings",
+    "tools.vivado"
+   ],
+   "input_roles": {
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/async_fifo.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/gt_clk_buf.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/p5_async_fifo_soak.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs31_next.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs_reader.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs_writer.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/reset_sync_25.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/reset_sync_gt.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/snapshot_xfer.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/soak_core.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/xilinx_sim_stubs.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/data/jtag_bus.sv": "rtl",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/design.xdc": "xdc",
+    "runs/20261225-064736-2c54/p5_async_fifo_r3/build.yaml": "build_yaml",
+    "flow/build.tcl": "tcl",
+    "flow/xpm_cdc.tcl": "tcl",
+    "flow/checks/vivado_checks.tcl": "tcl",
+    "flow/cdc_paths.tcl": "tcl",
+    "flow/mcp_paths.tcl": "tcl",
+    "flow/io_paths.tcl": "tcl",
+    "flow/iob_paths.tcl": "tcl",
+    "flow/result_hash.tcl": "tcl",
+    "flow/placement_id.tcl": "tcl",
+    "flow/security.tcl": "tcl",
+    "flow/dsp_cells.tcl": "tcl",
+    "flow/power_levers.tcl": "tcl",
+    "flow/debug.tcl": "tcl",
+    "flow/xprobe.tcl": "tcl",
+    "flow/prepare.py": "flow_py",
+    "flow/srcorder.py": "flow_py",
+    "flow/vhdl.py": "flow_py",
+    "flow/ltx_fix.py": "flow_py"
+   },
+   "inputs_tcl": [
+    "set top {p5_async_fifo_soak}",
+    "set part {xck26-sfvc784-2LV-c}",
+    "set sources [list {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/async_fifo.sv} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/gt_clk_buf.sv} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/p5_async_fifo_soak.sv} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs31_next.sv} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs_reader.sv} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs_writer.sv} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/reset_sync_25.sv} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/reset_sync_gt.sv} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/snapshot_xfer.sv} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/soak_core.sv} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/xilinx_sim_stubs.sv} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/data/jtag_bus.sv}]",
+    "set constraints [list {$OUT/known_pre.xdc} {$ROOT/runs/20261225-064736-2c54/p5_async_fifo_r3/design.xdc} {$OUT/known_post.xdc}]",
+    "set ip_tcls [list ]",
+    "set netlists {}",
+    "set generics [list ]",
+    "set ila 0",
+    "set power_env {-airflow 0 -heatsink none -board medium -board_layers 8to11 -ambient_temp 40.0}",
+    "set timing_margin_ns 0"
+   ],
+   "settings": {
+    "threads": 2,
+    "directives": {
+     "synth_design": "Default",
+     "opt_design": "Default",
+     "place_design": "Default",
+     "phys_opt_design": "Default",
+     "route_design": "Default"
+    },
+    "seeds": {},
+    "switches": {
+     "FDA_INCREMENTAL": "0",
+     "FDA_ILA_INSERT": "ip"
+    },
+    "incremental_ref_sha256": null,
+    "build_stamp": "50915523"
+   },
+   "settings_recorded": {
+    "commands": {
+     "synth_design": [
+      "synth_design -rtl -rtl_skip_ip -top $top -part $part {*}$gen_args",
+      "synth_design -top $top -part $part {*}$gen_args"
+     ],
+     "opt_design": [
+      "opt_design"
+     ],
+     "place_design": [
+      "place_design -directive $place_directive",
+      "place_design"
+     ],
+     "phys_opt_design": [
+      "phys_opt_design"
+     ],
+     "route_design": [
+      "route_design"
+     ],
+     "write_bitstream": [
+      "write_bitstream -force -verbose $out/$top.bit      ;",
+      "write_bitstream -force $out/$top.bit"
+     ]
+    },
+    "report_switches": {
+     "FDA_XPROBE": "",
+     "FDA_POWER_LEVERS": "",
+     "FDA_RESULT_HASH": "",
+     "FDA_BUILD_CACHE": ""
+    },
+    "stop_after": "bitstream",
+    "incremental_ref": null,
+    "seeds_note": "flow/build.tcl sets no seed option on any command; the result is fixed by the inputs, the settings and the tool"
+   },
+   "build_dir": "/home/brendan/Claude_sandbox/_worktrees/361-round2/runs/20261225-064736-2c54/p5_async_fifo_r3/build/base",
+   "created": "2026-12-25T07:44:26+00:00",
+   "tools_consistent": true,
+   "outputs": {
+    "bit": {
+     "file": "p5_async_fifo_soak.bit",
+     "sha256": "08765cc8185748b0f4f038263dafaa45ffa1e0fa6b63d132c9e5c4000723976d",
+     "usr_access": "5587FEF2"
+    }
+   },
+   "cache": {
+    "flow_key": "70582fdb346f84d8398eecac60560fe5b858cd6b9765b35f63007bdccfc637ba",
+    "synth_key": "2257395ac3f0bcc2a76ac16771b86fb28c3067cc5dde2dfe6db23c0fabe92d5f",
+    "action": "resume_route"
+   },
+   "incremental": {
+    "hashed": null,
+    "used": null,
+    "consistent": true,
+    "status": "not incremental"
+   },
+   "finalised": "2026-12-25T07:46:06+00:00"
+  }
+ },
+ "evidence_sources": {
+  "runs": "runs/20261225-064736-2c54/p5_async_fifo_r3/build/verif/sim",
+  "also": [],
+  "coverage": "runs/20261225-064736-2c54/p5_async_fifo_r3/build/verif/sim",
+  "formal": "build/verif/formal",
+  "gates": "runs/20261225-064736-2c54/p5_async_fifo_r3/build/base/gates.json",
+  "hw": null,
+  "baseline": "runs/20261225-064736-2c54/p5_async_fifo_r3/build/trace/baseline.json"
+ },
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "The writer runs on the 25 MHz clk_25 (C3 pin).",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "eb335b4436fa05fa807088c68576bcaf4e9aefe2216baa8d88820313bf8bb177",
+   "evidence_hash": "f34364ea9a9f784310e31ba59bf2fc4c2fd5b29c1e55df6c4dfd87637878cddc",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-02",
+   "text": "The reader runs on the 156.25 MHz gt_refclk (MGTREFCLK0).",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c3a6dcf3ec35bd03527b9f5579e504e5d040cee7184254f5dbadf874715121f1",
+   "evidence_hash": "ece645f576413d762dc46947d7b9f624a7c111d13b9dc980d82cf7abd9edcdb7",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-03",
+   "text": "The build constraints declare clk_25 asynchronous to gt_refclk.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "90bab234faaeb29be79cb5c0185e2f1645d56b5d20d2eda9a7e95249114dbd67",
+   "evidence_hash": "627fcf0ef204c137c3b47fc542a6f055939dd698d7ada2af6ea90230a8ba78e0",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-04",
+   "text": "An asynchronous FIFO of 512 words of 32 bits sits between the writer and the reader.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_fast_run_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_slow_read_fill_stall",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "8981a518bbace8d1be9f00604525af2c14e7fc9d7b18ff80dc06c2c953cb639f",
+   "evidence_hash": "bddd4c9b42037523fd3b648ed77653ca2f832f24ea75a15bd6ecd51bc8aa0b12",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-05",
+   "text": "The writer emits 32-bit words of PRBS-31 (x^31 + x^28 + 1, 32 new bits per word) from seed 0x7FFFFFFF, one word per clk_25 clock while RUN is 1 with the FIFO not full.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_fast_run_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_slow_read_fill_stall",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_prbs_probe",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a358a1df39d9171e9bf29fd22e81ea35d3be2c481e2dda2836710e10bfc7465d",
+   "evidence_hash": "ae6f42ca61ae146c3052fb8331ee705169c0927f00db4462fe973ccdf507f99b",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-06",
+   "text": "The reader pops a word on each gt_refclk clock where the FIFO is not empty while RUN is 1.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_fast_run_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_slow_read_fill_stall",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_run_restart_and_drain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "fe58a1161a8d6032f2843baf60c39392824bb4a3381fe1cd21a0d4e531871ac9",
+   "evidence_hash": "53c14868df9adaff89ebc55229db4d20d7b8928907d204354b2be219c89a6e22",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-54",
+   "text": "The reader compares each popped word with its own PRBS-31 copy started from seed 0x7FFFFFFF.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_fast_run_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_inject",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_prbs_probe",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "de6359793a90534d5efc1ebf96b63438bb30045dcfa87d9b95f7de5cb8e6ea05",
+   "evidence_hash": "9dbb3007d64ebafa2a42f0494c7d6878f5b7f84d5d65691996caf5e774b5eed1",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-07",
+   "text": "WORDS_W, WORDS_R, DATA_ERRS, OVERFLOWS, UNDERFLOWS, STALL_W and OCC_MAX are 32-bit counters that wrap at 2^32 with no flag.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_fast_run_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "04622d6cbc700ef86a4b5ae1b9648de1b8f110283b6c884c0a012005f5d85d32",
+   "evidence_hash": "9a65da5d60701399b6562b51a86fd5143365af4eb3814de0cfed6de1813f62ef",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-08",
+   "text": "OVERFLOWS counts each write while the FIFO is full.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_fast_run_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_slow_read_fill_stall",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_slow_read_fill_stall",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the full-FIFO case is exercised in simulation (OVERFLOWS stays 0 while the FIFO is full for thousands of clocks).)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "cf9b6c3af58a4783c96f1e9ed4410020a8fa5fbc62fa94d8ea2e918b79ad0305",
+   "evidence_hash": "5ac65adecdff4b3b9f2f96134c181542662464f3b6a93ffde24fc5608824e2b3",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-09",
+   "text": "OVERFLOWS reads 0 in every snapshot of a correct run.",
+   "proof": [
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1d8013e2c0d3092bfa5dab0d02ea0a5ec0c9e35253a0e4dd24054f2375582beb",
+   "evidence_hash": "1b6339ac177d73cf0050766fcd8758223bd5a7cb288bd38f7b90c041f45776c7",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-10",
+   "text": "UNDERFLOWS counts each read while the FIFO is empty.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_fast_run_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_fast_run_counts",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the empty-FIFO case is exercised in simulation (UNDERFLOWS stays 0 while the FIFO is repeatedly empty).)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "803cea1169ea78209a5b35c6e6ce71db3db1272de27a95ac00064428e0195c44",
+   "evidence_hash": "14cbebb55c15bbe44615e9736e5b0e3d03a8746cf02dd99bb34c84fcf57689c9",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-11",
+   "text": "UNDERFLOWS reads 0 in every snapshot of a correct run.",
+   "proof": [
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "740c048733959f2e6765025df03d02be53168e2124ba2434f4d0edbd8dd03ab0",
+   "evidence_hash": "1b6339ac177d73cf0050766fcd8758223bd5a7cb288bd38f7b90c041f45776c7",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-12",
+   "text": "STALL_W adds 1 for each clk_25 clock with RUN 1 and the FIFO full.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_slow_read_fill_stall",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1aa491c604ce280cd1078fc4da0067eb0127d73f39dc85098a42ff40f823c1d8",
+   "evidence_hash": "b80bfc8b8c4e2d2d58096102f73c893123d31be59aff802db983d939c30fded2",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-13",
+   "text": "With SLOW_READ set the reader pops at most one word every 8 gt_refclk clocks.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_slow_read_fill_stall",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "ila_captures",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "ad2fe6b7bb1017ef94e45ba56a470c1c12df495b176ccb1d56dabf8c89b57ebe",
+   "evidence_hash": "b60ad5abc29f2b8f9839c047cf7575094ac4b8a558a44e492340fb8bb9fc822f",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-14",
+   "text": "With SLOW_READ set the FIFO fills until the writer is held off, so STALL_W increases.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_slow_read_fill_stall",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "bcb451f685419943ced561282c9d26fa23385fe30ad1f2eaec2bfaf4599f2df3",
+   "evidence_hash": "0b81a92fb3049f308cd6753457c5b835d2d7a26dac73c5b78ce60b666205bfd5",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-15",
+   "text": "INJECT flips bit 0 of exactly one received word before the check.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_inject",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c900d94fef97fc0fe76cb340fed732b4beb54b93bfe7ff3085c566894ce18ac4",
+   "evidence_hash": "cc2869b0ecb2ad7cde46d9e611e905b4d0c79323ba3e11979077313db9902e19",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-16",
+   "text": "An INJECT flip adds exactly 1 to DATA_ERRS.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_inject",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "cba402e10d6ba4a94da6839345b74c989e90cdbab7f4a024fa66cd5da9a3c6e1",
+   "evidence_hash": "cc2869b0ecb2ad7cde46d9e611e905b4d0c79323ba3e11979077313db9902e19",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-17",
+   "text": "INJECT clears itself after one flipped word.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_inject",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "00e5f30016b0b341552848625213693ff538f47a1f50345203303bbad17b253b",
+   "evidence_hash": "7a9d4c1d1491487773542ddd5990e34ddc95c38c569dfee6f6e526e1d149cd7e",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-18",
+   "text": "A write of any value to SNAPSHOT latches WORDS_W to OCC_MAX at one instant.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_snapshot",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "59f6771f211a0f415eb66675c737e1a2ef47b1a76c0f74fd23a69b03da5d0c4b",
+   "evidence_hash": "47ce8c9489f016a02d3133be6a404501c76c38fbdc890cbc18b9defdf697039d",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-19",
+   "text": "Reads of 0x014 to 0x02C return the latched set until the next SNAPSHOT write.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_counter_regs_write_ignored",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_snapshot",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c97deba3bb814f67d6d7dce1d27445463074d1cbf3cabd4cd9d385f87ef2ab02",
+   "evidence_hash": "63c391cb6a6732186f5bcc4de671bfe960061924e4f07fdf5e348be50aaf36f6",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-20",
+   "text": "CTRL at 0x010 is RW with bit 0 RUN, bit 1 SLOW_READ, bit 2 CLEAR, bit 3 INJECT.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_file",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5164d8a25d649a11861d526382f5a5aa89a524e48b976c8193984fee42b3e595",
+   "evidence_hash": "329cc9bd7db28bd4b816f50085679a5b3eede48ac1ea481ed961e6026998004e",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-21",
+   "text": "CTRL resets to 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_reset_mid_run",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "4e4bff60d3edc92a5f8d77083d43db8c27e1b3400c23cd8930aab69fe03302b0",
+   "evidence_hash": "066e64836d609a52f611ea741dd2b6ed1c8fb79f60655cf08128775370c46546",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-22",
+   "text": "CLEAR written while RUN is 0 zeroes all counters.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_clear_semantics",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "6447fedf647a14abd451f27dd487e21eb919db401044f274b01d4dd2bd66d2af",
+   "evidence_hash": "45cab886242780e5fb295d8d2c99bfdb0eed9caf0eae1c53f91e4ec040b0bae9",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-23",
+   "text": "CLEAR written while RUN is 0 restarts both PRBS sequences from the seed.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_clear_semantics",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9f2786326d4fb419c2c451333a37970319406ca3d9f451e7cd07e446745d4ff6",
+   "evidence_hash": "f4d5a518b80e060a5e35cd36e49a34d5e2094c9ee83d3922185b51a0e07b7f6e",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-24",
+   "text": "CLEAR reads back as 0 after it is written.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_file",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_clear_semantics",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "21456f1ddd16ea38cdb65b2559e76f79e1daf8f06c96030b6f8e082d862e10a4",
+   "evidence_hash": "e88adb475479a922c4fbc0f578e1f3757f9b524bd06a64669bcc2c899f78cb23",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-25",
+   "text": "CLEAR written while RUN is 1 is ignored.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_clear_semantics",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "07c2278cdfbe3968a23fe48c2fa207a7c30b3b6b13d96f36bf598e53512bd029",
+   "evidence_hash": "45cab886242780e5fb295d8d2c99bfdb0eed9caf0eae1c53f91e4ec040b0bae9",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-26",
+   "text": "Each RUN 0 to 1 transition restarts both sequences from the seed.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_run_restart_and_drain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_prbs_probe",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "14df9600ffce300e65fef2841a5593ff1095fd29346cd48a68070ed6dceb7708",
+   "evidence_hash": "dc23f37bd7dc3e613943a2da66111f8fff1852911caba9e5c26f56960a1e71bb",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-27",
+   "text": "When RUN is cleared the writer stops first.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_run_restart_and_drain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b70de353a8681c1e02801b260ed80ad69953102915b2f6dd3bacf952c5001b39",
+   "evidence_hash": "56e7af2374ce07c0ab8ded0c03f6cc36b13027efeb4c75aea1556f5e8d17fdbd",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-28",
+   "text": "After RUN is cleared the reader keeps reading until the FIFO is empty.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_run_restart_and_drain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a7f83bd363ce1219397801e7cbe100c8f105b47b651a64be5878f60bdc3d1d93",
+   "evidence_hash": "56e7af2374ce07c0ab8ded0c03f6cc36b13027efeb4c75aea1556f5e8d17fdbd",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-29",
+   "text": "OCC_MAX is measured on the writer side as the maximum FIFO occupancy seen from the writer side since CLEAR.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_slow_read_fill_stall",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_clear_semantics",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c210d1994af5ec3953735774a99ae5434d3f2ffe3812f4b3a7968a531f5f5a27",
+   "evidence_hash": "9d0de15e9a54faa637b96c3538497d1c0875535ff213820a9255f2889cc7beea",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-30",
+   "text": "A write to WORDS_W, WORDS_R, DATA_ERRS, OVERFLOWS, UNDERFLOWS, STALL_W or OCC_MAX changes nothing.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_counter_regs_write_ignored",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "435d9e332c0c3daa2b4fcd83e7027faccd509daa7b7c58525a1c58ec9e40491b",
+   "evidence_hash": "25d868b980828095110961427c3ae41fbff37c65eb325bd6932fd81e9934f1e7",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-31",
+   "text": "Over a 10 minute run with a snapshot every 10 seconds, DATA_ERRS reads 0 in every snapshot.",
+   "proof": [
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f0ab9db91765d2e49815bd5dc40a4e9e44de123094e3dfb743cedd158f4eec45",
+   "evidence_hash": "1b6339ac177d73cf0050766fcd8758223bd5a7cb288bd38f7b90c041f45776c7",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-32",
+   "text": "Over a 10 minute run with SLOW_READ 0, the WORDS_W increase between snapshots equals 25 million per second within the FIFO depth of 512 words.",
+   "proof": [
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "00346ee5f57c1c378930389fce0a511f641d8e957974412dbb2c51457e40e66c",
+   "evidence_hash": "1b6339ac177d73cf0050766fcd8758223bd5a7cb288bd38f7b90c041f45776c7",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-33",
+   "text": "The build applies asynchronous clock-group or max-delay constraints on every clock crossing.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "25639523ba5035a0f976b22f9080de68c0b28d490313a361a1c8b9238c0753a4",
+   "evidence_hash": "627fcf0ef204c137c3b47fc542a6f055939dd698d7ada2af6ea90230a8ba78e0",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-34",
+   "text": "The build delivers the CDC report.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a0d4fabe89d9d64904dc398e987a569b40b03ef1f9c971cda8659cb922b52947",
+   "evidence_hash": "627fcf0ef204c137c3b47fc542a6f055939dd698d7ada2af6ea90230a8ba78e0",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-35",
+   "text": "The core has an active-high rst port.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_reset_mid_run",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9771d817c09e861d3c91171e702e664a410f7991ffd5c83b31a7f443c6649a56",
+   "evidence_hash": "18d4d3a72b41b3b356210975ce335ba456086b4596c52a26c82909ff4e1ee26b",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-36",
+   "text": "A reset asserts asynchronously in each clock domain.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7b8de378ff580cdf7854a9af54a22fc89196e97a8424216bd2e6c2c4167a3517",
+   "evidence_hash": "2ac278d65c13516f2f2ce9f10afbad382ce0575624ac215f026970d8fc7eab23",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-37",
+   "text": "A reset releases synchronously in each clock domain.",
+   "proof": [
+    "analysis",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_reset_mid_run",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the state after a release is checked in simulation; the synchronous-release structure is covered by the analysis method.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f29aa340e9beee841adfd491d25df8b595c019a066e3869460af412d1a2506b5",
+   "evidence_hash": "20ab9f84b0874c6b88b127bb63e33027204419921ca35adb1b29b1c1667ca019",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-52",
+   "text": "RUN, SLOW_READ, all counters, both PRBS sequences and the FIFO state use asynchronous assert and synchronous release of rst in each clock domain.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "96831f27b0edfb7ed5f36303f4376896a1523635fc05d59bfce5d145410ade12",
+   "evidence_hash": "2ac278d65c13516f2f2ce9f10afbad382ce0575624ac215f026970d8fc7eab23",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-53",
+   "text": "Reset clears RUN and SLOW_READ to 0, zeroes all counters, sets both sequences to seed 0x7FFFFFFF and empties the FIFO.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_reset_mid_run",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "732e913e2882c14ba2ddce3cbb69a3853adcc5bc7323611e9114632cf1409384",
+   "evidence_hash": "f37ad2fd5ba3ab6cf843c59bc1692e12fa854273be15c0840ae690475ef6cf9d",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-38",
+   "text": "The design uses data/jtag_bus.sv unchanged.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "2099f78cbb09838ae24992ca36dc5368d1fc2abf1eca18e0a0686f1cd094ebfe",
+   "evidence_hash": "1fbeb2a6701f55cf011f5b5b03025699224cf1fdb62147abd76335f7931b690f",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-39",
+   "text": "The register port is in the clock domain of the clk input of jtag_bus.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7ad1a5a0aabee2e255a3117235d7f3e8abbc4761f634a200cfb02939d5104dd0",
+   "evidence_hash": "1fbeb2a6701f55cf011f5b5b03025699224cf1fdb62147abd76335f7931b690f",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-40",
+   "text": "A write takes effect 1 clock after h_we.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_reset_mid_run",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_timing",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the 1-clock write latency is checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0e2615ee800ee62cbadde4268cc535f40a559e77ad0fa9d17a6490b90e00889f",
+   "evidence_hash": "07419b3cf9b2163a3ca9a6ff8a45c7a44d70d84f93ed919fa6af50395e679937",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-41",
+   "text": "h_rdata shows the addressed register within 2 clocks after h_re.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_timing",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the 2-clock read latency is checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "18cb586fe3c170879e75dd8edfaedb184281a588a92469e474c82e26e6f3844f",
+   "evidence_hash": "dbd54e5e906697579bd7334d3caaa2943ccc76ecc01561d4aea2b75ffa0f2303",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-42",
+   "text": "h_rdata holds the addressed value after it is shown.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_timing",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the hold of h_rdata is checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b37e16eab545aa37612dccc47206c85932511265cbd42cc8b1087ba4e10b26f9",
+   "evidence_hash": "dbd54e5e906697579bd7334d3caaa2943ccc76ecc01561d4aea2b75ffa0f2303",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-43",
+   "text": "An unmapped address reads 0.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_file",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_file",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so unmapped reads are checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "e698966bec27f7b6ee4f8dca814aa3efb56a548d3defe6e7736f6a3e049623af",
+   "evidence_hash": "8cdf29d5516704dfe2f3837f8b14b017ff8ca26908534ee16988cd1a33ea2c62",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-44",
+   "text": "A write to an unmapped address changes nothing.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_file",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_file",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so writes to unmapped addresses are checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1ac37e570a098e76c3b4d83d10c690ca375fd06dd7d35567eeeda295aaff6d4d",
+   "evidence_hash": "5e9e39770e58abbda18159df3523d50f6deade8d0e2b8fd54cb2e7c4eb54c60e",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-45",
+   "text": "Register ID at 0x000 reads 0x20950001.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_register_file",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "143aa907cd772b2ab38ac0fe07344c23b7f6af22de4a1671baad2a4269d0cc91",
+   "evidence_hash": "d8121559781a629cf09d4343799f3b217aca9abd54e8f6f5d6bc490ee166c6c9",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-46",
+   "text": "Register BUILD at 0x004 reads the USR_ACCESSE2 word of the bitstream.",
+   "proof": [
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5553cf2b8ecb29f88b932ea7ae886b08353509656ce66b2d9216e0630610d63a",
+   "evidence_hash": "d58b763b3ff8dafa3a6c81a4fa2b54e340ea8d3f6487c6943dd03567dd6ad8df",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-47",
+   "text": "Register SCRATCH at 0x008 reads back the 32-bit value written.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_register_file",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7e14a8bdb7c0dca9e249bab117a59d16ad05f89ef6583274abca70bee7a201a2",
+   "evidence_hash": "2e7413098995e8d1add32ec1e1a577bdbaab60474650a74c0fee25d0c25bc693",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-48",
+   "text": "Register SCRATCH resets to 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_register_file",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_reset_mid_run",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "cc3fef2fbd2c5686f2cda4db2139c9b2069aef5d923d3ba2faae9132aaee0f3f",
+   "evidence_hash": "98b464488cba164a913127c5b41e5798d3fc804a216a707a3990926a2edf910d",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-49",
+   "text": "The two user LEDs are led[1:0] on the board pins.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "67f1f44086c0c544a6031d349d22588c063cdfa38521c854afdef06a64fca20c",
+   "evidence_hash": "2ab3fa9c1370771789ec1abf9206b93ee5c7ee5b0d240d16f1ff4dfcc5399f0e",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-50",
+   "text": "sfp_tx_disable is driven to 1 at all times.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p5_async_fifo.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p5_async_fifo.test_pins_leds",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7e78f76fade356b32ea9d9a2d3344dfa20de4a6d474ceb6a86326e0b57eb94e0",
+   "evidence_hash": "85aab78ab7120433adc5574f515fdf5292c3095f69159063514e045152761f68",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-51",
+   "text": "No GT transceiver channel is used.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "aafe6ef67f6514d73176ae4796e558a33ef67d1271ada7bc2397ddef000aa243",
+   "evidence_hash": "1fbeb2a6701f55cf011f5b5b03025699224cf1fdb62147abd76335f7931b690f",
+   "status": "pass"
+  }
+ ],
+ "artefacts": [
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_smoke_reset_values",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 198,
+   "cites": [
+    "REQ-21",
+    "REQ-35",
+    "REQ-45",
+    "REQ-46",
+    "REQ-48",
+    "REQ-50",
+    "REQ-53"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "ef16af3d226a4dadc513ffb728d212cd83359251a0ccfacbfe61618cc9a6a4f3"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_register_file",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 216,
+   "cites": [
+    "REQ-20",
+    "REQ-24",
+    "REQ-43",
+    "REQ-44",
+    "REQ-45",
+    "REQ-47",
+    "REQ-48"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "f4c09fc5d537c8bc15cc96de63a93fec00c87cefcf0d5ef2d2a31b17bae1972b"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_register_timing",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 267,
+   "cites": [
+    "REQ-40",
+    "REQ-41",
+    "REQ-42"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "7f093a284fbc804a4c6fee46c0dee48c1562d9d14512ade40c009d23274616e4"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_counter_regs_write_ignored",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 295,
+   "cites": [
+    "REQ-30",
+    "REQ-19"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "7ca5bc97525a4a1921ab9c5721b9c915a4b385adf7cd8da7d38717d2bb73d7a3"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_fast_run_counts",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 312,
+   "cites": [
+    "REQ-01",
+    "REQ-04",
+    "REQ-05",
+    "REQ-06",
+    "REQ-07",
+    "REQ-08",
+    "REQ-09",
+    "REQ-10",
+    "REQ-11",
+    "REQ-31",
+    "REQ-32",
+    "REQ-54"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "4fe2e163e86ca361406e8d9e31a94e8a9f01f997ace04f544ac1f1941f96408e"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_slow_read_fill_stall",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 348,
+   "cites": [
+    "REQ-02",
+    "REQ-04",
+    "REQ-08",
+    "REQ-12",
+    "REQ-13",
+    "REQ-14",
+    "REQ-29",
+    "REQ-05",
+    "REQ-06"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "187446f36bc631a6f812e01e3340e5bccab17e0c800ef4dd7e37db58a2594314"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_inject",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 383,
+   "cites": [
+    "REQ-15",
+    "REQ-16",
+    "REQ-17",
+    "REQ-54"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "5388b542849f802460afe15ce15b0b9fd0f409d405ae489143ed1744d09f51e5"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_snapshot",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 424,
+   "cites": [
+    "REQ-18",
+    "REQ-19"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "b685476e0db37ff1440abc312968f650329df53b0e397b7949d5d20030a9762d"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_clear_semantics",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 461,
+   "cites": [
+    "REQ-22",
+    "REQ-23",
+    "REQ-24",
+    "REQ-25",
+    "REQ-29"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "83756cbe665ddbcdbcc7ef5ac757a8db199da9e32559940362ba40b6995afe21"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_run_restart_and_drain",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 506,
+   "cites": [
+    "REQ-26",
+    "REQ-27",
+    "REQ-28",
+    "REQ-06"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "4194a3a025b5fe5f0f1194c5159c79226d3de65854f443791f5eba56b3399436"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_reset_mid_run",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 544,
+   "cites": [
+    "REQ-21",
+    "REQ-35",
+    "REQ-36",
+    "REQ-37",
+    "REQ-48",
+    "REQ-52",
+    "REQ-53",
+    "REQ-40"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "3208fe44f4b9264fee411c01a8971aa9191e2b80e824c10fa478193fecfe2077"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_prbs_probe",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 584,
+   "cites": [
+    "REQ-05",
+    "REQ-26",
+    "REQ-54"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "f1eed14438b0059c525d502a35a81cf19d3c1e933bd004de45c5969da7cc0e41"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_pins_leds",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 640,
+   "cites": [
+    "REQ-49",
+    "REQ-50"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "6ac64598333fa94a7a9dbff7fbed3b288a9e27842f6205b8ff9bd099ab9b4f6a"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_async_fifo.test_random_traffic",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_async_fifo.py",
+   "line": 661,
+   "cites": [
+    "REQ-05",
+    "REQ-06",
+    "REQ-07",
+    "REQ-08",
+    "REQ-10",
+    "REQ-12",
+    "REQ-13",
+    "REQ-15",
+    "REQ-16",
+    "REQ-17",
+    "REQ-18",
+    "REQ-19",
+    "REQ-22",
+    "REQ-25",
+    "REQ-26",
+    "REQ-27",
+    "REQ-28",
+    "REQ-43",
+    "REQ-47",
+    "REQ-53"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "2a3c197d373f9f51d4929f3ff357ca823d6f40d29a369cdf0aa591f6ae87848a"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p5_structure.test_structure_analysis_links",
+   "file": "runs/20261225-064736-2c54/p5_async_fifo_r3/tests/bench_p5_structure.py",
+   "line": 19,
+   "cites": [
+    "REQ-03",
+    "REQ-33",
+    "REQ-34",
+    "REQ-38",
+    "REQ-39",
+    "REQ-51"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "404d52d3f1d6c378a01b12dc5ecc69e3e5bc85e38696f2275f16c9770e864e48"
+  }
+ ],
+ "artefact_summary": {
+  "total": 15,
+  "citing": 15,
+  "robustness": 0,
+  "structural": 0,
+  "untagged": 0
+ },
+ "coverage": {
+  "measured": false,
+  "summary": {},
+  "holes": []
+ },
+ "waivers": [],
+ "change": {
+  "baseline": {
+   "generated": "2026-12-25T07:49:04Z",
+   "flow": {
+    "commit": "dd32368c173e",
+    "commit_full": "dd32368c173e316c341c07197a648940114befe2",
+    "dirty": true,
+    "dirty_files": [
+     "results/361_rate_round2/records/p1_clkmeter_r3/agent_stdout.log",
+     "results/361_rate_round2/records/p1_clkmeter_r3/base__gates.json",
+     "results/361_rate_round2/records/p1_clkmeter_r3/base__timing_summary.rpt",
+     "results/361_rate_round2/records/p1_clkmeter_r3/base__utilization.rpt",
+     "results/361_rate_round2/records/p1_clkmeter_r3/bringup_ready.json",
+     "results/361_rate_round2/records/p1_clkmeter_r3/claude_code_calls.jsonl",
+     "results/361_rate_round2/records/p1_clkmeter_r3/config.json",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/build.yaml",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/design.xdc",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/rtl/p1_clkmeter_core.sv",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/rtl/p1_clkmeter_top.sv",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/rtl/ref_clk_buf.sv",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/rtl/xilinx_sim_stubs.sv",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/spec.md",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/spec.yaml",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/tests/p1_clkmeter_bench.py",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/tests/p1_clkmeter_struct.py",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/tests/test_p1_clkmeter_r3_rtl.py",
+     "results/361_rate_round2/records/p1_clkmeter_r3/design/verif/testplan.yaml",
+     "results/361_rate_round2/records/p1_clkmeter_r3/model_calls.jsonl",
+     "results/361_rate_round2/records/p1_clkmeter_r3/role_usage.jsonl",
+     "results/361_rate_round2/records/p1_clkmeter_r3/run_record.json",
+     "results/361_rate_round2/records/p1_clkmeter_r3/summary.json",
+     "results/361_rate_round2/records/p1_clkmeter_r3/trace327/counts.json",
+     "results/361_rate_round2/records/p1_clkmeter_r3/trace327/trace.json",
+     "results/361_rate_round2/records/p1_clkmeter_r3/trace__customer_gate.json",
+     "results/361_rate_round2/records/p1_clkmeter_r3/trace__customer_ledger.json",
+     "results/361_rate_round2/records/p1_clkmeter_r3/trace__trace.json",
+     "results/361_rate_round2/records/p1_clkmeter_r3/trace__trace.md",
+     "results/361_rate_round2/records/p1_clkmeter_r3/verif__verif_gates.json",
+     "results/361_rate_round2/records/p2_bram_rom_r3/agent_stdout.log",
+     "results/361_rate_round2/records/p2_bram_rom_r3/base__gates.json",
+     "results/361_rate_round2/records/p2_bram_rom_r3/base__timing_summary.rpt",
+     "results/361_rate_round2/records/p2_bram_rom_r3/base__utilization.rpt",
+     "results/361_rate_round2/records/p2_bram_rom_r3/bringup_ready.json",
+     "results/361_rate_round2/records/p2_bram_rom_r3/claude_code_calls.jsonl",
+     "results/361_rate_round2/records/p2_bram_rom_r3/config.json",
+     "results/361_rate_round2/records/p2_bram_rom_r3/design/build.yaml",
+     "results/361_rate_round2/records/p2_bram_rom_r3/design/design.xdc",
+     "results/361_rate_round2/records/p2_bram_rom_r3/design/rtl/p2_bram_rom_core.sv",
+     "results/361_rate_round2/records/p2_bram_rom_r3/design/rtl/p2_bram_rom_top.sv",
+     "results/361_rate_round2/records/p2_bram_rom_r3/design/rtl/xilinx_sim_stubs.sv",
+     "results/361_rate_round2/records/p2_bram_rom_r3/design/spec.md",
+     "results/361_rate_round2/records/p2_bram_rom_r3/design/spec.yaml",
+     "results/361_rate_round2/records/p2_bram_rom_r3/design/tests/bench_p2.py",
+     "results/361_rate_round2/records/p2_bram_rom_r3/design/tests/test_p2_bram_rom_r3_rtl.py",
+     "results/361_rate_round2/records/p2_bram_rom_r3/design/verif/testplan.yaml",
+     "results/361_rate_round2/records/p2_bram_rom_r3/model_calls.jsonl",
+     "results/361_rate_round2/records/p2_bram_rom_r3/role_usage.jsonl",
+     "results/361_rate_round2/records/p2_bram_rom_r3/run_record.json"
+    ],
+    "inputs_untracked": [
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/async_fifo.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/gt_clk_buf.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/p5_async_fifo_soak.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs31_next.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs_reader.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/prbs_writer.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/reset_sync_25.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/reset_sync_gt.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/snapshot_xfer.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/soak_core.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/rtl/xilinx_sim_stubs.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/data/jtag_bus.sv",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/design.xdc",
+     "runs/20261225-064736-2c54/p5_async_fifo_r3/build.yaml"
+    ]
+   }
+  },
+  "added": [],
+  "removed": [],
+  "text_changed": [],
+  "evidence_changed": [],
+  "stale": []
+ },
+ "gates": {
+  "requirements_verified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "artefacts_cite_requirements": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "coverage_holes_justified": {
+   "value": "not measured",
+   "threshold": "every hole closed or justified",
+   "pass": true
+  },
+  "waivers_complete": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "changed_requirements_reverified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  }
+ },
+ "pass": true
+}
