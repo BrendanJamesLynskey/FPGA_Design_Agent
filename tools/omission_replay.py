@@ -29,6 +29,8 @@ def judge_copy(design: Path, board: str) -> dict:
 
 
 def main(results: str, runs: str, scratch: str) -> None:
+    from agent.access import require_or_exit
+    require_or_exit('tools/omission_replay.py')
     rows = []
     for rec in sorted(Path(results).glob("records/*/run_record.json")):
         r = json.loads(rec.read_text())

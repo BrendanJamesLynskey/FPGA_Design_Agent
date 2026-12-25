@@ -65,6 +65,8 @@ def replay(run: Path, scratch: Path) -> dict:
 
 
 def main(runs: str, scratch: str) -> None:
+    from agent.access import require_or_exit
+    require_or_exit('tools/stage0_replay.py')
     rows = [replay(d, Path(scratch) / "cp") for d in sorted(Path(runs).iterdir()) if (d / "checkpoints.sqlite").is_file()]
     hit = [r for r in rows if r["stopped_on_limit"]]
     for r in hit:
