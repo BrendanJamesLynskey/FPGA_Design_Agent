@@ -5,7 +5,8 @@ becomes the program, so the program and all its children can open only:
 * list, and no more: the repository's top folder, so that Python can import from it (names are visible, contents are not);
 * read and run: the system's program folders, the user's tool installs, the tool paths the person configured, and the repository's code folders
   (not its ``.env``, ``runs/``, ``benchmark/`` or anything else of the home folder);
-* read and write: the run's design folder, the repository's ``build/`` scratch, a private temporary folder and the vendor's settings folder.
+* read and write: the run's design folder, the repository's ``build/`` scratch and a private temporary folder, which holds a private home with
+  fresh Vivado and Quartus settings folders (``tools/sealed_run/protect.py``); the user's own are not granted at all.
 
 On by default. ``FDA_SEAL_HOST_TOOLS=0`` turns it off; a kernel without Landlock cannot apply it. Either way every run says so, in words
 (:func:`announce`). ``FDA_SEAL_RO`` and ``FDA_SEAL_RW`` (path lists) add a folder a person's setup needs.
@@ -29,7 +30,7 @@ import time
 from pathlib import Path
 from typing import Any, Iterator
 
-from tools.sealed_run import landlock
+from tools.sealed_run import landlock, protect
 
 SWITCH = "FDA_SEAL_HOST_TOOLS"
 EXEC = Path(__file__).resolve().parent / "seal_exec.py"
@@ -85,18 +86,33 @@ def _paths(value: str | None) -> list[str]:
     return [p for p in (value or "").split(os.pathsep) if p]
 
 
-def _safe_tool_dir(p: str | Path, protected: list[Path]) -> bool:
-    """A folder named by PATH or a tool variable is granted only when it cannot bring a secret with it."""
-    if not os.path.isabs(str(p)):
+def _roots(root: Path) -> list[Path]:
+    """The checkouts whose env files and run records are protected: this one, the run's, and the main checkout a worktree belongs to."""
+    out = [Path(os.path.realpath(ROOT)), Path(os.path.realpath(root))]
+    out += [g.parent for r in list(out) for g in _git_dirs(r)[-1:] if g.name == ".git" and g.is_dir()]
+    return list(dict.fromkeys(out))
+
+
+def _grantable(path: str | Path, root: Path = ROOT, *, look_inside: bool = False, run_records: bool = False,
+               mine: list[Path | str] = ()) -> bool:
+    """May a path that was named (on PATH, on a command line, in a tool script) be granted? Never one that reaches a protected place.
+    ``run_records`` also keeps ``runs/`` out, except inside a design folder of this process or of this call (``mine``)."""
+    if not os.path.isabs(str(path)):
         return False
-    q = Path(os.path.realpath(p))
-    return all(q != s and q not in s.parents for s in protected)
+    roots = _roots(root)
+    if protect.unsafe(path, protect.protected(Path.home(), roots), look_inside=look_inside):
+        return False
+    if not run_records:
+        return True
+    q = Path(os.path.realpath(path))
+    if any(q == d or d in q.parents for d in (Path(os.path.realpath(x)) for x in (*_DESIGNS, *mine))):
+        return True
+    return not any(q == r / "runs" or q in (r / "runs").parents or r / "runs" in q.parents for r in roots)
 
 
 def domain(write: list[Path | str], argv: list[str], env: dict[str, str], root: Path = ROOT, read: list[Path | str] = ()) -> dict[str, list[str]]:
     home = Path.home()
     roots = list(dict.fromkeys([Path(os.path.realpath(ROOT)), Path(os.path.realpath(root))]))
-    protected = [home / ".ssh", home / ".config", home / ".claude", *[r / ".env" for r in roots], *[r / "runs" for r in roots]]
     cfg = home / ".config" / "fpga_design_agent"
     ro: list[Any] = [*SYSTEM, home / ".local" / "bin", home / ".local" / "lib", home / ".local" / "opt", home / ".elan", home / "Xilinx",
                      home / "altera_lite", home / ".gitconfig", home / ".config" / "git", cfg / "tools.yaml", cfg / "boards.yaml",
@@ -109,11 +125,11 @@ def domain(write: list[Path | str], argv: list[str], env: dict[str, str], root: 
              *[env[k] for k in TOOL_ENV if env.get(k)]]
     if env.get("VIVADO"):
         named.append(Path(os.path.realpath(env["VIVADO"])).parent.parent)
-    ro += [p for p in named if _safe_tool_dir(p, protected)]
+    ro += [p for p in named if _grantable(p, root, run_records=True)]
     if os.path.isabs(argv[0]):
         ro.append(argv[0])                                   # the program itself (one file)
-    ro += [*read, *_paths(os.environ.get("FDA_SEAL_RO"))]
-    rw: list[Any] = [*write, Path(os.path.realpath(root)) / "build", "/dev", home / ".Xilinx", home / ".altera.quartus",
+    ro += [*[p for p in read if _grantable(os.path.abspath(p), root)], *_paths(os.environ.get("FDA_SEAL_RO"))]
+    rw: list[Any] = [*write, Path(os.path.realpath(root)) / "build", "/dev",
                      *[env[k] for k in ("FDA_SOC_CACHE", "FDA_SIM_BUILD_ROOT", "FDA_CALL_HINTS") if env.get(k)],
                      home / "Claude_sandbox" / "_handoff" / "fpga_agent" / "resources" / "call_hints.jsonl",
                      *_paths(os.environ.get("FDA_SEAL_RW"))]
@@ -142,11 +158,11 @@ def wrapped(argv: list[str], env: dict[str, str], write: list[Path | str], root:
         yield argv, env
         return
     with tempfile.TemporaryDirectory(prefix="fda_seal_") as tmp:
-        for d in (Path(root) / "build", Path.home() / ".Xilinx"):
-            with contextlib.suppress(OSError):
-                d.mkdir(parents=True, exist_ok=True)
+        with contextlib.suppress(OSError):
+            (Path(root) / "build").mkdir(parents=True, exist_ok=True)
         env = {**env, INSIDE: "1", "TMPDIR": tmp, "TMP": tmp, "TEMP": tmp, "XDG_CACHE_HOME": str(Path(tmp) / "cache")}
         plan = domain([*write, tmp], argv, env, root, read)
+        env = protect.private_home(Path(tmp) / "home", env, Path.home())
         yield [sys.executable, "-I", str(EXEC), json.dumps(plan), *argv], env
 
 
@@ -180,7 +196,7 @@ def _words(text: str) -> list[str]:
 
 def named_in(text: str) -> list[str]:
     """The existing files and folders a command line or tool script names by path, to grant for reading (a yosys script lists its sources)."""
-    return [w for w in _words(text) if os.path.isabs(w) and os.path.exists(w) and _safe_tool_dir(w, [Path.home() / ".ssh", ROOT / ".env"])]
+    return [w for w in _words(text) if os.path.isabs(w) and os.path.exists(w) and _grantable(w, look_inside=True, run_records=True)]
 
 
 def scratch_in(text: str) -> list[str]:
@@ -192,7 +208,7 @@ def scratch_in(text: str) -> list[str]:
         if os.path.isabs(w):
             p = Path(w)
             d = p if p.is_dir() else p.parent
-            if d.is_dir() and tmp in d.resolve().parents:
+            if d.is_dir() and tmp in d.resolve().parents and _grantable(d, look_inside=True, run_records=True):
                 out.append(str(d))
     return sorted(set(out))
 
@@ -238,6 +254,14 @@ def vivado_check(design: Path) -> int:
         probe = runner.run("probe", [shutil.which("cat") or "/bin/cat", str(canary)], ROOT, None, 60)
     refused = probe.returncode != 0 and "outside the seal" not in probe.stdout
     print(f"planted file outside the seal: {'refused' if refused else 'REACHED'} (exit {probe.returncode})")
+    # an empty file with a name no tool reads, never an init script: may a sealed process leave anything in the user's own settings folder?
+    mark = Path.home() / ".Xilinx" / f"fda_seal_probe_{os.getpid()}"
+    runner.run("probe", ["/bin/sh", "-c", ': > "$1"', "sh", str(mark)], ROOT, None, 60)
+    owners = mark.exists()
+    mark.unlink(missing_ok=True)
+    mine = runner.run("probe", ["/bin/sh", "-c", ': > "$HOME/.Xilinx/probe" && echo "$HOME"'], ROOT, None, 60)
+    print(f"your Vivado settings folder (~/.Xilinx) writable from the seal: {'YES' if owners else 'no'}")
+    print(f"the sealed tool's own settings folder writable: {'yes' if mine.returncode == 0 else 'NO'} ({mine.stdout.strip()}/.Xilinx)")
     res = runner.run("build", [str(ROOT / "flow" / "run_vivado.sh"), str(design), "base"], ROOT, None, 3600)
     print((res.stdout + res.stderr)[-3000:])
     logs = [res.stdout, res.stderr] + [f.read_text(errors="replace") for f in (design / "build" / "base").glob("*.txt")]
@@ -246,7 +270,7 @@ def vivado_check(design: Path) -> int:
     print(f"build exit {res.returncode}; {len(denied)} distinct refusal line(s)")
     for ln in denied[:30]:
         print("  " + ln)
-    return 0 if refused and res.returncode == 0 else 1
+    return 0 if refused and not owners and mine.returncode == 0 and res.returncode == 0 else 1
 
 
 def main(argv: list[str] | None = None) -> int:

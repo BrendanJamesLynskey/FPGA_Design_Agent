@@ -27,6 +27,7 @@ import time
 from pathlib import Path
 
 from tools.sealed_run import domain as dom_
+from tools.sealed_run import protect
 from tools.sealed_run import grade as grade_
 from tools.sealed_run import landlock
 
@@ -235,7 +236,7 @@ def smoke(a: argparse.Namespace, got: dict, work: Path) -> str:
     """The programs a run starts outside its tool containers work under the seal (git snapshots, the CLI, the docker client): a folder
     missing from the list shows here and not in the middle of a run."""
     tree, name = a.tree.resolve(), f"zz_sealed_smoke_{os.getpid()}"
-    env = {**os.environ, "TMPDIR": str(work / "tmp")}
+    env = protect.private_home(work / "home_smoke", {**os.environ, "TMPDIR": str(work / "tmp")})
     if got["cli"]:
         env["PATH"] = f"{cli_wrapper(work, got['cli'])}{os.pathsep}{env['PATH']}"
     plan = work / "smoke.json"
@@ -258,6 +259,7 @@ def tool_probe(a: argparse.Namespace, got: dict, work: Path) -> list[str]:
     env = {k: v for k, v in os.environ.items() if k != "FDA_ALLOW_GRADED_IN_TREE"}
     env.update(TMPDIR=str(work / "tmp"), XDG_CACHE_HOME=str(work / "cache"), PYTHONPATH=str(tree), PYTHONDONTWRITEBYTECODE="1",
                FDA_ACCESS_KEY=key_from(a.env_file))
+    env = protect.private_home(work / "home_probe", env)
     if a.prompts_dir:
         env["FDA_PROMPTS_DIR"] = str(a.prompts_dir.resolve())
     if a.knowledge:
@@ -329,6 +331,7 @@ def run(a: argparse.Namespace, agent_args: list[str]) -> int:
         env["PATH"] = f"{cli_wrapper(work, cli)}{os.pathsep}{env['PATH']}"
     if a.env_file:
         env["FDA_ACCESS_KEY"] = key_from(a.env_file)
+    env = protect.private_home(work / "home", env)                               # the run's own vendor settings, the same clean ones for every run
     plan = work / "plan.json"
     plan.write_text(json.dumps({"tree": str(tree), **d, "preload": [str(hidden), str(task / "hidden" / "bench.yaml")], "module": a.module}, indent=1))
     argv = [sys.executable, str(HERE / "shim.py"), str(plan), "--"]

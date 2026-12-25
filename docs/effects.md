@@ -29,6 +29,14 @@ Every program a run starts on this machine (simulators, Yosys, Vivado, Quartus, 
 (`flow/seal.py`): the system and tool folders and the repository's code to read, the design, `build/` and a private temporary folder to write.
 It cannot open the rest of your home folder, `.env`, `runs/` of other runs or the benchmark folders.
 
+**Vivado and Quartus settings.** Both run init scripts from their folder in your home at every start, so a sealed tool is never given yours: each
+start gets a home of its own (links to the real one, so everything else is where it was) with empty `.Xilinx` and `.altera.quartus` folders that
+hold only your licence files. What it writes there goes away with it. A setting or a board file you keep in those folders is therefore not seen by a
+sealed tool. The same rule covers the sealed benchmark-style runs of `tools/sealed_run` (one private home per run).
+
+**A path named in a command or a tool script** (a yosys script lists its sources) is granted only if its real path, links followed, reaches none of
+`~/.ssh`, `~/.config`, `~/.claude`, an `.env` file, `benchmark_private`, or `runs/` outside the run's own design.
+
 | | |
 |---|---|
 | turn it off | `FDA_SEAL_HOST_TOOLS=0` (every run then says it is unsealed, on stderr and in the audit log) |
@@ -39,7 +47,9 @@ It cannot open the rest of your home folder, `.env`, `runs/` of other runs or th
 What it does **not** cover, so do not read it as more:
 
 - A daemon reached over a socket (docker, the user's systemd manager) can start a process outside the seal.
-- `stat` still works on any path, so a program can learn that a file exists, and names under the repository folder can be listed (Python needs that to import from it).
+- **File names under the repository can be listed at any depth, `benchmark/` included** (their contents cannot be read). Python needs to list the
+  folder it imports from.
+- `stat` still works on any path, so a program can learn that a file exists.
 - A tool the harness starts itself (checks, standards, proofs, VHDL elaboration) may also read the system temporary folder, where the harness puts its scratch files.
 - `flow/mutate.py` is not sealed (it takes the machine's lock and starts containers; with `FDA_ALLOW_HOST_SANDBOX=1` its model-written benches run on the host).
 - The firmware compiler runs in its container; with `FDA_FW_HOST=1` it runs on the host, unsealed. `flow/softcpu/synth.py` is not sealed.

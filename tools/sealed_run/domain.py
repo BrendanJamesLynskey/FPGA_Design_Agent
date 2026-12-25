@@ -26,7 +26,7 @@ def domain(tree: Path, work: Path, *, home: Path | None = None, knowledge: Path 
             cfg / "tools.yaml", cfg / "boards.yaml", cfg / "claude_code_oauth.env", *ro]
     if knowledge:
         read += [c for c in sorted(Path(knowledge).iterdir()) if c.name not in KNOWLEDGE_DENY]
-    write = [tree, work, "/dev", h / ".Xilinx", *rw]
+    write = [tree, work, "/dev", *rw]                 # no vendor settings folder of the user's: protect.private_home
     return {"ro": [str(p) for p in read], "rw": [str(p) for p in write]}
 
 
