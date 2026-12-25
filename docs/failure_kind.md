@@ -107,3 +107,6 @@ re-label can set. Round 1 is labelled from its records as published, not as scor
 - `did not run` is `unknown`: the line does not say whether a tool failed or the step was never started for a reason of the design's.
 - Which role repairs a failure is still chosen from the wording of the gate lines (`agent/graph/stages.py`); typed reasons decide only the kind
   and the charge.
+- Under `--judge on`, on a last stage-2 visit that is later given back, a failing judge test that had no repair can be set aside although a repair
+  visit remains. It ends as an open finding, never as a pass.
+- With a judge test in the run, repeated cuts that name no test do not stop the run early: it goes on to the visit limit.
