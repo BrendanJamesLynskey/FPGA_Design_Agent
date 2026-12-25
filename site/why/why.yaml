@@ -123,6 +123,19 @@ values:
   rtl_sv_n: {source: 'designs/*/rtl/*.sv', expr: 'nfiles'}
   rtl_vendor_n: {source: 'designs/*/rtl/*.sv', expr: 'nmatch:\bxpm_[a-z_]+\b|\b(DSP48E[12]|RAMB(18|36)E[12]|BUFG[A-Z]*|IDDRE?1?|ODDRE?1?|MMCME[2-4]_[A-Z]+|SRL16E|SRLC32E)\b|\(\*\s*(ram_style|use_dsp|async_reg|shreg_extract|rom_style)'}
 drawers:
+  - id: worthwhile
+    title: "Will a general coding agent make this unnecessary?"
+    claim: "A view, not a result: stronger models will write more of the RTL, and what lasts is knowing what is wanted, evidence others can rely on, and control over a design that already works."
+    means:
+      - "Knowing what is wanted. A stronger model still cannot know a house rule, a quirk of the board or what a latency figure must include unless someone tells it. So the requirements come first, what is unknown is asked, and a person agrees them."
+      - "Evidence someone else can rely on. Verification asks whether the design meets its specification, and validation asks whether the specification serves the goal. A further question is whether an engineer who was not there can trust the answer. That needs evidence kept apart from the author, checks that are themselves tested with planted faults, results tied to the exact files and bitstream, and gaps that are stated and never read as a pass."
+      - "Control over a design that already works. When a working system is amended, the new code is often the easy part, and leaving everything else as it was is the hard part. What may change has to be agreed first, the rest shown to be unchanged, each change small enough to refuse by itself, and the last good version kept whole so that it can be put back. A person decides to release and to go back. The more an agent is trusted to do, the more this matters."
+      - "Work done once, and any model. A block that has been proved can be used again, and a plain code check costs almost nothing to repeat, while tool time and an engineer's hour stay scarce. The gates do not depend on which model wrote the design, so a better model can be swapped in and judged by the same checks."
+    example:
+      text: "The agent changed its own LayerNorm block, already working, to a new version of its specification. In one live run the changed block matched the specification owner's hidden test vectors bit for bit, with latency and size as before. The larger engine around it still missed its clock target, on a path outside the block. On a separate managed example, driven by a script and not by a model, {refused} attempts to change something outside the agreed scope were all refused. Approval to program a board is tied to one bitstream and is used once."
+      sources: [results/272_layer_norm_v23/README.md, results/102_managed/demo_session.json, docs/agent.md]
+    not_yet: "Going back is only partly built. Within a run, the files and checkpoints of an earlier stage can be restored and are checked by hash. There is no release record yet that keeps the source, constraints, tool version, bitstream, evidence and matching software together, and putting an earlier version back on a board has not been rehearsed. No live run has reused a library block through the new reuse path. The view itself is not measured: a general agent, given the same requests, tools and board, that passed the same hidden tests as often, with evidence an engineer would accept, would show it wrong. That comparison is planned and has not been run."
+    link: {href: "questions.html#plain", label: "The comparison with a plain coding agent, and the other ideas not tried yet"}
   - id: practice
     title: An FPGA engineer's practice, built in
     claim: It carries the working knowledge of the craft, not only the syntax of the language, and its flow follows AMD's own method stage by stage.
