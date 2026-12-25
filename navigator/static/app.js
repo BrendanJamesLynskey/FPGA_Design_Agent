@@ -1076,7 +1076,7 @@
     var root = h("div", null, h("h1", null, "Your request"), loading()); main.textContent = ""; main.appendChild(root);
     Promise.all([api("/api/own"), api("/api/start/options")]).then(function (r) {
       var own = r[0], o = r[1];
-      var f = state.own = state.own || { name: "", request: "", board: null, model: null, effort: "medium", usd: o.default_usd, profile: "standard", permMode: "", choices: {} };
+      var f = state.own = state.own || { name: "", request: "", board: null, model: null, effort: "medium", usd: o.default_usd, profile: "standard", level: "V2", permMode: "", choices: {} };
       var groups = [];
       own.extra.forEach(function (x) { if (groups.indexOf(x.group) < 0) groups.push(x.group); });
       function choice(x) {
@@ -1091,7 +1091,7 @@
       box.value = f.request;
       var out = h("div", { class: "panel", "aria-live": "polite", id: "own-out" });
       var go = h("button", { type: "button", id: "own-start", on: { click: function () {
-        var body = { kind: "own", name: f.name.trim(), request: f.request, board: f.board, harness: "claude_code", model: f.model, effort: f.effort, max_usd: f.usd, profile: f.profile, choices: f.choices, queue: true, confirm: "start" };
+        var body = { kind: "own", name: f.name.trim(), request: f.request, board: f.board, harness: "claude_code", model: f.model, effort: f.effort, max_usd: f.usd, profile: f.profile, switches: { verif_level: f.level }, choices: f.choices, queue: true, confirm: "start" };
         if (f.permMode) body.permissions = { mode: f.permMode, overrides: {} };
         go.disabled = true; out.textContent = "Starting (the usage check takes a few seconds)";
         post("/api/run/start", body).then(function (j) {
@@ -1110,7 +1110,9 @@
         h("p", { class: "mute" }, "Saved on this PC in " + own.folder + ", outside the code repository."),
         h("details", { class: "drawer" }, h("summary", null, "More choices (the usual ones are already picked)"),
           h("div", { class: "formgrid" }, sel("Model", "own-model", models, f.model, function (v) { f.model = v; }), sel("Effort", "own-effort", o.efforts, f.effort, function (v) { f.effort = v; }),
-            sel("How much checking", "own-profile", o.profiles.map(function (p) { return p.name; }), f.profile, function (v) { f.profile = v; }),
+            h("label", null, "How much checking", h("select", { id: "own-level", on: { change: function () { f.level = this.value; } } },
+              [["V2", "V2 (the usual one): directed and random tests, formal where it fits"], ["V3", "V3: more checking, slower, not yet measured"], ["V1", "V1: directed tests only, quicker"]]
+                .map(function (x) { return h("option", { value: x[0], selected: x[0] === f.level }, x[1]); }))),
             h("label", null, "Ask me before it", h("select", { "aria-label": "Permission mode", on: { change: function () { f.permMode = this.value; } } },
               [h("option", { value: "" }, "does anything to a board (the usual choice)")].concat(o.permissions.modes.filter(function (m) { return m.name === "ask"; }).map(function () { return h("option", { value: "ask", selected: f.permMode === "ask" }, "edits, builds or spends (more stops)"); }))))),
           groups.map(function (g) { return [h("h3", null, g), h("div", { class: "formgrid" }, own.extra.filter(function (x) { return x.group === g; }).map(choice))]; })),
@@ -1121,7 +1123,7 @@
   }
 
   /* ---------- result (brief 388) ---------- */
-  function mark(x) { return stat(x === "passed" || x === "pass" ? "ok" : x === "not run" ? "not-run" : "fail"); }
+  function mark(x) { return stat(x === "passed" || x === "pass" ? "ok" : /^(not[ _]run|not_in_run|pending|skipped|awaiting)$/.test(x) ? "not-run" : "fail"); }
   function resultView(v) {
     var ver = v.verification, viv = v.vivado, you = v.assumed.filter(function (q) { return q.by_you; }), agent = v.assumed.filter(function (q) { return !q.by_you; });
     function points(list) { return list.length ? table(["asked", "used"], list.map(function (q) { return [q.asked, q.used]; })) : h("p", { class: "mute" }, "none recorded"); }
@@ -1131,13 +1133,13 @@
         h("p", { class: "mute" }, "Loading it onto a board is a separate step that needs your own yes to this SHA-256.")] : null,
       h("h3", null, "Not checked"), h("ul", null, v.not_checked.map(function (x) { return h("li", null, x); })),
       h("h3", null, "Stage by stage"), table(["stage", "what checks it", "result"], v.stages.map(function (x) { return [x.n + " " + x.stage, x.checks, mark(x.state)]; })),
-      ver ? [h("h3", null, "The agent's tests: level reached " + (ver.reached || "none")), table(["level", "means", "result"], ver.levels.map(function (l) { return [l.level, l.means + (l.failing.length ? " (failing: " + l.failing.join(", ") + ")" : ""), stat(l.state === "passed" ? "ok" : l.state === "not run" ? "not-run" : "fail")]; })),
+      ver ? [h("h3", null, "The agent's tests: " + (ver.asked ? "level asked for " + ver.asked + ", " : "") + "level reached " + (ver.reached || "none")), table(["level", "means", "result"], ver.levels.map(function (l) { return [l.level, l.means + (l.failing.length ? " (failing: " + l.failing.join(", ") + ")" : ""), stat(l.state === "passed" ? "ok" : l.state === "not run" ? "not-run" : "fail")]; })),
         h("h3", null, "Requirement by requirement"), ver.requirements.length ? table(["id", "requirement", "checked by", "result"], ver.requirements.map(function (q) { return [q.requirement, q.says, q.method, mark(q.result)]; })) : h("p", { class: "mute" }, "no requirement has recorded evidence")] : h("p", null, "No verification record: the tests were not run."),
-      viv ? [h("h3", null, "Vivado"), viv.timing ? h("p", null, "Timing (" + viv.timing.at + "): " + (viv.timing.met ? "met" : "NOT met") + ", worst setup slack " + num(viv.timing.wns_ns) + " ns, hold " + num(viv.timing.whs_ns) + " ns.") : null,
+      viv ? [h("h3", null, "Vivado"), v.stages.some(function (x) { return x.stage === "synthesis" && x.state === "not run"; }) ? h("p", null, "From an early build made while the design was being tested. The run did not reach its own Vivado stages.") : null, viv.timing ? h("p", null, "Timing (" + viv.timing.at + "): " + (viv.timing.met ? "met" : "NOT met") + ", worst setup slack " + num(viv.timing.wns_ns) + " ns, hold " + num(viv.timing.whs_ns) + " ns.") : null,
         Object.keys(viv.not_timed).length ? h("p", null, "Not timed: " + Object.keys(viv.not_timed).map(function (k) { return viv.not_timed[k] + " ports with " + k.replace(/_/g, " "); }).join(", ") + ".") : null,
         table(["check", "result"], viv.gates.map(function (g) { return [g.check, mark(g.state)]; }))] : h("p", null, "Vivado did not run."),
-      h("h3", null, "What the agent assumed"), h("p", { class: "mute" }, "Points where its own proposal was used."), points(agent),
-      h("h3", null, "What you told it"), points(you),
+      h("h3", null, "What the agent assumed"), h("p", { class: "mute" }, "Points it settled with its own proposal without your answer."), points(agent),
+      h("h3", null, "What you told it or agreed to"), points(you),
       h("h3", null, "Where the files are"), v.files.length ? table(["what", "where"], v.files.map(function (x) { return [x.what, h("span", { class: "mono" }, x.where)]; })) : h("p", { class: "mute" }, "none")];
   }
   function pageResult() {

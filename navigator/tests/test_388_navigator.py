@@ -165,3 +165,32 @@ def test_holders_reads_only_the_lock_files(tmp_path):
     assert guards.holders(tmp_path) == []
     (tmp_path / "heavy_slot.lock").write_text("361: p6 run, 18:02, expected end +240min, peak 5.5G\n")
     assert guards.holders(tmp_path)[0]["until"] == "+240min"
+
+
+@pytest.mark.parametrize("extra,level", [({}, "V2"), ({"switches": {"verif_level": "V3"}}, None), ({"switches": {"verif_level": "V1"}}, "V1")])
+def test_an_own_request_asks_for_v2_unless_a_level_is_chosen(env, requests_dir, extra, level):
+    rc, _, sp = make_rc(env)
+    assert rc.start({**OWN, **extra})["started"]
+    argv = sp.calls[0]["argv"]
+    sets = [argv[i + 1] for i, a in enumerate(argv) if a == "--set"]
+    assert sets == ([f"verif_level={level}"] if level else [])              # V3 is the profile's own value, so nothing is set
+    assert argv[argv.index("--verif-profile") + 1] == "standard"
+    from agent.graph import profiles as VP
+    assert VP.from_cli("standard", sets)["cfg"]["verif_level"] == (level or "V3")
+
+
+def test_the_result_page_shows_the_level_asked_for_and_never_fails_one_above_it(tmp_path):
+    rd = tmp_path / "20261224-000000-abcd"
+    d = rd / "d" / "build" / "verif"
+    d.mkdir(parents=True)
+    (rd / "config.json").write_text(json.dumps({"name": "d", "verif_level": "V2"}))
+    bad = {"pass": False, "checks": {"mutation_score_pct": {"pass": False}}}
+    (d / "verif_gates.json").write_text(json.dumps({"reached": "V2", "stages": {"V2": {"pass": True, "checks": {}}, "V3": bad}, "traceability": [
+        {"requirement": "R1", "text": "x", "method": "hardware", "result": "pending"}]}))
+    (rd / "summary.json").write_text(json.dumps({"stop": "stage 2 visited more than 5 times", "stop_detail": {"kind": "visit_limit", "failing_line": "V2 seeds_run: no seeds",
+                                                                                                            "last_fails": ["V2 seeds_run: no seeds"], "owners_last_visit": ["tests"]}}))
+    v = RS.view(tmp_path, rd.name)
+    ver = v["verification"]
+    assert ver["asked"] == "V2"
+    assert [(x["level"], x["state"]) for x in ver["levels"] if x["level"] == "V3"] == [("V3", "not run")]
+    assert v["why_stopped"].startswith("V2 seeds_run: no seeds") and "{" not in v["why_stopped"] and "kind" not in v["why_stopped"]

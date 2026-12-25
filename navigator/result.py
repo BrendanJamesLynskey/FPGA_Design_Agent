@@ -66,18 +66,20 @@ def _stages(summary: dict[str, Any] | None, rd: Path) -> list[dict[str, Any]]:
             for i, s in enumerate(STAGES)]
 
 
-def _verif(design: Path) -> dict[str, Any] | None:
+def _verif(design: Path, asked: str | None = None) -> dict[str, Any] | None:
     v = _json(design / "build" / "verif" / "verif_gates.json")
     if not isinstance(v, dict):
         return None
     levels = []
     for name, plain in LEVEL_PLAIN.items():
         st = (v.get("stages") or {}).get(name)
+        if asked and name > asked:           # a level above the one asked for was not asked, so it is "not run", never a failure
+            st = None
         levels.append({"level": name, "means": plain, "state": "not run" if not st else "passed" if st.get("pass") else "not passed",
                        "failing": [k for k, c in (st or {}).get("checks", {}).items() if not c.get("pass")][:8]})
     req = [{"requirement": str(r.get("requirement"))[:20], "says": redact.text(str(r.get("text") or ""))[:300], "method": str(r.get("method"))[:20],
             "result": str(r.get("result"))[:30]} for r in v.get("traceability") or [] if isinstance(r, dict)][:80]
-    return {"reached": v.get("reached"), "levels": levels, "requirements": req}
+    return {"reached": v.get("reached"), "asked": asked, "levels": levels, "requirements": req}
 
 
 def _vivado(design: Path) -> dict[str, Any] | None:
@@ -111,6 +113,18 @@ def _asked(summary: dict[str, Any] | None, design: Path | None) -> list[dict[str
     return out[:60]
 
 
+def _why(detail: Any) -> str:
+    """The stop record in words: the check that failed and what it last said, never the record itself."""
+    if not isinstance(detail, dict):
+        return redact.text(str(detail or ""))[:1200]
+    lines = [str(detail.get("failing_line") or detail.get("last_failing_assertion") or "")]
+    fails = detail.get("last_fails") if isinstance(detail.get("last_fails"), list) else []
+    lines += [str(x) for x in fails if str(x) not in lines][:5]
+    if detail.get("owners_last_visit"):
+        lines.append("The part of the agent that had to fix it: " + ", ".join(str(x) for x in detail["owners_last_visit"]) + ".")
+    return redact.text("\n".join(x for x in lines if x))[:1200]
+
+
 def view(runs_dir: Path, run_id: str) -> dict[str, Any] | None:
     if not PG.RUN_ID.match(run_id or ""):
         return None
@@ -139,7 +153,7 @@ def view(runs_dir: Path, run_id: str) -> dict[str, Any] | None:
         headline = "Stopped early, by design: the stages this kind of run reaches passed; later stages were not run."
     else:
         headline = "Stopped without finishing: " + redact.text(stop)[:300]
-    detail = redact.text(str((summary or {}).get("stop_detail") or ""))[:1200] if summary and stop != "done" else ""
+    detail = _why((summary or {}).get("stop_detail")) if summary and stop != "done" else ""
     files: list[dict[str, str]] = []
     if design is not None:
         files.append({"what": "design folder (everything the run wrote)", "where": str(design)})
@@ -150,6 +164,6 @@ def view(runs_dir: Path, run_id: str) -> dict[str, Any] | None:
         if bit and bit.get("ok"):
             files.append({"what": "bitstream", "where": str(bit["file"])})
     return {"id": run_id, "design": cfg.get("name"), "board": cfg.get("board"), "stop": redact.text(stop)[:300], "headline": headline, "why_stopped": detail,
-            "failed_stages": [s["stage"] for s in failed], "stages": stages, "verification": _verif(design) if design else None, "vivado": _vivado(design) if design else None,
+            "failed_stages": [s["stage"] for s in failed], "stages": stages, "verification": _verif(design, cfg.get("verif_level")) if design else None, "vivado": _vivado(design) if design else None,
             "bitstream": {"ok": bool(bit and bit.get("ok")), "sha256": (bit or {}).get("sha256"), "file": (bit or {}).get("file")} if bit else None,
             "assumed": _asked(summary, design), "not_checked": NEVER_CHECKED, "files": files}

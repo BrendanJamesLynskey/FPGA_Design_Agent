@@ -55,8 +55,9 @@ is (one implementation); this brief added the difference map to its Compare tab 
 1. **Your request** page: a short name, the board, and the request in ordinary words. It is saved to `~/.local/share/fpga_design_agent/requests/<name>/spec.md`
    (or `$FDA_REQUESTS_DIR`), readable by you only. It is deliberately outside the repository: `inputs/` is inside it, and a repository can be public.
    A folder inside the repository is refused.
-2. Start runs `python -m agent run <that file> --interview on --stop-after 8 --docs off`, with the standard verification profile, Claude Code and the
-   model, effort and budget shown in the drawer. When nothing is saved for the design, the permission mode is Auto within limits (actions on a board
+2. Start runs `python -m agent run <that file> --interview on --stop-after 8 --docs off --verif-profile standard --set verif_level=V2`, Claude Code and
+   the model and effort shown in the drawer. **The checking level is V2** (directed and random tests, formal where it fits); V3 is in the drawer: more
+   checking, slower, not yet measured. The Result page shows the level asked for, and a level above it as "not run". When nothing is saved for the design, the permission mode is Auto within limits (actions on a board
    would still ask, and the run stops before the board anyway).
 3. **The interview needs no heavy slot.** Reading the request and asking questions is files and code checks only. The process that does it is told
    (`FDA_HOLD_AFTER_CLARIFY=1`) to pause, by an ordinary pause request, when stage 0 passes, so no simulator and no Vivado can start in it. The usage
