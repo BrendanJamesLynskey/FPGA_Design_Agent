@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -190,3 +191,14 @@ def _spawn_files() -> dict[str, set[str]]:
 if __name__ == "__main__":
     for k, v in sorted(_spawn_files().items()):
         print(k, v)
+
+
+def test_in_the_container_which_has_no_tools_folder_the_flow_scripts_still_start(tmp_path):
+    """The sandbox mounts flow/ and not tools/ (agent.core.runner). On the host the same absence is still an error."""
+    shutil.copytree(ROOT / "flow", tmp_path / "flow", ignore=shutil.ignore_patterns("tests", "__pycache__"))
+    code = f"from flow import seal; raise SystemExit(seal.run(['/bin/true'], write=[{str(tmp_path)!r}]).returncode)"
+    env = {"PATH": "/usr/bin:/bin", "PYTHONPATH": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"}
+    got = {boxed: subprocess.run([sys.executable, "-S", "-c", code], cwd=tmp_path, env={**env, **({"FDA_IN_SANDBOX": "1"} if boxed else {})},
+                                 capture_output=True, text=True, timeout=60) for boxed in (True, False)}
+    assert got[True].returncode == 0, got[True].stderr[-800:]
+    assert got[False].returncode != 0 and "No module named 'tools'" in got[False].stderr
