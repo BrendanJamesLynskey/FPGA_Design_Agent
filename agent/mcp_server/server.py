@@ -92,9 +92,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tools", help="comma-separated tool names to expose (default: all)")
     a = ap.parse_args(argv)
     bank = None
+    from agent.core.bank import SkillStop
     try:
         from agent.core.bank import DEFAULT_BANK, LocalBank
-        bank = LocalBank(a.knowledge or DEFAULT_BANK)
+        bank = LocalBank(a.knowledge or DEFAULT_BANK, checked=os.environ.get("FDA_SKILL_COMPILER") != "off")
+    except SkillStop:                            # brief 393: the server does not start
+        raise
     except Exception as e:                       # no bank: the docs tools say so
         print(f"fda mcp server: no knowledge bank ({type(e).__name__})", file=sys.stderr)
     session = Session(design=a.design, board=a.board, bank=bank, hw_budget=a.hw_budget)

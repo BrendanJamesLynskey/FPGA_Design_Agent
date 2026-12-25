@@ -7,6 +7,9 @@ No effect on success rate or cost is claimed: neither has been measured.
 
 ## What a run does
 
+0. **When the bank is opened**, in the run and in the tool server: a bank with a registry has that registry checked against its pin, and
+   each script the agent runs from it is read once, checked against the registry and only then executed, those same bytes and no cached
+   bytecode. An import of any other file of the bank stops the run, and the bank's folder is not left on the import path.
 1. **At the start, before any model call:** the knowledge checkout is at the pinned commit; the skill registry has the pinned digest;
    every file it pins and every admitted skill matches. A resumed run also checks that the registry and what the skills and roles are
    granted are what they were. Any difference stops the run.
@@ -36,8 +39,8 @@ A fact no line answers is recorded as a gap. `load_skill` and `search_docs` stay
    bank's selection scripts needs this: otherwise the run stops on the digest.
 4. After the merge, move the knowledge pin and run `python -m agent.core.skill_admission pin --bank <checkout> --required`.
 5. For a rule that must hold, add a check in code with a planted fault it catches. A skill advises the model and cannot enforce.
-6. A skill starts as `draft` (a changed skill returns to it). `approved` is set in the registry after a before/after run on a fixed set;
-   `retired` is never loaded. Draft and approved skills are both loaded.
+6. A skill starts as `draft` (a changed skill returns to it). The planner sets `approved` in the registry, only after a before/after run
+   on a fixed set of stable cases; `retired` is never loaded. Drafts are loaded, in scored runs too, with the status in the run record.
 
 ## Admission
 
@@ -47,7 +50,12 @@ removed, look-alike letters folded). It runs when the registry is built and agai
 a bad skill. One exception: a path to one of the bank's own measurement scripts under `tools/`, named in prose as the source of a
 number, is not followed; no role can reach those files.
 
-It is a filter for known forms, not a proof. The digests and the review of each change are what hold.
+The scan is a filter for known forms and is never proof that a skill is safe. The digests and the review of each change are what hold.
+
+## Size
+
+On 35 kept runs the text had a median of 9,000 to 19,000 characters a call and at most 27,662, with nothing left out for length (the
+budget is 40,000). That is a size, not a measured effect on cost or success.
 
 ## Required facts
 
@@ -58,16 +66,26 @@ where the specification puts a test-shell link parameter in sight, what that par
 
 | Switch | Default | Off |
 |---|---|---|
-| `--skill-compiler` | on | loading as before; no commit or digest check |
+| `--skill-compiler` | on | loading as before; **no check at all**: the bank's scripts run unchecked, and there is no commit, digest or scan |
 | `--required-facts` | on | no check |
 
-A knowledge checkout with no registry leaves loading as before (the record says so) until the pin says it is required
+With `--skill-compiler off` the agent trusts the knowledge checkout as it did before this: whatever is in its scripts runs. The tool
+server does the same (`FDA_SKILL_COMPILER=off`, set by the run).
+
+A knowledge checkout with no registry leaves loading as before, scripts included (the record says so), until the pin says it is required
 ([agent/core/skills_pin.json](../agent/core/skills_pin.json)). `FDA_SKILLS_UNPINNED=1` waives the commit and registry pins for
 development and is recorded. A run made before this brief resumes with both switches off.
+
+## Turning it on
+
+One step, with the prompts pin: move the knowledge pin to a commit that holds the table and registry, `check` (and `build` if stale), then
+`pin --required`. From then on CI compiles the fixed cases against the pinned commit and a skip of that test is a failure.
 
 ## Not covered
 
 - The documentation library's chunks (`search_docs`) are not pinned or scanned.
 - An export of the knowledge bank with no git data is judged by digests only.
+- Data files of the bank read without this check (never executed): the section list, the timing tables, and the prompts (which have their
+  own pinned manifest).
 - Code: [skill_admission.py](../agent/core/skill_admission.py), [skill_compiler.py](../agent/graph/skill_compiler.py),
   [required_facts.py](../agent/graph/required_facts.py); tests [test_393_skills.py](../agent/tests/test_393_skills.py).

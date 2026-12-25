@@ -33,25 +33,17 @@ from typing import Any
 
 import yaml
 
+from agent.core import bank as B
+from agent.core.bank import ENV_UNPINNED, REGISTRY, SkillStop, read_pin, sha
+
 UNITS = ("techniques", "functions", "vendor", "family", "device", "board", "procedures")
-REGISTRY = "compiler/skill_registry.json"
 TABLE = "compiler/skill_table.yaml"
 NEEDS = "compiler/skill_needs.yaml"
 #: what the agent executes or reads from the bank besides skills; pinned in the registry so a changed script stops the run too
-SCRIPTS = ("tools/search_docs.py", "tools/select_skills.py", "tools/sections.py", "SECTIONS.yaml")
-PIN_FILE = Path(__file__).resolve().parent / "skills_pin.json"
-ENV_UNPINNED = "FDA_SKILLS_UNPINNED"
+SCRIPTS = (*(f"tools/{m}.py" for m in B.BANK_MODULES), "SECTIONS.yaml")
 STATUSES = ("draft", "approved", "retired")
 NOT_CONTENT = ("INDEX.md", "MANIFEST.sha256")
 DEFAULT_OWNER = "BrendanJamesLynskey"
-
-
-class SkillStop(Exception):
-    """A skill, the table, the registry or the knowledge commit is not what was pinned. The run stops before the next model call."""
-
-
-def sha(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
 
 
 # --- normalisation --------------------------------------------------------------------------------------------------
@@ -275,11 +267,6 @@ def build_registry(bank: Path, previous: dict | None = None, owner: str = DEFAUL
     return {"schema": "fda-skill-registry/1", "skills": skills, "files": {r: sha((bank / r).read_bytes()) for r in extra}}
 
 
-def read_pin(path: Path | None = None) -> dict:
-    p = path or PIN_FILE
-    return json.loads(p.read_text()) if p.is_file() else {}
-
-
 def git_head(d: Path) -> str | None:
     """HEAD of ``d`` when ``d`` itself is a checkout; an export inside another repository has none."""
     if not (Path(d) / ".git").exists():
@@ -318,22 +305,10 @@ class Guard:
     @classmethod
     def load(cls, bank: Path, pin: dict | None = None) -> "Guard | None":
         """The bank's guard; ``None`` when the bank has no registry and the pin does not require one."""
-        pin = read_pin() if pin is None else pin
-        f = Path(bank) / REGISTRY
-        if not f.is_file():
-            if pin.get("required"):
-                raise SkillStop(f"the pin requires a skill registry and the knowledge checkout has no {REGISTRY}")
+        found = B.read_registry(bank, pin)
+        if found is None:
             return None
-        raw = f.read_bytes()
-        want = pin.get("registry_sha256")
-        if want and sha(raw) != want and os.environ.get(ENV_UNPINNED) != "1":
-            raise SkillStop(f"the skill registry's digest {sha(raw)[:12]} is not the pinned {want[:12]} (agent/core/skills_pin.json)")
-        try:
-            reg = json.loads(raw)
-            assert isinstance(reg["skills"], dict) and isinstance(reg["files"], dict)
-        except (ValueError, KeyError, TypeError, AssertionError):
-            raise SkillStop("the skill registry is not valid") from None
-        g = cls(bank, reg, sha(raw))
+        g = cls(bank, *found)
         g.verify()
         return g
 
@@ -438,7 +413,7 @@ def main(argv: list[str] | None = None) -> int:
     require_or_exit("agent.core.skill_admission")
     f = a.bank / REGISTRY
     if a.command == "pin":
-        PIN_FILE.write_text(json.dumps({"registry_sha256": sha(f.read_bytes()), "required": a.required}, indent=1) + "\n")
+        B.PIN_FILE.write_text(json.dumps({"registry_sha256": sha(f.read_bytes()), "required": a.required}, indent=1) + "\n")
         print(f"pinned {REGISTRY} {sha(f.read_bytes())[:12]} (required: {a.required})")
         return 0
     previous = json.loads(f.read_text()) if f.is_file() else None

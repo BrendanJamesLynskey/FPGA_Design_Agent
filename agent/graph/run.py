@@ -4087,9 +4087,12 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
         except SandboxMissing as e:
             raise ArmBlocked(str(e)) from None
     bank = None
+    from agent.core.bank import SkillStop
     try:
         from agent.core.bank import LocalBank
-        bank = LocalBank()
+        bank = LocalBank(**({} if cfg.skill_compiler == "on" else {"checked": False}))
+    except SkillStop:                                      # brief 393: a bank that is not the pinned one stops the run here
+        raise
     except Exception:                                      # CI: no private knowledge bank
         bank = None
     sess = Session(design=design, board=cfg.board, runner=runner, bank=bank, skill_routing=cfg.skill_routing,

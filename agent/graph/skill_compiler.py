@@ -123,10 +123,12 @@ class Compiler:
                 continue
             rec["lines"].append(ln["id"])
             for sel in ln.get("skills", []):
+                if sel.get("families") and fam not in sel["families"]:
+                    continue                      # another chip's skill: not looked for, so not a gap
                 hits = [r for r in rows if (r["name"] == sel["name"] if "name" in sel else
                         (r["axis"], r["section"]) == (sel["axis"], sel["section"]) and sel.get("match", "") in r["name"])]
                 if not hits:
-                    rec["unmatched"].append({"line": ln["id"], **{k: v for k, v in sel.items() if k != "headings"}})
+                    rec["unmatched"].append({"line": ln["id"], **{k: v for k, v in sel.items() if k not in ("headings", "families")}})
                 for r in hits:
                     if r["path"] in seen:
                         continue
@@ -211,9 +213,18 @@ def prepare(rt, role: str, stage_n: int, allowed: tuple[str, ...]) -> None:
     c.blocks.pop(role, None)
     s = rt.session
     kw = {"part": s.part} if getattr(s, "part", None) else {}
-    rows = s.bank.catalogue(s.board, s.family, **kw)          # the guard has dropped what is not admitted and verified the rest
+    no_board = None
+    try:
+        rows = s.bank.catalogue(s.board, s.family, **kw)      # the guard has dropped what is not admitted and verified the rest
+    except SA.SkillStop:
+        raise
+    except Exception as e:                                    # a board the bank has no unit for: the chip's and the generic skills only
+        no_board = f"no skills for board {s.board} ({type(e).__name__})"
+        rows = s.bank.catalogue(None, s.family, **kw)
     block, rec = c.compile(rows, facts(rt.design, getattr(s, "part", None) or _board_part(s.board), stage_n), role, stage_n)
     rec["not_admitted"] = sorted({x["skill"] for x in c.guard.refused})
+    if no_board:
+        rec["gaps"].append(no_board)
     c.record(rec)
     c.blocks[role] = block
 

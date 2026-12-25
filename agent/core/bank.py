@@ -7,14 +7,111 @@ instructions into a chunk and check they are only text)."""
 
 from __future__ import annotations
 
+import hashlib
+import importlib.abc
+import importlib.machinery
 import importlib.util
 import inspect
+import json
 import os
 import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 DEFAULT_BANK = Path(os.environ.get("FDA_KNOWLEDGE", Path(__file__).resolve().parents[3] / "FPGA_Design_Agent_Knowledge"))
+
+
+# --- brief 393: nothing of a bank with a skill registry runs before its digest is checked --------------------------------------
+# Here and not in skill_admission because this module opens the bank and must stay loadable alone (the skill-index service).
+
+REGISTRY = "compiler/skill_registry.json"
+PIN_FILE = Path(__file__).resolve().with_name("skills_pin.json")
+ENV_UNPINNED = "FDA_SKILLS_UNPINNED"
+#: the bank's Python files the agent runs, dependencies first. The last two are the ones opened; the others are what they import
+BANK_MODULES = ("sections", "bm25", "search_docs", "select_skills")
+
+
+class SkillStop(Exception):
+    """A skill, a script, the table, the registry or the knowledge commit is not what was pinned. The run stops before the next
+    model call."""
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_pin(path: Path | None = None) -> dict:
+    p = path or PIN_FILE
+    return json.loads(p.read_text()) if p.is_file() else {}
+
+
+def read_registry(root: Path, pin: dict | None = None) -> tuple[dict, str] | None:
+    """The bank's registry, checked against the pin, and its digest; ``None`` when there is none and the pin requires none."""
+    pin = read_pin() if pin is None else pin
+    f = Path(root) / REGISTRY
+    if not f.is_file():
+        if pin.get("required"):
+            raise SkillStop(f"the pin requires a skill registry and the knowledge checkout has no {REGISTRY}")
+        return None
+    raw = f.read_bytes()
+    want = pin.get("registry_sha256")
+    if want and sha(raw) != want and os.environ.get(ENV_UNPINNED) != "1":
+        raise SkillStop(f"the skill registry's digest {sha(raw)[:12]} is not the pinned {want[:12]} (agent/core/skills_pin.json)")
+    try:
+        reg = json.loads(raw)
+        if not (isinstance(reg["skills"], dict) and isinstance(reg["files"], dict)):
+            raise TypeError
+    except (ValueError, KeyError, TypeError):
+        raise SkillStop("the skill registry is not valid") from None
+    return reg, sha(raw)
+
+
+class _NotFromBank(importlib.abc.MetaPathFinder):
+    """While the checked scripts run: an import that would execute any other file of the bank stops instead."""
+
+    def __init__(self, root: Path):
+        self.root = root.resolve()
+
+    def find_spec(self, name, path=None, target=None):
+        spec = importlib.machinery.PathFinder.find_spec(name, path)
+        if spec and spec.origin and Path(spec.origin).resolve().is_relative_to(self.root):
+            raise SkillStop(f"the knowledge bank's scripts import {name!r}, which is not one of the pinned scripts")
+        return None
+
+
+def _run_checked(root: Path, pinned: dict[str, str]) -> dict[str, ModuleType]:
+    """Read each script once, check all of them against the registry, then execute those bytes: no second read and no cached
+    bytecode, so a file cannot change between the check and the run."""
+    source: dict[str, bytes] = {}
+    for name in BANK_MODULES:
+        rel = f"tools/{name}.py"
+        p = root / rel
+        if name in ("sections", "bm25") and rel not in pinned and not p.is_file():
+            continue
+        data = p.read_bytes() if p.is_file() else None
+        if data is None or sha(data) != pinned.get(rel):
+            raise SkillStop(f"{rel} in the knowledge checkout is not the file the registry pins; it has not been run")
+        source[name] = data
+    path, before = list(sys.path), {n: sys.modules.get(n) for n in source}
+    guard, mods = _NotFromBank(root), {}
+    sys.meta_path.insert(0, guard)
+    try:
+        for name, data in source.items():
+            file = str(root / "tools" / f"{name}.py")
+            mod = ModuleType(f"fda_bank_{name}")
+            mod.__file__ = file
+            sys.modules[mod.__name__] = sys.modules[name] = mods[name] = mod
+            exec(compile(data, file, "exec"), mod.__dict__)
+    finally:
+        sys.meta_path.remove(guard)
+        sys.path[:] = path                        # the scripts put their folder on the path: nothing later is imported from it
+        for n, was in before.items():
+            if was is None:
+                sys.modules.pop(n, None)
+            else:
+                sys.modules[n] = was
+    return mods
 
 
 def _load(path: Path, name: str):
@@ -70,8 +167,15 @@ class LocalBank:
     #: brief 393: ``skill_admission.Guard`` when the run reads skills through the registry; set by ``skill_compiler.start``
     guard = None
 
-    def __init__(self, root: Path = DEFAULT_BANK):
+    def __init__(self, root: Path = DEFAULT_BANK, checked: bool = True):
+        """``checked``: a bank with a skill registry runs only the scripts the pinned registry names (``False``: ``--skill-compiler
+        off``, loading as before)."""
         self.root = Path(root)
+        found = read_registry(self.root) if checked else None
+        if found:
+            mods = _run_checked(self.root, found[0]["files"])
+            self._search, self._select = mods["search_docs"], mods["select_skills"]
+            return
         self._search = _load(self.root / "tools" / "search_docs.py", "search")
         self._select = _load(self.root / "tools" / "select_skills.py", "select")
 

@@ -3,8 +3,11 @@ clean twins; the last test compiles the real bank's text for the fixed cases it 
 from __future__ import annotations
 
 import json
+import os
+import py_compile
 import shutil
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
@@ -71,7 +74,7 @@ def make_bank(tmp: Path) -> Path:
 @pytest.fixture
 def bank(tmp_path, monkeypatch):
     monkeypatch.delenv(SA.ENV_UNPINNED, raising=False)
-    monkeypatch.setattr(SA, "PIN_FILE", tmp_path / "no_pin.json")
+    monkeypatch.setattr("agent.core.bank.PIN_FILE", tmp_path / "no_pin.json")
     return make_bank(tmp_path)
 
 
@@ -281,6 +284,24 @@ def test_the_judges_design_read_is_given_nothing_of_the_compiled_skills(bank, tm
         assert "Use two flip-flops." not in sent and "REFERENCE DATA" not in sent
 
 
+def test_a_board_the_bank_has_no_unit_for_still_gets_the_other_skills(bank, tmp_path, monkeypatch):
+    c, _ = compiler(bank, tmp_path)
+    b = LocalBank(bank)
+    b.guard = c.guard
+    real = b.catalogue
+
+    def catalogue(board, family, part=None):
+        if board:
+            raise ValueError(f"no unit board/{board}/ in the bank")
+        return real(board, family, part=part)
+    b.catalogue = catalogue
+    monkeypatch.setattr(SC, "facts", lambda *a: ["stage:2", "multi-clock"])
+    rt = SimpleNamespace(compiler=c, design=tmp_path, session=SimpleNamespace(bank=b, board="newboard", family="artix7", part="xc7a100t"))
+    SC.prepare(rt, "rtl", 2, ())
+    assert "Use two flip-flops." in c.blocks["rtl"]
+    assert "newboard" in json.loads((tmp_path / SC.RECORD).read_text())["gaps"][0]
+
+
 # --- a run: stops before any model call, and a resume checks again ---------------------------------------------------------
 
 @pytest.fixture
@@ -292,7 +313,7 @@ def runs(monkeypatch):
 
 
 def start(monkeypatch, bank: Path, calls: list, run_id: str = "s1"):
-    monkeypatch.setattr("agent.core.bank.LocalBank", lambda: LocalBank(bank))
+    monkeypatch.setattr("agent.core.bank.LocalBank", lambda *a, **kw: LocalBank(bank, **kw))
     cfg = gr.Config(spec_md=T1 / "spec.md", name="t1_dimmer_counter", review="off")
     return gr.new_runtime(cfg, lambda *a, **k: calls.append(1), run_id=run_id, runner=FakeRunner())
 
@@ -356,15 +377,147 @@ def test_the_shell_parameters_meaning_must_be_stated_where_the_specification_sho
     assert RF.missing("nexys_a7_100t", "rtl", 2, base, spec, no_shell=True) == []
 
 
+# --- the bank's scripts: checked before they run ---------------------------------------------------------------------------
+
+def mark(bank: Path, rel: str, marker: Path) -> None:
+    """Add a line to a bank script that leaves a trace if it is ever executed."""
+    p = bank / rel
+    p.write_text((p.read_text() if p.is_file() else "") + f"\nopen({str(marker)!r}, 'w').write('ran')\n")
+
+
+def serve(monkeypatch, bank: Path, tmp_path: Path) -> list:
+    pytest.importorskip("mcp")
+    from agent.mcp_server import server
+    served: list = []
+    monkeypatch.delenv("FDA_SKILL_COMPILER", raising=False)
+    monkeypatch.setattr(server.anyio, "run", lambda *a: served.append(a))
+    (tmp_path / "design").mkdir(exist_ok=True)
+    server.main(["--design", str(tmp_path / "design"), "--knowledge", str(bank)])
+    return served
+
+
+def with_modules(bank: Path) -> None:
+    """The two files the scripts import, as the real bank has them."""
+    for name, user in (("sections", "select_skills"), ("bm25", "search_docs")):
+        (bank / "tools" / f"{name}.py").write_text("X = 1\n")
+        p = bank / "tools" / f"{user}.py"
+        p.write_text(f"import sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parent))\nimport {name}\n" + p.read_text())
+
+
+@pytest.mark.parametrize("script", ["select_skills", "search_docs", "sections", "bm25"])
+def test_a_changed_bank_script_does_not_run_in_the_run_or_in_the_tool_server(script, bank, runs, monkeypatch, tmp_path):
+    with_modules(bank)
+    register(bank)
+    calls: list = []
+    path = list(sys.path)
+    assert start(monkeypatch, bank, calls).compiler is not None and len(serve(monkeypatch, bank, tmp_path)) == 1      # twin
+    assert sys.path == path, "the bank's folder was left on the import path"
+    marker = tmp_path / "ran"
+    mark(bank, f"tools/{script}.py", marker)
+    with pytest.raises(SA.SkillStop, match="has not been run"):
+        start(monkeypatch, bank, calls, "s2")
+    with pytest.raises(SA.SkillStop, match="has not been run"):
+        serve(monkeypatch, bank, tmp_path)
+    assert not marker.exists() and not calls
+    register(bank)                                                       # twin: the same line, registered, does run
+    start(monkeypatch, bank, calls, "s3")
+    assert marker.exists()
+
+
+def test_a_changed_script_under_an_unpinned_registry_does_not_run(bank, runs, monkeypatch, tmp_path):
+    """The pin names the registry: a script changed and registered again is refused before it runs."""
+    pin = tmp_path / "no_pin.json"
+    pin.write_text(json.dumps({"registry_sha256": SA.sha((bank / SA.REGISTRY).read_bytes())}))
+    LocalBank(bank)
+    mark(bank, "tools/select_skills.py", tmp_path / "ran")
+    register(bank)
+    with pytest.raises(SA.SkillStop, match="not the pinned"):
+        LocalBank(bank)
+    assert not (tmp_path / "ran").exists()
+
+
+def test_another_bank_file_cannot_be_imported_and_cached_bytecode_is_not_used(bank, tmp_path):
+    marker = tmp_path / "ran"
+    mark(bank, "tools/helper.py", marker)
+    p = bank / "tools" / "select_skills.py"
+    clean = p.read_text()
+    p.write_text("import sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parent))\nimport helper\n" + clean)
+    register(bank)
+    with pytest.raises(SA.SkillStop, match="not one of the pinned"):
+        LocalBank(bank)
+    assert not marker.exists()
+    mark(bank, "tools/select_skills.py", marker)                          # bytecode of a different script, left where import looks
+    py_compile.compile(str(p), invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH)
+    p.write_text(clean)
+    register(bank)
+    LocalBank(bank)
+    assert not marker.exists()
+
+
+def test_the_bytes_that_were_checked_are_the_bytes_that_run(bank, tmp_path, monkeypatch):
+    from agent.core import bank as B
+    marker, real = tmp_path / "ran", B.sha
+
+    def change_after_hashing(data: bytes) -> str:
+        got = real(data)
+        if b"def select(" in data:
+            mark(bank, "tools/select_skills.py", marker)
+        return got
+    monkeypatch.setattr(B, "sha", change_after_hashing)
+    LocalBank(bank)
+    assert "open(" in (bank / "tools" / "select_skills.py").read_text() and not marker.exists()
+
+
+def test_switched_off_the_scripts_are_not_checked(bank, tmp_path):
+    mark(bank, "tools/select_skills.py", tmp_path / "ran")
+    LocalBank(bank, checked=False)
+    assert (tmp_path / "ran").exists()
+
+
+def test_another_chips_skill_is_not_recorded_as_unmatched(bank, tmp_path):
+    c, rows = compiler(bank, tmp_path)
+    c.table["lines"][0]["skills"] = [{"name": "crossing-basics"}, {"name": "max10-only", "families": ["max10"]}, {"name": "gone"}]
+    _, rec = c.compile(rows, ["stage:2", "family:artix7", "multi-clock"], "rtl", 2)
+    assert [u["name"] for u in rec["unmatched"]] == ["gone"]
+    _, rec = c.compile(rows, ["stage:2", "family:max10", "multi-clock"], "rtl", 2)
+    assert [u["name"] for u in rec["unmatched"]] == ["max10-only", "gone"]
+
+
 # --- the real bank's text for fixed cases ----------------------------------------------------------------------------------
 
+def table_is_pinned(checkouts: list[Path], commit: str | None) -> bool:
+    """Does the pinned knowledge commit hold a skill table? Asked of git's tree, so a partial checkout of that commit answers too."""
+    for d in checkouts:
+        if commit and (d / ".git").exists():
+            got = subprocess.run(["git", "-C", str(d), "ls-tree", "--name-only", commit, "--", SA.TABLE], capture_output=True, text=True)
+            if got.stdout.strip():
+                return True
+    return False
+
+
+def test_a_pinned_commit_with_a_table_is_seen_even_when_the_file_is_not_checked_out(bank, tmp_path):
+    for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@invalid", "commit", "-qm", "x"]):
+        subprocess.run(["git", "-C", str(bank), *args], check=True)
+    head = SA.git_head(bank)
+    (bank / SA.TABLE).unlink()                                              # as a sparse checkout of the prompts leaves it
+    assert table_is_pinned([tmp_path, bank], head)
+    assert not table_is_pinned([tmp_path, bank], "0" * 40) and not table_is_pinned([tmp_path], head)
+
+
 def test_the_banks_compiled_text_holds_what_its_cases_require(tmp_path):
-    expected = Path(DEFAULT_BANK) / "compiler" / "expected.yaml"
-    if not expected.is_file():
-        assert not SA.read_pin().get("required"), "the pin requires a registry and the knowledge checkout has no compiler cases"
+    """In CI ``FDA_SKILLS_BANK`` is a checkout of the pinned knowledge commit. Once that commit holds a table this may not skip.
+    CI logs are public: a failure names the case and counts, never the bank's text."""
+    from agent.core import prompts
+    root = Path(os.environ.get("FDA_SKILLS_BANK") or DEFAULT_BANK)
+    expected = root / "compiler" / "expected.yaml"
+    if not expected.is_file() or not (root / SA.TABLE).is_file():
+        pinned = table_is_pinned([root, DEFAULT_BANK, prompts.prompts_dir().parent], prompts.read_pin().get("kb_commit"))
+        assert not (pinned or SA.read_pin().get("required")), \
+            "the pinned knowledge commit (or the pin) requires the skill table and its cases, and they are not here to be checked"
         pytest.skip("this knowledge checkout has no skill table yet (the knowledge pin has not moved)")
-    bank = LocalBank(DEFAULT_BANK)
+    bank = LocalBank(root)
     bank.guard = SA.Guard.load(bank.root)
+    assert bank.guard is not None, "a skill table without a registry"
     table = yaml.safe_load((bank.root / SA.TABLE).read_text())
     from agent.core.boards import cat
     for case in yaml.safe_load(expected.read_text())["cases"]:
@@ -375,6 +528,8 @@ def test_the_banks_compiled_text_holds_what_its_cases_require(tmp_path):
         bank.guard.role_tools[case["role"]] = frozenset(gr.effective_tools(case["role"], n, "V3"))
         block, rec = c.compile(bank.catalogue(case["board"], family, part=part), case["facts"], case["role"], n)
         sent = {s["skill"].split("/")[-2] for s in rec["skills"]}
-        assert set(case["skills"]) <= sent, f"{case['name']}: missing skills {sorted(set(case['skills']) - sent)}"
-        for rule in case["rules"]:
-            assert rule in block, f"{case['name']}: missing rule {rule!r}"
+        lost = sorted(set(case["skills"]) - sent)
+        rules = [i for i, rule in enumerate(case["rules"]) if rule not in block]
+        if lost or rules or rec["unmatched"]:
+            pytest.fail(f"{case['name']}: {len(lost)} skill(s) missing, rule(s) number {rules} missing, "
+                        f"{len(rec['unmatched'])} selector(s) matched nothing", pytrace=False)
