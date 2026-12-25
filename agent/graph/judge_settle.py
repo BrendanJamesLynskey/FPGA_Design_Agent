@@ -51,6 +51,16 @@ def _settle(rt: Any, state: dict, sim: dict, rerun: Callable[[], dict]) -> dict:
             and (visit > int(f.get("visit") or visit) or not left)]
     if not todo:
         return sim
+    ff = sim.get("first_failure") or {}
+    said_by_sim = "\n".join([str(ff.get("test") or ""), str(ff.get("where") or ""), str(sim.get("text") or "")])
+    results = {}
+    for f in todo:                                            # each alone first: a failure that is not the judge's test sets nothing aside
+        result, at, text = judge.run_test(rt, f["test"])
+        if result != "pass" or re.search(rf"\b{re.escape(Path(f['test']).stem)}\b", said_by_sim):
+            results[f["id"], f["round"]] = (result, at, text)
+    todo = [f for f in todo if (f["id"], f["round"]) in results]
+    if not todo:
+        return sim
     aside = judge.folder(rt) / "open"
     aside.mkdir(parents=True, exist_ok=True)
 
@@ -74,25 +84,13 @@ def _settle(rt: Any, state: dict, sim: dict, rerun: Callable[[], dict]) -> dict:
                 move(f, False)
     if not again.get("ok"):
         return sim
-    results = {}
-    for f in todo:                                            # which of them fail, each alone
-        move(f, False)
-        results[f["id"], f["round"]] = judge.run_test(rt, f["test"])
-        move(f, True)
-    some_fail = any(r[0] != "pass" for r in results.values())
-    kept_out = []
     for f in todo:
-        result, ff, text = results[f["id"], f["round"]]
-        if result == "pass" and some_fail:
-            move(f, False)
-            f["status"] = judge.REPAIRED
-            continue
-        said = " | ".join((ff or {}).get("message", [])[:3]) or ("it fails in the whole bench, though it passes alone" if result == "pass"
+        result, at, text = results[f["id"], f["round"]]
+        said = " | ".join((at or {}).get("message", [])[:3]) or ("it fails in the whole bench, though it passes alone" if result == "pass"
                                                               else " ".join(text.split())[-300:])
         f.update(status=judge.OPEN_FAILS, moved_to=str(Path("open") / Path(f["test"]).name), failure=said[:600])
-        kept_out.append(f["id"])
     judge.save_state(rt, st)
-    judge._log(rt, "judge_test_set_aside", findings=kept_out, visit=visit, visit_left=left)
+    judge._log(rt, "judge_test_set_aside", findings=[f["id"] for f in todo], visit=visit, visit_left=left)
     return again
 
 

@@ -201,5 +201,9 @@ def test_judge_test_is_not_set_aside_while_something_else_fails(monkeypatch, tmp
     failing = {"ok": False, "sim": "cocotb"}
     assert js.settle(rt, {"visits": {"2": 6}}, failing, lambda: {"ok": False, "sim": "cocotb"}) is failing
     assert held.is_file() and finding["status"] == judge.FAILS
+    # a failure that is not the judge's (its test passes alone and the run does not name it) sets nothing aside, even if a second run is green
+    monkeypatch.setattr(judge, "run_test", lambda rt, t: ("pass", None, ""))
+    assert js.settle(rt, {"visits": {"2": 6}}, failing, lambda: {"ok": True, "sim": "cocotb"}) is failing and finding["status"] == judge.FAILS
+    monkeypatch.setattr(judge, "run_test", lambda rt, t: ("fail", {"message": ["assert 0 == 1"]}, ""))
     green = js.settle(rt, {"visits": {"2": 6}}, failing, lambda: {"ok": True, "sim": "cocotb"})
     assert green["ok"] and not held.exists() and finding["status"] == judge.OPEN_FAILS and judge.outcome_note(rt) == "own gates passed, 1 finding open"
