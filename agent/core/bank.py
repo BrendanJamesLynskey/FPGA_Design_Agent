@@ -67,12 +67,13 @@ def is_max10(part: str | None) -> bool:
 
 
 class LocalBank:
+    #: brief 393: ``skill_admission.Guard`` when the run reads skills through the registry; set by ``skill_compiler.start``
+    guard = None
+
     def __init__(self, root: Path = DEFAULT_BANK):
         self.root = Path(root)
         self._search = _load(self.root / "tools" / "search_docs.py", "search")
         self._select = _load(self.root / "tools" / "select_skills.py", "select")
-        #: brief 393: ``skill_admission.Guard`` when the run reads skills through the registry; set by ``skill_compiler.start``
-        self.guard = None
 
     def search(self, query: str, k: int = 5, sections: list[str] | None = None) -> list[dict[str, Any]]:
         return self._search.search_docs(query, k=k, sections=sections, lib=self.root / "library")

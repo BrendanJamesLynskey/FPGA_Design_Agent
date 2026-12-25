@@ -434,6 +434,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--bank", type=Path, required=True)
     ap.add_argument("--required", action="store_true", help="pin: from now on a bank without a registry stops the run")
     a = ap.parse_args(argv)
+    from agent.access import require_or_exit      # brief 94: every entry point of the agent
+    require_or_exit("agent.core.skill_admission")
     f = a.bank / REGISTRY
     if a.command == "pin":
         PIN_FILE.write_text(json.dumps({"registry_sha256": sha(f.read_bytes()), "required": a.required}, indent=1) + "\n")
