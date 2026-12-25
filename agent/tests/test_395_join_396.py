@@ -15,7 +15,7 @@ from agent.core.runner import RunResult  # noqa: E402
 from agent.graph import history, judge, judge_settle, stage0_wait, visit_cost  # noqa: E402
 from agent.graph import run as gr  # noqa: E402
 from agent.graph.repair import stage2_owners  # noqa: E402
-from agent.graph.stages import MACHINE  # noqa: E402
+from agent.graph.stages import MACHINE, entry_limit  # noqa: E402
 
 T1 = ROOT / "designs" / "t1_dimmer_counter"
 OURS = ('post_synth:post_synth_exceptions_clean (EXC-XDC-MSG known_post.xdc:14 set_max_delay -datapath_only -from [get_clocks a] '
@@ -121,6 +121,76 @@ def test_the_time_limit_note_leaves_the_simulation_text_marked_for_396(monkeypat
                             "contract": {"ok": True}})
     said = [t for texts in owners.values() for t in texts if "boom" in t]
     assert said and all(t.startswith("[simulate]") for t in said) and any("[time limit] cut" in t for t in owners["tests"])
+
+
+# -- a cut simulation with a judge test in the run -------------------------------------------------------------------------------------
+
+
+def cut_sim(name: str | None = None):
+    return {"ok": False, "sim": "verilator", "text": "cut", "cut": {"reason": "cap", "limit_s": 600.0, "failed": [],
+                                                                   **({"test": {"name": name, "index": 1, "of": 2}} if name else {})}}
+
+
+def two_cuts(rt, sim):
+    state = start(rt)
+    for _ in range(2):
+        out, reasons = visit(rt, state, 2, [SIM], sim)
+        assert [r["place"] for r in reasons] == ["simulate: time limit"]
+    return out
+
+
+@pytest.mark.parametrize("name", [None, "test_judge_j1_rtl.test_x", "test_x"])
+def test_a_cut_that_may_be_the_judge_tests_never_stops(rt, name):
+    wrong_judge_test(rt)
+    (rt.design / "tests" / "test_judge_j1_rtl.py").write_text("async def test_x(dut):\n    pass\n")
+    out = two_cuts(rt, cut_sim(name))
+    assert "stop" not in out, out.get("stop")
+
+
+@pytest.mark.parametrize("judged,name", [(False, None), (True, "test_top_rtl.test_x"), (True, "test_other")])
+def test_twin_a_cut_that_is_not_a_judge_tests_still_stops_the_second_time(rt, judged, name):
+    if judged:
+        (rt.design / "tests").mkdir(parents=True, exist_ok=True)
+        (rt.design / "tests" / "test_judge_j1_rtl.py").write_text("async def test_x(dut):\n    pass\n")
+    out = two_cuts(rt, cut_sim(name))
+    assert out["stop"].startswith("missing evidence:")
+
+
+# -- "no visit is left" waits for the charge -------------------------------------------------------------------------------------------
+
+
+def last_visit_finding(rt, monkeypatch, fails):
+    """A design read on the last stage-2 visit, then that visit's gate fails with ``fails`` and the run advances."""
+    tested = []
+    monkeypatch.setattr(judge, "_read", lambda *a, **k: [{"id": "CUST-01", "verdict": "not_followed", "reason": "r"}])
+    monkeypatch.setattr(judge, "_place", lambda r: ("rtl/top.sv", 1))
+    monkeypatch.setattr(judge, "make_test", lambda r, s, f: (tested.append(f["id"]), (None, ""))[1])
+    last = entry_limit(2, rt.cfg.run_limits, False)
+    state = start(rt)
+    state.update(stage=2, visits={"2": last}, fails=list(fails))
+    st = judge.load_state(rt)
+    judge._design_round(rt, state, {}, [], st, [{"id": "CUST-01", "text": "t"}], {})
+    judge.save_state(rt, st)
+    assert judge.load_state(rt)["findings"][0]["status"] == judge.NO_VISIT_UNLESS
+    state["history"] = [*state["history"], {"n": 2, "stage": MACHINE[2].name, "passed": False, "visit": last, "fails": list(fails)}]
+    gr.node_advance(state)
+    return judge.load_state(rt)["findings"][0], state, tested
+
+
+def test_twin_a_charged_last_visit_marks_the_finding_as_having_no_visit_left(rt, monkeypatch):
+    finding, _state, _t = last_visit_finding(rt, monkeypatch, [OTHER])
+    assert finding["status"] == judge.NO_VISIT and "untested" not in finding
+
+
+def test_a_last_visit_given_back_marks_nothing_and_the_finding_is_tested_at_the_next_gate(rt, monkeypatch):
+    finding, state, tested = last_visit_finding(rt, monkeypatch, [OURS])
+    assert finding["status"] != judge.NO_VISIT and finding["untested"] and not tested
+    monkeypatch.setattr(judge, "design_tests_pass", lambda r, ev: True)
+    monkeypatch.setattr(judge, "statements", lambda d, s: [{"id": "CUST-01", "text": "t"}])
+    monkeypatch.setattr(judge.sources, "design_rtl", lambda d: [])
+    monkeypatch.setattr(judge, "_visits_left", lambda r, s: True)
+    judge.gate_step(rt, state, {"simulate": {"ok": True, "sim": "none"}}, [])
+    assert tested == ["CUST-01"]
 
 
 # -- stage 0: one visit is freed by one rule ------------------------------------------------------------------------------------------

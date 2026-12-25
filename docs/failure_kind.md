@@ -78,6 +78,10 @@ not say whether the test or the design is wrong), and a failing check the bench 
 read's word. Either replaces only the simulation's own reason: every other failing line keeps its kind. A judge test is never a flow fault and never
 ends a run through the missing-evidence stop: with `set_aside` on it leaves the gate, with it off the visit is charged.
 
+A simulation cut at its limit stops no run when a judge test was part of it and the record does not name a test that is not the judge's: the cut
+may be the judge's test hanging. A finding with no stage-2 visit left is marked so only after that visit is charged; if the visit is given back,
+the finding is tested at the next stage-2 gate.
+
 A stage-0 visit is freed by one rule only. One that waits on answers (brief 396) is not refunded again, and it neither counts towards nor breaks
 the two uncharged visits in a row.
 
@@ -93,6 +97,11 @@ re-label can set. Round 1 is labelled from its records as published, not as scor
 
 ## Limits
 
+- A gate that said only `did not run` is evaluated twice. Under `--judge on` the second evaluation can make one extra model read (a design read,
+  and one of its rounds).
+- The judge's closer name for a failing simulation also takes the place of a time-limit, bench-build or crash reason when the judge test's name
+  appears in the simulation's text. The visit is charged either way.
+- The judge's steps do not skip a bench that did not build (`bench_build`): its tests are run, and moved out and back. Time is lost, nothing else.
 - A run that dies before writing `summary.json` has no block.
 - A run stopped on the turn budget takes its kind from its last failed visit.
 - `did not run` is `unknown`: the line does not say whether a tool failed or the step was never started for a reason of the design's.

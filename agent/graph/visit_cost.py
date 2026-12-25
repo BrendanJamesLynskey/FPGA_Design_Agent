@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import os
 import re
+from pathlib import Path
 from typing import Any, Callable
 
 from agent.graph import history as hist_mod
@@ -130,12 +131,37 @@ def only_did_not_run(fails: list[str], evidence: dict[str, Any]) -> bool:
     return not earlier and not ev.get("build_output")
 
 
+#: brief 396: the places of a reason for a simulation that was cut, and the mark that a judge test may be what was cut
+_CUT_PLACES = ("simulate: time limit", "simulate: cross-check time limit")
+_JUDGE_CUT = "judge_test_in_cut"
+
+
+def mark_judge_cut(reasons: list[dict], design: Path, sim: dict[str, Any]) -> list[dict]:
+    """``reasons``, with a cut simulation's marked when a judge test was part of the run and the record does not name a test that is not the
+    judge's. Such a cut may be the judge's test hanging, so it is no gap the missing-evidence stop may act on."""
+    judged = sorted((design / "tests").glob("test_judge_*.py"))
+    name = str((((sim or {}).get("cut") or {}).get("test") or {}).get("name") or "")
+    if not judged:
+        return reasons
+    if "." in name:                                               # module.test
+        others = "test_judge_" not in name
+    else:                                                         # a test alone, or nothing
+        others = bool(name) and not any(re.search(rf"\bdef {re.escape(name)}\b", p.read_text(errors="replace")) for p in judged)
+    for r in reasons if not others else []:
+        if r["place"] in _CUT_PLACES:
+            r["details"][_JUDGE_CUT] = True
+    return reasons
+
+
 #: brief 396: a judge test that still fails is missing evidence about the test or the design; asking again cannot settle it, so it never stops a run
 JUDGE_PLACE = "judge_test:"
 
 
 def _gap(entry: dict) -> list[str]:
-    """What an entry's missing evidence is about, as identifiers; a judge test is not one of them (brief 396)."""
+    """What an entry's missing evidence is about, as identifiers; a judge test is not one of them (brief 396), and a cut that may be a judge
+    test's leaves nothing to compare."""
+    if any((r.get("details") or {}).get(_JUDGE_CUT) for r in entry.get("reasons") or []):
+        return []
     typed = [str(r.get("place")) for r in entry.get("reasons") or [] if r.get("kind") == "missing_evidence"]
     typed = [p.rsplit(" ", 1)[-1] if p.startswith("gate line: ") else p for p in typed if not p.startswith(JUDGE_PLACE)]    # one name for a line
     return sorted(set(typed or (FK.code(x) for x in entry.get("fails") or [] if FK.line_kind(x, entry.get("fails") or [])[0] == "missing_evidence")))
@@ -184,6 +210,13 @@ def decide(state: dict, n: int, fails: list[str]) -> dict[str, Any]:
             out.update(stop=why, stop_detail={"kind": "missing_evidence", "stage": n, "missing": gap[:12],
                                               "reason": reason("safe_stop", why, f"stage {n}: missing evidence", missing=gap[:12])})
     return out
+
+
+def refunded(state: dict) -> bool:
+    """The last visit on record was given back for a fault of ours (not freed by brief 396, and not merely uncharged in a stopped run)."""
+    history = hist_mod.view(state)
+    cost = (history[-1].get("cost") if history else None) or {}
+    return cost.get("charged") is False and not cost.get("by")
 
 
 def refund(visits: dict, n: int) -> dict:

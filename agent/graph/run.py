@@ -3007,7 +3007,8 @@ def node_gate(state: State) -> dict:
 def gate_reasons(rt: Runtime, state: State, ev: dict, fails: list[str]) -> list[dict]:
     """The typed reasons of a failed stage-2 visit."""
     named = judge_settle.reasons(rt, state, ev.get("simulate") or {}, fails)        # brief 396: it names the simulation's own reason, no more
-    return visit_cost.visit_reasons(fails, ev, named[0] if named else None)
+    out = visit_cost.visit_reasons(fails, ev, named[0] if named else None)
+    return visit_cost.mark_judge_cut(out, rt.design, ev.get("simulate") or {})
 
 
 def _node_gate(state: State) -> dict:
@@ -3821,7 +3822,10 @@ def node_advance(state: State) -> dict:
     waiting.clear(rt.run_dir)                      # brief 395: the review is answered and checkpointed: nothing waits
     _run_event(rt, "stage_end", MACHINE[n].name, n=n, visit=(state.get("visits") or {}).get(str(n)), passed=not state.get("fails") and not state.get("stop"))
     generate_documents(rt, state, n)
-    return rq.safe_point(rt, state, _advance_core)
+    upd = rq.safe_point(rt, state, _advance_core)
+    if n == 2 and judge.on(rt.cfg):                # briefs 395, 396: whether a visit is left is known only now that this one is charged
+        judge.after_charge(rt, refunded=visit_cost.refunded({**state, **upd}))
+    return upd
 
 
 def route_exhausted_stop(rt: Runtime, n: int, target: int, cause: str | None, rows: list[dict], visits: dict, state: dict) -> dict:
