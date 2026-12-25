@@ -65,11 +65,17 @@ def copy_design(src: Path, dst_parent: Path) -> Path:
 def skills_markdown(bank_root: Path, name: str | None = None, limit: int = 60_000) -> str:
     """The bank's skills as Markdown: with no name, an index table (name, axis, section, description); with a name, that skill's text."""
     root = Path(bank_root)
+    from agent.core import skill_admission as SA
+    guard = SA.Guard.load(root)                  # brief 393: with a registry, only admitted skills with the pinned content are served
     rows: list[tuple[str, str, str, str, Path]] = []
     for p in sorted(root.glob("*/**/SKILL.md")):
         rel = p.relative_to(root)
         if rel.parts[0] in ("benchmark_private", "eval1", "results_private", "reports", "docs"):
             continue
+        if guard is not None:
+            if not guard.admitted(rel.as_posix()):
+                continue
+            guard.check_one(rel.as_posix())
         meta: dict[str, str] = {}
         txt = p.read_text(errors="replace")
         if txt.startswith("---"):
