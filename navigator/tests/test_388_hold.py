@@ -217,3 +217,21 @@ def test_an_audit_row_without_a_tool_is_not_shown_as_none(tmp_path):
     (rd / "d" / "build" / "audit.jsonl").write_text(json.dumps({"t": 1.0, "event": "access", "entry": "owner"}) + "\n" + json.dumps({"t": 2.0, "tool": "write_file", "ok": True}) + "\n")
     v = P.run_progress(tmp_path, rd.name)
     assert [r["tool"] for r in v["audit_tail"]] == ["write_file"]
+
+
+def test_a_run_with_a_slot_names_it_so_the_flow_does_not_wait_for_it(env, monkeypatch):
+    """A live run stopped at verification level V3 because the coverage step waited for the lock the run itself held."""
+    from flow import mutate as MU
+    from navigator.tests.test_103s2_navigator import TASK
+    monkeypatch.setenv("FDA_HEAVY_SLOT", "/nowhere/stale")
+    sp = EnvSpawner()
+    rc, _, _ = make_rc(env, spawner=sp)
+    assert rc.start(dict(TASK))["started"]
+    lock = env["handoff"] / "heavy_slot.lock"
+    assert sp.calls[0]["env"]["FDA_HEAVY_SLOT"] == str(lock) and lock.is_file()
+    monkeypatch.setenv("FDA_HEAVY_SLOT", str(lock))
+    monkeypatch.setenv("FDA_HEAVY_LOCK", str(lock))
+    assert MU.take_lock("coverage", 0.1, 60) == (None, "")
+    sp2 = EnvSpawner()
+    rc2, _, _ = make_rc({**env, "runs": env["tmp"] / "r2", "state": env["tmp"] / "s2"}, spawner=sp2)
+    assert rc2.start(dict(OWN))["started"] and "FDA_HEAVY_SLOT" not in sp2.calls[0]["env"]                  # no slot, none named

@@ -296,7 +296,8 @@ class RunControl:
                 r = self.recs[sid]
                 if r.get("stop_requested"):
                     return code
-                proc = self._spawn(argv, self.runs_dir / "_navigator" / f"{sid}.log")
+                held = self.slots.get(sid)
+                proc = self._spawn(argv, self.runs_dir / "_navigator" / f"{sid}.log", slot=held.lock if held else None)
                 self.procs[sid] = proc
                 r.update(pid=proc.pid, pgid=pgid_of(proc.pid) or proc.pid, starttime=proc_start_time(proc.pid), argv_full=argv, step="writing the bitstream")
                 self._save()
@@ -796,9 +797,12 @@ class RunControl:
         text = guards.lock_text(f"agent run {summary.get('target', '')[:40]} (Vivado impl, peak 6G)", RUN_HOURS)
         return guards.HeavySlot(self.handoff, self.runner, text)
 
-    def _spawn(self, argv: list[str], log: Path, hold: bool = False) -> Proc:
+    def _spawn(self, argv: list[str], log: Path, hold: bool = False, slot: Path | None = None) -> Proc:
         env = dict(os.environ)
         env.pop(RQ.HOLD_ENV, None)
+        env.pop("FDA_HEAVY_SLOT", None)
+        if slot is not None:                            # the flow's own heavy steps (Verilator coverage, mutants) run inside this slot and do not wait for it
+            env["FDA_HEAVY_SLOT"] = str(slot)
         if hold:                                        # no slot is held: the run stops before stage 1
             env[RQ.HOLD_ENV] = "1"
         env.setdefault("FDA_VIVADO_MAX", "2")          # brief 388: the run holds a slot the admission script gave, so another slot's Vivado must not fail its build
@@ -809,7 +813,7 @@ class RunControl:
         try:
             started = time.time()
             try:
-                proc = self._spawn(argv, self.runs_dir / "_navigator" / f"{sid}.log", hold=isinstance(slot, NoSlot))
+                proc = self._spawn(argv, self.runs_dir / "_navigator" / f"{sid}.log", hold=isinstance(slot, NoSlot), slot=slot.lock)
             except BaseException:
                 guards.release_all(slot)
                 raise
