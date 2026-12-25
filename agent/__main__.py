@@ -327,6 +327,7 @@ def config_from_json(c: dict):
                   oracle=c.get("oracle", "openrouter"), oracle_cc_model=c.get("oracle_cc_model", "claude-haiku-5-5"),
                   judge=c.get("judge", "off") or "off",        # brief 390
                   checks_off=switches.parse(c.get("checks_off")),     # brief 396
+                  customer=__import__("agent.graph.customer", fromlist=["x"]).parse(c.get("customer")),     # brief 407
                   soc=c.get("soc", "off") or "off",        # brief 337B2
                   hier=c.get("hier", "off") or "off",      # brief 382
                   reuse=c.get("reuse", "off") or "off",    # brief 386
@@ -833,6 +834,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--switch-off", action="append", default=[], choices=sorted(__import__("agent.graph.switches", fromlist=["x"]).SWITCHES), metavar="NAME",
                    help="take out one behaviour of the independent check (repeatable): " + ", ".join(sorted(__import__("agent.graph.switches", fromlist=["x"]).SWITCHES))
                         + " (docs/independent_check.md)")
+    r.add_argument("--customer", action="append", default=[], choices=sorted(__import__("agent.graph.customer", fromlist=["x"]).SWITCHES), metavar="NAME",
+                   help="brief 407: switch on a mend of the simulated customer (--interview oracle; repeatable): "
+                        + ", ".join(sorted(__import__("agent.graph.customer", fromlist=["x"]).SWITCHES)) + " (docs/simulated_customer.md); off by default")
     r.add_argument("--reuse", choices=["on", "off"], default="off",
                    help="brief 386: the architecture may name a verified library block; code checks its record, copies it in frozen and re-runs its "
                         "re-test list (docs/reuse.md); refused in scored runs; default off")
@@ -1112,6 +1116,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      hier=a.hier,                                                         # brief 382
                      judge=a.judge,                                                       # brief 390
                      checks_off=tuple(sorted(set(a.switch_off))),                         # brief 396
+                     customer=tuple(sorted(set(a.customer))),                             # brief 407
                      reuse=a.reuse,                                                       # brief 386
                      concurrency=a.concurrency,                                           # brief 265
                      target=a.target or "",                                               # brief 268

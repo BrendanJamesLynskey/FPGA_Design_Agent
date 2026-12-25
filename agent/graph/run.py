@@ -54,7 +54,7 @@ from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
-from agent.graph import hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
+from agent.graph import customer, hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
 from agent.graph import visit_cost
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
@@ -191,6 +191,7 @@ class Config:
     soak: str = "off"               # brief 259: on = stage 9 also writes the soak pieces (flow/soak_gen.py: wrapper, soak top, host script, SOAK.md); no model call; JTAG-bus boards only
     hier: str = "off"                      # brief 382: on: interface contracts, block benches, block gate and contract monitors (docs/hier_method.md)
     checks_off: tuple = ()           # brief 396: --switch-off NAME, a behaviour of the independent check taken out (agent.graph.switches)
+    customer: tuple = ()             # brief 407: --customer NAME, a mend of the simulated customer switched on (agent.graph.customer)
     judge: str = "off"               # brief 390: on = a fresh read of the request against the RTL and one against the agent's bench, in stage 2 (docs/judge.md)
     reuse: str = "off"                     # brief 386: on: a verified library block may be named in architecture.yaml, copied in frozen and re-tested (docs/reuse.md)
     services: tuple = ("req", "design", "verif")   # brief 261: the services that are ON (requirements capture, design, verification); a service that is off takes its given artefact below, locked for the whole run
@@ -2283,11 +2284,12 @@ def _spec_oracle(rt: Runtime) -> SpecOracle:
     """The customer. In a ``--soc on`` run the hidden spec is read once and kept in this process, so that the file can be removed as soon as the
     interview has ended (brief 337B3); a later question is answered from what was read."""
     llm = rt.oracle_llm or rt.resolver.oracle()
+    mends = {"quote_mend": customer.on(rt.cfg, "quote_mend"), "partial": customer.on(rt.cfg, "partial")}      # brief 407: both off by default
     if getattr(rt.cfg, "soc", "off") != "on":
-        return SpecOracle(rt.cfg.hidden_spec, llm)
+        return SpecOracle(rt.cfg.hidden_spec, llm, **mends)
     if rt.hidden_text is None:
         rt.hidden_text = rt.cfg.hidden_spec.read_text()
-    return SpecOracle(rt.cfg.hidden_spec, llm, text=rt.hidden_text)
+    return SpecOracle(rt.cfg.hidden_spec, llm, text=rt.hidden_text, **mends)
 
 
 def _readiness(rt: Runtime, spec: dict) -> tuple[dict, dict]:
@@ -4491,6 +4493,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             **independent.summary(rt),                                              # brief 396
             **({"waiting_for_answers": True} if str(state.get("stop") or "").startswith("requirements") else {}),       # brief 396: never a plain pass
             **({"checks_off": list(rt.cfg.checks_off)} if rt.cfg.checks_off else {}),
+            **({"customer": list(rt.cfg.customer)} if rt.cfg.customer else {}),     # brief 407
             **({"reuse": reuse_route.summary(rt.design)} if reuse_route.on(rt.cfg) else {}),      # brief 386
             "user_requests": __import__("agent.graph.requests", fromlist=["x"]).counts(rt.run_dir),     # brief 182: mid-run requests and questions
             "review": rt.cfg.review, "stages_visited": [h["n"] for h in hist],
@@ -4500,7 +4503,8 @@ def summary(rt: Runtime, state: dict) -> dict:
             "token_split": token_split(rt),
             "context_management": context_management(rt.cfg, sorted({u.get("harness") for u in usage if u.get("harness")})), "budget_scale": getattr(rt.meter, "usd_scale", 1.0), "truncated_calls": getattr(rt.meter, "truncated", 0),       # brief 209b: input / output / cache write / cache read tokens
             "turns": rt.meter.run["turns"], "wall_s": rt.meter.run["seconds"],
-            "questions": (state.get("interview") or {}), "stop": state.get("stop"), "stop_detail": state.get("stop_detail"),
+            "questions": (state.get("interview") or {}), "stop": state.get("stop"),
+            "open_assumptions": requirement_record.assumption_count((state.get("interview") or {}).get("questions")),     # brief 407: counted, stops nothing "stop_detail": state.get("stop_detail"),
             "vivado_busy": __import__("agent.core.vivado_busy", fromlist=["x"]).summarise(rt.run_dir),      # brief 314: refusals for the Vivado limit, apart from agent failures
             "harness_fault": state["stop_detail"] if (state.get("stop_detail") or {}).get("kind") == "harness_fault" else None,      # brief 280: a fault of the harness, not a design failure
             "last_rtl_message": (getattr(rt, "last_role_message", None) or {}).get("rtl"),

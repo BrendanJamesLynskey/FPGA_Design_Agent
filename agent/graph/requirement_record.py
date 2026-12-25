@@ -46,6 +46,25 @@ def invented_defaults(spec: dict) -> list[dict]:
             for q in spec.get("resolved_questions") or [] if isinstance(q, dict) and q.get("status") == "defaulted"]
 
 
+def open_assumptions(questions: Any) -> list[dict]:
+    """Brief 407: each high-risk question whose value nobody gave: the default was taken (status ``defaulted``), or the customer answered only
+    part and the default stands for the rest (``unsettled``). Listed and counted; nothing passes or fails on it. ``questions`` are rows of the
+    interview summary or of spec.yaml's ``resolved_questions``."""
+    out = []
+    for q in questions or []:
+        if not isinstance(q, dict) or q.get("risk") != "high" or not (q.get("status") == "defaulted" or q.get("unsettled")):
+            continue
+        part = q.get("unsettled")
+        out.append({"question": " ".join(str(q.get("text") or q.get("question") or "").split())[:300],
+                    "value": " ".join(str((q.get("default") if part else q.get("answer")) or "").split())[:300], **({"unsettled": part} if part else {})})
+    return out
+
+
+def assumption_count(questions: Any) -> dict[str, Any]:
+    rows = open_assumptions(questions)
+    return {"high_risk": len(rows), "questions": rows}
+
+
 def mark_invented(spec: dict) -> dict:
     """``invented: true`` on each such question, removed once it is answered or waived."""
     qs = spec.get("resolved_questions")
@@ -161,6 +180,7 @@ def build(design: Path, spec: dict) -> dict[str, Any]:
             by[priority(str(e.get("text") or ""))].append(e["id"])
     return {"schema": SCHEMA, **by, "constraints": [e["id"] for e in entries if e.get("kind") == "convention"],
             "open_questions": [" ".join(str(q.get("question") or "").split())[:300] for q in spec.get("open_questions") or [] if isinstance(q, dict)],
+            "open_assumptions": open_assumptions(spec.get("resolved_questions")),
             "invented_defaults": invented_defaults(spec), "invented_tolerances": invented_tolerances(design, words), "readings": readings(design, words)}
 
 
@@ -184,7 +204,7 @@ def load(run_dir: Path) -> dict | None:
 
 
 def open_counts(rec: dict) -> dict[str, int]:
-    return {"invented_defaults": len(rec["invented_defaults"]), "invented_tolerances": len(rec["invented_tolerances"]),
+    return {"high_risk_assumptions": len(rec.get("open_assumptions") or []), "invented_defaults": len(rec["invented_defaults"]), "invented_tolerances": len(rec["invented_tolerances"]),
             "open_readings": sum(not r["settled"] for r in rec["readings"])}
 
 
@@ -194,7 +214,7 @@ def section_html(run_dir: Path) -> str:
     if rec is None:
         return ""
     c = open_counts(rec)
-    return (f"<h2>Open until you accept it</h2><p>{c['invented_defaults']} default(s) nobody answered, {c['invented_tolerances']} tolerance(s) the request "
+    return (f"<h2>Open until you accept it</h2><p>{c['high_risk_assumptions']} high-risk question(s) rest on an assumption. {c['invented_defaults']} default(s) nobody answered, {c['invented_tolerances']} tolerance(s) the request "
             f"does not give, {c['open_readings']} reading(s) a role chose. {len(rec['nice'])} statement(s) read as nice-to-have, {len(rec['excluded'])} as "
             f"excluded. The list: <code>{html.escape(str(folder(run_dir) / 'record.html'))}</code></p>")
 
@@ -212,6 +232,8 @@ def _html(rec: dict) -> str:
     def block(title: str, rows: list[str]) -> str:
         return f"<h2>{title}</h2>" + ("<ul>" + "".join(f"<li>{html.escape(r)}</li>" for r in rows) + "</ul>" if rows else "<p>None.</p>")
     return ("<!doctype html><meta charset=\"utf-8\"><title>Requirements record</title><h1>Requirements record</h1>"
+            + block("High-risk questions that rest on an assumption", [f"{q['question']} Used: {q['value']}" + (f" (not settled: {q['unsettled']})" if q.get("unsettled") else "")
+                                                                    for q in rec.get("open_assumptions") or []])
             + block("Defaults nobody answered (the agent's own values)", [f"{q['question']} Used: {q['value']}" for q in rec["invented_defaults"]])
             + block("Tolerances in the bench that the request does not give", [f"{t['name']} = {t['value']} ({t['file']} line {t['line']}): is this acceptable?"
                                                                               for t in rec["invented_tolerances"]])
