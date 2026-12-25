@@ -14,10 +14,14 @@ def enabled() -> bool:
     return os.environ.get(SWITCH) != "0"
 
 
+def place(state: dict) -> int:
+    """Which visit this is: its place in the run's history. Never (stage, visit number): the numbers start again after a route back."""
+    return len(state.get("history") or [])
+
+
 def verdict(state: dict, out: dict) -> dict[str, Any]:
     """What the gate node stamps on its own result: which stage and visit it judged, and what it found."""
-    n = state["stage"]
-    return {"n": n, "visit": (state.get("visits") or {}).get(str(n), 0), "fails": list(out["fails"]) if "fails" in out else None}
+    return {"n": state["stage"], "place": place(state), "fails": list(out["fails"]) if "fails" in out else None}
 
 
 def checked_review(review: Callable[[dict], dict]) -> Callable[[dict], dict]:
@@ -27,10 +31,9 @@ def checked_review(review: Callable[[dict], dict]) -> Callable[[dict], dict]:
         if not enabled() or state.get("stop"):
             return review(state)
         v, n = state.get("verdict") or {}, state["stage"]
-        want = (n, (state.get("visits") or {}).get(str(n), 0))
-        if (v.get("n"), v.get("visit")) == want and v.get("fails") is not None and v["fails"] == list(state.get("fails") or []):
+        if (v.get("n"), v.get("place")) == (n, place(state)) and v.get("fails") is not None and v["fails"] == list(state.get("fails") or []):
             return review(state)
-        why = (f"harness fault: the gate of stage {n} left no verdict for this visit (gate to router: expected visit {want[1]}, got "
+        why = (f"harness fault: the gate of stage {n} left no verdict for this visit (gate to router: expected history place {place(state)}, got "
                f"{v or 'nothing'}), so nothing is passed on")
         return {**review({**state, "stop": why, "fails": [why]}), "stop": why, "fails": [why]}
     return node_review

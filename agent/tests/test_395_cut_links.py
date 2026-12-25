@@ -174,3 +174,17 @@ def test_grader_to_record(cut, rt):
              "history": [{"n": 2, "stage": MACHINE[2].name, "passed": True, "approval": {"decision": "approve", "by": "auto"}}]}
     got = gr._regrade_record(rt, state)
     assert got["status"] == ("not_recorded" if cut else "pass")
+
+
+@pytest.mark.parametrize("earlier", [True, False])
+def test_an_earlier_visit_with_the_same_number_does_not_vouch_for_this_one(earlier):
+    """Visit numbers start again after a route back, so two visits can both be "stage 3, visit 1". The verdict is tied to the place in the
+    history: the earlier visit's stamp is refused, this visit's own (the twin) is taken."""
+    fails, seen = ["planted: the gate failed"], []
+    first = {"n": 3, "stage": "x", "visit": 1, "passed": False}
+    state = {"stage": 3, "visits": {"3": 1}, "fails": fails, "history": [first, {**first, "n": 2}]}
+    stale = links.verdict({**state, "history": []}, {"fails": fails})
+    state["verdict"] = stale if earlier else links.verdict(state, {"fails": fails})
+    out = links.checked_review(lambda s: seen.append(s.get("stop")) or {})(state)
+    assert ("gate to router" in str(out.get("stop") or "")) is earlier
+    assert bool(seen[0]) is earlier
