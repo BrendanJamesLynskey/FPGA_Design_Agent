@@ -30,6 +30,7 @@ from urllib.parse import parse_qs, urlparse
 
 from navigator import ask as NA
 from navigator import own as OW
+from . import coverage as CV
 from navigator import result as RS
 from navigator import boardops, guards, measure, redact, runctl
 from navigator import examples as EX
@@ -178,7 +179,8 @@ class App:
                 where = str(OW.folder(r))
             except OW.OwnError as e:
                 where = str(e)
-            return self.json(200, {"requests": OW.listing(r), "folder": where, "min_chars": OW.MIN_CHARS, "max_chars": OW.MAX_CHARS})
+            return self.json(200, {"requests": OW.listing(r), "folder": where, "min_chars": OW.MIN_CHARS, "max_chars": OW.MAX_CHARS,
+                                  "extra": [{"flag": k, "group": v[0], "label": v[1], "choices": list(v[2]), "help": v[3]} for k, v in CV.EXTRA.items()]})
         if path == "/api/result":
             v = RS.view(self.runs_dir, one("id")) if self.known_run(one("id")) else None
             return self.json(200, v) if v else self.json(404, {"error": "no such run"})

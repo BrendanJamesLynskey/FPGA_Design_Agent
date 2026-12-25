@@ -36,6 +36,7 @@ from agent.graph import settings as VS
 from navigator import guards, redact
 from navigator import bitstream as BS
 from navigator import own as OW
+from . import coverage as CV
 from navigator import progress as P
 from navigator import sources as S
 
@@ -647,11 +648,16 @@ class RunControl:
         if not isinstance(arms, list) or not all(a in ARMS for a in arms) or len(set(arms)) != len(arms):
             raise Refused(f"arms must be a list of {', '.join(ARMS)} (empty for the A0 baseline)")
         try:
+            extra = CV.extra_args(p.get("choices"), board, summary)
+        except ValueError as e:
+            raise Refused(str(e))
+        try:
             spec = OW.save(self.root, name, p.get("request"))
         except (OW.OwnError, OSError) as e:
             raise Refused(str(e))
         argv += ["run", str(spec), "--name", name, "--board", board, "--harness", harness, *mflag, "--harness-arm", ",".join(arms) if arms else "A0",
                  "--max-usd", f"{usd:g}", "--stop-after", str(NAV_STOP_AFTER), "--interview", "on", "--docs", "off"]
+        argv += extra
         argv += self.verification(p, summary)
         argv += self.target_args(p, summary)
         argv += self.permission_args(p, name, summary)
