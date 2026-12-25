@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
+from agent.core.reuse_policy import policy as frozen_policy
 from agent.core.security import PathJail, SecurityError
 from agent.graph import reuse as route
 from agent.graph.roles import RoleJail
@@ -85,7 +86,7 @@ def test_the_copy_is_frozen_for_every_role_and_no_manifest_is_written(tmp_path):
     assert not (d / "project.yaml").exists()
     waived = reuse.lint_waivers(d)
     assert waived.startswith("`verilator_config") and "rtl/pipe_reg.sv" in waived and "rstream.sv" not in waived
-    pol = reuse.policy(d)
+    pol = frozen_policy(d)
     jail = PathJail(d)
     jail.policy = pol
     for who in (jail, RoleJail(jail, "rtl")):
@@ -163,7 +164,7 @@ def test_a_new_approval_removes_the_earlier_copies(tmp_path):
     a = d / "architecture.yaml"
     a.write_text("\n".join(l.split(", reuse:")[0] + ("}" if ", reuse:" in l else "") for l in a.read_text().splitlines()) + "\n")
     assert reuse.apply(d, tmp_path) == {}
-    assert not (d / "rtl" / "pipe_reg.sv").exists() and reuse.policy(d) is None
+    assert not (d / "rtl" / "pipe_reg.sv").exists() and frozen_policy(d) is None
     assert reuse.gate(d, root=tmp_path)["ok"]
     assert reuse.summary(d) == {"blocks": "none reused"}
 

@@ -244,4 +244,4 @@ def test_the_block_lints_clean_at_every_tested_parameter_set(entry, tmp_path):
         r = subprocess.run(argv, capture_output=True, text=True, timeout=120)
         if r.returncode:
             bad.append((point, (r.stdout + r.stderr)[-800:]))
-    assert not bad, bad[:3]
+    assert not bad, f"{len(bad)} points fail; first: {bad[0][0]}\n{bad[0][1]}"

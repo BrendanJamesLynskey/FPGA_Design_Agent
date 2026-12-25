@@ -1,5 +1,5 @@
-"""``--reuse on`` (brief 386): the graph's side of reusing a verified library block. The record, the copy, the frozen policy and the
-stage-2 checks are ``flow/reuse.py``; this file holds the refusals, the prompt notes and what the run records. Nothing here runs when
+"""``--reuse on`` (brief 386): the graph's side of reusing a verified library block. The record, the copy and the stage-2 checks are
+``flow/reuse.py``, the frozen policy ``agent/core/reuse_policy.py``; this file holds the refusals, the prompt notes and what the run records. Nothing here runs when
 the switch is off. docs/reuse.md."""
 
 from __future__ import annotations
@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from agent.core.prompts import load as _p
+from agent.core.reuse_policy import policy as frozen_policy
 from flow import reuse
 
 PROMPTS = ("graph/reuse/architect_note", "graph/reuse/rtl_note")
@@ -79,7 +80,7 @@ def copied(design: Path) -> set[str]:
 def install(rt: Any) -> None:
     """Put the frozen-file policy of the design's copies on the session's path jail (or take it off when there are none)."""
     jail = rt.session.jail
-    jail.policy = reuse.policy(rt.design)
+    jail.policy = frozen_policy(rt.design)
     if jail.policy is not None and hasattr(rt.session.runner, "ro_paths"):
         rt.session.runner.ro_paths = jail.policy.protected_files
 

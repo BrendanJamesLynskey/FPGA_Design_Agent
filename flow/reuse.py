@@ -6,7 +6,7 @@
     python3 -m flow.reuse bench ...             # one re-test of a design's copy of a block (the stage-2 gate calls it)
 
 Three things live here: the record (what was verified, from tests really run), the route (check a declaration, copy the block in,
-check the copy, run the re-test list) and the frozen-file policy. No model call and no Vivado.
+check the copy, run the re-test list) No model call and no Vivado. (What makes the copies frozen for the agent is agent/core/reuse_policy.py.)
 
 What a user could guess wrong:
 
@@ -428,36 +428,8 @@ def lint_waivers(design: Path) -> str:
     role could act on one, and a build that takes these files from ip_lib is not stopped by them. "" when there are no copies.
     Warnings at the design's own instantiation of a block are reported in the design's file and stay."""
     copies = sorted(genuine_copies(design))
-    return "`verilator_config\n" + "".join(f'lint_off -file "{p}"\n' for p in copies) if copies else ""
-
-
-def policy(design: Path):
-    """The path jail's policy for a design with copied blocks: they are frozen (agent.core.managed.ManagedPolicy), and no other file
-    may declare one of their modules. None when the design has no copies. No project.yaml is involved."""
-    from agent.core import managed as M
-    design = Path(design).resolve()
-    rec = load_record(design)
-    if not rec.get("files"):
-        return None
-
-    class ReusePolicy(M.ManagedPolicy):
-        def check_build(self, cfg: dict) -> None:            # the build file is checked by the stage-2 gate, globs and all
-            root = self.project.design.parent.parent
-            frozen = {(self.project.design / r).resolve() for r in rec["files"]}
-            for g in cfg.get("sources") or []:
-                for p in sorted(root.glob(str(g))):
-                    if p.resolve() not in frozen and p.suffix in (".v", ".sv") and p.is_file():
-                        self._no_shadow(str(g), p.read_text(errors="replace"))
-
-    comps = []
-    for rel, f in rec["files"].items():
-        text = re.sub(r"//[^\n]*|/\*.*?\*/", "", (design / rel).read_text(errors="replace"), flags=re.S) if (design / rel).is_file() else ""
-        for mod in re.findall(r"^\s*module\s+(\w+)", text, re.M) or [Path(rel).stem]:
-            comps.append(M.Component(name=f"reused_{mod}", ownership="frozen", level="rtl", paths=[rel], module=mod,
-                                     description=f"library entry {f['entry']}"))
-    pol = ReusePolicy(M.Project(name=design.name, top="reuse", components=comps, design=design, agent_may_write_waivers=True))
-    pol.snapshot()
-    return pol
+    # a lint_off with no rule covers the lint warnings only; SELRANGE (fir, IMPL=serial) is not one of them and is named
+    return "`verilator_config\n" + "".join(f'lint_off -file "{p}"\nlint_off -rule SELRANGE -file "{p}"\n' for p in copies) if copies else ""
 
 
 # --- the route: the stage-2 gate ------------------------------------------------------------------------------------------------
