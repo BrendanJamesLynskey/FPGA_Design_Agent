@@ -41,6 +41,16 @@ PROFILES: dict[str, dict[str, dict[str, Any]]] = {
         "tests": {"harness": "claude_code", "model": "claude-sonnet-5-5", "effort": "medium"},
         "clarify": {"harness": "claude_code", "model": "claude-sonnet-5-5", "effort": "medium"},
     },
+    # brief 396: the writer of the reference model and of the tests is a different model from the writer of the design. Neither is a default:
+    # choosing a model or a paid provider is the owner's decision (docs/independent_check.md, which has the prices).
+    "crosscheck": {
+        "model": {"harness": "claude_code", "model": "claude-sonnet-5-6", "effort": "medium"},
+        "tests": {"harness": "claude_code", "model": "claude-sonnet-5-6", "effort": "medium"},
+    },
+    "crosscheck-other-maker": {          # another maker's model, through OpenRouter: costs money
+        "model": {"harness": "deepagents", "model": "openai/gpt-6.1-sol", "effort": "medium"},
+        "tests": {"harness": "deepagents", "model": "openai/gpt-6.1-sol", "effort": "medium"},
+    },
 }
 
 

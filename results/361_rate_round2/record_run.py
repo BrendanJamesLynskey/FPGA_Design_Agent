@@ -214,7 +214,9 @@ def main() -> None:
                 r = subprocess.run([sys.executable, "benchmark/tools/run_task.py", f"benchmark/tasks/{did}", "--rtl", str(design / "rtl"), "--json", str(sj)], capture_output=True, text=True)
             rec["grader"] = grader_record(json.loads(sj.read_text()) if sj.exists() else None, r.returncode, r.stderr or r.stdout)
     # the pre-registered primary outcome
-    rec["primary_success"] = bool(rec["reached_stage9_pause"] and rec["all_stage_gates_pass"] and (rec.get("final_gates_json") or {}).get("pass") is True
+    # brief 396: a run whose own gates passed with findings open (a failing test taken out of the gate) is counted apart, never as a plain pass
+    rec["findings_open"] = int((S.get("judge") or {}).get("findings_open") or 0)
+    rec["primary_success"] = bool(not rec["findings_open"] and rec["reached_stage9_pause"] and rec["all_stage_gates_pass"] and (rec.get("final_gates_json") or {}).get("pass") is True
                                   and (rec.get("customer_gate") or {}).get("ok", True) is not False)
     rec["timing_met"] = (rec.get("wns_ns") is not None and rec["wns_ns"] >= 0 and (rec.get("whs_ns") is None or rec["whs_ns"] >= 0))
     if kind == "bench":

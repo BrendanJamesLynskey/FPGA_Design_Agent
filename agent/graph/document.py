@@ -770,9 +770,13 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
     base_min = round(rj["wall_s"] / 60, 1) if rj.get("vivado_version") == rel_now and isinstance(rj.get("wall_s"), (int, float)) else None
     base_mem = (f"; peak memory {rj['scope_anon_peak_mib']} MiB (anonymous, the systemd scope)"
                 if rj.get("vivado_version") == rel_now and isinstance(rj.get("scope_anon_peak_mib"), int) else "")
+    open_note = str((_json(summ) or {}).get("outcome_note") or "") if summ.is_file() else ""       # brief 396: a finding's test was taken out of the gate
+    if open_note:
+        gap("open_findings", f"{open_note}: a test written for a second read of the request still fails and was taken out of the gate; "
+                             "judge/findings.html in the run folder gives the statement, the test and the failure, for you to decide")
     required = [g["about"] for g in gaps]
     passed = [s for s, r in res.items() if r == "pass"]
-    stage = ("signed-off" if all(r == "pass" for r in res.values()) else
+    stage = ("signed-off" if all(r == "pass" for r in res.values()) and not open_note else
              "built" if res["implementation"] == "pass" else
              "simulated" if res["rtl-design-creation"] == "pass" else
              "rtl" if list(design.glob("rtl/*")) else "spec")

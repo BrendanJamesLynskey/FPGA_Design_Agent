@@ -154,6 +154,9 @@ def view(runs_dir: Path, run_id: str) -> dict[str, Any] | None:
         headline = "Stopped early, by design: the stages this kind of run reaches passed; later stages were not run."
     else:
         headline = "Stopped without finishing: " + redact.text(stop)[:300]
+    note = str((summary or {}).get("outcome_note") or "")          # brief 396: never shown as a plain pass
+    if note:
+        headline = f"{note[0].upper()}{note[1:]} (see the second read's page). {headline}"
     detail = _why((summary or {}).get("stop_detail")) if summary and stop != "done" else ""
     files: list[dict[str, str]] = []
     if design is not None:

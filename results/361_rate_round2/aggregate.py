@@ -18,6 +18,7 @@ SW0 = []   # the three SW0 tasks were remapped (amendment 2026-12-19) and run
 def iv(k, n): lo, hi = wilson(k, n); return [round(lo, 3), round(hi, 3)]
 pil = [r for r in recs if r["kind"] == "pilot"]; ben = [r for r in recs if r["kind"] == "bench"]
 tot = {"pilots": {"made": len(pil), "planned": 18, "k": sum(r["primary_success"] for r in pil), "wilson95": iv(sum(r["primary_success"] for r in pil), len(pil))},
+       "passed_with_findings_open": sorted(f"{r['design']} r{r['run']}" for r in recs if r.get("findings_open")),      # brief 396: apart, not in any k
        "per_design": {}, "benchmark": {"made": len(ben), "planned_runnable": 16, "k_both": sum(r.get("bench_success") is True for r in ben),
        "k_primary": sum(r["primary_success"] for r in ben), "k_grader": sum(r.get("grader_pass") is True for r in ben),
        "not_graded": sorted(r["design"] for r in ben if r.get("grader", {}).get("grade") == "not graded")}}
