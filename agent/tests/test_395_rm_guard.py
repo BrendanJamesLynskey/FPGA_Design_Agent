@@ -2,9 +2,11 @@
 nothing more; any other PATH folder a seal refuses is named; and the build script stops when a folder it must remove stays. No Vivado."""
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -50,10 +52,30 @@ def test_the_stand_in_first_on_path_works_and_nothing_else_of_the_folder_is_open
     home, guard, design = made_up
     (design / "old.txt").write_text("x")
     path = f"{guard}:/usr/bin:/bin"
-    r = _sh(design, path, f"rm {design}/old.txt; echo rc=$?; cat {home}/.claude/notes; : > {guard}/planted; : >> {guard}/rm")
+    r = _sh(design, path, f"rm {design}/old.txt; echo rc=$?; cat {home}/.claude/notes; (: > {guard}/planted); (: >> {guard}/rm) && echo APPENDED")
     assert "rc=0" in r.stdout and "guarded" in r.stderr and not (design / "old.txt").exists()
-    assert "PLANTED" not in r.stdout and not (guard / "planted").exists() and r.returncode != 0
+    assert "PLANTED" not in r.stdout and not (guard / "planted").exists() and "APPENDED" not in r.stdout and r.returncode != 0
     assert (guard / "rm").read_text().count("\n") == 3
+
+
+@needs_landlock
+@pytest.mark.parametrize("which", ["host tool", "sealed run"])
+def test_neither_seal_lets_the_guard_folder_be_written_and_the_stand_in_still_works(made_up, tmp_path, which):
+    home, guard, design = made_up
+    (design / "old.txt").write_text("x")
+    path, stand_in = f"{guard}:/usr/bin:/bin", (guard / "rm").read_text()
+    # each write in a shell of its own: a failed redirection ends the shell that makes it, and the next line would never be tried
+    script = f"(: > {guard}/beside) && echo WROTE; (echo '#x' >> {guard}/rm) && echo APPENDED; rm {design}/old.txt; echo rc=$?"
+    if which == "host tool":
+        r = _sh(design, path, script)
+    else:
+        (tmp_path / "work").mkdir()
+        plan = run_domain.domain(design, tmp_path / "work", home=home, path=path)
+        r = subprocess.run([sys.executable, "-I", str(seal.EXEC), json.dumps(plan), "/bin/sh", "-c", script], env={**os.environ, "PATH": path},
+                           capture_output=True, text=True, timeout=60)
+    assert "WROTE" not in r.stdout and "APPENDED" not in r.stdout and r.stderr.count("Permission denied") == 2, r.stderr
+    assert "rc=0" in r.stdout and "guarded" in r.stderr and not (design / "old.txt").exists()
+    assert not (guard / "beside").exists() and (guard / "rm").read_text() == stand_in
 
 
 @needs_landlock
