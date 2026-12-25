@@ -1,0 +1,35 @@
+# Inputs of the reuse record (brief 386, docs/reuse.md). The record is written by code:
+# python3 -m flow.reuse record ce_sync && python3 -m flow.verified ip_lib/ce_sync
+schema: fpga-design-agent/reuse/v1
+entry: ce_sync
+requirements:
+- {id: R01, text: "q follows the level on d, clock by clock as the model says, changing only on an enable edge", tests: [test_point]}
+- {id: R02, text: "d to q takes (STAGES - 1) x M + 1 to STAGES x M destination clocks, both ends reached over the enable phases", tests: [test_point]}
+- {id: R03, text: "a level held M x (STAGES + 1) clocks is seen at every enable phase; a shorter one than M clocks can be missed", tests: [test_point]}
+- {id: R04, text: "a late first-stage resolution inside the settling time does not reach q (behavioural metastability model, with a negative control)", tests: [test_point]}
+- {id: R05, text: "parameters outside the declared space fail", tests: [test_guard_rejects_out_of_space]}
+- {id: R06, text: "the mean time between failures meets a stated figure on a stated part", tests: []}
+- {id: R07, text: "the timing exceptions the block needs are present and correct in the design", tests: []}
+suite: [ip_lib/ce_sync/tb/test_ce_sync_rtl.py]
+bench:
+  toplevel: ce_sync
+  param_env: {CS_W: W, CS_STAGES: STAGES, CS_M: M}
+  runs:
+  - {module: ce_sync_cocotb, testcase: test_matches_model_clock_by_clock}
+  - {module: ce_sync_cocotb, testcase: test_latency_range_and_both_ends_reached}
+  - {module: ce_sync_cocotb, testcase: test_input_hold_contract}
+  - {module: ce_sync_cocotb, testcase: test_metastability_never_reaches_q}
+points:
+- {W: 1, STAGES: 2, M: 1}
+- {W: 1, STAGES: 2, M: 2}
+- {W: 1, STAGES: 3, M: 1}
+- {W: 1, STAGES: 3, M: 2}
+- {W: 4, STAGES: 2, M: 1}
+- {W: 4, STAGES: 2, M: 2}
+- {W: 8, STAGES: 2, M: 1}
+- {W: 8, STAGES: 2, M: 2}
+known_limits:
+- "REUSE COPIES THE RTL ONLY: the false path to the first stage and the multicycle path between stages (constraints/ce_sync.tcl) are not written into the design; the design's XDC must do it"
+- levels only, never a single-cycle pulse; bits are synchronised one by one, so a multi-bit value is not coherent
+- no reset input; registers take INIT at configuration
+- no board run; MTBF is not established by simulation
