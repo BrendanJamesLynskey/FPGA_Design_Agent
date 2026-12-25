@@ -42,7 +42,7 @@ from agent.core.boards import left_to_right_note, widths_note
 from agent.core import Session, dispatch
 from agent.core.runner import ContainerRunner, LocalRunner, container_available
 from agent.core.session import ROOT
-from agent.graph import history as hist_mod, waiting
+from agent.graph import history as hist_mod, links, waiting
 from agent.graph import review as rv
 from agent.graph.contract import contract_argv, parse_result
 from agent.graph import specreturn as SR
@@ -94,6 +94,7 @@ class State(TypedDict, total=False):
     fails: list
     note: str
     history: list
+    verdict: dict       # brief 395: the gate's own stamp of the visit it judged (agent.graph.links)
     routes: list        # brief 395: what was learnt about a history entry after it was written (agent.graph.history); history itself is append-only
     stop: str
     stop_detail: dict   # brief 82P6 (P3): the facts behind a visit-limit stop (gates, roles, last failing assertion)
@@ -522,6 +523,8 @@ def trace_record(design: Path, root: Path, stage: int | None = None) -> dict:
         json.loads(base.read_text())
     except (OSError, ValueError):                                # absent or unreadable: no baseline this time
         base = None
+    if links.enabled():                                          # brief 395: an older record is never read as this visit's
+        (b / "trace" / "trace.json").unlink(missing_ok=True)
     try:
         t = tr.build(design, runs, coverage=runs, formal=root / "build" / "verif" / "formal", gates=gates if gates.is_file() else None,
                      hw=hw if hw.is_file() else None, baseline=base, defer=defer)
@@ -549,6 +552,9 @@ def _customer_gate(rt: Runtime, stage: int | None = None) -> dict:
     g = {"ok": True, "applies": False, "problems": [], "hardware": [], "note": "not applicable"}
     if "verif" in tuple(rt.cfg.services) and "design" in tuple(rt.cfg.services):
         g = _cl.gate_for_design(rt.design, stage)
+        if links.enabled() and g.get("applies") and stage is not None and not (rt.design / "build" / "trace" / "trace.json").is_file():
+            g = {**g, "ok": False, "problems": [*g["problems"], "harness fault: the traceability record this gate reads was not written (trace to gate), "
+                                                             "so the test and pass checks did not run"]}
     try:
         (rt.design / "build" / "trace").mkdir(parents=True, exist_ok=True)
         (rt.design / "build" / "trace" / "customer_gate.json").write_text(json.dumps(g, indent=1) + "\n")
@@ -2228,6 +2234,8 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
     if pending:                                                   # brief 210: the run stops here and says what is needed
         (rt.design / RQ.NEEDED_FILE).write_text(RQ.needed_markdown(level, level_src, pending, problems=wprobs))
         summ["requirements_stop"] = RQ.stop_text(pending)
+    if lost := links.lost_answers(iv.questions, yaml.safe_load((rt.design / "spec.yaml").read_text()) or {}):   # brief 395: from the file the next stages read
+        summ["requirements_stop"] = lost
     summ = merge_summaries(state.get("interview"), summ)
     if unconfirmed:
         summ["unconfirmed"] = unconfirmed
@@ -2954,7 +2962,8 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
 def node_gate(state: State) -> dict:
     """Brief 314: the gate's build can meet a busy machine whose wait ran out; that is a harness fault with the visit given back, never a gate result."""
     try:
-        return _node_gate(state)
+        out = _node_gate(state)
+        return out if state.get("stop") else {**out, "verdict": links.verdict(state, out)}      # brief 395
     except VivadoBusy as e:
         return vivado_busy_fault_stop(state["stage"], state.get("visits") or {}, e.detail)
 
@@ -3929,7 +3938,7 @@ def build_graph(checkpointer, routing: bool = False):
     g = StateGraph(State)
     g.add_node("work", node_work)
     g.add_node("gate", node_gate)
-    g.add_node("review", node_review)
+    g.add_node("review", links.checked_review(node_review))      # brief 395: only with this visit's gate verdict
     g.add_node("advance", node_advance)
     g.add_node("document", node_document)
     first = "work"
@@ -4315,6 +4324,15 @@ def vendor_summary(state: dict) -> dict:
             "pass_covers": "fewer checks than a Vivado pass: see not_judged"}
 
 
+def _regrade_record(rt: Runtime, state: dict) -> dict | None:
+    """Brief 395 (grader to record): with arm R3 on, a passed stage 2 was regraded; a record without that grade says so."""
+    got = (state.get("evidence") or {}).get("regrade")
+    if got or not links.enabled() or "R3" not in rt.cfg.arms:
+        return got or None
+    passed2 = any(h.get("n") == 2 and h.get("passed") and h.get("gated", True) for h in state.get("history") or [])
+    return {"status": "not_recorded", "why": "stage 2 passed with arm R3 on, but no grade of it reached this record"} if passed2 else None
+
+
 def summary(rt: Runtime, state: dict) -> dict:
     hist = hist_mod.view(state)
     roles = rt.cfg.role_models()
@@ -4355,7 +4373,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             **_built_check_summary(rt),                      # brief 316: the waivers in force (file and hash), the agent's proposals, the re-checks of changed RTL
             **({"cost_routing": cost_routing_summary(rt, usage)} if (rt.cfg.routing == "on" or rt.cfg.kway > 1) else {}),     # brief 214
             **({"repair_feedback": {"arms": [a for a in rt.cfg.arms if a in ("R1", "R2", "R3", "R4")], "ledger": state.get("ledger") or [],
-                                    "regrade": (((state.get("evidence") or {}).get("regrade")) or None)}}
+                                    "regrade": _regrade_record(rt, state)}}
                if any(a in rt.cfg.arms for a in ("R1", "R2", "R3", "R4")) else {}),
             "clean_stop": state.get("stop") == "done" or str(state.get("stop") or "").startswith("findings:"),
             "verification_profile": {**_profile_record(rt.cfg), "policy_breaches": __import__("agent.graph.profiles", fromlist=["x"]).check_pin(

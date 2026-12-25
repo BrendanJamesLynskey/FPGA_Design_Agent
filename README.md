@@ -161,7 +161,7 @@ The full directory-by-directory list is in [Project details](docs/project_detail
 | Requirements to evidence | [docs/traceability.md](docs/traceability.md) |
 | Boards | [docs/board_catalogue.md](docs/board_catalogue.md), [boards/SCHEMA.md](boards/SCHEMA.md) |
 | Knowledge packs | [knowledge/PACKS.md](knowledge/PACKS.md) |
-| The agent and its tools | [docs/agent.md](docs/agent.md), [docs/agent_core.md](docs/agent_core.md) |
+| The agent and its tools | [docs/agent.md](docs/agent.md), [docs/agent_core.md](docs/agent_core.md), [docs/effects.md](docs/effects.md) |
 | The benchmark | [benchmark/README.md](benchmark/README.md), [benchmark/FROZEN.md](benchmark/FROZEN.md) |
 | What changed and when | the site's [What's new](https://fpgaforce.vercel.app/changes.html) page |
 | The status of every brief | [docs/status.md](docs/status.md) |
