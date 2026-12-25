@@ -26,9 +26,9 @@ judgement:        # the planner's own judgement, shown first on the home page. I
     - "Requests can be misread. In the November runs, whenever the agent's checks passed and the hidden tests failed, the agent had read the request differently from the test's author."
     - "The way of working we have in mind has not been measured: in the runs of the fixed set a model played the customer, and no engineer agreed the requirements or signed off the result."
     - "Larger designs, with several blocks that depend on each other, have not been measured."
-    - "The agent has not yet finished a design that needs its own software. Both recorded attempts were stopped by faults in our own tools."
+    - "The agent has not yet finished a design that needs its own software. Faults in our own tools stopped the first two of its {sw_attempts} attempts. In the third it wrote the program, but its own checks did not accept the design, so the attempt counts as not passed."
   would_change_it: "What would change this view: the first score on tasks the agent has never seen, runs with an engineer in the loop, a trial on larger designs, and a finished design with its own software."
-  basis: {r_ok: 24, r_total: 34, dev_ok: 11, dev_both: 5, dev_made: 16, bu_passed: 1, bu_n: 1, bu_checks_ok: 34, escapes: 6, sw_attempts: 2, rate_sets: 2, r2_own: 25, r2_was: 25, r2_both: 6, r2_both_was: 7}
+  basis: {r_ok: 24, r_total: 34, dev_ok: 11, dev_both: 5, dev_made: 16, bu_passed: 1, bu_n: 1, bu_checks_ok: 34, escapes: 6, sw_attempts: 3, sw3_ok: 15, sw3_tests: 15, rate_sets: 2, r2_own: 25, r2_was: 25, r2_both: 6, r2_both_was: 7}
 fixed_set:        # the pre-registered shape of the set; the pilots and the development tasks are counted from committed files, the repeats are checked against queue.txt when present
   repeats: 3
 values:
@@ -59,11 +59,15 @@ values:
   r2_pairs: {source: results/361_rate_round2/comparison.json, expr: 'get:primary: own gates, all runs.pairs'}
   r2_both_was: {source: results/361_rate_round2/comparison.json, expr: 'get:key secondary: both, development tasks.before'}
   r2_both: {source: results/361_rate_round2/comparison.json, expr: 'get:key secondary: both, development tasks.after'}
+  sw3_ok: {source: results/337b3_first_attempt/run1c/grade.json, expr: 'get:passed'}
+  sw3_tests: {source: results/337b3_first_attempt/run1c/grade.json, expr: 'get:tests'}
 claims:           # text that must still be in the named file for a row's "not yet" wording to stand
   - {id: fault_qspi, source: results/333_rate_baseline/README.md, contains: "`t2_qspi_sfdp` r1 was not graded"}
   - {id: fault_bcd, source: results/333_rate_baseline/README.md, contains: "`t1_bcd_updown` r1 reached the pause with all hidden tests passing"}
   - {id: sw_first, source: results/337b3_first_attempt/README.md, contains: "The run stopped at stage 0: nothing was designed"}
   - {id: sw_second, source: results/337b3_first_attempt/README.md, contains: "the firmware writer cannot start and no program was written"}
+  - {id: sw_third, source: results/337b3_first_attempt/README.md, contains: "**Not passed** by its registered rule"}
+  - {id: sw_third_limits, source: results/337b3_first_attempt/README.md, contains: "Two of its limits are tighter than the request"}
   - {id: board_run, source: results/341_board_bringup/README.md, contains: "was brought up on the board on 21 December 2026"}
   - {id: board_hand_run, source: results/341_board_bringup/README.md, contains: "not through the agent's own resume"}
   - {id: board_agent_date, source: results/f2/agent_luna_05c2_run7_bringup.json, contains: "owner-approved 2026-11-02"}
@@ -105,7 +109,7 @@ rows:
     link: {href: "results.html#set333", label: "The fixed set, run by run"}
   - id: software
     requirement: "Software the agent writes: firmware, drivers, host code"
-    now: "Not yet by the agent. The first software task is a UART console on a MicroBlaze V soft processor; a reference design built from source passes {sw_pass} of {sw_tests} tests in simulation. The agent has been tried on it {sw_attempts} times, and faults in our own tools stopped each attempt before any program was written. No board was used."
-    counts: "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output. The first attempt stopped while the requirements were being settled; in the second, the part that gives the firmware writer its tools could not start."
+    now: "The agent has written a program, but no attempt has passed yet. The first software task is a UART console on a MicroBlaze V soft processor; a reference design built from source passes {sw_pass} of {sw_tests} tests in simulation. The agent has been tried on it {sw_attempts} times. Faults in our own tools stopped the first two attempts before any program was written. In the third the agent wrote the program, but its own checks did not accept the design and it ran out of attempts at that stage. Graded afterwards, the same files passed {sw3_ok} of {sw3_tests} independent hidden tests in simulation. No bitstream was made and no board was used."
+    counts: "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output. The first attempt stopped while the requirements were being settled; in the second, the part that gives the firmware writer its tools could not start. The third is counted as not passed because the rule was fixed before the run: the agent's own checks must pass. The first cause was the agent's own test bench: it did not fit the design at first, and later it set two limits that the customer had not asked for. Our tools made it worse by sending the failures to the wrong part of the agent. The hidden tests do not change that verdict, and one run says nothing about a rate."
     evidence: [results/337b3_first_attempt/README.md, results/337_mbv_console/README.md, docs/status.md]
-    as_of: "2026-12-24"
+    as_of: "2026-12-25"

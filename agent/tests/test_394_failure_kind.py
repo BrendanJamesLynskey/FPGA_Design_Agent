@@ -118,7 +118,7 @@ def test_summary_carries_the_field():
     """The run record: summary.json is what agent.graph.run.summary returns."""
     src = (ROOT / "agent" / "graph" / "run.py").read_text()
     body = src[src.index("def summary(rt: Runtime, state: dict) -> dict:"):src.index("__getattr__ = _prompts")]
-    assert "return failure_kind.attach(out, hist)" in body
+    assert "return failure_kind.attach(out, hist, rt.design)" in body
 
 
 def test_round_2_relabel_as_committed():
@@ -161,3 +161,46 @@ def test_typed_reasons_are_read_and_the_wording_is_then_ignored():
     assert FK.of_run(_stop(2), history=hist)["kind"] == "tool_infrastructure"
     f = FK.of_run({"stop": "stage 2 visited more than 4 times", "stop_detail": {"reason": {"kind": "safe_stop", "place": "guard"}}}, history=hist)
     assert (f["kind"], f["evidence"]) == ("safe_stop", ["typed: guard"])
+
+
+def test_a_false_gate_no_line_names_is_listed():
+    """p3_crc_engine round 2: the visit's line names the exceptions gate only, and the run's own gates record also has the CDC gate false. Twin: run 1."""
+    records = ROOT / "results/361_rate_round2/records"
+    rows = {f"{r['design']}_r{r['run']}": r for r in json.loads((ROOT / "results/394_failure_kinds/round2.json").read_text())["rows"]}
+    for run, want in (("p3_crc_engine_r2", ["post_synth_cdc_no_critical"]), ("p3_crc_engine_r1", [])):
+        gates = json.loads((records / run / "base__gates.json").read_text())
+        summary = json.loads((records / run / "summary.json").read_text())
+        f = FK.of_run(summary, gates_record=gates)
+        assert (f["kind"], f["unnamed_false_gates"]) == ("our_flow", want), run
+        assert rows[run]["unnamed_false_gates"] == want, run
+
+
+def test_the_gates_record_is_read_from_the_design_folder(tmp_path):
+    (tmp_path / "build" / "base").mkdir(parents=True)
+    (tmp_path / "build" / "base" / "gates.json").write_text(json.dumps({"gates": {"post_synth_cdc_no_critical": False, "post_synth_drc_clean": True}}))
+    hist = [_visit(3, 1, XDC_PATH)]
+    assert FK.attach(_stop(3), hist, tmp_path)["failure"]["unnamed_false_gates"] == ["post_synth_cdc_no_critical"]
+    assert FK.attach(_stop(3), hist, tmp_path / "none")["failure"]["unnamed_false_gates"] == []
+    assert FK.attach({"stop": "done", "gates_last": {"a": True}}, hist, tmp_path)["failure"]["unnamed_false_gates"] == []
+
+
+def test_our_flow_outranks_for_a_run_and_not_for_one_visit():
+    lines = [XDC_CMD, "post_synth:cdc_no_critical"]
+    assert FK.of_run(_stop(3), history=[_visit(3, 1, *lines)])["kind"] == "our_flow"
+    f = FK.of_visit(lines)
+    assert (f["kind"], f["rule"], f["also"]) == ("unknown", "mixed", ["design", "our_flow"]) and f["flow_faults"]
+    assert FK.of_visit([XDC_CMD])["kind"] == "our_flow"
+
+
+def test_what_the_judge_adds_comes_out_as_unknown():
+    """``--judge on`` (brief 390) adds no stop and no failing line of its own. A test of one of its findings fails the simulation gate, and the line is
+    the ordinary one: the sorter cannot tell a design fault from a wrong judge test, and says unknown. A budget stop the judge's calls helped to reach
+    is unknown too, and a run that passes with findings open has no failure kind."""
+    from agent.graph.stages import MACHINE, exit_check
+    ev = {"simulate": {"ok": False, "sim": "icarus", "judge": ["CUST-02"], "first_failure": "test_judge_CUST-02_r1"}}
+    lines = [x for x in exit_check(MACHINE[2], ev)[1] if x.startswith("simulate")]
+    assert lines == ["simulate not passing"]
+    stop = {"stop": "stage 2: no visits left", "judge": {"findings": [{"id": "CUST-02", "status": "open"}]}}
+    assert FK.of_run(stop, history=[_visit(2, 1, *lines)])["kind"] == "unknown"
+    assert FK.of_run({**stop, "stop": "budget: the run's token limit"}, history=[_visit(2, 1, *lines)])["kind"] == "unknown"
+    assert FK.of_run({**stop, "stop": "done", "gates_last": {"rtl-design-creation": True}}, history=[])["kind"] is None

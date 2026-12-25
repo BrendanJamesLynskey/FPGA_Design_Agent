@@ -27,6 +27,10 @@ ENV_KEEP = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "SIM", "VIVADO", "HW_SER
             "DBUS_SESSION_BUS_ADDRESS", "PORT_VERILATORS", "FDA_HEAVY_LOCK", "FDA_HEAVY_SLOT", "FDA_VIVADO_MAX", "USER", "LOGNAME", "LD_LIBRARY_PATH", "YOSYS_DATDIR", "FDA_OSS_CAD", "FDA_CALL_HINTS", "FDA_SLOT_PREFIX")
 
 
+#: brief 376: set in every sandbox, so a script that would start a sandbox of its own knows it is in one already (flow/standards_check.py)
+IN_SANDBOX = "FDA_IN_SANDBOX"
+
+
 @dataclass
 class RunResult:
     returncode: int
@@ -339,7 +343,7 @@ class ContainerRunner:
                "-v", f"{r}/flow:{r}/flow:ro", "-v", f"{r}/shell:{r}/shell:ro",
                *(["-v", f"{r}/boards:{r}/boards:ro"] if (self.root / "boards").is_dir() else []),
                "-v", f"{r}/designs/__init__.py:{r}/designs/__init__.py:ro",
-               "-w", r, "-e", "HOME=/tmp", "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", f"PYTHONPATH={r}"]
+               "-w", r, "-e", "HOME=/tmp", "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", f"PYTHONPATH={r}", "-e", f"{IN_SANDBOX}=1"]
         for k, v in (env or {}).items():
             cmd += ["-e", f"{k}={v}"]
         prog = "python3" if argv[0] == sys.executable or os.path.basename(argv[0]).startswith("python") else argv[0]

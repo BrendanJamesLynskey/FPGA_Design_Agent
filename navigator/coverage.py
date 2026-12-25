@@ -74,6 +74,7 @@ TABLE: dict[str, list[tuple[str, str, str]]] = {
         (COPY, "writes an extra board test at stage 9, which a Navigator run does not reach", "--soak"),
         (OUT, "the checking profile sets it", "--verif-level"),
         (OUT, _SCORING, "--hidden-spec --oracle --oracle-cc-model --graded-path --spec-tests --spectest-model --spectest-max-loops --budget-scale --kway"),
+        (OUT, "on by default; taking one off is for experiments", "--skill-compiler --required-facts"),
         (OUT, _ROUTING, "--profile --roles --routing --skill-routing --router-model --router-k --model --model-config --models-file"),
         (OUT, _REPLAY, "--replies --reply --replay --record --deterministic --tape --record-tape --replay-tape"),
         (OUT, "the owner's own flag; the Navigator never passes it", "--allow-fable"),
@@ -116,7 +117,7 @@ NOTES: dict[str, tuple[str, str]] = {
 }
 #: The options each command in NOTES had when its line was written: a new one fails the test until someone has looked at the line.
 SEEN: dict[str, str] = {
-    "agent resume": "--replies --reply --replay --record --deterministic --tape --record-tape --replay-tape --permissions --allow --ask --deny --ask-above-usd run_id --name change --rewind --max-usd --kind --from-stage --dry-run --scope --strategy-file --stop-after --board --model --harness --cc-model --cc-effort --profile --roles --verif-level --docs --models-file --model-config --budget-scale --skill-routing --router-model --router-k --no-shell --attach --allow-fable --allow-model-change",
+    "agent resume": "--replies --reply --replay --record --deterministic --tape --record-tape --replay-tape --permissions --allow --ask --deny --ask-above-usd run_id --name change --rewind --max-usd --kind --from-stage --dry-run --scope --strategy-file --stop-after --board --model --harness --cc-model --cc-effort --profile --roles --verif-level --docs --models-file --model-config --budget-scale --skill-compiler --required-facts --skill-routing --router-model --router-k --no-shell --attach --allow-fable --allow-model-change",
     "agent revise": "design --goal --retarget --dry-run --source --max-usd --stop-after --board --model --harness --cc-model --cc-effort --profile --roles --verif-level --docs --models-file --model-config --budget-scale --allow-fable --allow-model-change --replies --reply --replay --record --deterministic --tape --record-tape --replay-tape",
     "agent propose": "folder --board --out",
     "agent records": "run_dir --out --file --files-from",

@@ -67,10 +67,24 @@ def load_checklist(knowledge: str | os.PathLike[str] | None = None) -> tuple[str
     import hashlib
     root = Path(knowledge or os.environ.get("FDA_KNOWLEDGE") or "")
     f = root / "procedures" / "requirements-review" / "pre-build-review" / "SKILL.md"
-    if str(root) and f.is_file():
+    if str(root) and f.is_file() and _admitted(root, f.relative_to(root).as_posix()):
         t = f.read_text()
         return t, f"{KB_SKILL_ID}@sha256:{hashlib.sha256(t.encode()).hexdigest()[:12]}"
     return FALLBACK_CHECKLIST, "public fallback checklist"
+
+
+def _admitted(root: Path, rel: str) -> bool:
+    """Brief 393: with a skill registry in the bank, the checklist is read only as an admitted skill with the pinned content."""
+    from agent.core import skill_admission as SA
+    reg = root / SA.REGISTRY
+    if not reg.is_file():
+        return True
+    entry = json.loads(reg.read_text())["skills"].get(rel)
+    if not entry or not entry["admitted"] or entry["status"] == "retired":
+        return False
+    if SA.digest(root, entry["files"]) != entry["digest"]:
+        raise SA.SkillStop(f"skill {rel}: its content is not the content the registry pins")
+    return True
 
 
 # ---- the prompts (public: written for this agent; they carry no benchmark text) ----------------------------------------------------------

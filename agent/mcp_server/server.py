@@ -89,7 +89,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--board", default="nexys_a7_100t")
     ap.add_argument("--hw-budget", type=int, default=6)
     ap.add_argument("--knowledge", type=Path, help="knowledge bank folder (default: FDA_KNOWLEDGE or the sibling checkout)")
-    ap.add_argument("--role", choices=["clarify", "model", "tests", "rtl", "blocktests"],
+    from agent.graph.roles import EXTRA_ROLES, ROLES
+    ap.add_argument("--role", choices=[*ROLES, *EXTRA_ROLES],     # brief 376: the role tables, never a second list
                     help="05c: narrow the jail to a sub-agent role (agent.graph.roles), as the Deep Agents arm does")
     ap.add_argument("--stage", help="the stage name the session is in (policy and audit)")
     ap.add_argument("--tools", help="comma-separated tool names to expose (default: all)")
@@ -97,9 +98,12 @@ def main(argv: list[str] | None = None) -> int:
                     "record, so tool calls meet the never-rules only (your client's own prompts decide the rest). The agent never passes this")
     a = ap.parse_args(argv)
     bank = None
+    from agent.core.bank import SkillStop
     try:
         from agent.core.bank import DEFAULT_BANK, LocalBank
-        bank = LocalBank(a.knowledge or DEFAULT_BANK)
+        bank = LocalBank(a.knowledge or DEFAULT_BANK, checked=os.environ.get("FDA_SKILL_COMPILER") != "off")
+    except SkillStop:                            # brief 393: the server does not start
+        raise
     except Exception as e:                       # no bank: the docs tools say so
         print(f"fda mcp server: no knowledge bank ({type(e).__name__})", file=sys.stderr)
     rd = os.environ.get("FDA_RUN_DIR")                            # brief 182: the arm names the run, so this process's tool runs leave console/<step>.log too
@@ -115,6 +119,11 @@ def main(argv: list[str] | None = None) -> int:
     if a.role:
         from agent.graph.roles import role_session
         session = role_session(session, a.role)
+    if bank is not None and os.environ.get("FDA_SKILL_COMPILER") != "off":       # brief 393: the same admission and digests in this process
+        from agent.core.skill_admission import Guard
+        bank.guard = Guard.load(bank.root)                                        # SkillStop: the server does not start
+        if bank.guard is not None and a.tools:
+            bank.guard.role_tools[a.role or ""] = frozenset(a.tools.split(","))
     if rd and Path(rd).is_dir():
         session.permissions_run_dir = Path(rd)                    # brief 222: this process's tool calls obey the run's permission policy
         from agent.core import console

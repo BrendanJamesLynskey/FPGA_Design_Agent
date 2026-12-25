@@ -152,7 +152,7 @@ SPAWNS = {
                "flow/checks/__init__.py", "flow/checks/elab.py", "flow/checks/portable.py", "flow/eqy_gate.py", "flow/hw.py", "flow/latency/model.py",
                "flow/latency/netlist.py", "flow/lint_ruleset.py", "flow/oss_synth.py", "flow/standards_check.py", "flow/sva_req.py", "flow/vhdl.py"),
     # git, a version or a fixed viewer/query: no design code, no vendor run
-    "fixed": ("agent/core/tools.py", "agent/graph/latency_loop.py", "agent/graph/review.py", "agent/graph/run.py", "agent/graph/snapshot.py",
+    "fixed": ("agent/core/skill_admission.py", "agent/core/tools.py", "agent/graph/latency_loop.py", "agent/graph/review.py", "agent/graph/run.py", "agent/graph/snapshot.py",
               "agent/repro/registry.py", "flow/change_record.py", "flow/doc_crossread.py", "flow/inspect_views.py", "flow/manifest.py",
               "flow/package.py", "flow/trace_v1.py", "flow/verified.py"),
     # the model's own command line, which is the thing the harness runs, with its own permission settings

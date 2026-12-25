@@ -14,8 +14,10 @@ The record holds rule ids and identifiers only, never a gate's wording (which ca
 """
 from __future__ import annotations
 
+import json
 import os
 import re
+from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 SCHEMA = "fpga-design-agent/failure-kind/v1"
@@ -89,14 +91,34 @@ _STOPS = (("harness fault:", "tool_infrastructure", "harness_fault"), ("claude_c
 
 
 def _record(kind: str | None, rule: str | None, also: Iterable[str], evidence: list[str], flow: list[str]) -> dict:
-    return {"schema": SCHEMA, "kind": kind, "rule": rule, "also": sorted(set(also) - {kind}), "evidence": evidence[:6], "flow_faults": flow[:12]}
+    return {"schema": SCHEMA, "kind": kind, "rule": rule, "also": sorted(set(also) - {kind}), "evidence": evidence[:6], "flow_faults": flow[:12],
+            "unnamed_false_gates": []}
 
 
-def of_run(summary: Mapping[str, Any], history: Iterable[Mapping[str, Any]] | None = None, visits: list[dict] | None = None) -> dict:
+def unnamed_false_gates(gates_record: Mapping[str, Any] | None, lines: Iterable[str]) -> list[str]:
+    """The gates that are false in a build's gates record (``build/base/gates.json``) and that none of ``lines`` names."""
+    lines = list(lines)
+    false = [g for g, ok in ((gates_record or {}).get("gates") or {}).items() if ok is False]
+    return sorted(g for g in false if not any(g in x or ":" + re.sub(r"^(?:post_(?:synth|route|place)|rtl)_", "", g) in x for x in lines))
+
+
+def of_run(summary: Mapping[str, Any], history: Iterable[Mapping[str, Any]] | None = None, visits: list[dict] | None = None,
+           gates_record: Mapping[str, Any] | None = None) -> dict:
     """The ``failure`` block of a run. ``kind`` is None when the run did not fail (or has not ended); ``flow_faults`` lists faults of the flow seen on
-    any visit, also in a run that passed. A visit may carry ``refuted``: lines a re-check showed the flow was wrong to report (hindsight only)."""
+    any visit, also in a run that passed. A visit may carry ``refuted``: lines a re-check showed the flow was wrong to report (hindsight only).
+    ``unnamed_false_gates``: of a run that failed, the gates false in its last gates record that no line of the deciding (last failed) visit names."""
     if visits is None:
         visits = visits_of_history(history) if history is not None else visits_of_record(summary)
+    out = _classify(summary, visits)
+    if out["kind"] is not None and visits:
+        last = (visits[-1].get("stage"), visits[-1].get("visit"))
+        lines = [x for v in visits if (v.get("stage"), v.get("visit")) == last
+                 for x in [*(v.get("fails") or []), *(str(t.get("place") or "") for t in v.get("reasons") or [])]]
+        out["unnamed_false_gates"] = unnamed_false_gates(gates_record, lines)
+    return out
+
+
+def _classify(summary: Mapping[str, Any], visits: list[dict]) -> dict:
     seen: list[tuple[Any, Any, str, str, str]] = []      # stage, visit, line (or a typed reason's place), kind, rule
     for v in visits:
         typed = v.get("reasons") or []
@@ -155,12 +177,16 @@ def of_visit(fails: Iterable[str], reasons: Iterable[Mapping[str, Any]] = ()) ->
     return of_run({"stop": "one failed visit"}, visits=[{"stage": None, "visit": None, "fails": list(fails), "reasons": list(reasons)}])
 
 
-def attach(summary: dict, history: Iterable[Mapping[str, Any]]) -> dict:
+def attach(summary: dict, history: Iterable[Mapping[str, Any]], design: Path | None = None) -> dict:
     """``summary`` with its ``failure`` block, unless ``FDA_FAILURE_KIND=off``. Never raises: a record must not fail a run."""
     if os.environ.get("FDA_FAILURE_KIND", "on").strip().lower() == "off":
         return summary
     try:
-        summary["failure"] = of_run(summary, history=list(history or []))
+        try:
+            gates = json.loads((Path(design) / "build" / "base" / "gates.json").read_text()) if design else None
+        except (OSError, ValueError):
+            gates = None
+        summary["failure"] = of_run(summary, history=list(history or []), gates_record=gates)
     except Exception as e:                                  # noqa: BLE001
         summary["failure"] = {**_record(UNKNOWN, "classifier_error", [], [type(e).__name__], [])}
     return summary
