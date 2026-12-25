@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable, Sequence
 
 EXE = "claude"
+ARGV_PROMPT_BYTES = 100_000
 
 
 def build_argv(*, system: str, model: str, prompt: str | None = None, output_format: str = "json", verbose: bool = False,
@@ -173,7 +174,9 @@ def text_call(system: str, user: str, *, model: str, effort: str | None = None, 
     try:
         env = arm.isolated_env(work, token)
         login = login_source(env, work)                   # brief 309: the JSON result carries no init event, so ask the CLI once where the login comes from
-        p = run(build_argv(system=system, prompt=user, model=model, effort=effort), cwd=work, env=env, timeout=timeout_s)
+        big = len(user.encode()) > ARGV_PROMPT_BYTES      # brief 390: one argument of a command is limited (128 KiB on Linux): a long message goes on standard input
+        p = run(build_argv(system=system, prompt=None if big else user, model=model, effort=effort), cwd=work, env=env, timeout=timeout_s,
+                **({"input": user} if big else {}))
     finally:
         shutil.rmtree(work, ignore_errors=True)
     try:

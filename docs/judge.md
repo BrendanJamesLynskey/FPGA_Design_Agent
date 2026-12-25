@@ -1,0 +1,76 @@
+# A second read of the request (`--judge on`, brief 390; off by default)
+
+The agent's own tests are written from its own reading of the request, so they can pass on a design built wrongly. `--judge on` adds two reads by a model context that
+starts from nothing. **They pass and fail nothing.** A finding counts only through a test, or goes to the person who asked. No live run of this switch has been made yet:
+everything below that concerns behaviour was proved with scripted stand-ins for every model and real Icarus simulations (`agent/tests/test_390_judge.py`,
+`agent/tests/test_390_judge_rtl.py`). The idea was tried first in an offline trial.
+
+```
+python -m agent run spec.md --judge on
+```
+
+It needs all three services, `--concurrency off`, and the judge's prompts. The prompts are private; until the pinned knowledge commit holds them, a run with the switch is
+refused at the start with that reason.
+
+## The two reads
+
+Both happen inside the stage-2 gate. Each is one tool-less call over a folder written for it (`<run>/judge/design_rN/`, `<run>/judge/bench_rN/`); the message is made from
+the folder alone, so listing the folder lists what was sent.
+
+| | Design read | Bench read |
+|---|---|---|
+| When | the design's tests and hard checks pass, before the synthesis | the bench has run, pass or fail |
+| Given | `spec.md`, the customer's numbered statements (request and answers), `rtl/`, `design.xdc` / `design.sdc`, the `data/` files the request names, the board's master XDC when the request names it, `fw/` of a supplied processor | `spec.md`, the statements, the questions that were put (a default is marked as the agent's own), `tests/`, `verif/`, `model.py` |
+| Never given | the specification, the architecture, the model, the tests, any gate result, any comment in the RTL or constraints | the RTL, the constraints |
+| Asks | for every statement: followed, not followed, cannot tell, or asks nothing | which checks demand more than the words say; which unsettled points were decided without a question |
+
+## What happens to a finding
+
+**A statement read as not followed** goes to the Verifier with the customer's words for that statement and nothing of the read's (its reason quotes RTL, which the Verifier
+never sees). The Verifier writes `tests/test_judge_<id>_rN_rtl.py`, or says why no simulation can check it. Anything else it changes in that turn is undone. The harness
+runs the new file alone:
+
+| Result | Then |
+|---|---|
+| passes | closed; the test stays as the record |
+| fails on an assertion | the simulation gate fails in the ordinary way and the Designer repairs; the test stays |
+| does not run (build or Python error, no assertion, unbounded wait) | one repair of the test; then it is moved to `<run>/judge/rejected/` and the statement goes to you |
+| no test possible | goes to you with file and line |
+
+**A limit the bench invented** ("stated nowhere") joins the Verifier's repair list when a stage-2 visit fails, never the Designer's prompt. On a visit that passes it is
+listed for you, and delivered at a later repair if there is one: a bench that passes is not edited for it. **An unsettled point** is listed as a question.
+
+## Limits
+
+- At most two reads of each kind a run, one per stage visit, and only when what is read has changed.
+- At most five findings of one read are tested; the rest are listed.
+- With no stage-2 visit left for a repair, findings are listed untested: the read cannot cost a run that it could not repair.
+- The answer has a fixed form (in the read's prompt) and code checks it: for the design, exactly one known verdict for every statement; for the bench, a list of
+  findings of a known kind. A reply that cannot be read is asked for once more. After that, or after a call that fails or takes too long (not asked again), the read
+  is **not judged**: "the reader did not answer", with the reason. A run limit reached is "not judged" too. The run goes on, and no page shows such a read as
+  having found nothing.
+- A finding is matched to an earlier one by the customer's statement and the file (its name), never by the reader's numbering, order, wording or line. A closed one
+  stays closed and is not counted twice. A bench finding is also matched by kind, and by line when it names no statement.
+
+## What it records
+
+`<run>/judge/` (outside the design, where no role can read): the folders, the raw replies, `reads.jsonl` (model, seconds, turns, tokens, cost estimate), `state.json` and
+`findings.html`. The review pages show what is open from the design read, every read that was not judged, and where the full page is; the run summary has a `judge` entry.
+No count of statements "followed" is shown anywhere: a read that found nothing has checked nothing.
+
+The read is the `judge` purpose of the model table (default `claude-sonnet-5-6`, high effort, on the Claude Code subscription), so its model can be changed alone:
+
+```yaml
+purposes:
+  judge: {model: claude-sonnet-5-5}
+```
+
+Its turns, tokens and time count in the run's limits, as does the Verifier's turn for a test.
+
+## What it does not do
+
+- It is not evidence. A reader can read a line wrongly and be sure of it.
+- A wrong test written for a wrong finding fails a right design. The Designer and then the Verifier see it in the ordinary repair loop; the visit limit ends it.
+- The design is read as it passed stage 2. A change made by a later stage (timing closure, for example) is checked by the tests again, not read again.
+- `build.yaml` (generics) is not part of the design read.
+- The comments are blanked by pattern: `//` inside an RTL string is blanked too.

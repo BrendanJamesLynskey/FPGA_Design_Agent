@@ -326,7 +326,7 @@ view in a page. `command`: copy and run it in a terminal. `left out`: with the r
 | Command | Options | In the Navigator | Why, or where |
 |---|---|---|---|
 | `agent run` | `spec` `--name` `--board` `--max-usd` `--verif-profile` `--cc-model` `--cc-effort` | offered | Your request page |
-| `agent run` | `--hdl` `--design-plan` `--hier` `--soc` `--requirements` `--req-sva` `--coverage-loop` `--closure` `--concurrency` | offered | Your request page, More choices |
+| `agent run` | `--hdl` `--design-plan` `--hier` `--soc` `--requirements` `--judge` `--req-sva` `--coverage-loop` `--closure` `--concurrency` | offered | Your request page, More choices |
 | `agent run` | `--interview` `--stop-after` `--docs` | offered | set by the Navigator: questions on, stops before the board, documents off |
 | `agent run` | `--harness` `--harness-arm` `--set` `--target` `--services` `--given-spec` `--given-rtl` `--given-tests` | offered | Start page |
 | `agent run` | `--permissions` `--allow` `--ask` `--deny` `--ask-above-usd` | offered | Permissions page |

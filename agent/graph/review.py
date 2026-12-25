@@ -382,6 +382,8 @@ def write_page(design: Path, n: int, stage: str, info: dict[str, Any]) -> Path:
     sec.append("<h2>Models by role</h2>" + roles_html(info.get("role_models"), info.get("role_usage")))
     if info.get("not_judged"):                      # brief 352
         sec.append(not_judged_html(info["not_judged"]))
+    if info.get("judge"):                           # brief 390
+        sec.append(info["judge"])
     if info.get("bitstream"):                       # brief 329 (E): a hardware approval is bound to these hashes and used once
         sec.append("<h2>Bitstream the approval is bound to</h2>"
                    + _table([[k, Markup(f"<code>{_e(v)}</code>")] for k, v in sorted(info["bitstream"].items())], ["file", "SHA-256"])
@@ -451,7 +453,7 @@ def trace_matrix_html(t: dict | None) -> str:
             + "<h3>Traceability gates</h3>" + _table(gates, ["gate", "result", "detail"]))
 
 
-def write_index(design: Path, history: list[dict[str, Any]], role_models: dict | None = None) -> Path:
+def write_index(design: Path, history: list[dict[str, Any]], role_models: dict | None = None, judge: str = "") -> Path:
     """``history``: one dict per stage visit: n, stage, page, passed, approval {decision, by, note}."""
     rows = [[h["n"], Markup(f'<a href="{_e(Path(h["page"]).name)}">{_e(h["stage"])}</a>'), chip(h.get("passed")),
              (h.get("approval") or {}).get("decision", "-"), (h.get("approval") or {}).get("by", "-"),
@@ -461,5 +463,5 @@ def write_index(design: Path, history: list[dict[str, Any]], role_models: dict |
     out.write_text(_page("Review index", f"<h1>Review: {_e(design.name)}</h1>" +
                          _table(rows, ["#", "stage", "gates", "decision", "by (stated, not authenticated)", "note"])
                          + "<h2>Traceability matrix</h2>" + trace_matrix_html(_json(design / "build" / "trace" / "trace.json"))
-                         + ("<h2>Models by role</h2>" + roles_html(role_models) if role_models else "")))
+                         + ("<h2>Models by role</h2>" + roles_html(role_models) if role_models else "") + judge))     # brief 390: empty without --judge on
     return out
