@@ -91,12 +91,13 @@ def sim_reason(sim: dict[str, Any] | None) -> dict[str, Any] | None:
     return reason("unknown", "a simulation failed; the design, the model or the bench may be wrong", "simulate", test=ff.get("test"))
 
 
-def visit_reasons(fails: list[str], evidence: dict[str, Any]) -> list[dict[str, Any]]:
+def visit_reasons(fails: list[str], evidence: dict[str, Any], named: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """The typed reasons of one failed visit, or none (then ``failure_kind`` reads the gate lines). When the simulation step gives one, the
     lines shown to follow from it (:func:`following`) are left out and every other failing line keeps the kind the line rules give it, so that a
-    visit with anything else beside the simulation is mixed, and charged."""
+    visit with anything else beside the simulation is mixed, and charged. ``named`` is a closer reading of the same simulation (brief 396,
+    ``judge_settle.reasons``): it takes the place of the simulation's own reason and of nothing else."""
     sim = (evidence or {}).get("simulate")
-    got = sim_reason(sim)
+    got = named or sim_reason(sim)
     if got is None:
         return []
     out = [got]
@@ -129,9 +130,19 @@ def only_did_not_run(fails: list[str], evidence: dict[str, Any]) -> bool:
     return not earlier and not ev.get("build_output")
 
 
+#: brief 396: a judge test that still fails is missing evidence about the test or the design; asking again cannot settle it, so it never stops a run
+JUDGE_PLACE = "judge_test:"
+
+
+def _judged(entry: dict) -> bool:
+    return any(str(r.get("place")).startswith(JUDGE_PLACE) for r in entry.get("reasons") or [])
+
+
 def _gap(entry: dict) -> list[str]:
     """What an entry's missing evidence is about, as identifiers."""
-    typed = [str(r.get("place")) for r in entry.get("reasons") or [] if r.get("kind") == "missing_evidence"]
+    typed = [str(r.get("place")) for r in entry.get("reasons") or [] if r.get("kind") == "missing_evidence" and not str(r.get("place")).startswith(JUDGE_PLACE)]
+    if _judged(entry):
+        return sorted(set(typed))
     return sorted(set(typed or (FK.code(x) for x in entry.get("fails") or [] if FK.line_kind(x, entry.get("fails") or [])[0] == "missing_evidence")))
 
 
@@ -148,13 +159,21 @@ def decide(state: dict, n: int, fails: list[str]) -> dict[str, Any]:
     block = FK.of_visit(fails, entry.get("reasons") or [])
     kind, also = block["kind"], block["also"]
     out: dict[str, Any] = {"kind": kind, "also": also, "charged": True, "stop": None, "stop_detail": None}
+    if n == 0 and state.get("free0"):                  # brief 396 has freed this visit (it waits on answers): one visit, one rule
+        out["freed"] = "answers"
+        return out
     if also or not history or not entry.get("gated", True):
         return out
     before = earlier_visits(history, n)
     if kind in UNCHARGED and on("FDA_VISIT_COST"):
         out["charged"] = False
         run = 0
-        while run < len(before) and (before[run].get("cost") or {}).get("charged") is False:
+        for h in before:                                 # a visit freed for answers neither counts nor breaks the row
+            cost = h.get("cost") or {}
+            if cost.get("by") == "answers":
+                continue
+            if cost.get("charged") is not False:
+                break
             run += 1
         if run >= UNCHARGED_IN_A_ROW:
             what = "the flow itself" if kind == "our_flow" else "a tool or the machine"
@@ -162,7 +181,7 @@ def decide(state: dict, n: int, fails: list[str]) -> dict[str, Any]:
                    "so the run stops. Nothing about the design is decided")
             out.update(stop=why, stop_detail={"kind": "uncharged_limit", "stage": n, "visits_charged": 0, "failing_lines": [x[:200] for x in fails[:4]],
                                               "reason": reason(kind, why, f"stage {n}: uncharged visits")})
-    elif kind == "missing_evidence" and on("FDA_MISSING_EVIDENCE_STOP") and before and not before[0].get("passed", True):
+    elif kind == "missing_evidence" and on("FDA_MISSING_EVIDENCE_STOP") and before and not before[0].get("passed", True) and not _judged(entry):
         gap = _gap(entry)
         if gap and gap == _gap(before[0]):
             why = (f"missing evidence: stage {n} has no result for {'; '.join(gap)[:400]} and the visit since the last one did not supply it, so the run "

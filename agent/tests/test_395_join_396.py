@@ -93,7 +93,8 @@ def test_a_judge_test_beside_another_failing_line_is_a_mixed_visit_and_charged(r
     wrong_judge_test(rt)
     state = start(rt)
     out, reasons = visit(rt, state, 2, [SIM, beside], judged_sim())
-    assert [r["place"] for r in reasons][0] == "judge_test:J1" and len(reasons) == 2 and state["visits"]["2"] == 1
+    # 396 names the judge's test only when what stands beside it follows from the simulation; either way the other line stays
+    assert [r["place"] for r in reasons][0] == ("simulate" if beside == OTHER else "judge_test:J1") and len(reasons) == 2 and state["visits"]["2"] == 1
     assert history.view(state)[-1]["cost"]["charged"] and "stop" not in out
 
 

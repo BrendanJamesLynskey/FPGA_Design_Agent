@@ -3006,8 +3006,8 @@ def node_gate(state: State) -> dict:
 
 def gate_reasons(rt: Runtime, state: State, ev: dict, fails: list[str]) -> list[dict]:
     """The typed reasons of a failed stage-2 visit."""
-    named = judge_settle.reasons(rt, state, ev.get("simulate") or {}, fails)        # brief 396
-    return named or visit_cost.visit_reasons(fails, ev)
+    named = judge_settle.reasons(rt, state, ev.get("simulate") or {}, fails)        # brief 396: it names the simulation's own reason, no more
+    return visit_cost.visit_reasons(fails, ev, named[0] if named else None)
 
 
 def _node_gate(state: State) -> dict:
@@ -3879,7 +3879,8 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
             log_routing_event(rt, "const_id_routed_to_spec_yaml_owner", to_stage=0)       # brief 82P6
         old_v = state.get("visits") or {}
         charge = visit_cost.decide(state, n, fails)                 # brief 395: the failure is sorted before the visit is charged
-        noted = hist_mod.annotate(state, {"cost": {"kind": charge["kind"], "charged": charge["charged"]}})
+        noted = hist_mod.annotate(state, {"cost": {"kind": charge["kind"], "charged": charge["charged"] and "freed" not in charge,
+                                                   **({"by": charge["freed"]} if "freed" in charge else {})}})
         state = {**state, **noted}
         if not charge["charged"]:
             old_v = visit_cost.refund(old_v, n)
