@@ -541,6 +541,12 @@ def _gate_step(rt: Any, state: dict, ev: dict, detail: list) -> None:
         if _key(files) != st["bench_key"]:
             _bench_findings(st, _read(rt, st, "bench", files, parse_bench) or [])
             save_state(rt, st)
+    held = [f for f in st["findings"] if f.get("untested")]                # brief 395: their visit was given back
+    if held and design_tests_pass(rt, ev):
+        for f in held:
+            f.pop("untested")
+            f["status"] = ""
+        _test_findings(rt, state, ev, detail, st, held)
     if design_tests_pass(rt, ev) and st["design_reads"] < MAX_ROUNDS and sources.design_rtl(rt.design):
         files = design_files(rt, items)
         if _key(files) != st["design_key"]:
@@ -584,11 +590,15 @@ def _design_round(rt: Any, state: dict, ev: dict, detail: list, st: dict, items:
         new.append({"id": str(r["id"]), "statement_key": str(r["id"]), "round": st["design_reads"], "statement": words[str(r["id"])], "file": file, "line": line,
                     "reason": str(r.get("reason") or "")[:600], "status": ""})
     st["findings"] += new
+    _test_findings(rt, state, ev, detail, st, new)
+
+
+def _test_findings(rt: Any, state: dict, ev: dict, detail: list, st: dict, new: list[dict]) -> None:
     failed = []
     left = _visits_left(rt, state)
     for k, f in enumerate(new):
         if not left:
-            f["status"] = "not tested: no stage-2 visit is left to repair it: for you to check"
+            f.update(status=NO_VISIT_UNLESS, awaits_charge=True)      # brief 395: this visit is not charged yet (after_charge)
         elif k >= MAX_TESTS_PER_ROUND:
             f["status"] = f"not tested: more than {MAX_TESTS_PER_ROUND} findings in one read: for you to check"
         else:
@@ -602,6 +612,27 @@ def _design_round(rt: Any, state: dict, ev: dict, detail: list, st: dict, items:
         ev["simulate"] = {"ok": False, "first_failure": failed[0][1], "sim": "icarus", "judge": [f["id"] for f, _, _ in failed],
                           "text": (heads + "\n".join(t[-1200:] for _, _, t in failed))[-3000:]}
         detail.append("[simulate] " + heads + failed[0][2][-1200:])
+
+
+NO_VISIT = "not tested: no stage-2 visit is left to repair it: for you to check"
+NO_VISIT_UNLESS = "not tested: no stage-2 visit is left unless this one is not charged: for you to check"
+
+
+def after_charge(rt: Any, refunded: bool) -> None:
+    """Findings the gate could not test for want of a visit, once that visit's charge is decided. Never raises."""
+    try:
+        st = load_state(rt)
+        held = [f for f in st["findings"] if f.get("awaits_charge")]
+        for f in held:
+            f.pop("awaits_charge")
+            if refunded:
+                f.update(untested=True, status="not tested yet: the visit was not charged, so it is tested at the next stage-2 gate")
+            else:
+                f["status"] = NO_VISIT
+        if held:
+            save_state(rt, st)
+    except Exception as e:                                    # noqa: BLE001 (the judge must never stop a run)
+        _log(rt, "judge_error", error=f"after_charge: {type(e).__name__}: {e}"[:300])
 
 
 def deliver_bench(rt: Any, owners: dict[str, list[str]]) -> dict[str, list[str]]:

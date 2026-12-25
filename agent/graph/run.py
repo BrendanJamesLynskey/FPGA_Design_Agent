@@ -55,6 +55,7 @@ from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
 from agent.graph import hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
+from agent.graph import visit_cost
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
 from agent.graph import prompt_cap, role_start
@@ -110,6 +111,7 @@ class State(TypedDict, total=False):
     fail_stage: int     # brief 317: the stage whose gate evaluation ``fails`` and ``fail_gates`` come from (``sig`` and ``owners`` are stage 2's only)
     fail_gates: list    # brief 317: declared (an undeclared key a node returns is dropped by LangGraph, so this never reached the state before)
     repeat: int         # stage 2: consecutive visits with an unchanged signature
+    reasons: list       # briefs 394-396: the typed reasons of the gate's failure (flow/failure_kind.py), put on the history entry
     ledger: list        # brief 213 (R2): stage 2, one entry per failed visit (gates, finding, first failing check, files the repair before it changed)
     fp: dict            # brief 213 (R2): fingerprint of the repair roles' files at the last stage-2 gate evaluation
     rm: dict            # brief 217 (R4): the evidence keys of the last failed stage-2 evaluation (repair memory); never file contents
@@ -123,7 +125,6 @@ class State(TypedDict, total=False):
     carried: list         # brief 68 D: stages before the entry that passed in the handover (inputs unchanged): not re-run
     spec_return: dict     # brief 229: the last spec return (action, gap id, rewind target); the full record is build/requirements/spec_returns.json
     svc_rounds: int       # brief 261: stage-2 visits whose failures were sent back to the Verifier as test faults (given RTL; a cap keeps it from looping)
-    reasons: list        # brief 394/396: typed failure reasons of the gate's visit, written to its history row
     free0: int           # brief 396: clarify visits in a row that were not charged (agent.graph.stage0_wait)
     free0_total: int     # brief 396: and all of them since stage 0 last started from zero
     loopback: dict        # closure-loop hook: the joint closure plan needs the spec or architecture changed (closure_plan.reentry)
@@ -2004,7 +2005,7 @@ def _kway_work(rt: Runtime, state: State, n: int) -> dict:
     from agent.models import routing
     st, k = MACHINE[n], int(rt.cfg.kway)
     visit = int((state.get("visits") or {}).get(str(n), 0)) + 1
-    root = rt.run_dir / "kway" / f"s{n}v{visit}"
+    root = rt.run_dir / "kway" / f"s{n}v{visit}p{len(state.get('history') or [])}"      # brief 395: numbers repeat, places do not
     routing.snapshot_design(rt.design, root / "base")
     rt.kway_rounds[n] = rt.kway_rounds.get(n, 0) + 1
     rows: list[dict] = []
@@ -2506,6 +2507,8 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
         return {"ok": sr.get("ok"), "first_failure": sr.get("first_failure"), "sim": used,
                 "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:],
                 **({"kind": "firmware"} if sr.get("kind") == "firmware" else {}),        # brief 337B2: the program did not compile: its writer's
+                **({"kind": "bench_build", "no_parameter": sr["no_parameter"]} if sr.get("no_parameter") else {}),      # brief 395
+                **({"cut": sr["hang"]} if sr.get("hang") else {}),                       # brief 395: what the watchdog saw: the bench's writer is told
                 **({"fault_owner": sr["fault_owner"]} if sr.get("fault_owner") else {})}
     verif = session.design / "build" / "verif"
     first, sim_dir, kept = xc.read_journal(sim_journal(session.design)), verif / "sim", verif / "sim_first"
@@ -2515,6 +2518,8 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     sr = dispatch(session, "simulate", {"sim": "icarus"})
     ff, text, cut = sr.get("first_failure"), str(sr.get("log_tail") or sr.get("output", ""))[-3000:], sr.get("hang")
     out: dict[str, Any] = {}
+    if sr.get("no_parameter"):                                     # brief 395
+        out.update(kind="bench_build", no_parameter=sr["no_parameter"])
     if sr.get("ok"):
         seeds = sorted({xc._seed(r["unit"]) for r in first if r["event"] == "end"})
         cc = {"status": "full", "sim": "icarus", "seeds_done": seeds, "seeds_not_done": [], "in_progress": None}
@@ -2531,6 +2536,7 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
         if cc["status"] == "time_limit":
             out["kind"] = "time_limit"
     elif cut and cut.get("failed"):                        # a test had failed before the cap came: that failure is the result, not the cap
+        out["cut"] = cut                                   # brief 395: and the cap is said too
         ff = {"test": cut["failed"][0], "message": [x for x in str(cut.get("failed_text") or "").splitlines() if x.strip()][-6:], "where": None, "log_errors": [], "cause": [],
               "frames": []}
         text = f"[simulate] {cc['why']}\n{cut.get('failed_text')}\n" + text[-1500:]
@@ -3003,10 +3009,18 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
 def node_gate(state: State) -> dict:
     """Brief 314: the gate's build can meet a busy machine whose wait ran out; that is a harness fault with the visit given back, never a gate result."""
     try:
-        out = _node_gate(state)
+        out = visit_cost.gate_again(_node_gate, state, _node_gate(state))      # brief 395: "did not run" with no cause is tried once more
+        out.setdefault("reasons", [])                                          # brief 395: never the reasons of an earlier visit
         return out if state.get("stop") else {**out, "verdict": links.verdict(state, out)}      # brief 395
     except VivadoBusy as e:
         return vivado_busy_fault_stop(state["stage"], state.get("visits") or {}, e.detail)
+
+
+def gate_reasons(rt: Runtime, state: State, ev: dict, fails: list[str]) -> list[dict]:
+    """The typed reasons of a failed stage-2 visit."""
+    named = judge_settle.reasons(rt, state, ev.get("simulate") or {}, fails)        # brief 396: it names the simulation's own reason, no more
+    out = visit_cost.visit_reasons(fails, ev, named[0] if named else None)
+    return visit_cost.mark_judge_cut(out, rt.design, ev.get("simulate") or {})
 
 
 def _node_gate(state: State) -> dict:
@@ -3414,8 +3428,8 @@ def _node_gate(state: State) -> dict:
         out["free0"], out["free0_total"] = free0, total
         if why:
             log_routing_event(rt, "clarify_visit_not_charged", why=why, free_in_a_row=free0)
-    why_typed = judge_settle.reasons(rt, state, ev.get("simulate") or {}, fails) if n == 2 and not ok else []     # brief 396
-    return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "fail_stage": n, "detail": "\n".join(detail), "reasons": why_typed}
+    reasons = gate_reasons(rt, state, ev, fails) if n == 2 and not ok else []                                    # briefs 395, 396
+    return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "fail_stage": n, "detail": "\n".join(detail), "reasons": reasons}
 
 
 ARCH_FILES = ("architecture.yaml", "ARCHITECTURE.md")
@@ -3820,7 +3834,10 @@ def node_advance(state: State) -> dict:
     waiting.clear(rt.run_dir)                      # brief 395: the review is answered and checkpointed: nothing waits
     _run_event(rt, "stage_end", MACHINE[n].name, n=n, visit=(state.get("visits") or {}).get(str(n)), passed=not state.get("fails") and not state.get("stop"))
     generate_documents(rt, state, n)
-    return rq.safe_point(rt, state, _advance_core)
+    upd = rq.safe_point(rt, state, _advance_core)
+    if n == 2 and judge.on(rt.cfg):                # briefs 395, 396: whether a visit is left is known only now that this one is charged
+        judge.after_charge(rt, refunded=visit_cost.refunded({**state, **upd}))
+    return upd
 
 
 def route_exhausted_stop(rt: Runtime, n: int, target: int, cause: str | None, rows: list[dict], visits: dict, state: dict) -> dict:
@@ -3877,6 +3894,15 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
         if n == 2 and target == 0 and any("held by spec.yaml" in f for f in fails):
             log_routing_event(rt, "const_id_routed_to_spec_yaml_owner", to_stage=0)       # brief 82P6
         old_v = state.get("visits") or {}
+        charge = visit_cost.decide(state, n, fails)                 # brief 395: the failure is sorted before the visit is charged
+        noted = hist_mod.annotate(state, {"cost": {"kind": charge["kind"], "charged": charge["charged"] and "freed" not in charge,
+                                                   **({"by": charge["freed"]} if "freed" in charge else {})}})
+        state = {**state, **noted}
+        if not charge["charged"]:
+            old_v = visit_cost.refund(old_v, n)
+            log_routing_event(rt, "visit_not_charged", stage=n, kind=charge["kind"], place=len(state.get("history") or []) - 1)
+        if charge["stop"]:
+            return {**noted, "visits": old_v, "stop": charge["stop"], "stop_detail": charge["stop_detail"]}
         visits = visits_after_route(old_v, n, target)               # brief 234: a loop back re-validates the stages it passes again
         if target != n and stage0_wait.charged(target, int(visits.get(str(target), 0)), int(state.get("free0_total") or 0)) >= visit_limit(target, rt.cfg.run_limits):
             return route_exhausted_stop(rt, n, target, cause, rows, visits, state)      # brief 317: never route to a stage with no visits left

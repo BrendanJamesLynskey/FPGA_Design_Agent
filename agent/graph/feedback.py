@@ -106,20 +106,21 @@ def ledger_entry(visit: int, sig: str, owners: dict[str, Any], ev: dict[str, Any
 
 def ledger_text(ledger: list[dict[str, Any]] | None, limit: int = LEDGER_SHOW) -> str:
     """The earlier visits of this stage for a repair visit: all entries but the newest (that failure is already the visit's own reason). "" before a second visit."""
-    prev = (ledger or [])[:-1][-limit:]
+    # brief 395: an entry is known by its place in the ledger: a visit that was not charged leaves its number to the next one
+    prev = list(enumerate((ledger or [])[:-1], 1))[-limit:]
     if not prev:
         return ""
     cur = (ledger or [])[-1]
     lines = ["[earlier visits of this stage, what was tried and why each failed; do not repeat an attempt that failed the same way]"]
-    for e in prev:
+    for place, e in prev:
         same = " (the same failure as now)" if e.get("sig") == cur.get("sig") else ""
         ch = ("repair before it changed " + ", ".join(e["changed_before"][:5])) if e.get("changed_before") else (
-            "first attempt" if e.get("visit", 1) <= 1 else "repair before it changed no file")
-        t = f"- visit {e.get('visit')} ({ch}): failed {', '.join(e.get('gates') or ['a gate'])} [{'/'.join(e.get('roles') or [])}]: {e.get('finding')}"
+            "first attempt" if place == 1 else "repair before it changed no file")
+        t = f"- visit {place} ({ch}): failed {', '.join(e.get('gates') or ['a gate'])} [{'/'.join(e.get('roles') or [])}]: {e.get('finding')}"
         if e.get("first_failing_check"):
             t += f"; first failing check {e['first_failing_check']}"
         lines.append((t + same)[:ENTRY_CHARS])
-    run = 1 + sum(1 for e in reversed(prev) if e.get("sig") == cur.get("sig")) if prev and prev[-1].get("sig") == cur.get("sig") else 1
+    run = 1 + sum(1 for _, e in reversed(prev) if e.get("sig") == cur.get("sig")) if prev and prev[-1][1].get("sig") == cur.get("sig") else 1
     if run >= 3:          # the classification of 215's disagreements: a failure repeated 3+ visits is often a bench or standard in conflict with the request
         lines.append(f"[this failure has now repeated on {run} consecutive visits] Before editing again, check whether the failing check itself contradicts the request text "
                      "or a design-standard (for example a reset style the request does not ask for, or the reverse): say which side the evidence supports.")

@@ -1102,7 +1102,8 @@ def clock_group_plan(ctx: Ctx, xdc: list[tuple[str, str]]) -> dict[str, list[dic
             # CDC U5; measured on 224's p5), so the pair is bounded instead, in both directions, the faster clock's period. Whether a direction has a path the
             # macros do not cover (a FIFO's RAM read, an array of single-bit synchronisers) is not readable from the files: where the macros cover it all, Vivado
             # lists our line as EXC-IGNORED "Totally overridden ... FP/DPO", which flow/exceptions_check.py reports as information (EXC-IGNORED-FLOW-PAIR-BOUND).
-            per = f"[expr {{min([get_property PERIOD {objs[0][0]}], [get_property PERIOD {objs[1][0]}])}}]"
+            # brief 395 (361 p6 r3): a pin can carry several clocks, and then get_property gives a list that min() refuses; -min gives the least of them
+            per = f"[expr {{min([get_property -min PERIOD {objs[0][0]}], [get_property -min PERIOD {objs[1][0]}])}}]"
             plan["written"].append({**row, "mode": "bound", "line": "\n".join(
                 f"set_max_delay -datapath_only -from {a_[0]} -to {b_[0]} {per}" for a_, b_ in ((objs[0], objs[1]), (objs[1], objs[0])))})
             continue

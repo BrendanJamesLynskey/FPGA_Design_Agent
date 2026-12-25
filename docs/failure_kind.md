@@ -55,9 +55,49 @@ FK.KINDS                              # the eight kinds
 
 A typed reason `{"kind": <one of KINDS>, "message": str, "place": str, "details": dict}`, set where a stop happens (a list `reasons` on the history row
 of a visit, or `stop_detail["reason"]`), is read before any wording; a reason with no valid kind is `unknown`. Only `kind` and `place` reach the
-record. A third sets `stop_detail["reason"]`: a role that cannot be started (below). The other two places set one (brief 396, `--judge on`, `agent/graph/judge_settle.py`), only on a stage-2 visit where nothing but the simulation failed: a judge's
-test still failing after its repair (`missing_evidence`: the run does not say whether the test or the design is wrong) and a failing check the bench
-read found no customer statement for (`agent_bench`, on that read's word). Every other gate is read from its lines.
+record. The stage-2 simulation sets them (brief 395); under `--judge on` two cases are named more closely (brief 396, below). A role that cannot be
+started sets `stop_detail["reason"]` (brief 400, below). Every other gate is read from its lines.
+
+## What a failed visit costs (brief 395)
+
+The failure is sorted before the visit is charged (`agent/graph/visit_cost.py`). A visit is found by its place in the run's history, never by
+(stage, visit number): numbers repeat.
+
+| The visit's kind | What happens | Switch (on by default) |
+|---|---|---|
+| `our_flow` or `tool_infrastructure`, nothing else seen | Not charged. At most two such visits in a row on one stage, counted across a route back; the third stops the run with a harness fault | `FDA_VISIT_COST` |
+| `missing_evidence`, nothing else seen | Charged. One visit may supply it; the same gap on the stage's next visit stops the run safely (`safe_stop`) | `FDA_MISSING_EVIDENCE_STOP` |
+| A gate that says only `did not run`, with no step that failed before it | Evaluated once more, uncharged; then charged as `unknown` | `FDA_RERUN_NOT_RUN` |
+| Anything else, mixed or unknown | Charged, as before | |
+
+The history row records `cost` (`kind`, `charged`).
+
+Beside a failed simulation, a failing line is left out of the sort only when code can show that it follows from that simulation and cites nothing
+else: the simulation gate's own line, a `failing_tests` list naming only tests the simulation recorded as failed, and the check that only points to
+that list. Requirement lines and every other gate line stay, so the visit is mixed and charged. Nothing is shown to follow from a crashed simulator.
+
+Typed reasons of the simulation (`FDA_SIM_REASONS`): a bench that passes a parameter the top does not have (and that neither `spec.md` nor
+`architecture.yaml` names) is `agent_bench` and goes to the bench's writer, not to the firmware role; a simulation cut at its time limit with no
+test failed is `missing_evidence` for the bench's writer; a cut after failures tells the bench's writer the limit and the failed tests as well
+as whoever owns the failure; a simulator crash with no test named is `tool_infrastructure`.
+
+**A simulator crash alone is not left uncharged in practice.** A real pytest log names the wrapper test as the first failure, so a real crash is
+not recognised: it is `unknown` and charged. The rule acts only on a record that names no test. A crash named by the line rules (for example a
+build tool's abnormal termination) is not affected.
+
+A stop on the visit limit no longer names a gate that has passed since (`FDA_STOP_OPEN_ONLY`).
+
+**Under `--judge on` (brief 396, `agent/graph/judge_settle.py`).** A judge test still failing after its repair is `missing_evidence` (the run does
+not say whether the test or the design is wrong), and a failing check the bench read found no customer statement for is `agent_bench`, on that
+read's word. Either replaces only the simulation's own reason: every other failing line keeps its kind. A judge test is never a flow fault and never
+ends a run through the missing-evidence stop: with `set_aside` on it leaves the gate, with it off the visit is charged.
+
+A simulation cut at its limit stops no run when a judge test was part of it and the record does not name a test that is not the judge's: the cut
+may be the judge's test hanging. A finding with no stage-2 visit left is marked so only after that visit is charged; if the visit is given back,
+the finding is tested at the next stage-2 gate.
+
+A stage-0 visit is freed by one rule only. One that waits on answers (brief 396) is not refunded again, and it neither counts towards nor breaks
+the two uncharged visits in a row.
 
 ## A role that cannot be started (brief 400)
 
@@ -85,6 +125,16 @@ re-label can set. Round 1 is labelled from its records as published, not as scor
 
 ## Limits
 
+- A gate that said only `did not run` is evaluated twice. Under `--judge on` the second evaluation can make one extra model read (a design read,
+  and one of its rounds).
+- The judge's closer name for a failing simulation also takes the place of a time-limit, bench-build or crash reason when the judge test's name
+  appears in the simulation's text. The visit is charged either way.
+- The judge's steps do not skip a bench that did not build (`bench_build`): its tests are run, and moved out and back. Time is lost, nothing else.
 - A run that dies before writing `summary.json` has no block.
 - A run stopped on the turn budget takes its kind from its last failed visit.
 - `did not run` is `unknown`: the line does not say whether a tool failed or the step was never started for a reason of the design's.
+- Which role repairs a failure is still chosen from the wording of the gate lines (`agent/graph/stages.py`); typed reasons decide only the kind
+  and the charge.
+- Under `--judge on`, on a last stage-2 visit that is later given back, a failing judge test that had no repair can be set aside although a repair
+  visit remains. It ends as an open finding, never as a pass.
+- With a judge test in the run, repeated cuts that name no test do not stop the run early: it goes on to the visit limit.
