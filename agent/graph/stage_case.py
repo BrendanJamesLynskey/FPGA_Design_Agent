@@ -200,6 +200,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1 if bad else 0
         if a.case == "all" or not a.out:
             ap.error("run needs one case and --out")
+        from agent.access import require_or_exit      # brief 94: a live repeat runs the agent; list and probe call no model and run no tool
+        require_or_exit("python -m agent.graph.stage_case run")
         print(json.dumps(repeat(cases[a.case], roots, Path(a.out), a.repeats), indent=1))
         return 0
     except CaseError as e:
