@@ -212,9 +212,8 @@ def prepare(rt, role: str, stage_n: int, allowed: tuple[str, ...]) -> None:
     s = rt.session
     kw = {"part": s.part} if getattr(s, "part", None) else {}
     rows = s.bank.catalogue(s.board, s.family, **kw)          # the guard has dropped what is not admitted and verified the rest
-    before = len(c.guard.refused)
     block, rec = c.compile(rows, facts(rt.design, getattr(s, "part", None) or _board_part(s.board), stage_n), role, stage_n)
-    rec["not_admitted"] = sorted({x["skill"] for x in c.guard.refused[:before] + c.guard.refused[before:]})
+    rec["not_admitted"] = sorted({x["skill"] for x in c.guard.refused})
     c.record(rec)
     c.blocks[role] = block
 
