@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `79143bab402a05227b955b3ef5faf11026dae739` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `cac1c8b283c1b0841d2bfdaf8b8133985cbaeed0` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -21,6 +21,31 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 From `ip.yaml`: simulated clock by clock against a Python model (cocotb, Icarus Verilog 12) at six (W, STAGES, M) points, with the latency range, the input-hold contract and a metastability-injection model checked; seeded faults run; its constraints and MTBF measured out of context on an UltraScale+ part (see the evidence and the gaps); not run on a board. The entry's own declared status; not traced to requirements and not checked by this record.
 
+## Reuse record
+
+Version 0.1.0, run 2026-12-24. Current: yes. Every test, point and fault passed: yes. Sources digest `1270d7b3f91b929c1e8ea493618d17bc542d665cbdaf685c850fe401c6434f32`.
+
+| Requirement | Text | Shown by |
+|---|---|---|
+| R01 | q follows the level on d, clock by clock as the model says, changing only on an enable edge | test_point |
+| R02 | d to q takes (STAGES - 1) x M + 1 to STAGES x M destination clocks, both ends reached over the enable phases | test_point |
+| R03 | a level held M x (STAGES + 1) clocks is seen at every enable phase; a shorter one than M clocks can be missed | test_point |
+| R04 | a late first-stage resolution inside the settling time does not reach q (behavioural metastability model, with a negative control) | test_point |
+| R05 | parameters outside the declared space fail | test_guard_rejects_out_of_space |
+| R06 | the mean time between failures meets a stated figure on a stated part | no test shows this |
+| R07 | the timing exceptions the block needs are present and correct in the design | no test shows this |
+
+- Tests: 12 passed, not passed: none (`python -m pytest -q ip_lib/ce_sync/tb/test_ce_sync_rtl.py`).
+- Parameter points the re-test passed at: W=1, STAGES=2, M=1, INIT=0; W=1, STAGES=2, M=2, INIT=0; W=1, STAGES=3, M=1, INIT=0; W=1, STAGES=3, M=2, INIT=0; W=4, STAGES=2, M=1, INIT=0; W=4, STAGES=2, M=2, INIT=0; W=8, STAGES=2, M=1, INIT=0; W=8, STAGES=2, M=2, INIT=0. Only these may be reused.
+- Simulator: Icarus Verilog version 12.0 (stable) (); cocotb 2.0.1.
+- Seeds: COCOTB_RANDOM_SEED=1 and the fixed seeds set in the re-test runs (verif/reuse.yaml) and inside the benches.
+- Planted faults: 7 caught of 7 planted; not caught: none.
+- Characterisation: not recorded.
+- Repeatability: W=1, STAGES=2, M=1, INIT=0 run twice with seed 1: identical in test names, pass or fail, and simulated end time of each test (not waveforms).
+- Known limits: REUSE COPIES THE RTL ONLY: the false path to the first stage and the multicycle path between stages (constraints/ce_sync.tcl) are not written into the design; the design's XDC must do it; levels only, never a single-cycle pulse; bits are synchronised one by one, so a multi-bit value is not coherent; no reset input; registers take INIT at configuration; no board run; MTBF is not established by simulation.
+- Run again on reuse: ce_sync_cocotb::test_matches_model_clock_by_clock; ce_sync_cocotb::test_latency_range_and_both_ends_reached; ce_sync_cocotb::test_input_hold_contract; ce_sync_cocotb::test_metastability_never_reaches_q, at the design's parameters.
+- Out of date when: any file under 'files' changes, or the version in ip.yaml changes. A different simulator version is not tracked here: the re-test list runs on every reuse.
+
 ## Limits
 
 - Verified never means interoperability with a device the design talks to unless a board measurement against that device is listed in the record; a design that checks its own output against its own model accepts its own symmetric mistakes.
@@ -33,7 +58,7 @@ From `ip.yaml`: simulated clock by clock against a Python model (cocotb, Icarus 
 
 ## Hash manifest
 
-Every file this record covers, with its SHA-256 at generation (6 files). `absent` marks a named file that does not exist.
+Every file this record covers, with its SHA-256 at generation (8 files). `absent` marks a named file that does not exist.
 
 | File | SHA-256 |
 |---|---|
@@ -43,6 +68,8 @@ Every file this record covers, with its SHA-256 at generation (6 files). `absent
 | `ip_lib/ce_sync/rtl/ce_sync.sv` | `e21ea1a11431845736368b1d62e368ae2dee837793cf456eb1ff17c49a78144b` |
 | `ip_lib/ce_sync/tb/ce_sync_cocotb.py` | `33610ebf6cdea4b49c277711a0184be808c9b2acfe7d1ab5c57bae641894a477` |
 | `ip_lib/ce_sync/tb/test_ce_sync_rtl.py` | `080bf07907510885ac2d5765b6b77c6f65e35b2dc903640deb2c623ed8adccae` |
+| `ip_lib/ce_sync/verif/reuse.yaml` | `62796f28397f2f6e262bfd0520e60074eab473e92190a82f416e736de71438ad` |
+| `ip_lib/ce_sync/verif/reuse_runs.json` | `39980ecaafdebc50d0635d4cc41f2264b2eb0009724ccc98788b468afc17f439` |
 
 ## Reproduce
 

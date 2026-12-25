@@ -148,6 +148,47 @@ jobs:
           pip install pyyaml pyserial pytest cocotb==2.0.1 langgraph==1.2.19 langgraph-checkpoint-sqlite==3.1.3 deepagents==0.7.32 langchain-openai==1.7.3 jsonschema
           FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_382_hier_rtl.py
 
+  # brief 386: its own job too; Icarus for the scripted run and the re-tests, Verilator for the lint of the reused blocks
+  reuse-blocks:
+    name: Reuse of verified blocks (brief 386) - scripted run, planted faults and lint, no model call
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      FDA_ACCESS_KEY: ${{ secrets.FDA_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private prompts - decide
+        id: prompts
+        env:
+          KB_TOKEN: ${{ secrets.FDA_KB_READ_TOKEN }}
+          IS_FORK: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]') }}
+        run: |
+          if [ -n "$KB_TOKEN" ]; then
+            echo "fetch=yes" >> "$GITHUB_OUTPUT"
+            echo "kb=$(python3 -c 'import json; print(json.load(open("agent/core/prompts_pin.json"))["kb_commit"])')" >> "$GITHUB_OUTPUT"
+          elif [ "$IS_FORK" = "true" ]; then echo "::notice::no private prompts on a fork pull request: this job does nothing"; echo "fetch=no" >> "$GITHUB_OUTPUT"
+          else echo "::error::FDA_KB_READ_TOKEN is not set"; exit 1; fi
+      - name: Private prompts - fetch the pinned commit
+        if: steps.prompts.outputs.fetch == 'yes'
+        uses: actions/checkout@v4
+        with:
+          repository: BrendanJamesLynskey/FPGA_Design_Agent_Knowledge
+          ref: ${{ steps.prompts.outputs.kb }}
+          token: ${{ secrets.FDA_KB_READ_TOKEN }}
+          path: _kb
+          persist-credentials: false
+          sparse-checkout: prompts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scripted run that reuses a block, planted faults, block lint
+        if: steps.prompts.outputs.fetch == 'yes'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends iverilog verilator
+          pip install pyyaml pyserial pytest cocotb==2.0.1 langgraph==1.2.19 langgraph-checkpoint-sqlite==3.1.3 deepagents==0.7.32 langchain-openai==1.7.3 jsonschema
+          FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_386_reuse_rtl.py
+
   newcomer-cli:
     name: Newcomer CLI on a fresh clone (brief 157) - no access key, no private prompts
     runs-on: ubuntu-24.04

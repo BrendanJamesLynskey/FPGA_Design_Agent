@@ -1,0 +1,346 @@
+{
+ "schema": "fpga-design-agent/reuse/v1",
+ "entry": "fir",
+ "version": "0.2.0",
+ "date": "2026-12-24",
+ "files": {
+  "ip_lib/fir/faults.yaml": "e698657bd868dd9bd7c4e3e33ea7d7f04687222a8dfffd2e7e988f37ec9a623f",
+  "ip_lib/fir/ip.yaml": "902b5f3b6606613252211e6a61f1892c09816fdbbcba71364af0b9fc958c5170",
+  "ip_lib/fir/model.py": "d466b602436f90120112687a0e22e23d6e4e42df3409ba345d448e07c5ade28b",
+  "ip_lib/fir/rtl/fir.sv": "7e4021e71e5da3473e785afc579a7e6ad3d4ff339bbbd4fd108b4128e329848f",
+  "ip_lib/fir/rtl/fir_fold.sv": "a7d84a77f3626d310f4c4b45fe4ee6a90f16f0d84a15e2a95628e3db710cb901",
+  "ip_lib/fir/rtl/fir_mac.sv": "1492b563746a40b6afe110927e42e0e95ece891bfcb312ac93d5b78141a53b9c",
+  "ip_lib/fir/rtl/fir_parallel.sv": "a942850c3129e8b1445e091dcd560db541a0232bbaa5eec038ca5576106a114b",
+  "ip_lib/fir/rtl/fir_ram.sv": "5879eb208ac6e283f308fbfe1ae9e2bd3e2b1cc6c0bc09bc7bcc0201715bc1b1",
+  "ip_lib/fir/tb/cocotb_fir.py": "7713ff780838691403a60444681d12cff2add19dafbc0c2a27596a8e96fc2f81",
+  "ip_lib/fir/tb/cocotb_fir_adv.py": "5a3f0e0283636aecdd6edb73c98fe8f8dff946e7a90032dbf5ce5c551b48bcd5",
+  "ip_lib/fir/tb/fir_diff_tb.sv": "28b61b30e5a006168a3bcfc933d4b9cea8aad48b1fa90c59d58409cb9575e1f9",
+  "ip_lib/fir/tb/test_fir_rtl.py": "a70f9f7a42025a97fd361db102be90e4495bb5fb868cb75a6be3c3626e743bd9",
+  "ip_lib/fir/verif/reuse.yaml": "5177c7a70a9f656be8184ca885127f52962ad400969c755c8c3c25c4c313ce17"
+ },
+ "simulator": {
+  "icarus": "Icarus Verilog version 12.0 (stable) ()",
+  "cocotb": "2.0.1"
+ },
+ "suite": {
+  "cmd": "python -m pytest -q ip_lib/fir/tb/test_fir_rtl.py",
+  "tests": {
+   "test_variant[dsp_bram-TAPS16-DATA_W16-COEF_W16-FOLD4]": "passed",
+   "test_variant[dist_ram-TAPS16-DATA_W16-COEF_W16-FOLD4]": "passed",
+   "test_variant[serial-TAPS16-DATA_W16-COEF_W16-FOLD4]": "passed",
+   "test_variant[lut_mult-TAPS16-DATA_W16-COEF_W16-FOLD4]": "passed",
+   "test_variant[dsp_bram_reg-TAPS16-DATA_W16-COEF_W16-FOLD4]": "passed",
+   "test_variant[dist_ram_reg-TAPS16-DATA_W16-COEF_W16-FOLD4]": "passed",
+   "test_variant[serial_reg-TAPS16-DATA_W16-COEF_W16-FOLD4]": "passed",
+   "test_variant[dsp_bram-TAPS7-DATA_W12-COEF_W10-FOLD3]": "passed",
+   "test_variant[dist_ram-TAPS7-DATA_W12-COEF_W10-FOLD3]": "passed",
+   "test_variant[serial-TAPS7-DATA_W12-COEF_W10-FOLD3]": "passed",
+   "test_variant[lut_mult-TAPS7-DATA_W12-COEF_W10-FOLD3]": "passed",
+   "test_variant[dsp_bram_reg-TAPS7-DATA_W12-COEF_W10-FOLD3]": "passed",
+   "test_variant[dist_ram_reg-TAPS7-DATA_W12-COEF_W10-FOLD3]": "passed",
+   "test_variant[serial_reg-TAPS7-DATA_W12-COEF_W10-FOLD3]": "passed",
+   "test_variant[dsp_bram-TAPS33-DATA_W18-COEF_W18-FOLD8]": "passed",
+   "test_variant[dist_ram-TAPS33-DATA_W18-COEF_W18-FOLD8]": "passed",
+   "test_variant[serial-TAPS33-DATA_W18-COEF_W18-FOLD8]": "passed",
+   "test_variant[lut_mult-TAPS33-DATA_W18-COEF_W18-FOLD8]": "passed",
+   "test_variant[dsp_bram_reg-TAPS33-DATA_W18-COEF_W18-FOLD8]": "passed",
+   "test_variant[dist_ram_reg-TAPS33-DATA_W18-COEF_W18-FOLD8]": "passed",
+   "test_variant[serial_reg-TAPS33-DATA_W18-COEF_W18-FOLD8]": "passed",
+   "test_variant[dsp_bram-TAPS2-DATA_W4-COEF_W4-FOLD2]": "passed",
+   "test_variant[dist_ram-TAPS2-DATA_W4-COEF_W4-FOLD2]": "passed",
+   "test_variant[serial-TAPS2-DATA_W4-COEF_W4-FOLD2]": "passed",
+   "test_variant[lut_mult-TAPS2-DATA_W4-COEF_W4-FOLD2]": "passed",
+   "test_variant[dsp_bram_reg-TAPS2-DATA_W4-COEF_W4-FOLD2]": "passed",
+   "test_variant[dist_ram_reg-TAPS2-DATA_W4-COEF_W4-FOLD2]": "passed",
+   "test_variant[serial_reg-TAPS2-DATA_W4-COEF_W4-FOLD2]": "passed",
+   "test_differential[TAPS16-DATA_W16-COEF_W16-FOLD4]": "passed",
+   "test_differential[TAPS7-DATA_W12-COEF_W10-FOLD3]": "passed",
+   "test_differential[TAPS33-DATA_W18-COEF_W18-FOLD8]": "passed",
+   "test_adversarial[dsp_bram-TAPS16-DATA_W16-COEF_W16-FOLD4-mix]": "passed",
+   "test_adversarial[dsp_bram-TAPS16-DATA_W16-COEF_W16-FOLD4-reset]": "passed",
+   "test_adversarial[dist_ram-TAPS16-DATA_W16-COEF_W16-FOLD4-mix]": "passed",
+   "test_adversarial[dist_ram-TAPS16-DATA_W16-COEF_W16-FOLD4-reset]": "passed",
+   "test_adversarial[serial-TAPS16-DATA_W16-COEF_W16-FOLD4-mix]": "passed",
+   "test_adversarial[serial-TAPS16-DATA_W16-COEF_W16-FOLD4-reset]": "passed",
+   "test_adversarial[lut_mult-TAPS16-DATA_W16-COEF_W16-FOLD4-mix]": "passed",
+   "test_adversarial[lut_mult-TAPS16-DATA_W16-COEF_W16-FOLD4-reset]": "passed",
+   "test_adversarial[dsp_bram_reg-TAPS16-DATA_W16-COEF_W16-FOLD4-mix]": "passed",
+   "test_adversarial[dsp_bram_reg-TAPS16-DATA_W16-COEF_W16-FOLD4-reset]": "passed",
+   "test_adversarial[dist_ram_reg-TAPS16-DATA_W16-COEF_W16-FOLD4-mix]": "passed",
+   "test_adversarial[dist_ram_reg-TAPS16-DATA_W16-COEF_W16-FOLD4-reset]": "passed",
+   "test_adversarial[serial_reg-TAPS16-DATA_W16-COEF_W16-FOLD4-mix]": "passed",
+   "test_adversarial[serial_reg-TAPS16-DATA_W16-COEF_W16-FOLD4-reset]": "passed",
+   "test_adversarial[dsp_bram-TAPS17-DATA_W4-COEF_W18-FOLD2-mix]": "passed",
+   "test_adversarial[dsp_bram-TAPS17-DATA_W4-COEF_W18-FOLD2-reset]": "passed",
+   "test_adversarial[dist_ram-TAPS17-DATA_W4-COEF_W18-FOLD2-mix]": "passed",
+   "test_adversarial[dist_ram-TAPS17-DATA_W4-COEF_W18-FOLD2-reset]": "passed",
+   "test_adversarial[serial-TAPS17-DATA_W4-COEF_W18-FOLD2-mix]": "passed",
+   "test_adversarial[serial-TAPS17-DATA_W4-COEF_W18-FOLD2-reset]": "passed",
+   "test_adversarial[lut_mult-TAPS17-DATA_W4-COEF_W18-FOLD2-mix]": "passed",
+   "test_adversarial[lut_mult-TAPS17-DATA_W4-COEF_W18-FOLD2-reset]": "passed",
+   "test_adversarial[dsp_bram_reg-TAPS17-DATA_W4-COEF_W18-FOLD2-mix]": "passed",
+   "test_adversarial[dsp_bram_reg-TAPS17-DATA_W4-COEF_W18-FOLD2-reset]": "passed",
+   "test_adversarial[dist_ram_reg-TAPS17-DATA_W4-COEF_W18-FOLD2-mix]": "passed",
+   "test_adversarial[dist_ram_reg-TAPS17-DATA_W4-COEF_W18-FOLD2-reset]": "passed",
+   "test_adversarial[serial_reg-TAPS17-DATA_W4-COEF_W18-FOLD2-mix]": "passed",
+   "test_adversarial[serial_reg-TAPS17-DATA_W4-COEF_W18-FOLD2-reset]": "passed",
+   "test_adversarial[dsp_bram-TAPS33-DATA_W24-COEF_W18-FOLD32-mix]": "passed",
+   "test_adversarial[dsp_bram-TAPS33-DATA_W24-COEF_W18-FOLD32-reset]": "passed",
+   "test_adversarial[dist_ram-TAPS33-DATA_W24-COEF_W18-FOLD32-mix]": "passed",
+   "test_adversarial[dist_ram-TAPS33-DATA_W24-COEF_W18-FOLD32-reset]": "passed",
+   "test_adversarial[serial-TAPS33-DATA_W24-COEF_W18-FOLD32-mix]": "passed",
+   "test_adversarial[serial-TAPS33-DATA_W24-COEF_W18-FOLD32-reset]": "passed",
+   "test_adversarial[lut_mult-TAPS33-DATA_W24-COEF_W18-FOLD32-mix]": "passed",
+   "test_adversarial[lut_mult-TAPS33-DATA_W24-COEF_W18-FOLD32-reset]": "passed",
+   "test_adversarial[dsp_bram_reg-TAPS33-DATA_W24-COEF_W18-FOLD32-mix]": "passed",
+   "test_adversarial[dsp_bram_reg-TAPS33-DATA_W24-COEF_W18-FOLD32-reset]": "passed",
+   "test_adversarial[dist_ram_reg-TAPS33-DATA_W24-COEF_W18-FOLD32-mix]": "passed",
+   "test_adversarial[dist_ram_reg-TAPS33-DATA_W24-COEF_W18-FOLD32-reset]": "passed",
+   "test_adversarial[serial_reg-TAPS33-DATA_W24-COEF_W18-FOLD32-mix]": "passed",
+   "test_adversarial[serial_reg-TAPS33-DATA_W24-COEF_W18-FOLD32-reset]": "passed",
+   "test_guard_rejects_out_of_space[IMPLfast]": "passed",
+   "test_guard_rejects_out_of_space[TAPS1-FOLD1]": "passed",
+   "test_guard_rejects_out_of_space[FOLD32]": "passed",
+   "test_guard_rejects_out_of_space[DATA_W25]": "passed",
+   "test_guard_rejects_out_of_space[COEF_W19]": "passed",
+   "test_guard_rejects_out_of_space[DATA_W24-COEF_W18-TAPS256-FOLD8]": "passed",
+   "test_guard_rejects_out_of_space[IMPLlut_mult-TAPS65]": "passed"
+  }
+ },
+ "points": [
+  {
+   "parameters": {
+    "IMPL": "dsp_bram",
+    "TAPS": 16,
+    "DATA_W": 16,
+    "COEF_W": 16,
+    "FOLD": 4
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "cocotb_fir::fir_variant#0",
+     "passed": true,
+     "sim_time_ns": 18370.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#1",
+     "passed": true,
+     "sim_time_ns": 41290.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#2",
+     "passed": true,
+     "sim_time_ns": 40840.0
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "IMPL": "dist_ram",
+    "TAPS": 16,
+    "DATA_W": 16,
+    "COEF_W": 16,
+    "FOLD": 4
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "cocotb_fir::fir_variant#0",
+     "passed": true,
+     "sim_time_ns": 18370.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#1",
+     "passed": true,
+     "sim_time_ns": 41290.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#2",
+     "passed": true,
+     "sim_time_ns": 40840.0
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "IMPL": "serial",
+    "TAPS": 16,
+    "DATA_W": 16,
+    "COEF_W": 16,
+    "FOLD": 4
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "cocotb_fir::fir_variant#0",
+     "passed": true,
+     "sim_time_ns": 40750.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#1",
+     "passed": true,
+     "sim_time_ns": 89170.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#2",
+     "passed": true,
+     "sim_time_ns": 89280.0
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "IMPL": "lut_mult",
+    "TAPS": 16,
+    "DATA_W": 16,
+    "COEF_W": 16,
+    "FOLD": 4
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "cocotb_fir::fir_variant#0",
+     "passed": true,
+     "sim_time_ns": 7640.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#1",
+     "passed": true,
+     "sim_time_ns": 18790.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#2",
+     "passed": true,
+     "sim_time_ns": 18450.0
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "IMPL": "dsp_bram_reg",
+    "TAPS": 16,
+    "DATA_W": 16,
+    "COEF_W": 16,
+    "FOLD": 4
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "cocotb_fir::fir_variant#0",
+     "passed": true,
+     "sim_time_ns": 18410.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#1",
+     "passed": true,
+     "sim_time_ns": 40330.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#2",
+     "passed": true,
+     "sim_time_ns": 40850.0
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "IMPL": "dsp_bram",
+    "TAPS": 8,
+    "DATA_W": 16,
+    "COEF_W": 16,
+    "FOLD": 4
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "cocotb_fir::fir_variant#0",
+     "passed": true,
+     "sim_time_ns": 14510.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#1",
+     "passed": true,
+     "sim_time_ns": 36390.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#2",
+     "passed": true,
+     "sim_time_ns": 36520.0
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "IMPL": "dsp_bram",
+    "TAPS": 32,
+    "DATA_W": 16,
+    "COEF_W": 16,
+    "FOLD": 8
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "cocotb_fir::fir_variant#0",
+     "passed": true,
+     "sim_time_ns": 37370.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#1",
+     "passed": true,
+     "sim_time_ns": 66480.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#2",
+     "passed": true,
+     "sim_time_ns": 65250.0
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "IMPL": "dsp_bram",
+    "TAPS": 16,
+    "DATA_W": 12,
+    "COEF_W": 12,
+    "FOLD": 4
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "cocotb_fir::fir_variant#0",
+     "passed": true,
+     "sim_time_ns": 18380.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#1",
+     "passed": true,
+     "sim_time_ns": 41290.0
+    },
+    {
+     "name": "cocotb_fir_adv::adv#2",
+     "passed": true,
+     "sim_time_ns": 40840.0
+    }
+   ]
+  }
+ ],
+ "faults": {
+  "planted": 12,
+  "caught": 12,
+  "not_caught": "none"
+ },
+ "repeatability": {
+  "parameters": {
+   "IMPL": "dsp_bram",
+   "TAPS": 16,
+   "DATA_W": 16,
+   "COEF_W": 16,
+   "FOLD": 4
+  },
+  "seed": 1,
+  "identical": true,
+  "compared": "test names, pass or fail, and simulated end time of each test (not waveforms)"
+ },
+ "seeds": "COCOTB_RANDOM_SEED=1 and the fixed seeds set in the re-test runs (verif/reuse.yaml) and inside the benches"
+}
