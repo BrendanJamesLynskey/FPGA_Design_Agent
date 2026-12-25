@@ -1,5 +1,7 @@
 # Skill routing and retrieval (brief 36)
 
+See also [skill_compiler.md](skill_compiler.md): skills chosen by code from facts in approved files (brief 393).
+
 Off by default. `python -m agent run ... --skill-routing router` turns it on; `--router-model <openrouter id>` adds the
 cheap classifier, `--router-k` sets the shortlist length (8). With it off, the graph, the prompts, the per-role tool lists
 and `load_skill(sections)` are what they were at `eval-1` (tests in `agent/tests/test_36_skill_routing.py`; the golden

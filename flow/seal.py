@@ -32,7 +32,12 @@ import time
 from pathlib import Path
 from typing import Any, Iterator
 
-from tools.sealed_run import landlock, protect
+try:
+    from tools.sealed_run import landlock, protect
+except ImportError:
+    if not (os.environ.get("FDA_IN_SANDBOX") == "1" and Path("/.dockerenv").is_file()):       # as flow/standards_check.py asks
+        raise                                     # on the host its absence is a fault, never a start without the seal
+    landlock = protect = None                     # the container mounts flow/ and not tools/: it is the boundary there (agent.core.runner)
 
 SWITCH = "FDA_SEAL_HOST_TOOLS"
 EXEC = Path(__file__).resolve().parent / "seal_exec.py"
@@ -173,7 +178,7 @@ def wrapped(argv: list[str], env: dict[str, str], write: list[Path | str], root:
             read: list[Path | str] = ()) -> Iterator[tuple[list[str], dict[str, str]]]:
     """``(argv, env)`` to start instead: the same program under the seal, with a private temporary folder that goes away afterwards. Unchanged
     when the seal is off or not to be had (:func:`announce` has said so)."""
-    if os.environ.get(INSIDE) == "1" or status()[0] != "sealed":
+    if protect is None or os.environ.get(INSIDE) == "1" or status()[0] != "sealed":
         yield argv, env
         return
     with tempfile.TemporaryDirectory(prefix="fda_seal_") as tmp:

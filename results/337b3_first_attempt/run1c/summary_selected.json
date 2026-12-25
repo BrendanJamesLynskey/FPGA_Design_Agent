@@ -1,0 +1,212 @@
+{
+ "run_id": "20261225-064657-4c17",
+ "design": "mbv_console_r1c",
+ "model": "claude-sonnet-5-5",
+ "harness": "claude_code",
+ "claude_code_version": "2.1.321 (Claude Code)",
+ "oracle_model": "claude-haiku-5-5",
+ "stages_visited": [
+  0,
+  0,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2
+ ],
+ "stop": "stage 2 visited more than 5 times; last failing gate: simulate, verification V2; owned by the rtl/tests role; last failing assertion: V2 seeds_run: no seeded results: read runs/20261225-064657-4c17/mbv_console_r1c/build/verif/sim/seed*/results.xml and found none. The gate expects runs/20261225-064657-4c17/mbv_console_r1c/build/verif/sim/seed<N>/results.xml, one directory ; the same failure on 3 consecutive visits",
+ "requirements": {
+  "level": "loose",
+  "source": "command line",
+  "conflicts": []
+ },
+ "interview": "oracle",
+ "review": "off",
+ "budget_scale": 3.5,
+ "tokens": 3266658,
+ "turns": 102,
+ "wall_s": 4284.1,
+ "per_role": {
+  "clarify": {
+   "calls": 2,
+   "turns": 7,
+   "tokens": 147027,
+   "wall_s": 101.9,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.4052,
+   "tools": {
+    "list_files": 1,
+    "read_file": 2,
+    "write_file": 2
+   }
+  },
+  "rtl": {
+   "calls": 4,
+   "turns": 48,
+   "tokens": 1345238,
+   "wall_s": 760.3,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 1.0856,
+   "tools": {
+    "board_constraints": 3,
+    "check_constraints": 2,
+    "gates": 1,
+    "list_files": 9,
+    "load_skill": 1,
+    "read_file": 17,
+    "write_file": 7,
+    "check": 1,
+    "lint": 1,
+    "search_docs": 1,
+    "simulate": 1
+   }
+  },
+  "model": {
+   "calls": 1,
+   "turns": 2,
+   "tokens": 35897,
+   "wall_s": 35.9,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.1228,
+   "tools": {
+    "write_file": 1
+   }
+  },
+  "tests": {
+   "calls": 5,
+   "turns": 36,
+   "tokens": 1567167,
+   "wall_s": 608.4,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 2.2891,
+   "tools": {
+    "list_files": 12,
+    "load_skill": 2,
+    "read_file": 6,
+    "search_docs": 1,
+    "spec_items": 1,
+    "write_file": 9
+   }
+  },
+  "firmware": {
+   "calls": 3,
+   "turns": 9,
+   "tokens": 171329,
+   "wall_s": 72.0,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.3492,
+   "tools": {
+    "compile_firmware": 3,
+    "list_files": 1,
+    "write_file": 2
+   }
+  }
+ },
+ "plan_cost_estimate_usd": 4.3142,
+ "verification_profile": {
+  "profile": "standard",
+  "overrides": {
+   "verif_level": {
+    "profile_value": "V3",
+    "value": "V2"
+   }
+  },
+  "effective": {
+   "lint": true,
+   "directed_sim": true,
+   "verif_level": "V2",
+   "random_sim": true,
+   "coverage_target": 100,
+   "mutation_floor": 70,
+   "seeds": 3,
+   "indep_spec_test": false,
+   "formal_depth_scale": 1,
+   "formal_induction": false,
+   "formal_pdr": false,
+   "lean_proof": false,
+   "uvm": "none",
+   "post_synth_sim": false,
+   "equivalence": false,
+   "timing_sim": "off",
+   "fault_injection": false,
+   "dependability": "none",
+   "latency_checks": false,
+   "board_hil": "smoke",
+   "repeats": 1,
+   "production_secure": false,
+   "sec_encrypt": true,
+   "sec_authenticate": true,
+   "sec_readback_off": true,
+   "sec_strip_debug": true,
+   "sec_sysmon_shutdown": true
+  },
+  "not_wired": [],
+  "ip_release_gaps": [
+   "verif_level: V2 (ip_release: V3)",
+   "mutation_floor: 70 (ip_release: 85)",
+   "seeds: 3 (ip_release: 8)",
+   "indep_spec_test: False (ip_release: True)",
+   "formal_depth_scale: 1 (ip_release: 4)",
+   "formal_induction: False (ip_release: True)",
+   "formal_pdr: False (ip_release: True)",
+   "uvm: none (ip_release: pyuvm)",
+   "post_synth_sim: False (ip_release: True)",
+   "equivalence: False (ip_release: True)",
+   "timing_sim: off (ip_release: auto)"
+  ],
+  "method_mix_gaps": [],
+  "advisory": "profile standard with 1 override(s)",
+  "policy_breaches": []
+ },
+ "gates_last": {
+  "clarify": true,
+  "board-and-device-planning": true,
+  "rtl-design-creation": false
+ },
+ "stop_detail": {
+  "kind": "visit_limit",
+  "stage": 2,
+  "limit": 5,
+  "gates": [
+   "simulate",
+   "verification V2"
+  ],
+  "failing_line": "simulate not passing",
+  "failed_stage": 2,
+  "roles": [
+   "rtl",
+   "tests"
+  ],
+  "owners_last_visit": [
+   "rtl",
+   "tests"
+  ],
+  "last_failing_assertion": "V2 seeds_run: no seeded results: read runs/20261225-064657-4c17/mbv_console_r1c/build/verif/sim/seed*/results.xml and found none. The gate expects runs/20261225-064657-4c17/mbv_console_r1c/build/verif/sim/seed<N>/results.xml, one directory ",
+  "same_signature_visits": 3,
+  "last_fails": [
+   "simulate not passing",
+   "V2 seeds_run: no seeded results: read runs/20261225-064657-4c17/mbv_console_r1c/build/verif/sim/seed*/results.xml and found none. The gate expects runs/20261225-064657-4c17/mbv_console_r1c/build/verif",
+   "customer requirement CUST-05 (REQ-05): simulation did not pass (pending)",
+   "customer requirement CUST-06 (REQ-06): simulation did not pass (pending)"
+  ],
+  "last_failed_gate": {
+   "stage": 2,
+   "stage_name": "rtl-design-creation",
+   "visit": 5,
+   "fails": [
+    "simulate not passing",
+    "V2 seeds_run: no seeded results: read runs/20261225-064657-4c17/mbv_console_r1c/build/verif/sim/seed*/results.xml and found none. The gate expects runs/20261225-064657-4c17/mbv_console_r1c/build/verif",
+    "customer requirement CUST-05 (REQ-05): simulation did not pass (pending)",
+    "customer requirement CUST-06 (REQ-06): simulation did not pass (pending)",
+    "customer requirement CUST-07 (REQ-07): simulation did not pass (pending)",
+    "customer requirement CUST-08 (REQ-08): simulation did not pass (pending)"
+   ],
+   "routed_to": {
+    "stage": 2,
+    "stage_name": "rtl-design-creation"
+   }
+  }
+ }
+}

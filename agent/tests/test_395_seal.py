@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -152,7 +153,7 @@ SPAWNS = {
                "flow/checks/__init__.py", "flow/checks/elab.py", "flow/checks/portable.py", "flow/eqy_gate.py", "flow/hw.py", "flow/latency/model.py",
                "flow/latency/netlist.py", "flow/lint_ruleset.py", "flow/oss_synth.py", "flow/standards_check.py", "flow/sva_req.py", "flow/vhdl.py"),
     # git, a version or a fixed viewer/query: no design code, no vendor run
-    "fixed": ("agent/core/tools.py", "agent/graph/latency_loop.py", "agent/graph/review.py", "agent/graph/run.py", "agent/graph/snapshot.py",
+    "fixed": ("agent/core/skill_admission.py", "agent/core/tools.py", "agent/graph/latency_loop.py", "agent/graph/review.py", "agent/graph/run.py", "agent/graph/snapshot.py",
               "agent/repro/registry.py", "flow/change_record.py", "flow/doc_crossread.py", "flow/inspect_views.py", "flow/manifest.py",
               "flow/package.py", "flow/trace_v1.py", "flow/verified.py"),
     # the model's own command line, which is the thing the harness runs, with its own permission settings
@@ -190,3 +191,22 @@ def _spawn_files() -> dict[str, set[str]]:
 if __name__ == "__main__":
     for k, v in sorted(_spawn_files().items()):
         print(k, v)
+
+
+def test_in_the_container_which_has_no_tools_folder_the_flow_scripts_still_start(tmp_path):
+    """The sandbox mounts flow/ and not tools/ (agent.core.runner). On the host the same absence is still an error, the variable or not."""
+    shutil.copytree(ROOT / "flow", tmp_path / "flow", ignore=shutil.ignore_patterns("tests", "__pycache__"))
+    env = {"PATH": "/usr/bin:/bin", "PYTHONPATH": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"}
+
+    def start(variable: str | None, marker: bool):
+        code = ("import pathlib; real = pathlib.Path.is_file; "
+                f"pathlib.Path.is_file = lambda p: {marker} if str(p) == '/.dockerenv' else real(p); "
+                f"from flow import seal; raise SystemExit(seal.run(['/bin/true'], write=[{str(tmp_path)!r}]).returncode)")
+        return subprocess.run([sys.executable, "-S", "-c", code], cwd=tmp_path, env={**env, **({"FDA_IN_SANDBOX": variable} if variable else {})},
+                              capture_output=True, text=True, timeout=60)
+
+    inside = start("1", True)
+    assert inside.returncode == 0, inside.stderr[-800:]
+    for variable, marker in (("1", False), ("0", True), (None, True), (None, False)):
+        host = start(variable, marker)
+        assert host.returncode != 0 and "No module named 'tools'" in host.stderr, (variable, marker)

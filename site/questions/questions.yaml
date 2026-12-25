@@ -1,0 +1,84 @@
+# "Have you tried ...?" (brief 402): the ideas someone who builds agents would raise, and where each stands. Prose holds no typed figure: a {name} is read from a
+# committed file (site/questions.py). `state` is one of: running, not_tried, part, built, undecided. Change a row in the same pull request as the record that
+# moves it, and set `reviewed`. A trial whose results are not published is named only as far as "running" or "built".
+reviewed: "2026-12-25"
+title: "Have you tried ...?"
+lede: "The ideas someone who builds agents would raise first, and where each stands. Several obvious ones have not been tried on this project yet."
+note: "\"The other project\" is the author's CVDP RTL Agent, a different agent on small RTL problems. Its results suggest what to expect here. They do not measure FPGA Force."
+groups:
+  - title: "The model"
+    rows:
+      - id: models
+        q: "Did you try better models?"
+        state: running
+        a: "Both rounds of the fixed set used Sonnet 5.5 for every role of the agent. The same development tasks are being run with Opus 5.6, and Fable 5.2 follows on the tasks that both fail. In the other project, a stronger model gave the largest gain measured: {model_points} points ({model_lo} to {model_hi})."
+        other: model
+      - id: effort
+        q: "The newest Sonnet, or more thinking time?"
+        state: not_tried
+        a: "Both rounds ran at medium effort. Neither a newer Sonnet nor a higher effort has been compared on full runs."
+        ev: {results/361_rate_round2/PREREG.md: "the plan written before round two"}
+      - id: mixing
+        q: "Different models for different roles?"
+        state: built
+        a: "Each role can have its own model. No comparison has been run that is large enough to say which mix is best."
+        ev: {docs/role_models.md: "models per role"}
+      - id: finetune
+        q: "Did you fine-tune a model?"
+        state: not_tried
+        a: "Most failures studied so far look like misread requests, and more training on RTL may not fix those. There are also few clean examples to train on."
+  - title: "The agent around the model"
+    rows:
+      - id: plain
+        q: "Is it better than a plain coding agent with the same tools?"
+        state: not_tried
+        a: "This is the largest gap on the list, and the next comparison planned: the same tasks, model, tools and simulated customer, without the stages, gates or knowledge bank. In the other project, Claude Code and the project's own loop could not be told apart on the same model: {harness_points} points ({harness_lo} to {harness_hi})."
+        other: harness
+      - id: bestof
+        q: "Why not run it several times and keep the best?"
+        state: part
+        a: "The existing records give a first answer. The two rounds passed {r1_both} and {r2_both} of {dev_n} development tasks on both the agent's own checks and the hidden tests; a perfect choice between the two would have passed {either}. The agent's own checks cannot make that choice yet: in the second round they passed {r2_own} designs, and {r2_wrong} of those failed the hidden tests. The two rounds used different versions of the agent, so this is a guide only."
+        ev: {results/361_rate_round2/comparison.json: "the two rounds compared", results/361_rate_round2/totals.json: "round two in total"}
+      - id: checker
+        q: "Does something independent check the design?"
+        state: built
+        a: "A separate reader compares the request with the finished design, without seeing the plan or the test results. It is aimed at the main failure, where the design and its tests share the same misreading. It is off by default, and no full run has used it yet."
+        ev: {docs/judge.md: "the separate reader"}
+      - id: blocks
+        q: "Can it split a large design, or reuse proven blocks?"
+        state: built
+        a: "Both exist behind switches that are off by default. No live run has used either, so nothing is claimed for them."
+        ev: {docs/hier_method.md: "designs in blocks", docs/reuse.md: "reusing blocks"}
+  - title: "Knowledge and learning"
+    rows:
+      - id: knowledge
+        q: "Does the knowledge bank help?"
+        state: not_tried
+        a: "Runs with and without it have not been compared here. In the other project, a pack of RTL know-how made no difference that could be seen: {skills_points} points ({skills_lo} to {skills_hi})."
+        other: skills
+      - id: learning
+        q: "Does it learn from its own mistakes?"
+        state: part
+        a: "Failures are studied and turned into fixes, but a person or a planning session does that, not the agent. In the other project, lessons the agent wrote for itself made no difference that could be seen: {lessons_points} points ({lessons_lo} to {lessons_hi})."
+        ev: {docs/agent_lessons.md: "lessons so far"}
+        other: lessons
+      - id: prompts
+        q: "Did you tune the prompts automatically?"
+        state: not_tried
+        a: "Prompts are edited by hand. With {dev_n} development tasks, automatic tuning would mostly fit those tasks."
+      - id: asking
+        q: "Could it ask the user better questions?"
+        state: undecided
+        a: "One trial was stopped because its scoring method failed its own accuracy check, so it says nothing either way."
+  - title: "The evidence"
+    rows:
+      - id: unseen
+        q: "Does it work on tasks it has never seen?"
+        state: not_tried
+        a: "Not known. Held-out tasks are set aside for a later version, and none has been scored. This project's own figures on this page come from development tasks."
+        ev: {benchmark/FROZEN.md: "the held-out tasks"}
+      - id: luck
+        q: "How do you tell an improvement from luck?"
+        state: part
+        a: "The bar is written down before the first run, and runs are compared task by task. The set is small, so only a large change can be confirmed: the second round could not be told apart from the first."
+        ev: {results/361_rate_round2/PREREG.md: "the plan written before round two", results/361_rate_round2/README.md: "round two, run by run"}
