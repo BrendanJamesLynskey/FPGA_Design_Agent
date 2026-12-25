@@ -152,6 +152,7 @@ def test_a_tool_that_drops_out_of_the_registry_is_caught(runs, monkeypatch):
 def test_the_judge_is_offered_no_tool_at_all(runs, monkeypatch):
     """Brief 390's judge reads and answers. Its call, made as the run makes it, starts the model with the built-in tools off, no tool server and no
     allow-list, so it holds no write, build or board action. (Its "Verifier writes a test" step is the tests role, listed above.)"""
+    from agent.claude_code_arm import arm
     from agent.graph import judge
     from agent.models import claude_cli
     rt = _runtime("claude_code")
@@ -163,6 +164,8 @@ def test_the_judge_is_offered_no_tool_at_all(runs, monkeypatch):
         raise RuntimeError("planted: no model in a test")
     monkeypatch.setattr(claude_cli, "run", run)
     monkeypatch.setattr(claude_cli, "available", lambda *a, **k: True)
+    monkeypatch.setattr(claude_cli, "login_source", lambda *a, **k: {})         # no CLI and no token are needed: nothing is called
+    monkeypatch.setattr(arm, "oauth_token", lambda: "stand-in")
     with pytest.raises(judge.NotJudged):
         judge._call(rt, "surface", "system", "user", {})
     assert len(seen) == 1

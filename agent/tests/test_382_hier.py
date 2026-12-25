@@ -194,7 +194,7 @@ def test_the_real_tool_server_starts_for_the_block_author(tmp_path):
 
     async def go():
         params = StdioServerParameters(command=sys.executable, cwd=str(ROOT), env=env,
-                                       args=["-m", "agent.mcp_server", "--design", str(wd), "--role", "blocktests", "--stage", "rtl-design-creation",
+                                       args=["-m", "agent.mcp_server", "--by-hand", "--design", str(wd), "--role", "blocktests", "--stage", "rtl-design-creation",
                                              "--tools", "read_file,write_file"])
         async with Client(params) as c:
             names = [t.name for t in (await c.list_tools()).tools]

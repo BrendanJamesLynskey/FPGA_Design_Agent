@@ -72,7 +72,7 @@ def test_mcp_over_stdio_subprocess(wd) -> None:
            **{k: v for k, v in os.environ.items() if k == "FDA_ALLOW_HOST_SANDBOX"}}      # brief 374: without the image the server stops
 
     async def go():
-        params = StdioServerParameters(command=sys.executable, args=["-m", "agent.mcp_server", "--design", str(wd)],
+        params = StdioServerParameters(command=sys.executable, args=["-m", "agent.mcp_server", "--by-hand", "--design", str(wd)],     # brief 395: no run behind it
                                        cwd=str(ROOT), env=env)
         async with Client(params) as c:
             names = [t.name for t in (await c.list_tools()).tools]

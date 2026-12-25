@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from agent.core import permissions as P
 from agent.core import dispatch
 from agent.core.runner import RunResult
 from agent.core.session import ROOT
@@ -65,6 +66,7 @@ def test_a_busy_build_waits_and_then_runs(session, monkeypatch):
     monkeypatch.setenv("FDA_VIVADO_POLL_S", "30")
     run_dir = session.design.parent / "rundir"
     run_dir.mkdir()
+    P.Policy(P.DEFAULT_MODE, run_dir=run_dir).save()         # brief 395: a run has its permission record, or nothing is allowed
     session.permissions_run_dir = run_dir
     session.runner = BusyRunner(busy=2)
     r = dispatch(session, "build", {"until": "synth"})
@@ -80,6 +82,7 @@ def test_the_wait_is_bounded(session, monkeypatch):
     monkeypatch.setenv("FDA_VIVADO_POLL_S", "30")
     run_dir = session.design.parent / "rundir"
     run_dir.mkdir()
+    P.Policy(P.DEFAULT_MODE, run_dir=run_dir).save()         # brief 395: a run has its permission record, or nothing is allowed
     session.permissions_run_dir = run_dir
     session.runner = BusyRunner(busy=99)
     r = dispatch(session, "build", {"until": "synth"})

@@ -252,6 +252,10 @@ def vivado_check(design: Path) -> int:
 def main(argv: list[str] | None = None) -> int:
     a = sys.argv[1:] if argv is None else argv
     if len(a) == 2 and a[0] == "vivado-check":
+        if str(ROOT) not in sys.path:
+            sys.path.append(str(ROOT))
+        from agent.access import require_or_exit            # the gate every entry point that runs the agent calls (brief 94)
+        require_or_exit("python -m flow.seal")
         return vivado_check(Path(a[1]))
     print(__doc__, file=sys.stderr)
     return 2
