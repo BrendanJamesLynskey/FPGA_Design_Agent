@@ -39,6 +39,10 @@ TRIGGERS = [
     ("ip_release", "Package it as an IP core."),
     ("ip_release", "Add it to our library as verified IP."),
     ("ip_release", "A library component for reuse."),
+    # brief 376: three phrases 375 left proposing nothing
+    ("high_dependability", "The two output paths are redundant and are compared."),
+    ("high_dependability", "This is part of a safety system."),
+    ("high_dependability", "The controller is for use in space."),
     ("prototype", "Just a prototype, a quick look."),
     ("low_latency", "A low-latency path with a latency budget."),
 ]

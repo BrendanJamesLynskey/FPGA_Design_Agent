@@ -29,9 +29,9 @@ CLASSES = {
 #: words that point to a profile. Brief 375: everyday words of a request must not (a space character, the release of reset or of a button, a
 #: vendor library, "recover from a framing error"), so such a word counts only with what makes it mean the thing.
 _TRIGGERS = (
-    ("high_dependability", r"\b(radiation|single[- ]event|seu|soft errors?|safety[- ](?:critical|related|function|case|integrity|interlock)|functional safety|"
-                           r"fault[- ]tolera(?:nt|nce)|must recover from (?:an? )?(?:upset|bit[- ]flip)s?|ecc|redundancy|rad-hard|spacecraft|"
-                           r"space[- ](?:grade|flight|borne|application|mission)|(?:flies|used|operates) in space|in orbit|satellite)\b"),
+    ("high_dependability", r"\b(radiation|single[- ]event|seu|soft errors?|safety[- ](?:critical|related|function|case|integrity|interlock|system)|functional safety|"
+                           r"fault[- ]tolera(?:nt|nce)|must recover from (?:an? )?(?:upset|bit[- ]flip)s?|ecc|redundancy|redundant|rad-hard|spacecraft|"
+                           r"space[- ](?:grade|flight|borne|application|mission)|(?:flies|used|operates|for use) in space|in orbit|satellite)\b"),
     ("ip_release", r"\b(ip[- ]core|reusable ip|ip block|ip release|verified ip|for reuse|release as (?:an? )?(?:ip|library)|(?:ip|component|block|cell) library|"
                    r"library (?:block|component|module|ip|release)|(?:to|into|for) (?:the|our) library)\b"),
     ("low_latency", r"\b(low[- ]latency|tick[- ]to[- ]trade|latency[- ]critical|latency budget|nanosecond)\b"),
