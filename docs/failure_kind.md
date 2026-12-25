@@ -41,7 +41,8 @@ FK.KINDS                              # the eight kinds
 
 A typed reason `{"kind": <one of KINDS>, "message": str, "place": str, "details": dict}`, set where a stop happens (a list `reasons` on the history row
 of a visit, or `stop_detail["reason"]`), is read before any wording; a reason with no valid kind is `unknown`. Only `kind` and `place` reach the
-record. The stage-2 simulation sets them (brief 395); the other gates are still read by the line rules.
+record. The stage-2 simulation sets them (brief 395); under `--judge on` two cases are named more closely (brief 396, below). Every other gate is
+read from its lines.
 
 ## What a failed visit costs (brief 395)
 
@@ -72,8 +73,13 @@ build tool's abnormal termination) is not affected.
 
 A stop on the visit limit no longer names a gate that has passed since (`FDA_STOP_OPEN_ONLY`).
 
-A judge test (brief 390) that fails is judged like any failing test, never as a flow fault. What happens when such a test is itself wrong is not
-decided here.
+**Under `--judge on` (brief 396, `agent/graph/judge_settle.py`).** A judge test still failing after its repair is `missing_evidence` (the run does
+not say whether the test or the design is wrong), and a failing check the bench read found no customer statement for is `agent_bench`, on that
+read's word. Either replaces only the simulation's own reason: every other failing line keeps its kind. A judge test is never a flow fault and never
+ends a run through the missing-evidence stop: with `set_aside` on it leaves the gate, with it off the visit is charged.
+
+A stage-0 visit is freed by one rule only. One that waits on answers (brief 396) is not refunded again, and it neither counts towards nor breaks
+the two uncharged visits in a row.
 
 ## Kept runs, labelled afterwards
 

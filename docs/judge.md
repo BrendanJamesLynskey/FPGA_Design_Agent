@@ -33,9 +33,20 @@ runs the new file alone:
 | Result | Then |
 |---|---|
 | passes | closed; the test stays as the record |
-| fails on an assertion | the simulation gate fails in the ordinary way and the Designer repairs; the test stays |
+| fails on an assertion | the simulation gate fails in the ordinary way and the Designer repairs; the test stays in the gate unless it is set aside (below) |
 | does not run (build or Python error, no assertion, unbounded wait) | one repair of the test; then it is moved to `<run>/judge/rejected/` and the statement goes to you |
 | no test possible | goes to you with file and line |
+
+**A judge's test never loses a run** (brief 396, switch `set_aside`, on by default). When the only failures left in the simulation are tests written for judge
+findings, and either one repair has not made such a test pass or no stage-2 visit is left, the test is moved to `<run>/judge/open/`, the finding is marked
+"open: its test still fails, for you to decide" with the statement, the test and the failure, the simulation is run again, and the run goes on. The run summary and
+the pages then say "own gates passed, N finding(s) open", the sign-off state is not "signed-off", and a results record does not count such a run as a plain pass.
+Two limits: a Designer who breaks one of the bench's own tests while trying to satisfy a wrong judge test is an ordinary failure, and a judge test that fails only in
+the coverage run is not seen by this rule.
+
+**A limit the bench invented does not reach the Designer first** (switch `bench_first`, on by default). When the failing check is in the same file and test as a
+finding the bench read marked "demands more than the words say", that visit goes to the Verifier alone, who removes or loosens the check, or keeps it and cites
+the customer statement or requirement that asks for it. Only if it still fails, cited, or after two such visits, does ordinary routing take it. The visit is charged.
 
 **A limit the bench invented** ("stated nowhere") joins the Verifier's repair list when a stage-2 visit fails, never the Designer's prompt. On a visit that passes it is
 listed for you, and delivered at a later repair if there is one: a bench that passes is not edited for it. **An unsettled point** is listed as a question.
@@ -44,7 +55,7 @@ listed for you, and delivered at a later repair if there is one: a bench that pa
 
 - At most two reads of each kind a run, one per stage visit, and only when what is read has changed.
 - At most five findings of one read are tested; the rest are listed.
-- With no stage-2 visit left for a repair, findings are listed untested: the read cannot cost a run that it could not repair.
+- With no stage-2 visit left for a repair, new findings are listed untested.
 - The answer has a fixed form (in the read's prompt) and code checks it: for the design, exactly one known verdict for every statement; for the bench, a list of
   findings of a known kind. A reply that cannot be read is asked for once more. After that, or after a call that fails or takes too long (not asked again), the read
   is **not judged**: "the reader did not answer", with the reason. A run limit reached is "not judged" too. The run goes on, and no page shows such a read as
@@ -70,7 +81,7 @@ Its turns, tokens and time count in the run's limits, as does the Verifier's tur
 ## What it does not do
 
 - It is not evidence. A reader can read a line wrongly and be sure of it.
-- A wrong test written for a wrong finding fails a right design. The Designer and then the Verifier see it in the ordinary repair loop; the visit limit ends it.
+- A wrong test written for a wrong finding can still cost a right design one repair visit before it is set aside.
 - The design is read as it passed stage 2. A change made by a later stage (timing closure, for example) is checked by the tests again, not read again.
 - `build.yaml` (generics) is not part of the design read.
 - The Navigator does not offer the switch yet: its prompts are not pinned and no live run has been made.

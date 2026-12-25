@@ -587,8 +587,8 @@ def legacy_layer(*, harness: str | None = None, cc_model: str | None = None, cc_
                                 **({"options": {"effort": spectest_effort}} if spectest_effort else {})}
     if router_model:
         purposes["route"] = {"endpoint": "openrouter", "model": router_model}
-    from agent.graph.role_models import PROFILES
-    for src in (PROFILES.get(profile or "single", {}), roles or {}):
+    from agent.graph.role_models import profile_map
+    for src in (profile_map(profile), roles or {}):
         for key, s in src.items():
             role, _, stage = key.partition("@")
             pkey = ROLE_PURPOSE[role] + (f"@{stage}" if stage else "")

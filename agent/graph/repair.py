@@ -205,6 +205,12 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
     g_ok, g_why = report_gates_stage(ev.get("report_gates"))
     if not g_ok:                                       # brief 209a: the synthesis report says the design cannot close
         add("rtl", "[report gates] " + "\n".join(g_why)[:1800] + report_advisory_text(ev.get("report_gates")), "report_gates")
+    om = (ev.get("omission") or {}).get("problems")          # brief 396: a port or signal the request names is not in the elaborated design
+    if om:
+        add("rtl", "[omission] " + "\n".join(om)[:1800], "omission")
+    if ev.get("vacuous_bench"):                               # brief 396: a bench that cannot fail is the Verifier's
+        add("tests", "[bench cannot fail] No test of " + ", ".join(ev["vacuous_bench"]) + " can fail, whatever the design does: every test "
+            "needs a check that fails when the behaviour it names is wrong.", "vacuous_bench")
     c = ev.get("contract") or {}
     if not c.get("ok"):
         add("model", "[model contract] " + str(c.get("error") or "not checked")[-1200:], "contract")
@@ -267,7 +273,7 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
 
 _GATE_OF_TAG = {"lint": "lint", "standards": "design standards", "constants": "derived constants", "contract": "model contract",
                 "model_present": "verification (model present)", "spectest": "spec test", "other": "other gates",
-                "sim": "simulate", "report_gates": "report gates", "regrade": "fresh-stimulus regrade"}
+                "sim": "simulate", "omission": "omission", "vacuous_bench": "bench cannot fail", "report_gates": "report gates", "regrade": "fresh-stimulus regrade"}
 
 
 def last_failure(state: dict[str, Any]) -> dict[str, Any] | None:

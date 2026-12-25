@@ -33,6 +33,10 @@ _LINE_RULES: tuple[tuple[str, str, re.Pattern], ...] = tuple((r, k, re.compile(p
     # the tool ran and what it gave does not settle the question: no result for a requirement, or a time limit that is not a mismatch
     ("inconclusive", "missing_evidence", r"did not pass \(pending\)|cross-check finished no seed within its \d+ s time limit"),
     ("model_contract", "agent_bench", r"^model contract: "),
+    # brief 396: a bench in which no test can fail; a port or signal the request names that the elaborated design lacks. The omission check's
+    # register and ``creates`` lines are about the specification at stage 0, which no kind here describes: they stay unknown
+    ("bench_cannot_fail", "agent_bench", r"^bench cannot fail: "),
+    ("omission", "design", r"^omission: \S+ names the (?:port|signal) \S+, which the elaborated design does not have"),
     ("bench_lacks_test", "agent_bench", r"^V\d \w+_test_ran: no passing test with "),
     ("tool_judged_design", "design", r"^post_(?:synth|route):(?:post_(?:synth|route)_)?(?:setup|hold|pulse_width|timing_met|bus_skew_met|drc_clean|cdc_no_critical|"
                                      r"cdc_structure_clean|resets_clean|resources_in_range|methodology_no_critical|no_unconstrained_endpoints|io_timing_clean|power_junction_ok)\b"),
