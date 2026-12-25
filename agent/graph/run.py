@@ -1990,7 +1990,7 @@ def _kway_work(rt: Runtime, state: State, n: int) -> dict:
     from agent.models import routing
     st, k = MACHINE[n], int(rt.cfg.kway)
     visit = int((state.get("visits") or {}).get(str(n), 0)) + 1
-    root = rt.run_dir / "kway" / f"s{n}v{visit}"
+    root = rt.run_dir / "kway" / f"s{n}v{visit}p{len(state.get('history') or [])}"      # brief 395: numbers repeat, places do not
     routing.snapshot_design(rt.design, root / "base")
     rt.kway_rounds[n] = rt.kway_rounds.get(n, 0) + 1
     rows: list[dict] = []

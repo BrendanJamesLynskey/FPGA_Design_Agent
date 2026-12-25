@@ -265,3 +265,11 @@ def test_the_simulate_tool_says_the_bench_does_not_fit_the_top(rt):
     rt.session.runner = type("R", (), {"run": lambda self, *a, **k: RunResult(1, VERILATOR, "", 0.1)})()
     res = T.simulate(rt.session, "icarus")
     assert not res["ok"] and res["no_parameter"] == ["LINE_CHARS", "TICK_CYCLES"] and res["kind"] == "bench_build", res
+
+
+def test_the_ledger_knows_a_visit_by_its_place_when_its_number_repeats():
+    from agent.graph import feedback as fb
+    def e(sig, visit):
+        return {"visit": visit, "sig": sig, "gates": ["simulate"], "roles": ["rtl"], "finding": sig}
+    text = fb.ledger_text([e("a", 1), e("b", 1), e("c", 2)])          # the first was not charged
+    assert "visit 1 (first attempt)" in text and "visit 2 (repair before it changed no file)" in text and text.count("first attempt") == 1
