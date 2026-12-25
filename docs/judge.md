@@ -55,7 +55,8 @@ listed for you, and delivered at a later repair if there is one: a bench that pa
 
 - At most two reads of each kind a run, one per stage visit, and only when what is read has changed.
 - At most five findings of one read are tested; the rest are listed.
-- With no stage-2 visit left for a repair, new findings are listed untested.
+- With no stage-2 visit left for a repair, new findings are listed untested. That is settled after the visit is charged: if it is given back (a
+  fault of our flow or the machine), they are tested at the next stage-2 gate.
 - The answer has a fixed form (in the read's prompt) and code checks it: for the design, exactly one known verdict for every statement; for the bench, a list of
   findings of a known kind. A reply that cannot be read is asked for once more. After that, or after a call that fails or takes too long (not asked again), the read
   is **not judged**: "the reader did not answer", with the reason. A run limit reached is "not judged" too. The run goes on, and no page shows such a read as

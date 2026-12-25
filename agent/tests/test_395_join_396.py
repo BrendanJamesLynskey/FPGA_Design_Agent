@@ -24,6 +24,7 @@ GAP = "gates: inconclusive: did not pass (pending)"
 OTHER = "V0 model_present: False (need True)"
 SIM = "simulate not passing"
 JUDGE_TEST = "tests/test_judge_j1.py"
+NO_VISIT = "not tested: no stage-2 visit is left to repair it: for you to check"
 
 
 class _Runner:
@@ -171,7 +172,6 @@ def last_visit_finding(rt, monkeypatch, fails):
     st = judge.load_state(rt)
     judge._design_round(rt, state, {}, [], st, [{"id": "CUST-01", "text": "t"}], {})
     judge.save_state(rt, st)
-    assert judge.load_state(rt)["findings"][0]["status"] == judge.NO_VISIT_UNLESS
     state["history"] = [*state["history"], {"n": 2, "stage": MACHINE[2].name, "passed": False, "visit": last, "fails": list(fails)}]
     gr.node_advance(state)
     return judge.load_state(rt)["findings"][0], state, tested
@@ -179,12 +179,12 @@ def last_visit_finding(rt, monkeypatch, fails):
 
 def test_twin_a_charged_last_visit_marks_the_finding_as_having_no_visit_left(rt, monkeypatch):
     finding, _state, _t = last_visit_finding(rt, monkeypatch, [OTHER])
-    assert finding["status"] == judge.NO_VISIT and "untested" not in finding
+    assert finding["status"] == NO_VISIT and "untested" not in finding
 
 
 def test_a_last_visit_given_back_marks_nothing_and_the_finding_is_tested_at_the_next_gate(rt, monkeypatch):
     finding, state, tested = last_visit_finding(rt, monkeypatch, [OURS])
-    assert finding["status"] != judge.NO_VISIT and finding["untested"] and not tested
+    assert finding["status"] != NO_VISIT and finding.get("untested") and not tested
     monkeypatch.setattr(judge, "design_tests_pass", lambda r, ev: True)
     monkeypatch.setattr(judge, "statements", lambda d, s: [{"id": "CUST-01", "text": "t"}])
     monkeypatch.setattr(judge.sources, "design_rtl", lambda d: [])
