@@ -101,3 +101,27 @@ Nothing else changes.
 Nothing else that run 1 showed is changed: the question about the register map of the supplied processor's peripherals, the splitting of requirements that the check reads as compound, and the missing import of `agent.core.tools` for the specification role (it cannot call `load_skill` or `search_docs`; a known fault, left as it is so that the run stays comparable with the earlier rounds).
 
 **The same settings and the same predictions.** The command is that of run 1 with `--name mbv_console_r1b`, run from the sparse run worktree detached at this branch's head, with `FDA_SIM_WALL_CAP_S=1500` and the customer's file handled as before. The expectations written before run 1 stand unchanged. A second stop at stage 0 is reported and no further run is made.
+
+## Amendment of 24 December 2026, before run 1c
+
+**This is the third attempt.** Run 1 stopped at stage 0 and run 1b in stage 2, each on a fault of our own harness. Both stay recorded as they are. The next run is reported beside them as run 1c. It is a fresh run, not a resume of 1b.
+
+**Code:** commit `5a3d8e6ac1d26e6c9f46196bb65d624759be44a7`, the commit that [the second rehearsal](rehearsal/README.md) passed on and on which CI passed. It includes #515 (brief 379). Commits after it on this branch, up to the run, change records only.
+
+**What changed since run 1b:**
+
+- The tool server takes its roles from the role tables, so the firmware role has a server.
+- The standards check of a soft-processor run finishes inside the sandbox.
+- The customer's quote check ignores differences in white space only.
+- "redundant", "safety system" and "for use in space" propose the high-dependability profile.
+- From `main`: the sandbox for every run's tools on model-written files (374), a delete rule for another arm (377), and checks that no longer refuse what no design could satisfy (379, #515), with its changes to the stage 0 gate.
+
+**The same settings and the same predictions.** The command is that of run 1b with `--name mbv_console_r1c`, run from the sparse run worktree detached at the commit above, with `FDA_SIM_WALL_CAP_S=1500`, the pinned prompts and the customer's file handled as before. The expectations written before run 1 stand unchanged. If the harness stops this run, it is reported and no further run is made.
+
+The run worktree also leaves out `tools/rehearsal/mbv_console/` (the stand-in's bring-up files for this design), and the run folders of the rehearsals are moved out of it before the launch.
+
+## Amendment of 24 December 2026, about 23:00, before run 1c
+
+**A launch was refused by our own probe, and no run was made.** The leak probe of brief 337B3 (`flow/tests/soc_leak_probe.py files`) planted its markers where the graded folders would be and then created its run, which the run-start guard of 374 rightly refuses. No agent command was started and no model was called, so this is not an attempt.
+
+**New commit:** `ba1ef4429a4923a9da3a50f0f79edc62c291910e` is the one run 1c is run from, in place of the commit named above. The agent's code is identical: apart from records and this file, `git diff 5a3d8e6ac ba1ef4429` changes only the probe (it creates the run first) and its new test. The guard is unchanged and its opt-out is not used. The second rehearsal is not repeated.

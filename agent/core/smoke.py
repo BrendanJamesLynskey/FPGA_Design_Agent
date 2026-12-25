@@ -77,9 +77,12 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     design = ROOT / "designs" / DESIGN
     bank = None
+    from agent.core.bank import SkillStop
     try:
         from agent.core.bank import LocalBank
         bank = LocalBank()
+    except SkillStop:
+        raise
     except Exception as e:
         print(f"smoke: no knowledge bank ({type(e).__name__}); the bank steps will be recorded as failed", file=sys.stderr)
     rec = RecordingRunner(LocalRunner(), CAPTURE)

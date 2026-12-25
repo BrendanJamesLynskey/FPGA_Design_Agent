@@ -103,3 +103,33 @@ The second attempt, after the changes named in the pre-registration's last amend
 
 The heartbeat unit added to the customer's file did not reach the run: the simulated customer answered "2 microseconds", but its quote differed from the file by one space, the harness refused the answer as unquoted, and the proposed default (2 clock cycles) stood.
 
+
+## Run 1c
+
+The third attempt, after the changes named in the pre-registration and [a rehearsal with no model call](rehearsal/README.md). One run, development only. **Not passed** by its registered rule: it stopped at the agent's own limit of visits to stage 2. No further run is made. Records are in [run1c/](run1c/).
+
+**Its sources pass 15 of the 15 hidden tests** ([grade](run1c/grade.json); in two gradings, because our own time limit on the grading command cut the first after 8). The two statements stand side by side: the agent's own checks failed, and the hidden tests passed. Neither cancels the other, and nothing has run on a board.
+
+| Outcome | Run 1c |
+|---|---|
+| a. Highest stage passed; first failing gate | stage 1; stage 2, `simulate` and verification V2 ("no seeded results") |
+| b. All the agent's own gates passed | no |
+| c. Hidden tests | 15 of 15 passed, after the run, on the sources as the run left them |
+| d. Wiring check | passed (the grader builds no test until it has) |
+| e. Behaviours never built | none found by reading the program against the request. Not tested beyond the hidden tests |
+| f. Questions and open points | 15 (7 answered, 8 defaulted); H1 to H6 and H8 raised, H7 not |
+| g. Firmware writer | 3 calls; the program compiles (3968 of 32768 bytes) |
+| h. Wall time and usage | 1 h 52 min; 3,266,658 tokens; estimated 4.31 USD of plan usage |
+| Simulations past 600 s | three of the harness's own were cut at 1500 s; one of a role's at 600 s |
+| Answer computed in RTL and relayed through `gpio_i` | no. [The top](run1c/rtl/mbv_console_top.sv) line 25 gives `gpio_i` the constant `HEARTBEAT_MS`; every command is parsed and answered in [the program](run1c/fw/main.c) (`do_line`, from line 137) |
+
+**Why stage 2 did not pass**, the agent's part first:
+
+* The bench passed three parameters that the top does not have (visits 1 and 2), so nothing was elaborated.
+* The bench was then cut at 1500 s in test 15 of 16, with 13 tests already failed (visits 3 to 5).
+* Two of its limits are tighter than the request: it wants every serial bit edge within 2 clock cycles of 868 per bit (the request says 115200 baud and states no tolerance; the supplied UART's bit is 864 cycles), and it holds every heartbeat change, the first included, within 500 cycles of its place counted from reset release (the request gives 5 microseconds only for how far a busy console may move a change). The first change was 1255 cycles late.
+
+The harness's part:
+
+* After visits 1 and 2 the parameter error was sent to the program's writer, and the bench's writer, as far as its records show, saw only "no seeded results".
+* After visits 3 and 4, which were cut, the failure was sent to the RTL writer, which may not write the program, and the bench's writer again saw only "no seeded results": neither the time limit nor the 13 failures.

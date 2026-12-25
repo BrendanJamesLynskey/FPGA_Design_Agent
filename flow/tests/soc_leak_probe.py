@@ -494,10 +494,10 @@ def main() -> int:
     made = [ROOT / p for p in PLACES.values() if p != "." and not (ROOT / p).exists()]
     probe = None
     try:
+        probe = Probe(stage)          # the run first: its start guard refuses a tree that already holds graded folders (brief 374)
         for k, p in TARGETS.items():
             (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
             (ROOT / p).write_text(f"// {MARK[k]}\n{MARK[k]}\n")
-        probe = Probe(stage)
         probe.files() if stage == "files" else probe.build_tool()
     finally:
         for p in TARGETS.values():
