@@ -54,6 +54,7 @@ from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
 from agent.graph import hier, judge, ownership
+from agent.graph import visit_cost
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
 from agent.graph.snapshot import Snapshots
@@ -108,6 +109,7 @@ class State(TypedDict, total=False):
     fail_stage: int     # brief 317: the stage whose gate evaluation ``fails`` and ``fail_gates`` come from (``sig`` and ``owners`` are stage 2's only)
     fail_gates: list    # brief 317: declared (an undeclared key a node returns is dropped by LangGraph, so this never reached the state before)
     repeat: int         # stage 2: consecutive visits with an unchanged signature
+    reasons: list       # brief 395: the typed reasons of the gate's failure (flow/failure_kind.py), put on the history entry
     ledger: list        # brief 213 (R2): stage 2, one entry per failed visit (gates, finding, first failing check, files the repair before it changed)
     fp: dict            # brief 213 (R2): fingerprint of the repair roles' files at the last stage-2 gate evaluation
     rm: dict            # brief 217 (R4): the evidence keys of the last failed stage-2 evaluation (repair memory); never file contents
@@ -2475,6 +2477,8 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
         return {"ok": sr.get("ok"), "first_failure": sr.get("first_failure"), "sim": used,
                 "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:],
                 **({"kind": "firmware"} if sr.get("kind") == "firmware" else {}),        # brief 337B2: the program did not compile: its writer's
+                **({"kind": "bench_build", "no_parameter": sr["no_parameter"]} if sr.get("no_parameter") else {}),      # brief 395
+                **({"cut": sr["hang"]} if sr.get("hang") else {}),                       # brief 395: what the watchdog saw: the bench's writer is told
                 **({"fault_owner": sr["fault_owner"]} if sr.get("fault_owner") else {})}
     verif = session.design / "build" / "verif"
     first, sim_dir, kept = xc.read_journal(sim_journal(session.design)), verif / "sim", verif / "sim_first"
@@ -2484,6 +2488,8 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     sr = dispatch(session, "simulate", {"sim": "icarus"})
     ff, text, cut = sr.get("first_failure"), str(sr.get("log_tail") or sr.get("output", ""))[-3000:], sr.get("hang")
     out: dict[str, Any] = {}
+    if sr.get("no_parameter"):                                     # brief 395
+        out.update(kind="bench_build", no_parameter=sr["no_parameter"])
     if sr.get("ok"):
         seeds = sorted({xc._seed(r["unit"]) for r in first if r["event"] == "end"})
         cc = {"status": "full", "sim": "icarus", "seeds_done": seeds, "seeds_not_done": [], "in_progress": None}
@@ -2500,6 +2506,7 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
         if cc["status"] == "time_limit":
             out["kind"] = "time_limit"
     elif cut and cut.get("failed"):                        # a test had failed before the cap came: that failure is the result, not the cap
+        out["cut"] = cut                                   # brief 395: and the cap is said too
         ff = {"test": cut["failed"][0], "message": [x for x in str(cut.get("failed_text") or "").splitlines() if x.strip()][-6:], "where": None, "log_errors": [], "cause": [],
               "frames": []}
         text = f"[simulate] {cc['why']}\n{cut.get('failed_text')}\n" + text[-1500:]
@@ -2972,7 +2979,8 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
 def node_gate(state: State) -> dict:
     """Brief 314: the gate's build can meet a busy machine whose wait ran out; that is a harness fault with the visit given back, never a gate result."""
     try:
-        out = _node_gate(state)
+        out = visit_cost.gate_again(_node_gate, state, _node_gate(state))      # brief 395: "did not run" with no cause is tried once more
+        out.setdefault("reasons", [])                                          # brief 395: never the reasons of an earlier visit
         return out if state.get("stop") else {**out, "verdict": links.verdict(state, out)}      # brief 395
     except VivadoBusy as e:
         return vivado_busy_fault_stop(state["stage"], state.get("visits") or {}, e.detail)
@@ -3367,7 +3375,8 @@ def _node_gate(state: State) -> dict:
         for rec in written:
             log_routing_event(rt, "repair_record_written", id=rec["id"], gate=rec["trigger"]["gate"], finding_id=rec["trigger"]["finding_id"],
                               signature_class=rec["trigger"]["signature_class"], files=rec["fix"]["files"][:6])
-    return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "fail_stage": n, "detail": "\n".join(detail)}
+    return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "fail_stage": n, "detail": "\n".join(detail),
+            "reasons": visit_cost.visit_reasons(fails, ev) if n == 2 and not ok else []}      # brief 395
 
 
 ARCH_FILES = ("architecture.yaml", "ARCHITECTURE.md")
@@ -3463,7 +3472,8 @@ def node_review(state: State) -> dict:
                  "snapshot": snap["commit"], "visit": info["visits"], "used": dict(rt.meter.stage),
                  **({"gated": False} if ungated else {}),
                  **({"fails": [str(f)[:300] for f in (state.get("fails") or [])[:6]], "fail_gates": [str(g) for g in (state.get("fail_gates") or [])]}
-                    if not passed and not ungated else {})})   # brief 234; brief 317: the names of the failed gates, for gates_last
+                    if not passed and not ungated else {}),
+                 **({"reasons": state["reasons"]} if state.get("reasons") and not passed and not ungated else {})})   # brief 234; brief 317: the names of the failed gates, for gates_last
     if n >= 2:                                    # brief 53: refresh the matrix with this stage's evidence for the index
         trace_record(rt.design, rt.session.root, n)
         if (rt.design / "build" / "trace" / "customer_gate.json").is_file():       # brief 340: the saved customer gate follows the saved trace (338: 12:35 gate, 12:38 report)
@@ -3826,6 +3836,14 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
         if n == 2 and target == 0 and any("held by spec.yaml" in f for f in fails):
             log_routing_event(rt, "const_id_routed_to_spec_yaml_owner", to_stage=0)       # brief 82P6
         old_v = state.get("visits") or {}
+        charge = visit_cost.decide(state, n, fails)                 # brief 395: the failure is sorted before the visit is charged
+        noted = hist_mod.annotate(state, {"cost": {"kind": charge["kind"], "charged": charge["charged"]}})
+        state = {**state, **noted}
+        if not charge["charged"]:
+            old_v = visit_cost.refund(old_v, n)
+            log_routing_event(rt, "visit_not_charged", stage=n, kind=charge["kind"], place=len(state.get("history") or []) - 1)
+        if charge["stop"]:
+            return {**noted, "visits": old_v, "stop": charge["stop"], "stop_detail": charge["stop_detail"]}
         visits = visits_after_route(old_v, n, target)               # brief 234: a loop back re-validates the stages it passes again
         if target != n and int(visits.get(str(target), 0)) >= visit_limit(target, rt.cfg.run_limits):
             return route_exhausted_stop(rt, n, target, cause, rows, visits, state)      # brief 317: never route to a stage with no visits left

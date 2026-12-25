@@ -41,7 +41,31 @@ FK.KINDS                              # the eight kinds
 
 A typed reason `{"kind": <one of KINDS>, "message": str, "place": str, "details": dict}`, set where a stop happens (a list `reasons` on the history row
 of a visit, or `stop_detail["reason"]`), is read before any wording; a reason with no valid kind is `unknown`. Only `kind` and `place` reach the
-record. No gate sets one yet: until then the line rules read the gate's lines.
+record. The stage-2 simulation sets them (brief 395); the other gates are still read by the line rules.
+
+## What a failed visit costs (brief 395)
+
+The failure is sorted before the visit is charged (`agent/graph/visit_cost.py`). A visit is found by its place in the run's history, never by
+(stage, visit number): numbers repeat.
+
+| The visit's kind | What happens | Switch (on by default) |
+|---|---|---|
+| `our_flow` or `tool_infrastructure`, nothing else seen | Not charged. At most two such visits in a row on one stage, counted across a route back; the third stops the run with a harness fault | `FDA_VISIT_COST` |
+| `missing_evidence`, nothing else seen | Charged. One visit may supply it; the same gap on the stage's next visit stops the run safely (`safe_stop`) | `FDA_MISSING_EVIDENCE_STOP` |
+| A gate that says only `did not run`, with no step that failed before it | Evaluated once more, uncharged; then charged as `unknown` | `FDA_RERUN_NOT_RUN` |
+| Anything else, mixed or unknown | Charged, as before | |
+
+The history row records `cost` (`kind`, `charged`).
+
+Typed reasons of the simulation (`FDA_SIM_REASONS`): a bench that passes a parameter the top does not have (and that neither `spec.md` nor
+`architecture.yaml` names) is `agent_bench` and goes to the bench's writer, not to the firmware role; a simulation cut at its time limit with no
+test failed is `missing_evidence` for the bench's writer; a cut after failures tells the bench's writer the limit and the failed tests as well
+as whoever owns the failure; a simulator crash with no test named is `tool_infrastructure`.
+
+A stop on the visit limit no longer names a gate that has passed since (`FDA_STOP_OPEN_ONLY`).
+
+A judge test (brief 390) that fails is judged like any failing test, never as a flow fault. What happens when such a test is itself wrong is not
+decided here.
 
 ## Kept runs, labelled afterwards
 
@@ -58,3 +82,5 @@ re-label can set. Round 1 is labelled from its records as published, not as scor
 - A run that dies before writing `summary.json` has no block.
 - A run stopped on the turn budget takes its kind from its last failed visit.
 - `did not run` is `unknown`: the line does not say whether a tool failed or the step was never started for a reason of the design's.
+- Which role repairs a failure is still chosen from the wording of the gate lines (`agent/graph/stages.py`); typed reasons decide only the kind
+  and the charge.
