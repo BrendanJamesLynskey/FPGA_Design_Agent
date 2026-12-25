@@ -235,3 +235,62 @@ def test_a_run_with_a_slot_names_it_so_the_flow_does_not_wait_for_it(env, monkey
     sp2 = EnvSpawner()
     rc2, _, _ = make_rc({**env, "runs": env["tmp"] / "r2", "state": env["tmp"] / "s2"}, spawner=sp2)
     assert rc2.start(dict(OWN))["started"] and "FDA_HEAVY_SLOT" not in sp2.calls[0]["env"]                  # no slot, none named
+
+
+#: what a run does in the coverage and mutation steps, run in the environment the page gave it; the simulator itself is stood in (no simulation)
+REHEARSE = r"""
+import json, shutil, sys, time
+from pathlib import Path
+from types import SimpleNamespace
+import agent.core.tools as T
+import agent.graph.run as R
+from flow import mutate as MU
+design = Path(sys.argv[1]) / "d"
+shutil.copytree(Path("designs/t1_dimmer_counter"), design, ignore=shutil.ignore_patterns("build", "__pycache__"))
+T.available_sims = lambda: ["icarus", "verilator"]
+MU.run_bench = lambda *a, **k: ("fail", 0.0)          # the baseline stops here: reaching it means the lock did not
+MU.choose_sim = lambda *a, **k: "icarus"
+R.V3_MUTATION_ARGS["lock_wait_s"] = 1
+calls = []
+def dispatch(session, name, args):
+    calls.append(name)
+    if name != "mutate":
+        return {"ok": True}
+    sys.argv = ["mutate.py", str(design), "--generic", "--sandbox", "host", "--lock-wait-s", "1"]
+    calls.append(MU.main())
+    return {"ok": False, "busy": calls[-1] == MU.EX_BUSY, "output": "stub"}
+R.dispatch = dispatch
+t = time.monotonic()
+st = R.v3_evidence(SimpleNamespace(design=design, session=None), True)
+print(json.dumps({"coverage": st["coverage"].get("ok"), "busy": bool(st["coverage"].get("busy")), "calls": calls, "s": time.monotonic() - t}))
+"""
+
+
+def rehearse(env_of_run: dict, work: Path, lock: Path) -> dict:
+    work.mkdir(parents=True)
+    r = subprocess.run([sys.executable, "-c", REHEARSE, str(work)], cwd=ROOT, env={**env_of_run, "FDA_HEAVY_LOCK": str(lock)},
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr[-2000:]
+    return json.loads(r.stdout.strip().splitlines()[-1])
+
+
+@pytest.mark.parametrize("inherited", [None, "/nowhere/stale.lock"])
+def test_coverage_and_mutation_of_a_run_from_the_page_do_not_wait_for_its_own_slot(env, tmp_path, monkeypatch, inherited):
+    from flow import mutate as MU
+    from navigator.tests.test_103s2_navigator import TASK
+    if inherited:
+        monkeypatch.setenv("FDA_HEAVY_SLOT", inherited)
+    else:
+        monkeypatch.delenv("FDA_HEAVY_SLOT", raising=False)
+    sp = EnvSpawner()
+    rc, _, _ = make_rc(env, spawner=sp)
+    assert rc.start(dict(TASK))["started"]
+    lock = env["handoff"] / "heavy_slot.lock"
+    assert lock.is_file()
+    got = rehearse(sp.calls[0]["env"], tmp_path / "with", lock)
+    assert got["coverage"] is True and got["calls"] == ["simulate", "mutate", 3] and got["s"] < 60      # 3: past the lock, stopped at the baseline
+    bare = {k: v for k, v in sp.calls[0]["env"].items() if k != "FDA_HEAVY_SLOT"}
+    for stale in ({}, {"FDA_HEAVY_SLOT": "/nowhere/stale.lock"}):                                            # the fault: no name, or a stale one
+        got = rehearse({**bare, **stale}, tmp_path / f"without{len(stale)}", lock)
+        assert got["busy"] is True and got["calls"] == []
+    assert MU.EX_BUSY != 3

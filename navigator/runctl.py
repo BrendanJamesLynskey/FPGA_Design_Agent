@@ -626,8 +626,11 @@ class RunControl:
 
     # -- the user's own request (brief 388) -----------------------------------------------------------------------------------------------
     def own_defaults(self, p: dict[str, Any]) -> dict[str, Any]:
-        """For a request of one's own: when nothing is chosen and nothing is saved for this design, permissions are Auto within limits (board actions
+        """For a request of one's own: the checking level is V2 unless one is chosen (the level
+        the rate runs measure). When nothing is chosen and nothing is saved for this design, permissions are Auto within limits (board actions
         still ask, and the run stops before the board), so the run does not stop at every build to ask."""
+        if p.get("profile", VP.DEFAULT_PROFILE) == VP.DEFAULT_PROFILE and isinstance(p.get("switches", {}), dict) and "verif_level" not in p.get("switches", {}):
+            p = {**p, "switches": {**p.get("switches", {}), "verif_level": "V2"}}
         name = p.get("name")
         if p.get("permissions") is None and isinstance(name, str) and OW.NAME_RE.fullmatch(name) and not self.saved_permissions(name)["saved"]:
             return {**p, "permissions": {"mode": "auto", "overrides": {}}}
