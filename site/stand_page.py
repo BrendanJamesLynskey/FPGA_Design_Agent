@@ -51,7 +51,7 @@ def _table(runs):
 def _grid(head, rows, num_from=1):
     h = "".join(f'<th class="num">{e(x)}</th>' if i >= num_from else f"<th>{e(x)}</th>" for i, x in enumerate(head))
     b = "".join("<tr>" + "".join(f'<td class="num">{e(str(c))}</td>' if i >= num_from else f"<td>{e(str(c))}</td>" for i, c in enumerate(r)) + "</tr>" for r in rows)
-    return f'<div class="tablewrap" tabindex="0"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
+    return f'<div class="tablewrap fit" tabindex="0"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 
 
 def round2(C: dict) -> str:
@@ -59,18 +59,18 @@ def round2(C: dict) -> str:
     if not R:
         return ""
     S = R["share"]
-    two = [[name, r["own"], r["runs"], r["all"], r["not_all"], r["none"]] for name, rows in R["two_by_two"] for r in rows]
-    ev = " ".join(f'<a class="evsrc" href="{e(x["url"])}" title="{e(x["path"])}">{e(x["path"].split("/")[-1])}</a>' for x in R["evidence"])
+    two = [[f'{name}: {r["own"].lower()}', r["runs"], r["all"], r["not_all"], r["none"]] for name, rows in R["two_by_two"] for r in rows]
+    ev = " ".join(f'<a class="evsrc" href="{e(x["url"])}" title="{e(x["path"])}">{e(x["path"].split("/")[-1])}</a>' for x in R["evidence"][:-1])
     return ('<h3 id="round2">The second round beside the first</h3>'
             '<p><strong>No gain was shown.</strong> The same runs on a later version of the agent cannot be told apart from the first round.</p>'
-            + _grid(["Measure", "First round, as published", "First round, scored again", "Second round"], R["rows"])
+            + _grid(["Measure", "First, as published", "First, scored again", "Second"], R["rows"])
             + f'<p>{e(C["set333"]["text"]["rescored"])}</p>'
             + f'<p class="small muted">Share of hidden tests, second round less first: {e(str(S["share_diff"]))} points, 95 percent interval {e(str(S["share_lo"]))} to '
               f'{e(str(S["share_hi"]))} (resampled over tasks). The smallest change this set would see four times in five is {e(str(S["det_share"]))} points.</p>'
             + '<h3 id="own-checks">Do the agent\'s own checks tell a right design from a wrong one?</h3>'
               '<p><strong>Not yet.</strong> A design that passed them was often still wrong, and in the first round most of those that failed them, and had a design to grade, '
               'passed every hidden test. The counts are small.</p>'
-            + _grid(["Round", "The agent's own checks", "Runs", "Passed every hidden test", "Failed a hidden test", "No design to grade"], two, 2)
+            + _grid(["Round and own checks", "Runs", "Passed every hidden test", "Failed a hidden test", "No design to grade"], two)
             + '<p class="small muted">Development tasks only: the hidden-test verdicts of the pilots are not public. Timing and the bitstream are not counted in this table. '
               f'Records: {ev}</p>')
 
@@ -86,7 +86,7 @@ def results(C: dict) -> str:
         done = S["state"] == "done"
         tag = "Complete" if done else "In progress"
         head = (f'<p><span class="tag">{tag}</span> {s["r_made"]} of the {s["r_total"]} runs are recorded: <strong>{s["r_ok"]} passed every one of the agent\'s own checks</strong> '
-                f'and {s["r_fail"]} did not. Pilots: {s["pilots_ok"]} of {s["pilots_made"]} recorded. Benchmark development tasks: {s["dev_ok"]} of {s["dev_made"]} recorded.'
+                f'and {s["r_fail"]} did not. Pilots: {s["pilots_ok"]} of {s["pilots_made"]} passed. Benchmark development tasks: {s["dev_ok"]} of {s["dev_made"]} passed.'
                 + ("" if done else " This is not a rate until the whole set is in.")
                 + (f' Interval ({s["r_level"]} percent Wilson): {s["r_lo"]} to {s["r_hi"]} percent.' if done else "") + "</p>")
     shape = (f'<p class="small muted">The set: {s["n_pilots"]} designs, each run {s["r_repeats"]} times (the pilots, small designs written for this measurement), and {s["n_dev"]} benchmark development tasks, each run once: '
