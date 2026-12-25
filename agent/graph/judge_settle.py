@@ -1,0 +1,176 @@
+"""Brief 396: two rules that keep the second read (``agent/graph/judge.py``) from losing a run or from sending an invented limit to the Designer.
+
+1. :func:`settle`: when the only failures left are tests written for the judge's findings, and one repair has not made a test pass or no stage-2
+   visit is left, the test leaves the gate and the finding is open for the person. The run goes on and is never a plain pass.
+2. :func:`route`: when the failing check is one the bench read marked ``beyond_request`` (same file and test), the failure goes to the Verifier
+   alone for one visit. Only if it still fails, with the check kept and its statement cited, does ordinary routing take it."""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import re
+import shutil
+from pathlib import Path
+from typing import Any, Callable
+
+from agent.graph import judge, switches
+
+#: visits the Verifier gets alone when it keeps the check without citing a statement; after that ordinary routing takes it
+VERIFIER_ONLY_MAX = 2
+CITES = re.compile(r"\b(?:CUST-\d+|REQ-\w+)\b")
+BENCH_FIRST_NOTE = ("[the bench's own check] A second read of the request found no statement that asks for the check that is failing:\n{rows}\n"
+                    "Only you have been given this failure. If the request does not ask for it, remove or loosen the check. If it does, keep it and "
+                    "cite the statement (its CUST or REQ id) in a comment beside the check. Do not change anything else.")
+_LOC = re.compile(r'File "([^"]+\.py)", line (\d+)|\b([\w./-]+\.py):(\d+)\b|\b([\w./-]+\.py)\((\d+)\)')
+
+
+# ---- 1. a judge test never loses a run -------------------------------------------------------------------------------------------------
+
+def _visit(state: dict) -> int:
+    return int((state.get("visits") or {}).get("2", 1))
+
+
+def settle(rt: Any, state: dict, sim: dict, rerun: Callable[[], dict]) -> dict:
+    """``sim`` is the stage-2 simulation of this visit; ``rerun`` runs it again. Returns the simulation the gate is to use. Never raises."""
+    if not judge.on(rt.cfg) or not switches.on(rt.cfg, "set_aside") or sim.get("ok"):
+        return sim
+    try:
+        return _settle(rt, state, sim, rerun)
+    except Exception as e:                                    # noqa: BLE001 (the judge must never stop a run)
+        judge._log(rt, "judge_error", error=f"settle: {type(e).__name__}: {e}"[:300])
+        return sim
+
+
+def _settle(rt: Any, state: dict, sim: dict, rerun: Callable[[], dict]) -> dict:
+    if sim.get("sim") in (None, "none") or sim.get("kind") in ("import_error", "firmware", "blocks", "reuse"):
+        return sim
+    st = judge.load_state(rt)
+    visit, left = _visit(state), judge._visits_left(rt, state)
+    todo = [f for f in st["findings"] if f.get("test") and f["status"] == judge.FAILS and (rt.design / f["test"]).is_file()
+            and (visit > int(f.get("visit") or visit) or not left)]
+    if not todo:
+        return sim
+    aside = judge.folder(rt) / "open"
+    aside.mkdir(parents=True, exist_ok=True)
+
+    def move(f: dict, out: bool) -> None:
+        here, there = rt.design / f["test"], aside / Path(f["test"]).name
+        src, dst = (here, there) if out else (there, here)
+        if src.is_file():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(src), str(dst))
+
+    again: dict | None = None
+    moved: list[dict] = []
+    try:
+        for f in todo:
+            move(f, True)
+            moved.append(f)
+        again = rerun()
+    finally:
+        if again is None or not again.get("ok"):              # something else fails too: nothing is set aside, ordinary routing has it all
+            for f in moved:
+                move(f, False)
+    if not again.get("ok"):
+        return sim
+    results = {}
+    for f in todo:                                            # which of them fail, each alone
+        move(f, False)
+        results[f["id"], f["round"]] = judge.run_test(rt, f["test"])
+        move(f, True)
+    some_fail = any(r[0] != "pass" for r in results.values())
+    kept_out = []
+    for f in todo:
+        result, ff, text = results[f["id"], f["round"]]
+        if result == "pass" and some_fail:
+            move(f, False)
+            f["status"] = judge.REPAIRED
+            continue
+        said = " | ".join((ff or {}).get("message", [])[:3]) or ("it fails in the whole bench, though it passes alone" if result == "pass"
+                                                              else " ".join(text.split())[-300:])
+        f.update(status=judge.OPEN_FAILS, moved_to=str(Path("open") / Path(f["test"]).name), failure=said[:600])
+        kept_out.append(f["id"])
+    judge.save_state(rt, st)
+    judge._log(rt, "judge_test_set_aside", findings=kept_out, visit=visit, visit_left=left)
+    return again
+
+
+# ---- 2. an invented limit does not reach the Designer first ---------------------------------------------------------------------------
+
+def _function_at(tree: ast.Module, line: int) -> ast.AST | None:
+    found = None
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.lineno <= line <= node.end_lineno:
+            if found is None or node.lineno > found.lineno:
+                found = node
+    return found
+
+
+def _locations(sim: dict) -> list[tuple[str, int]]:
+    ff = sim.get("first_failure") or {}
+    text = "\n".join([str(ff.get("where") or ""), *[str(x) for k in ("frames", "cause", "message") for x in ff.get(k) or []],
+                      str(sim.get("text") or "")])
+    out = []
+    for m in _LOC.finditer(text):
+        path, line = next((m[i], m[i + 1]) for i in (1, 3, 5) if m[i])
+        if "site-packages" not in path:
+            out.append((Path(path).name, int(line)))
+    return out
+
+
+def _match(design: Path, finding: dict, sim: dict) -> tuple[Path, str] | None:
+    """The file and the source of the failing function, when the failing check is the finding's: the same file, and the same function (or, for a
+    finding on a module-level constant, a function that uses the constant)."""
+    name, line = Path(finding["file"]).name, int(finding.get("line") or 0)
+    path = next((p for p in judge._bench_sources(design) if p.name == name and p.suffix == ".py"), None)
+    if path is None or line < 1:
+        return None
+    src = path.read_text(errors="replace")
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return None
+    at = _function_at(tree, line)
+    constants = set()
+    if at is None:
+        constants = {t.id for n in tree.body if isinstance(n, (ast.Assign, ast.AnnAssign)) and n.lineno <= line <= n.end_lineno
+                     for t in (n.targets if isinstance(n, ast.Assign) else [n.target]) if isinstance(t, ast.Name)}
+    for other, where in _locations(sim):
+        if other != name:
+            continue
+        failing = _function_at(tree, where)
+        if failing is None:
+            continue
+        if (at is not None and failing.name == at.name) or constants & {n.id for n in ast.walk(failing) if isinstance(n, ast.Name)}:
+            return path, "\n".join(src.split("\n")[failing.lineno - 1:failing.end_lineno])
+    return None
+
+
+def route(rt: Any, owners: dict[str, list[str]], sim: dict) -> dict[str, list[str]]:
+    """The routing of a failed stage-2 visit under ``--judge on``: brief 390's bench note to the Verifier, then the invented-check rule."""
+    owners = judge.deliver_bench(rt, owners)
+    if not switches.on(rt.cfg, "bench_first") or sim.get("ok") or not owners or "verif" not in rt.cfg.services:
+        return owners
+    try:
+        st = judge.load_state(rt)
+        for b in st["bench"]:
+            if b["kind"] != "beyond_request" or not (hit := _match(rt.design, b, sim)):
+                continue
+            path, body = hit
+            tries, cited = int(b.get("verifier_only") or 0), bool(CITES.search(body))
+            if tries >= VERIFIER_ONLY_MAX or (tries >= 1 and cited):
+                judge._log(rt, "judge_bench_check_routed_ordinarily", file=b["file"], line=b["line"], cited=cited, verifier_visits=tries)
+                continue
+            b["verifier_only"] = tries + 1
+            b["function_sha256"] = hashlib.sha256(body.encode()).hexdigest()
+            judge.save_state(rt, st)
+            failures = [t for r in owners for t in owners[r] if t.startswith("[simulate]")]
+            rest = {r: [t for t in texts if r == "tests" or not t.startswith("[simulate]")] for r, texts in owners.items()}
+            rows = f"- {b['file']} line {b['line']}: {b['what']} ({b['reason']})"
+            rest["tests"] = [*[t for t in rest.get("tests", []) if t not in failures], *failures, BENCH_FIRST_NOTE.format(rows=rows)]
+            judge._log(rt, "judge_bench_check_to_verifier_alone", file=b["file"], line=b["line"], verifier_visit=tries + 1)
+            return {r: rest[r] for r in ("model", "tests", "rtl") if rest.get(r)} | {r: v for r, v in rest.items() if r not in ("model", "tests", "rtl") and v}
+    except Exception as e:                                    # noqa: BLE001 (the judge must never stop a run)
+        judge._log(rt, "judge_error", error=f"route: {type(e).__name__}: {e}"[:300])
+    return owners
