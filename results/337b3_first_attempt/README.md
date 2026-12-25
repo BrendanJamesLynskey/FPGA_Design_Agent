@@ -108,15 +108,15 @@ The heartbeat unit added to the customer's file did not reach the run: the simul
 
 The third attempt, after the changes named in the pre-registration and [a rehearsal with no model call](rehearsal/README.md). One run, development only. **Not passed** by its registered rule: it stopped at the agent's own limit of visits to stage 2. No further run is made. Records are in [run1c/](run1c/).
 
-**The grade of its sources is incomplete:** 8 of the 15 hidden tests have finished and all 8 passed; 7 are not graded (our own time limit on the grading command cut it). The two statements stand side by side: the agent's own checks failed, and the hidden tests run so far passed.
+**Its sources pass 15 of the 15 hidden tests** ([grade](run1c/grade.json); in two gradings, because our own time limit on the grading command cut the first after 8). The two statements stand side by side: the agent's own checks failed, and the hidden tests passed. Neither cancels the other, and nothing has run on a board.
 
 | Outcome | Run 1c |
 |---|---|
 | a. Highest stage passed; first failing gate | stage 1; stage 2, `simulate` and verification V2 ("no seeded results") |
 | b. All the agent's own gates passed | no |
-| c. Hidden tests | incomplete: 8 of 15 finished, 8 passed; 7 not graded |
+| c. Hidden tests | 15 of 15 passed, after the run, on the sources as the run left them |
 | d. Wiring check | passed (the grader builds no test until it has) |
-| e. Behaviours never built | none found by reading the program against the request. Not tested beyond the hidden tests above |
+| e. Behaviours never built | none found by reading the program against the request. Not tested beyond the hidden tests |
 | f. Questions and open points | 15 (7 answered, 8 defaulted); H1 to H6 and H8 raised, H7 not |
 | g. Firmware writer | 3 calls; the program compiles (3968 of 32768 bytes) |
 | h. Wall time and usage | 1 h 52 min; 3,266,658 tokens; estimated 4.31 USD of plan usage |
