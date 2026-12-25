@@ -44,6 +44,8 @@ def test_trace_to_gate(cut, rt, monkeypatch):
     trace_file = rt.design / "build" / "trace" / "trace.json"
     trace_file.parent.mkdir(parents=True, exist_ok=True)
     trace_file.write_text('{"requirements": []}')                     # an older visit's record lies there
+    (rt.design / "verif").mkdir(exist_ok=True)
+    (rt.design / "verif" / "testplan.yaml").write_text("items: []\n")
     fake = {"pass": True, "gates": {"changed_requirements_reverified": {"pass": True}}, "change": {"text_changed": [], "evidence_changed": [], "stale": []}, "requirements": []}
 
     def build(*a, **k):

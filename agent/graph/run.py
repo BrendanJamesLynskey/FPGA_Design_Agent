@@ -554,7 +554,10 @@ def _customer_gate(rt: Runtime, stage: int | None = None) -> dict:
     g = {"ok": True, "applies": False, "problems": [], "hardware": [], "note": "not applicable"}
     if "verif" in tuple(rt.cfg.services) and "design" in tuple(rt.cfg.services):
         g = _cl.gate_for_design(rt.design, stage)
-        if links.enabled() and g.get("applies") and stage is not None and not (rt.design / "build" / "trace" / "trace.json").is_file():
+        # the matrix is built from the test plan: with a plan there and no record, the connection is broken (without one there is nothing to build from, and
+        # the gate keeps its own rule: a note before stage 9, a failure at 9)
+        if (links.enabled() and g.get("applies") and stage is not None and (rt.design / "verif" / "testplan.yaml").is_file()
+                and not (rt.design / "build" / "trace" / "trace.json").is_file()):
             g = {**g, "ok": False, "problems": [*g["problems"], "harness fault: the traceability record this gate reads was not written (trace to gate), "
                                                              "so the test and pass checks did not run"]}
     try:
