@@ -47,6 +47,7 @@ PAGES = [  # file, nav label, title, description, data keys inlined
     ("showcase.html", "Showcase", "Showcase", "Larger projects being built with the agent, each to be measured on the board; each published page will replay its recorded data and give the story, the evidence and its limits. Projects in progress are listed without numbers.", []),
     ("problems.html", "Problems", "Problems", "Every benchmark task: development tasks in full with spec, hidden tests, reference RTL, mutants and the golden model running; held-out tasks by id and tier only.", ["catalogue_index"]),
     ("evaluation.html", "Evaluation", "How it is evaluated", "The held-out evaluation in plain words: split, hidden grader, three runs per task, task-level bootstrap.", []),
+    ("questions.html", "Have you tried?", "Have you tried ...?", "The ideas someone who builds agents would raise first, better models, a plain coding agent, best of several runs, fine-tuning and more, and whether each has been tried on this project.", []),
     ("results.html", "Results", "Results", "Development results; held-out results come with the baseline evaluation.", ["dev", "eval1"]),
 ]
 
@@ -223,6 +224,9 @@ def block(name, d):
         import why_page
         import separation_page
         return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]))
+    if name == "questions_body":
+        import questions_page
+        return questions_page.body(d["questions"]["content"])
     if name == "stand_home":
         import stand_page
         return stand_page.home(d["stand"]["content"])
@@ -402,7 +406,7 @@ def render_template(text, d):
 NAV_GROUPS = [   # brief 237: one header nav, the pages in four groups (file names; labels come from PAGES)
     ("What it is", ["why.html", "agent.html", "story.html", "changes.html"]),
     ("How it works", ["how.html", "verification.html", "verified.html", "flow-notes.html", "expertise.html", "inspect.html"]),
-    ("Evidence", ["traceability.html", "evaluation.html", "results.html", "problems.html"]),
+    ("Evidence", ["traceability.html", "evaluation.html", "results.html", "questions.html", "problems.html"]),
     ("Examples", ["worked-example.html", "examples.html", "showcase.html"]),
 ]
 
@@ -537,7 +541,7 @@ def build(outdir: Path, d, check_numbers=True):
     js = (SRC / "app.js").read_text()
     # the showcase projects' own text never enters the number check (it would vouch for its own numbers); the showcase
     # pages are checked against the shared data plus each project's resolved values and hero data
-    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes", "stand")}
+    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes", "stand", "questions")}
     sc_values = {P["id"]: {"values": P["values"], "hero": P["hero"]["data"]}
                  for P in d.get("showcase", {}).get("projects", []) if P["status"] == "published"}
     if "catalogue" in d:
@@ -555,6 +559,7 @@ def build(outdir: Path, d, check_numbers=True):
                             else {"shared": shared, "verification": d["verification"]["check"]} if fname == "verification.html"
                             else {"shared": shared, "traceability": d["traceability"]["check"]} if fname == "traceability.html"
                             else {"shared": shared, "why": d["why"]["check"]} if fname == "why.html"
+                            else {"shared": shared, "questions": d["questions"]["check"]} if fname == "questions.html"
                             else {"shared": shared, "changes": d["changes"]["check"]} if fname == "changes.html"
                             else {"shared": shared, "stand": d["stand"]["check"]} if fname in ("index.html", "results.html") and "stand" in d
                             else {"shared": shared, "verified": d["verified"]["check"]} if fname == "verified.html" else shared)
@@ -596,7 +601,7 @@ def build(outdir: Path, d, check_numbers=True):
         allow = allow_tokens()
         cache = {}
         for fname, page in pages.items():
-            key = fname if fname.startswith(("problems/", "showcase/", "blockdesign/")) or fname in ("showcase.html", "story.html", "verification.html", "traceability.html", "why.html", "verified.html", "changes.html") or (fname in ("index.html", "results.html") and "stand" in d) else "_shared"
+            key = fname if fname.startswith(("problems/", "showcase/", "blockdesign/")) or fname in ("showcase.html", "story.html", "verification.html", "traceability.html", "why.html", "verified.html", "changes.html", "questions.html") or (fname in ("index.html", "results.html") and "stand" in d) else "_shared"
             if key not in cache:
                 cache[key] = data_tokens(page_data[fname]) | allow
             ok = cache[key]

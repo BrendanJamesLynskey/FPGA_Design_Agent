@@ -1,0 +1,256 @@
+{
+ "check": {
+  "names": [
+   "Fable 5.2",
+   "Opus 5.6",
+   "Sonnet 5.5"
+  ],
+  "reviewed": "2026-12-25",
+  "values": {
+   "dev_n": 16,
+   "either": 9,
+   "harness_hi": "+9.3",
+   "harness_lo": "-7.0",
+   "harness_points": "+1.2",
+   "lessons_hi": "+6.6",
+   "lessons_lo": "-3.1",
+   "lessons_points": "+1.6",
+   "model_hi": "+20.2",
+   "model_lo": "+2.7",
+   "model_points": "+11.2",
+   "r1_both": 7,
+   "r2_both": 6,
+   "r2_own": 11,
+   "r2_wrong": 5,
+   "skills_hi": "+4.7",
+   "skills_lo": "-2.7",
+   "skills_points": "+1.0"
+  }
+ },
+ "content": {
+  "groups": [
+   {
+    "rows": [
+     {
+      "a": "Both rounds of the fixed set used Sonnet 5.5 for every role of the agent. The same development tasks are being run with Opus 5.6, and Fable 5.2 follows on the tasks that both fail. In the other project, a stronger model gave the largest gain measured: +11.2 points (+2.7 to +20.2).",
+      "ev": [
+       {
+        "label": "the other project's report",
+        "path": "https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/b108d3cca2941f24037466a9a447d6f7c2b5af36/docs/reports/M3e_report.md",
+        "url": "https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/b108d3cca2941f24037466a9a447d6f7c2b5af36/docs/reports/M3e_report.md"
+       }
+      ],
+      "id": "models",
+      "label": "Being tested",
+      "q": "Did you try better models?",
+      "state": "running"
+     },
+     {
+      "a": "Both rounds ran at medium effort. Neither a newer Sonnet nor a higher effort has been compared on full runs.",
+      "ev": [
+       {
+        "label": "the plan written before round two",
+        "path": "results/361_rate_round2/PREREG.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/361_rate_round2/PREREG.md"
+       }
+      ],
+      "id": "effort",
+      "label": "Not tried yet",
+      "q": "The newest Sonnet, or more thinking time?",
+      "state": "not_tried"
+     },
+     {
+      "a": "Each role can have its own model. No comparison has been run that is large enough to say which mix is best.",
+      "ev": [
+       {
+        "label": "models per role",
+        "path": "docs/role_models.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/role_models.md"
+       }
+      ],
+      "id": "mixing",
+      "label": "Built, not measured",
+      "q": "Different models for different roles?",
+      "state": "built"
+     },
+     {
+      "a": "Most failures studied so far look like misread requests, and more training on RTL may not fix those. There are also few clean examples to train on.",
+      "ev": [],
+      "id": "finetune",
+      "label": "Not tried yet",
+      "q": "Did you fine-tune a model?",
+      "state": "not_tried"
+     }
+    ],
+    "title": "The model"
+   },
+   {
+    "rows": [
+     {
+      "a": "This is the largest gap on the list, and the next comparison planned: the same tasks, model, tools and simulated customer, without the stages, gates or knowledge bank. In the other project, Claude Code and the project's own loop could not be told apart on the same model: +1.2 points (-7.0 to +9.3).",
+      "ev": [
+       {
+        "label": "the other project's report",
+        "path": "https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/b108d3cca2941f24037466a9a447d6f7c2b5af36/docs/reports/M3e_report.md",
+        "url": "https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/b108d3cca2941f24037466a9a447d6f7c2b5af36/docs/reports/M3e_report.md"
+       }
+      ],
+      "id": "plain",
+      "label": "Not tried yet",
+      "q": "Is it better than a plain coding agent with the same tools?",
+      "state": "not_tried"
+     },
+     {
+      "a": "The existing records give a first answer. The two rounds passed 7 and 6 of 16 development tasks on both the agent's own checks and the hidden tests; a perfect choice between the two would have passed 9. The agent's own checks cannot make that choice yet: in the second round they passed 11 designs, and 5 of those failed the hidden tests. The two rounds used different versions of the agent, so this is a guide only.",
+      "ev": [
+       {
+        "label": "the two rounds compared",
+        "path": "results/361_rate_round2/comparison.json",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/361_rate_round2/comparison.json"
+       },
+       {
+        "label": "round two in total",
+        "path": "results/361_rate_round2/totals.json",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/361_rate_round2/totals.json"
+       }
+      ],
+      "id": "bestof",
+      "label": "Partly answered",
+      "q": "Why not run it several times and keep the best?",
+      "state": "part"
+     },
+     {
+      "a": "A separate reader compares the request with the finished design, without seeing the plan or the test results. It is aimed at the main failure, where the design and its tests share the same misreading. It is off by default, and no full run has used it yet.",
+      "ev": [
+       {
+        "label": "the separate reader",
+        "path": "docs/judge.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/judge.md"
+       }
+      ],
+      "id": "checker",
+      "label": "Built, not measured",
+      "q": "Does something independent check the design?",
+      "state": "built"
+     },
+     {
+      "a": "Both exist behind switches that are off by default. No live run has used either, so nothing is claimed for them.",
+      "ev": [
+       {
+        "label": "designs in blocks",
+        "path": "docs/hier_method.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/hier_method.md"
+       },
+       {
+        "label": "reusing blocks",
+        "path": "docs/reuse.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/reuse.md"
+       }
+      ],
+      "id": "blocks",
+      "label": "Built, not measured",
+      "q": "Can it split a large design, or reuse proven blocks?",
+      "state": "built"
+     }
+    ],
+    "title": "The agent around the model"
+   },
+   {
+    "rows": [
+     {
+      "a": "Runs with and without it have not been compared here. In the other project, a pack of RTL know-how made no difference that could be seen: +1.0 points (-2.7 to +4.7).",
+      "ev": [
+       {
+        "label": "the other project's report",
+        "path": "https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/b108d3cca2941f24037466a9a447d6f7c2b5af36/docs/reports/M3g_report.md",
+        "url": "https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/b108d3cca2941f24037466a9a447d6f7c2b5af36/docs/reports/M3g_report.md"
+       }
+      ],
+      "id": "knowledge",
+      "label": "Not tried yet",
+      "q": "Does the knowledge bank help?",
+      "state": "not_tried"
+     },
+     {
+      "a": "Failures are studied and turned into fixes, but a person or a planning session does that, not the agent. In the other project, lessons the agent wrote for itself made no difference that could be seen: +1.6 points (-3.1 to +6.6).",
+      "ev": [
+       {
+        "label": "lessons so far",
+        "path": "docs/agent_lessons.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent_lessons.md"
+       },
+       {
+        "label": "the other project's report",
+        "path": "https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/b108d3cca2941f24037466a9a447d6f7c2b5af36/docs/reports/M3b_report.md",
+        "url": "https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/b108d3cca2941f24037466a9a447d6f7c2b5af36/docs/reports/M3b_report.md"
+       }
+      ],
+      "id": "learning",
+      "label": "Partly answered",
+      "q": "Does it learn from its own mistakes?",
+      "state": "part"
+     },
+     {
+      "a": "Prompts are edited by hand. With 16 development tasks, automatic tuning would mostly fit those tasks.",
+      "ev": [],
+      "id": "prompts",
+      "label": "Not tried yet",
+      "q": "Did you tune the prompts automatically?",
+      "state": "not_tried"
+     },
+     {
+      "a": "One trial was stopped because its scoring method failed its own accuracy check, so it says nothing either way.",
+      "ev": [],
+      "id": "asking",
+      "label": "Tried, undecided",
+      "q": "Could it ask the user better questions?",
+      "state": "undecided"
+     }
+    ],
+    "title": "Knowledge and learning"
+   },
+   {
+    "rows": [
+     {
+      "a": "Not known. Held-out tasks are set aside for a later version, and none has been scored. This project's own figures on this page come from development tasks.",
+      "ev": [
+       {
+        "label": "the held-out tasks",
+        "path": "benchmark/FROZEN.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/FROZEN.md"
+       }
+      ],
+      "id": "unseen",
+      "label": "Not tried yet",
+      "q": "Does it work on tasks it has never seen?",
+      "state": "not_tried"
+     },
+     {
+      "a": "The bar is written down before the first run, and runs are compared task by task. The set is small, so only a large change can be confirmed: the second round could not be told apart from the first.",
+      "ev": [
+       {
+        "label": "the plan written before round two",
+        "path": "results/361_rate_round2/PREREG.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/361_rate_round2/PREREG.md"
+       },
+       {
+        "label": "round two, run by run",
+        "path": "results/361_rate_round2/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/361_rate_round2/README.md"
+       }
+      ],
+      "id": "luck",
+      "label": "Partly answered",
+      "q": "How do you tell an improvement from luck?",
+      "state": "part"
+     }
+    ],
+    "title": "The evidence"
+   }
+  ],
+  "lede": "The ideas someone who builds agents would raise first, and where each stands. Several obvious ones have not been tried on this project yet.",
+  "note": "\"The other project\" is the author's CVDP RTL Agent, a different agent on small RTL problems. Its results suggest what to expect here. They do not measure FPGA Force.",
+  "reviewed": "2026-12-25",
+  "title": "Have you tried ...?"
+ }
+}
