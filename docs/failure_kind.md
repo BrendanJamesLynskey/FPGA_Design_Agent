@@ -55,7 +55,9 @@ FK.KINDS                              # the eight kinds
 
 A typed reason `{"kind": <one of KINDS>, "message": str, "place": str, "details": dict}`, set where a stop happens (a list `reasons` on the history row
 of a visit, or `stop_detail["reason"]`), is read before any wording; a reason with no valid kind is `unknown`. Only `kind` and `place` reach the
-record. No gate sets one yet: until then the line rules read the gate's lines.
+record. Two places set one (brief 396, `--judge on`, `agent/graph/judge_settle.py`), only on a stage-2 visit where nothing but the simulation failed: a judge's
+test still failing after its repair (`missing_evidence`: the run does not say whether the test or the design is wrong) and a failing check the bench
+read found no customer statement for (`agent_bench`, on that read's word). Every other gate is read from its lines.
 
 ## Kept runs, labelled afterwards
 

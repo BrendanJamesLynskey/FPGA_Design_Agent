@@ -382,6 +382,8 @@ def write_page(design: Path, n: int, stage: str, info: dict[str, Any]) -> Path:
     sec.append("<h2>Models by role</h2>" + roles_html(info.get("role_models"), info.get("role_usage")))
     if info.get("not_judged"):                      # brief 352
         sec.append(not_judged_html(info["not_judged"]))
+    if info.get("open_points"):                     # brief 396
+        sec.append(info["open_points"])
     if info.get("judge"):                           # brief 390
         sec.append(info["judge"])
     if info.get("bitstream"):                       # brief 329 (E): a hardware approval is bound to these hashes and used once

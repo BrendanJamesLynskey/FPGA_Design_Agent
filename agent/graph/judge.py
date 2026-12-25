@@ -27,6 +27,7 @@ from typing import Any
 import yaml
 
 from agent.core.prompts import load as _p
+from agent.graph import requirement_record, switches
 from flow import customer_ledger, sources
 
 PURPOSE = "judge"
@@ -46,6 +47,7 @@ FAILS = "its test fails: sent to the Designer"
 REPAIRED = "repaired: its test passes now"
 CLOSED = "closed: its test passes on the design as read"
 NO_TEST = "no test can express it: for you to check"
+OPEN_FAILS = "open: its test still fails, for you to decide"      # brief 396: the test is out of the gate (agent/graph/judge_settle.py)
 
 
 def on(cfg: Any) -> bool:
@@ -166,6 +168,8 @@ def design_files(rt: Any, items: list[dict]) -> dict[str, str]:
             if len(text) > DATA_INLINE_BYTES:
                 text = "\n".join(text.splitlines()[:20]) + f"\n[cut here: the file has {p.stat().st_size} bytes]\n"
             out[str(p.relative_to(design))] = text
+    if switches.on(rt.cfg, "record") and (text := requirement_record.judge_file(design, out["request.md"] + out["statements.tsv"])):
+        out["open_points.txt"] = text                        # brief 396: a reading a role says it chose is never settled by RTL and model agreeing
     if re.search(r"(?i)\bmaster\s+(xdc|constraint)", out["request.md"]):
         for p in sorted((root / "boards" / str(rt.cfg.board)).glob("*Master.xdc"))[:1]:
             out[f"board/{p.name}"] = p.read_text(errors="replace")
@@ -221,7 +225,7 @@ def stage_folder(rt: Any, name: str, files: dict[str, str]) -> tuple[Path, str]:
     parts = []
     for p in sorted(x for x in top.rglob("*") if x.is_file()):
         rel, text = str(p.relative_to(top)), p.read_text(errors="replace")
-        if rel not in ("request.md", "statements.tsv", "questions.txt"):
+        if rel not in ("request.md", "statements.tsv", "questions.txt", "open_points.txt"):
             text = "\n".join(f"{i:4d}  {line}" for i, line in enumerate(text.split("\n"), 1))
         parts.append(f"=== {rel} ===\n{text}")
     return top, "\n\n".join(parts)
@@ -496,7 +500,7 @@ def _visits_left(rt: Any, state: dict) -> bool:
 def _refresh(rt: Any, st: dict, ev: dict) -> None:
     """Findings whose test failed earlier, now that the whole bench passes; a test changed or removed since it was written is said so."""
     for f in st["findings"]:
-        if not f.get("test"):
+        if not f.get("test") or f.get("moved_to"):
             continue
         p = rt.design / f["test"]
         if not p.is_file():
@@ -588,6 +592,7 @@ def _design_round(rt: Any, state: dict, ev: dict, detail: list, st: dict, items:
         elif k >= MAX_TESTS_PER_ROUND:
             f["status"] = f"not tested: more than {MAX_TESTS_PER_ROUND} findings in one read: for you to check"
         else:
+            f["at"] = len(state.get("history") or [])                     # brief 396: this gate's place in the history; visit numbers start again
             ff, text = make_test(rt, state, f)
             if ff:
                 failed.append((f, ff, text))
@@ -624,6 +629,7 @@ def summary(rt: Any) -> dict:
     st = load_state(rt)
     reads = [{k: v for k, v in r.items() if k != "files"} for r in st["reads"]]
     return {"reads": reads, "findings": st["findings"], "bench": st["bench"], "page": str(folder(rt) / "findings.html"),
+            "findings_open": len(open_failing(st)),
             "seconds": round(sum(r.get("seconds") or 0 for r in reads), 1), "turns": sum(r.get("turns") or 0 for r in reads),
             "tokens": sum(r.get("tokens") or 0 for r in reads)}
 
@@ -644,6 +650,17 @@ def _answered(st: dict, kind: str) -> bool:
     return any(r["kind"] == kind and r["status"] == "read" for r in st["reads"])
 
 
+def open_failing(st: dict) -> list[dict]:
+    """Brief 396: findings whose test still fails and was taken out of the gate."""
+    return [f for f in st["findings"] if f["status"] == OPEN_FAILS]
+
+
+def outcome_note(rt: Any) -> str:
+    """"own gates passed, N findings open" when N findings were taken out of the gate with their tests failing; "" otherwise."""
+    n = len(open_failing(load_state(rt))) if on(rt.cfg) else 0
+    return f"own gates passed, {n} finding{'s' if n != 1 else ''} open" if n else ""
+
+
 def section_html(rt: Any) -> str:
     """The part of a review page: what is open from the read of the design (which may name RTL lines), and where the rest is. Nothing of the
     bench read's text: the Designer can read these pages."""
@@ -654,7 +671,8 @@ def section_html(rt: Any) -> str:
     rows = [f"{_e(f['id'])} \"{_e(f['statement'])}\" ({_e(f['file'])} line {f['line']}): {_e(f['status'])}" for f in open_findings(st)]
     found = _list(rows) if rows or _answered(st, "design") else "<p>Not judged: no read of the design was answered.</p>"
     bench = len(st["bench"]) if _answered(st, "bench") else "not judged (no read of the bench was answered)"
-    return ("<h2>A second read of the request (--judge)</h2><p>Not a check: it passes and fails nothing, and finding nothing means nothing.</p>"
+    banner = "".join(f"<p><b>{_e(x)}</b></p>" for x in [outcome_note(rt)] if x)
+    return (banner + "<h2>A second read of the request (--judge)</h2><p>Not a check: it passes and fails nothing, and finding nothing means nothing.</p>"
             + (_list(not_judged) if not_judged else "") + "<p>Open:</p>" + found
             + f"<p>Notes on the agent's own bench: {bench}. All findings: <code>{_e(folder(rt) / 'findings.html')}</code></p>")
 
@@ -664,6 +682,7 @@ def _full_html(st: dict) -> str:
              + (f" ({_e(r.get('model'))}, {r.get('seconds')} s, {r.get('tokens')} tokens)" if r.get("model") else "") for r in st["reads"]]
     found = [f"{_e(f['id'])} \"{_e(f['statement'])}\" ({_e(f['file'])} line {f['line']}): <b>{_e(f['status'])}</b>"
              + (f"; {_e(f['test'])}" if f.get("test") else "") + (f"; {_e(f['test_changed'])}" if f.get("test_changed") else "")
+             + (f"; now at judge/{_e(f['moved_to'])}<br>failure: {_e(f['failure'])}" if f.get("moved_to") else "")
              + (f"<br>{_e(f['reason'])}" if f.get("reason") else "") for f in st["findings"]]
     limit = [f"{_e(b['file'])} line {b['line']}: {_e(b['what'])} ({_e(b['reason'])}): "
              + ("sent to the Verifier" if b["delivered"] else "for you to check") for b in st["bench"] if b["kind"] == "beyond_request"]

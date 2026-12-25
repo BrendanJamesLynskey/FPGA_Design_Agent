@@ -309,6 +309,7 @@ def _literal(v):
 
 def config_from_json(c: dict):
     """The Config of a run from its config.json (``resume``); runs from before 05f have no profile: ``single``."""
+    from agent.graph import switches
     from agent.graph.run import Config
     def flag(k: str) -> bool:
         return str(c.get(k, False)) == "True"
@@ -325,6 +326,7 @@ def config_from_json(c: dict):
                   data_dir=Path(c["data_dir"]) if c.get("data_dir") not in (None, "None") else None,
                   oracle=c.get("oracle", "openrouter"), oracle_cc_model=c.get("oracle_cc_model", "claude-haiku-5-5"),
                   judge=c.get("judge", "off") or "off",        # brief 390
+                  checks_off=switches.parse(c.get("checks_off")),     # brief 396
                   soc=c.get("soc", "off") or "off",        # brief 337B2
                   hier=c.get("hier", "off") or "off",      # brief 382
                   reuse=c.get("reuse", "off") or "off",    # brief 386
@@ -694,7 +696,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--profile", default="single",
                    help="per-role model routing (05f): single (today: one harness and model for every role) | cvdp "
                         "(RTL on Claude Code + Opus 5.5; model, tests, clarify on Claude Code + Sonnet 5.5). "
-                        "The interview oracle always runs on --model.")
+                        "The interview oracle always runs on --model. crosscheck (brief 396): model and tests on claude-sonnet-5-6, a different "
+                        "model from the design's writer; crosscheck-other-maker: model and tests on OpenRouter openai/gpt-6.1-sol, which costs "
+                        "money (docs/independent_check.md).")
     r.add_argument("--roles", help='JSON of role overrides on top of the profile, for example '
                                    '\'{"rtl": {"harness": "claude_code", "model": "claude-opus-5-5", "effort": null}}\'; '
                                    "roles (record keys): clarify (Clarifier), model (Modeller), tests (Verifier), rtl (Designer)")
@@ -826,6 +830,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--judge", choices=["on", "off"], default="off",
                    help="brief 390: a fresh read of the request against the RTL once the design's tests pass, and one of the request against the agent's own bench; "
                         "a finding counts only through a test or goes to you, and the reads pass and fail nothing (docs/judge.md); default off")
+    r.add_argument("--switch-off", action="append", default=[], choices=sorted(__import__("agent.graph.switches", fromlist=["x"]).SWITCHES), metavar="NAME",
+                   help="take out one behaviour of the independent check (repeatable): " + ", ".join(sorted(__import__("agent.graph.switches", fromlist=["x"]).SWITCHES))
+                        + " (docs/independent_check.md)")
     r.add_argument("--reuse", choices=["on", "off"], default="off",
                    help="brief 386: the architecture may name a verified library block; code checks its record, copies it in frozen and re-runs its "
                         "re-test list (docs/reuse.md); refused in scored runs; default off")
@@ -1104,6 +1111,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      soc=a.soc,                                                           # brief 337B2
                      hier=a.hier,                                                         # brief 382
                      judge=a.judge,                                                       # brief 390
+                     checks_off=tuple(sorted(set(a.switch_off))),                         # brief 396
                      reuse=a.reuse,                                                       # brief 386
                      concurrency=a.concurrency,                                           # brief 265
                      target=a.target or "",                                               # brief 268

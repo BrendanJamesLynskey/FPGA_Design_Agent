@@ -53,7 +53,7 @@ from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
-from agent.graph import hier, judge, ownership
+from agent.graph import hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
 from agent.graph.snapshot import Snapshots
@@ -119,6 +119,9 @@ class State(TypedDict, total=False):
     carried: list         # brief 68 D: stages before the entry that passed in the handover (inputs unchanged): not re-run
     spec_return: dict     # brief 229: the last spec return (action, gap id, rewind target); the full record is build/requirements/spec_returns.json
     svc_rounds: int       # brief 261: stage-2 visits whose failures were sent back to the Verifier as test faults (given RTL; a cap keeps it from looping)
+    reasons: list        # brief 394/396: typed failure reasons of the gate's visit, written to its history row
+    free0: int           # brief 396: clarify visits in a row that were not charged (agent.graph.stage0_wait)
+    free0_total: int     # brief 396: and all of them since stage 0 last started from zero
     loopback: dict        # closure-loop hook: the joint closure plan needs the spec or architecture changed (closure_plan.reentry)
 
 
@@ -183,6 +186,7 @@ class Config:
     routing: str = "off"            # brief 214: on = the routing table of agent.models.routing picks a tier per call and a repeated failure escalates to strong; off = today's models
     soak: str = "off"               # brief 259: on = stage 9 also writes the soak pieces (flow/soak_gen.py: wrapper, soak top, host script, SOAK.md); no model call; JTAG-bus boards only
     hier: str = "off"                      # brief 382: on: interface contracts, block benches, block gate and contract monitors (docs/hier_method.md)
+    checks_off: tuple = ()           # brief 396: --switch-off NAME, a behaviour of the independent check taken out (agent.graph.switches)
     judge: str = "off"               # brief 390: on = a fresh read of the request against the RTL and one against the agent's bench, in stage 2 (docs/judge.md)
     reuse: str = "off"                     # brief 386: on: a verified library block may be named in architecture.yaml, copied in frozen and re-tested (docs/reuse.md)
     services: tuple = ("req", "design", "verif")   # brief 261: the services that are ON (requirements capture, design, verification); a service that is off takes its given artefact below, locked for the whole run
@@ -207,15 +211,15 @@ class Config:
     def model_table(self):
         """The brief 108 table of this config: built-in, user file, project file, then the model flags (as aliases) and ``model_config``."""
         from agent.models.config import build_table, legacy_layer, parse_cli_json
-        from agent.graph.role_models import PROFILES
+        from agent.graph.role_models import known_profiles
         fp = (self.harness, self.cc_model, self.cc_effort, self.model, self.oracle, self.oracle_cc_model, self.spectest_model, self.spectest_effort,
               self.router_model, self.profile, json.dumps(self.roles or {}, sort_keys=True), str(self.models_file),
               json.dumps(self.model_config or {}, sort_keys=True), tuple(self.explicit), self.allow_fable, self.replay_run, self.level1_seed)
         hit = _TABLES.get(id(self))
         if hit and hit[0] is self and hit[1] == fp:
             return hit[2]
-        if self.profile not in PROFILES:
-            raise ValueError(f"unknown profile {self.profile!r}; profiles are {', '.join(PROFILES)}")
+        if self.profile not in known_profiles():
+            raise ValueError(f"unknown profile {self.profile!r}; profiles are {', '.join(known_profiles())}")
         d = {f.name: f.default for f in dataclasses.fields(self) if f.default is not dataclasses.MISSING}
 
         def given(name: str):
@@ -1787,7 +1791,7 @@ def node_work(state: State) -> dict:
     visits = dict(state.get("visits") or {})
     visits[str(n)] = visits.get(str(n), 0) + 1
     limit = entry_limit(n, rt.cfg.run_limits, entered_by_route(state, n))      # brief 329 (C): stage 2's last visit is for a cause another stage sends back
-    if visits[str(n)] > limit:
+    if stage0_wait.charged(n, visits[str(n)], int(state.get("free0_total") or 0)) > limit:
         why, detail = stop_diagnosis(n, limit, state)         # brief 82P6 (P3): say which gate, which role, which assertion
         return {"visits": visits, "stop": why, "stop_detail": detail}
     rt.route_reasons = None
@@ -2024,6 +2028,19 @@ def write_soak(rt: Runtime, jtag: bool, stage_name: str) -> dict:
     return status
 
 
+def _index_extra(rt: Runtime) -> str:
+    """What the review index carries after its own sections (briefs 390 and 396); empty when there is nothing."""
+    return ((requirement_record.section_html(rt.run_dir) if switches.on(rt.cfg, "record") else "")
+            + (judge.section_html(rt) if judge.on(rt.cfg) else ""))
+
+
+def _spec_or_empty(rt: Runtime) -> dict:
+    try:
+        return _spec(rt)
+    except SpecError:
+        return {}
+
+
 def _spec(rt: Runtime) -> dict:
     """The parsed spec.yaml. A parse error raises SpecError (05c fix 1: never an empty spec)."""
     return load_spec(rt.design / "spec.yaml")
@@ -2153,6 +2170,8 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
 
     pending = iv.unresolved()
     spec = apply_target_answer(apply_pulse_spacing_answer(apply_mtbf_answer(apply_async_reset_answer(apply_register_answer(iv.resolve_into(spec))))), getattr(rt.cfg, 'target', ''))
+    if switches.on(rt.cfg, "record"):
+        spec = requirement_record.mark_invented(spec)     # brief 396: a default nobody answered is marked as the agent's own
     write_rtl_settings(rt, spec)               # 07a2 fix 5 C: an answered map beats the role's default
     for r in rates:                                               # the answered (or defaulted) integer replaces it
         got = next((q for q in iv.questions if q.text.startswith(f"{r['name']} is given as")), None)
@@ -2964,6 +2983,7 @@ def _node_gate(state: State) -> dict:
     detail: list[str] = []
     hw_ok = False
     bus_snap: str | None = None
+    seen0: set[str] = set()
     rc = reverify_built(rt, state, n)                    # brief 316 (review 315 F1): RTL changed after the last passing stage 2 gate is checked again first
     if rc is not None and not rc["ok"]:                  # no build and no later gate on a design that no longer passes stage 2's checks
         o2: dict[str, Any] = {}
@@ -3035,6 +3055,7 @@ def _node_gate(state: State) -> dict:
                 ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, False, errs
                 detail.append("[spec.yaml] " + "; ".join(errs))
             else:
+                seen0 = stage0_wait.shown(rt.design)                   # brief 396: the statements the Clarifier was given
                 spec, summary = _interview(rt, spec, state)
                 out["interview"] = summary
                 if summary.get("requirements_stop"):                  # brief 210: standard/strict: a question that must be resolved is not
@@ -3055,6 +3076,8 @@ def _node_gate(state: State) -> dict:
                 log_routing_event(rt, "clarify_constants_check", findings=[f["code"] for f in cf], failed=bool(cf))
                 errs += ["[interview] unconfirmed variable: " + u for u in summary.get("unconfirmed") or []]      # brief 194: no run leaves the interview with one
                 cust = _clarify_customer_links(rt, summary)        # brief 339: the answers join the customer ledger now, and the exit names what the spec does not account for
+                cust += independent.clarify_errors(rt, spec)          # brief 396: what a must-have statement names is in the spec
+                independent.write_record(rt)
                 ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, not spec.get("open_questions"), errs + cust
                 if errs:
                     detail.append("[spec.yaml] " + "; ".join(errs))
@@ -3118,6 +3141,7 @@ def _node_gate(state: State) -> dict:
             if hier.on(rt.cfg):
                 hier.clear_monitor_log(rt.design)
             ev["simulate"] = simulate_gate(rt.session, d)
+            ev["simulate"] = judge_settle.settle(rt, state, ev["simulate"], lambda: simulate_gate(rt.session, d))     # brief 396
             if hier.on(rt.cfg):
                 ev["contract_violations"] = hier.monitor_violations(rt.design)
                 if ev["contract_violations"]:
@@ -3159,6 +3183,7 @@ def _node_gate(state: State) -> dict:
         ev["standards"] = std.get("gates")
         from agent.graph.stages import standards_stage
         ev["standards_fails"] = standards_stage(ev["standards"], "rtl")[1]
+        independent.stage2_evidence(rt, ev, _spec_or_empty(rt), detail)      # brief 396: a bench that cannot fail; what a statement names exists
         if sim_only_mode:                                      # brief 261: the given RTL's style is the user's; the findings are recorded, they do not fail the run
             ev["standards_info"], ev["standards_fails"] = ev["standards_fails"], []
         if ev["standards_fails"]:
@@ -3266,6 +3291,8 @@ def _node_gate(state: State) -> dict:
             checked = dataclasses.replace(st, gates=tuple(g for g in st.gates if g not in drop))
         ok, fails = exit_check(checked, ev)
     ok, fails = bus_reverify_finish(rt, rv, ok, fails, detail)           # brief 265
+    if n == 2 and (more := independent.stage2_fails(ev))[0]:             # brief 396
+        ok, fails = False, more[0] + ([] if ok else fails)
     if n == 2 and reuse_route.on(rt.cfg) and not (ev.get("reuse") or {"ok": True})["ok"]:      # brief 386
         ok, fails = False, reuse_route.lines(ev["reuse"]) + fails
         if ev["reuse"]["fatal"]:                            # a frozen block no role can repair
@@ -3281,6 +3308,8 @@ def _node_gate(state: State) -> dict:
     fail_gates = [] if ok else failed_gates(checked, ev)       # brief 246: the names of the gates that failed, for the failure signature (brief 214's escalation streak)
     if n == 2 and not ok and not (ev.get("reuse") or {"ok": True})["ok"]:
         fail_gates = ["reuse"] + fail_gates
+    if n == 2 and not ok:
+        fail_gates = independent.stage2_fails(ev)[1] + fail_gates
     if n == 2 and ok and (ev.get("spec_test") or {}).get("blocks"):      # 08f: the independent bench failed and triage blamed the design
         ok, fails = False, ["spec test: an independent bench written from the request alone fails against the design"]
     if n == 2 and ok and "R3" in rt.cfg.arms:   # brief 213 (R3): the fresh-stimulus regrade of a design every gate accepted
@@ -3333,7 +3362,7 @@ def _node_gate(state: State) -> dict:
                 out["ledger"] = [*(state.get("ledger") or []), entry]
                 log_routing_event(rt, "ledger_entry", **{k: v for k, v in entry.items() if k != "sig"})
             if judge.on(rt.cfg) and route_failure(st, classify(st, fails)) == 2 and "verif" in svc:     # brief 390: "stated nowhere", to the Verifier only
-                out["owners"] = judge.deliver_bench(rt, out["owners"])
+                out["owners"] = judge_settle.route(rt, out["owners"], ev.get("simulate") or {})     # brief 396
     if n == 2 and "R4" in rt.cfg.arms:           # brief 217 (R4): a failing gate that turns into a pass leaves a record in the run's staging folder
         from agent.graph import repair_memory as _rm
         note = str(((getattr(rt, "last_role_message", None) or {}).get("rtl") or {}).get("text") or "")
@@ -3343,7 +3372,14 @@ def _node_gate(state: State) -> dict:
         for rec in written:
             log_routing_event(rt, "repair_record_written", id=rec["id"], gate=rec["trigger"]["gate"], finding_id=rec["trigger"]["finding_id"],
                               signature_class=rec["trigger"]["signature_class"], files=rec["fix"]["files"][:6])
-    return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "fail_stage": n, "detail": "\n".join(detail)}
+    if n == 0:                                   # brief 396: waiting for answers is not a failed visit
+        total, free0, why = stage0_wait.charge(rt.cfg, int(state.get("free0_total") or 0), int(state.get("free0") or 0), fails=[] if ok else fails,
+                                                seen=seen0, stopped=str(out.get("stop") or "").startswith("requirements:"))
+        out["free0"], out["free0_total"] = free0, total
+        if why:
+            log_routing_event(rt, "clarify_visit_not_charged", why=why, free_in_a_row=free0)
+    why_typed = judge_settle.reasons(rt, state, ev.get("simulate") or {}, fails) if n == 2 and not ok else []     # brief 396
+    return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "fail_stage": n, "detail": "\n".join(detail), "reasons": why_typed}
 
 
 ARCH_FILES = ("architecture.yaml", "ARCHITECTURE.md")
@@ -3378,6 +3414,8 @@ def node_review(state: State) -> dict:
             "role_usage": [u for u in role_usage(rt) if u["stage"] == st.name]}
     if judge.on(rt.cfg):
         info["judge"] = judge.section_html(rt)                    # brief 390
+    if switches.on(rt.cfg, "record"):
+        info["open_points"] = requirement_record.section_html(rt.run_dir)      # brief 396
     hw_pause = n == 9 and (not state.get("hw_approved") or bool(rt.hw_revoked)) and state.get("fails") == [HW_AWAITING]              # brief 329: also when an earlier approval is used up or the bitstream changed
     from agent.core import permissions as _P329
     hw_hashes = _P329.bitstream_hashes(rt.design) if hw_pause else None
@@ -3433,12 +3471,13 @@ def node_review(state: State) -> dict:
                  "snapshot": snap["commit"], "visit": info["visits"], "used": dict(rt.meter.stage),
                  **({"gated": False} if ungated else {}),
                  **({"fails": [str(f)[:300] for f in (state.get("fails") or [])[:6]], "fail_gates": [str(g) for g in (state.get("fail_gates") or [])]}
-                    if not passed and not ungated else {})})   # brief 234; brief 317: the names of the failed gates, for gates_last
+                    if not passed and not ungated else {}),
+                 **({"reasons": state["reasons"]} if state.get("reasons") and not passed and not ungated else {})})   # brief 234; brief 317: the names of the failed gates, for gates_last
     if n >= 2:                                    # brief 53: refresh the matrix with this stage's evidence for the index
         trace_record(rt.design, rt.session.root, n)
         if (rt.design / "build" / "trace" / "customer_gate.json").is_file():       # brief 340: the saved customer gate follows the saved trace (338: 12:35 gate, 12:38 report)
             _customer_gate(rt, n)
-    rv.write_index(rt.design, hist, rt.cfg.role_models(), **({"judge": judge.section_html(rt)} if judge.on(rt.cfg) else {}))
+    rv.write_index(rt.design, hist, rt.cfg.role_models(), judge=_index_extra(rt))
     with (rt.design / "BUILD_NOTE.md").open("a") as f:
         f.write(f"\n## review {n:02d} {st.name}\n\n{decision['decision']} by {decision['by']} ({_P329.BY_LABEL})"
                 f"{': ' + decision['note'] if decision.get('note') else ''} (gates {'pass' if passed else 'fail'})\n")
@@ -3490,7 +3529,7 @@ def node_review(state: State) -> dict:
             f.write(f"\n## review {n:02d} {st.name}\n\nrewind to stage {to} by {decision['by']}"
                     f"{': ' + decision['note'] if decision.get('note') else ''} (files verified: {r['verified']})\n")
         ownership.record(rt.design, _who(decision["by"]), st.name, f"rewound to stage {to}", decision.get("note", ""), n=n)
-        rv.write_index(rt.design, hist, rt.cfg.role_models(), **({"judge": judge.section_html(rt)} if judge.on(rt.cfg) else {}))
+        rv.write_index(rt.design, hist, rt.cfg.role_models(), judge=_index_extra(rt))
         upd.update(fails=[], note=decision.get("note", ""))
         return {**upd, "history": hist, "evidence": {}}
     if decision["decision"] == "edit":
@@ -3798,7 +3837,7 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
             log_routing_event(rt, "const_id_routed_to_spec_yaml_owner", to_stage=0)       # brief 82P6
         old_v = state.get("visits") or {}
         visits = visits_after_route(old_v, n, target)               # brief 234: a loop back re-validates the stages it passes again
-        if target != n and int(visits.get(str(target), 0)) >= visit_limit(target, rt.cfg.run_limits):
+        if target != n and stage0_wait.charged(target, int(visits.get(str(target), 0)), int(state.get("free0_total") or 0)) >= visit_limit(target, rt.cfg.run_limits):
             return route_exhausted_stop(rt, n, target, cause, rows, visits, state)      # brief 317: never route to a stage with no visits left
         if visits != old_v:
             log_routing_event(rt, "route_back_fresh_visits", from_stage=n, to_stage=target,
@@ -3896,7 +3935,7 @@ def spec_return_step(rt: Runtime, n: int, state: State) -> dict | None:
         return {"stop": out.stop, "spec_return": rec}
     target = int(out.rewind_to if out.rewind_to is not None else n)
     visits = visits_after_spec_return(state.get("visits") or {}, n, target)
-    return {"stage": target, "visits": visits, "fails": [], "note": out.note, "note_role": "rtl", "owners": out.owners, "spec_return": rec, "sig": "", "repeat": 0}
+    return {**({"free0": 0, "free0_total": 0} if target == 0 else {}), "stage": target, "visits": visits, "fails": [], "note": out.note, "note_role": "rtl", "owners": out.owners, "spec_return": rec, "sig": "", "repeat": 0}
 
 
 UNRESOLVED_STOP = "unresolved: the spec-test verdict is unresolved (not a clean stop)"
@@ -4381,6 +4420,10 @@ def summary(rt: Runtime, state: dict) -> dict:
             "interview": rt.cfg.interview, "requirements": _requirements_summary(rt), "services": services_summary(rt), "documents": _documents_summary(rt),
             **({"hier": hier.summary(rt.design)} if hier.on(rt.cfg) else {}),      # brief 382
             **({"judge": judge.summary(rt)} if judge.on(rt.cfg) else {}),          # brief 390
+            **({"outcome_note": n} if (n := judge.outcome_note(rt)) else {}),
+            **independent.summary(rt),                                              # brief 396
+            **({"waiting_for_answers": True} if str(state.get("stop") or "").startswith("requirements") else {}),       # brief 396: never a plain pass
+            **({"checks_off": list(rt.cfg.checks_off)} if rt.cfg.checks_off else {}),
             **({"reuse": reuse_route.summary(rt.design)} if reuse_route.on(rt.cfg) else {}),      # brief 386
             "user_requests": __import__("agent.graph.requests", fromlist=["x"]).counts(rt.run_dir),     # brief 182: mid-run requests and questions
             "review": rt.cfg.review, "stages_visited": [h["n"] for h in hist],

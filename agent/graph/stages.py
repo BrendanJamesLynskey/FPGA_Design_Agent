@@ -521,6 +521,8 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
     text = " ".join(fails)
     if text.startswith("block test: ") or (stage.n == 2 and text.startswith("interface contract: ")):
         return "rtl"                     # brief 382: the owner is already decided (agent/graph/hier.py); the stage is stage 2's
+    if stage.n == 2 and text.startswith(("omission: ", "bench cannot fail: ")):
+        return "rtl"                     # brief 396: stage 2's; agent/graph/repair.py names the role
     if "portable PORT-" in text:
         return "rtl"                     # brief 268: the portable target's rules are the RTL's
     if ":" + _CURRENT in text:

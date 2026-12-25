@@ -79,6 +79,7 @@ TABLE: dict[str, list[tuple[str, str, str]]] = {
         (OUT, _REPLAY, "--replies --reply --replay --record --deterministic --tape --record-tape --replay-tape"),
         (OUT, "the owner's own flag; the Navigator never passes it", "--allow-fable"),
         (OUT, "turns a safety stop off", "--allow-mcp-pending"),
+        (OUT, "takes one of the checks of the independent check out; the Navigator leaves them all on", "--switch-off"),
         (OUT, "needs prompts that are not pinned yet; no live run", "--judge --reuse"),
     ],
 }
