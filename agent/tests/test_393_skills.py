@@ -265,6 +265,22 @@ def test_the_compiled_text_goes_in_the_user_message_as_data_and_never_the_system
     assert "COMPILED" in seen["user_message"] and "COMPILED" not in seen["system_prompt"]
 
 
+def test_the_judges_design_read_is_given_nothing_of_the_compiled_skills(bank, tmp_path, monkeypatch):
+    from agent.tests.test_390_judge import flag_all, judge, make_rt
+    rt, calls = make_rt(tmp_path, monkeypatch, flag_all)
+    systems = []
+    read = rt.judge_llm
+    rt.judge_llm = lambda system, user: (systems.append(system), read(system, user))[1]
+    monkeypatch.setattr(judge, "make_test", lambda rt, state, f: (f.update(status=judge.NO_TEST), (None, ""))[-1])
+    rt.compiler, rows = compiler(bank, rt.run_dir)
+    block, _ = rt.compiler.compile(rows, ["stage:2", "multi-clock"], "rtl", 2)
+    rt.compiler.blocks = {"rtl": block, "tests": block}
+    judge.gate_step(rt, {"visits": {"2": 1}}, {}, [])
+    assert "Use two flip-flops." in block and calls and systems
+    for sent in calls + systems:
+        assert "Use two flip-flops." not in sent and "REFERENCE DATA" not in sent
+
+
 # --- a run: stops before any model call, and a resume checks again ---------------------------------------------------------
 
 @pytest.fixture

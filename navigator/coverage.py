@@ -79,7 +79,7 @@ TABLE: dict[str, list[tuple[str, str, str]]] = {
         (OUT, _REPLAY, "--replies --reply --replay --record --deterministic --tape --record-tape --replay-tape"),
         (OUT, "the owner's own flag; the Navigator never passes it", "--allow-fable"),
         (OUT, "turns a safety stop off", "--allow-mcp-pending"),
-        (OUT, "needs prompts that are not pinned yet; no live run", "--reuse"),
+        (OUT, "needs prompts that are not pinned yet; no live run", "--judge --reuse"),
     ],
 }
 # commands the parsers have besides ``run``: filled from the parsers in NOTES below, one reason per command

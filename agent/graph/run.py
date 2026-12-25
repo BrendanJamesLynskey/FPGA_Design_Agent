@@ -53,7 +53,7 @@ from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
-from agent.graph import hier, ownership
+from agent.graph import hier, judge, ownership
 from agent.graph import reuse as reuse_route
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
@@ -182,6 +182,7 @@ class Config:
     routing: str = "off"            # brief 214: on = the routing table of agent.models.routing picks a tier per call and a repeated failure escalates to strong; off = today's models
     soak: str = "off"               # brief 259: on = stage 9 also writes the soak pieces (flow/soak_gen.py: wrapper, soak top, host script, SOAK.md); no model call; JTAG-bus boards only
     hier: str = "off"                      # brief 382: on: interface contracts, block benches, block gate and contract monitors (docs/hier_method.md)
+    judge: str = "off"               # brief 390: on = a fresh read of the request against the RTL and one against the agent's bench, in stage 2 (docs/judge.md)
     reuse: str = "off"                     # brief 386: on: a verified library block may be named in architecture.yaml, copied in frozen and re-tested (docs/reuse.md)
     services: tuple = ("req", "design", "verif")   # brief 261: the services that are ON (requirements capture, design, verification); a service that is off takes its given artefact below, locked for the whole run
     given_spec: Path | None = None  # brief 261: --given-spec (req off): frozen, no interview
@@ -258,6 +259,7 @@ class Runtime:
     budget_notes: list = field(default_factory=list)        # roles whose turn budget ended this visit (05g)
     spectest_llm: Callable[[str, str], str] | None = None   # 08f: the spec-test role's model call (None: a Claude Code call per cfg)
     spectest_triage_llm: Callable[[str, str], str] | None = None
+    judge_llm: Callable[[str, str], str] | None = None      # brief 390: the judge's model call (None: the "judge" purpose of the model table)
     skill_shortlist: dict | None = None                     # brief 36: set by node_route_skills, read by run_role
     skill_notes: list = field(default_factory=list)
     compiler: Any = None                                    # brief 393: skill_compiler.Compiler, or None (off, or no registry in the bank)
@@ -3182,6 +3184,8 @@ def _node_gate(state: State) -> dict:
             spec_blocks = ev["spec_test"]["blocks"]
             if spec_blocks:
                 detail.append(ev["spec_test"]["evidence"][:3000])
+        if judge.on(rt.cfg):                                      # brief 390: before the synthesis, so that a finding's failing test costs no build
+            judge.gate_step(rt, state, ev, detail)
         if ev["lint"]["ok"] and ev["simulate"]["ok"] and not spec_blocks and not constants_blocks(ev) and not no_build:   # no Vivado time on a design that fails its tests (brief 261: none with a service off: simulation only)
             ev["gates_base"] = (synth_job.result() if synth_job is not None else _build(rt, "synth"))["gates"]
             ev["report_gates"] = report_gates_eval(rt)           # brief 209a: the synthesis report is the first the build writes
@@ -3327,6 +3331,8 @@ def _node_gate(state: State) -> dict:
                                          (ev.get("simulate") or {}).get("first_check"))
                 out["ledger"] = [*(state.get("ledger") or []), entry]
                 log_routing_event(rt, "ledger_entry", **{k: v for k, v in entry.items() if k != "sig"})
+            if judge.on(rt.cfg) and route_failure(st, classify(st, fails)) == 2 and "verif" in svc:     # brief 390: "stated nowhere", to the Verifier only
+                out["owners"] = judge.deliver_bench(rt, out["owners"])
     if n == 2 and "R4" in rt.cfg.arms:           # brief 217 (R4): a failing gate that turns into a pass leaves a record in the run's staging folder
         from agent.graph import repair_memory as _rm
         note = str(((getattr(rt, "last_role_message", None) or {}).get("rtl") or {}).get("text") or "")
@@ -3369,6 +3375,8 @@ def node_review(state: State) -> dict:
             "diff": _stage_diff(rt, n), "owner_rows": ownership.load(rt.design),
             "role_models": rt.cfg.role_models(),
             "role_usage": [u for u in role_usage(rt) if u["stage"] == st.name]}
+    if judge.on(rt.cfg):
+        info["judge"] = judge.section_html(rt)                    # brief 390
     hw_pause = n == 9 and (not state.get("hw_approved") or bool(rt.hw_revoked)) and state.get("fails") == [HW_AWAITING]              # brief 329: also when an earlier approval is used up or the bitstream changed
     from agent.core import permissions as _P329
     hw_hashes = _P329.bitstream_hashes(rt.design) if hw_pause else None
@@ -3429,7 +3437,7 @@ def node_review(state: State) -> dict:
         trace_record(rt.design, rt.session.root, n)
         if (rt.design / "build" / "trace" / "customer_gate.json").is_file():       # brief 340: the saved customer gate follows the saved trace (338: 12:35 gate, 12:38 report)
             _customer_gate(rt, n)
-    rv.write_index(rt.design, hist, rt.cfg.role_models())
+    rv.write_index(rt.design, hist, rt.cfg.role_models(), **({"judge": judge.section_html(rt)} if judge.on(rt.cfg) else {}))
     with (rt.design / "BUILD_NOTE.md").open("a") as f:
         f.write(f"\n## review {n:02d} {st.name}\n\n{decision['decision']} by {decision['by']} ({_P329.BY_LABEL})"
                 f"{': ' + decision['note'] if decision.get('note') else ''} (gates {'pass' if passed else 'fail'})\n")
@@ -3481,7 +3489,7 @@ def node_review(state: State) -> dict:
             f.write(f"\n## review {n:02d} {st.name}\n\nrewind to stage {to} by {decision['by']}"
                     f"{': ' + decision['note'] if decision.get('note') else ''} (files verified: {r['verified']})\n")
         ownership.record(rt.design, _who(decision["by"]), st.name, f"rewound to stage {to}", decision.get("note", ""), n=n)
-        rv.write_index(rt.design, hist, rt.cfg.role_models())
+        rv.write_index(rt.design, hist, rt.cfg.role_models(), **({"judge": judge.section_html(rt)} if judge.on(rt.cfg) else {}))
         upd.update(fails=[], note=decision.get("note", ""))
         return {**upd, "history": hist, "evidence": {}}
     if decision["decision"] == "edit":
@@ -4368,6 +4376,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "per_role": usage_by(usage, "role"), "per_stage": usage_by(usage, "stage"),
             "interview": rt.cfg.interview, "requirements": _requirements_summary(rt), "services": services_summary(rt), "documents": _documents_summary(rt),
             **({"hier": hier.summary(rt.design)} if hier.on(rt.cfg) else {}),      # brief 382
+            **({"judge": judge.summary(rt)} if judge.on(rt.cfg) else {}),          # brief 390
             **({"reuse": reuse_route.summary(rt.design)} if reuse_route.on(rt.cfg) else {}),      # brief 386
             "user_requests": __import__("agent.graph.requests", fromlist=["x"]).counts(rt.run_dir),     # brief 182: mid-run requests and questions
             "review": rt.cfg.review, "stages_visited": [h["n"] for h in hist],
