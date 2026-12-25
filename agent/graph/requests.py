@@ -19,6 +19,7 @@ not comparable. Control requests stay allowed.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -30,6 +31,10 @@ CONTROL = ("pause", "stop_after", "abort")
 MAX_TEXT = 500
 ID = re.compile(r"^r\d{3}$")
 STATES = ("queued", "accepted", "applied", "done", "declined")
+#: Brief 388: a front end that answers the interview's questions without holding a machine slot sets this variable; the run then pauses, by an ordinary
+#: pause request with this source, when stage 0 (requirements: files and code checks only) passes, before any simulation or Vivado can start.
+HOLD_ENV = "FDA_HOLD_AFTER_CLARIFY"
+HOLD = "interview-hold"
 CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 
@@ -119,7 +124,7 @@ def counts(run_dir: Path) -> dict[str, Any]:
         pass
     return {"control": sum(1 for r in rs if r.get("kind") == "control"), "design": sum(1 for r in rs if r.get("kind") == "design"),
             "applied": sum(1 for r in rs if r.get("status") in ("applied", "done")), "declined": sum(1 for r in rs if r.get("status") == "declined"),
-            "questions_asked": qa, "user_interventions": sum(1 for r in rs if r.get("status") in ("accepted", "applied", "done"))}
+            "questions_asked": qa, "user_interventions": sum(1 for r in rs if r.get("status") in ("accepted", "applied", "done") and r.get("source") != HOLD)}
 
 
 def describe(r: dict[str, Any]) -> str:
@@ -196,6 +201,9 @@ def safe_point(rt: Any, state: dict, advance: Any) -> dict[str, Any]:
     run_dir, n = Path(rt.run_dir), state["stage"]
     names = _stage_names()
     rs = load(run_dir)
+    if os.environ.get(HOLD_ENV) == "1" and n == 0 and not state.get("fails") and not state.get("stop") and not any(r.get("source") == HOLD for r in rs):
+        submit(run_dir, control="pause", source=HOLD)
+        rs = load(run_dir)
     for r in rs:                                         # a resumed process rebuilds its config from config.json: apply every accepted stop-after again
         if r.get("kind") == "control" and r.get("action") == "stop_after" and r.get("status") in ("accepted", "done") and isinstance(r.get("stage"), int):
             rt.cfg.stop_after = r["stage"] if rt.cfg.stop_after is None else min(rt.cfg.stop_after, r["stage"])
@@ -203,11 +211,13 @@ def safe_point(rt: Any, state: dict, advance: Any) -> dict[str, Any]:
     if waiting:
         r = waiting[0]
         if r["status"] == "queued":
-            _intervene(rt, r, f"paused at the end of stage {n} ({names[n]})")
+            if r.get("source") != HOLD:
+                _intervene(rt, r, f"paused at the end of stage {n} ({names[n]})")
             _append(run_dir, {"event": "applied", "id": r["id"], "reason": f"paused at the end of stage {n} ({names[n]}); resume with: python -m agent resume {rt.run_id} --reply '{{\"resume\": true}}'"})
             _event(rt, "request", names[n], request=r["id"], what="pause", outcome="applied")
         from langgraph.types import interrupt
         interrupt({"kind": "paused", "reason": "user request", "id": r["id"], "stage": n, "stage_name": names[n], "resume": f"python -m agent resume {rt.run_id} --reply '{{\"resume\": true}}'"})
+        (run_dir / "pending.json").unlink(missing_ok=True)        # brief 388: the pause is over now, not when the process ends (the pages read this file)
         _append(run_dir, {"event": "done", "id": r["id"], "reason": "resumed"})
         _event(rt, "request", names[n], request=r["id"], what="pause", outcome="done")
         rs = load(run_dir)

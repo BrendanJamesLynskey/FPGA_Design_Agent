@@ -155,7 +155,22 @@ def computed(y, recs, shape) -> dict:
     v["p6_stage"] = max((r["stage"] for r in p6 if r["stage"] is not None), default=0)
     v["t45_records"] = len([p for p in (ROOT / "results").iterdir()
                             if p.is_dir() and re.search(r"firmware|driver|microblaze|(?:^|[_\d])t[45](?:_|$)", p.name, re.I)])
+    v["sw_attempts"] = len([p for p in (ROOT / "results" / "337b3_first_attempt").glob("run*") if p.is_dir()])
+    v["rate_sets"] = len({p.parents[2] for p in (ROOT / "results").glob("*rate*/records/*/run_record.json")})
     return v
+
+
+def judgement(j, vals) -> dict:
+    """The dated judgement at the top of the home page. ``basis`` holds the figures it was written from: when one of them has changed, the
+    build stops until a person has reread the text, set ``reviewed`` and copied the new figures."""
+    moved = [f"{k}: {old} -> {vals[k]}" for k, old in j["basis"].items() if vals[k] != old]
+    if moved:
+        raise ContractError("the judgement in site/stand/stand.yaml was written from other figures (" + "; ".join(moved) + "): reread it, change it "
+                            "where the evidence now says something else, then set `reviewed` and `basis`")
+    f = lambda k: _fill("judgement " + k, j[k], vals)                      # noqa: E731
+    lst = lambda k: [_fill("judgement " + k, x, vals) for x in j[k]]       # noqa: E731
+    return {"question": f("question"), "answer": f("answer"), "nature": f("nature"), "for_it": lst("for_it"), "against_it": lst("against_it"),
+            "would_change_it": f("would_change_it"), "reviewed": long_date(j["reviewed"])}
 
 
 def build(records_dir: Path | None = None) -> dict:
@@ -208,7 +223,11 @@ def build(records_dir: Path | None = None) -> dict:
               "evidence": _links(["results/333_rate_baseline/README.md"])}
     if state == "done":
         set333["summary"].update(r_lo=vals["r_lo"], r_hi=vals["r_hi"], r_level=LEVEL)
-    content = {"text": text, "rows": rows, "set333": set333}
+    # a judgement is about the real records: a build from another folder (the tests' fixtures) leaves it out
+    judged = judgement(y["judgement"], vals) if records_dir is None else None
+    if judged:
+        dates.add(y["judgement"]["reviewed"])
+    content = {"text": text, "rows": rows, "set333": set333, "judgement": judged}
     return {"content": content, "check": {"values": vals, "dates": sorted(dates), "runs": set333["runs"], "summary": set333["summary"]}}
 
 

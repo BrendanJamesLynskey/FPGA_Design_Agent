@@ -294,9 +294,9 @@ def test_actions_run_only_the_fixed_commands(tmp_path):
 
 def test_only_the_stage_2_modules_start_processes():
     """Stage 2 starts processes in exactly three places: health.Runner (fixed argv), runctl.Spawner (the agent's own CLI) and boardops (hw_server and Vivado, behind board.lock and a
-    heavy slot). No other navigator module starts a process, and nothing uses a shell or os.system."""
+    heavy slot); brief 388 adds bitstream.py (the flow's own build script, inside a run's slot). No other navigator module starts a process, and nothing uses a shell or os.system."""
     src = {p.name: p.read_text() for p in (ROOT / "navigator").glob("*.py")}
-    allowed = {"health.py": "subprocess", "sources.py": "subprocess", "runctl.py": "subprocess", "boardops.py": "subprocess"}
+    allowed = {"health.py": "subprocess", "sources.py": "subprocess", "runctl.py": "subprocess", "boardops.py": "subprocess", "bitstream.py": "subprocess"}
     for name, text in src.items():
         for tok in ("os.system", "shell=True", "os.popen", "pkill"):
             assert tok not in text, f"{name} mentions {tok}"
