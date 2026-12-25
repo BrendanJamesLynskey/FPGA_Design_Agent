@@ -194,3 +194,14 @@ def test_the_result_page_shows_the_level_asked_for_and_never_fails_one_above_it(
     assert ver["asked"] == "V2"
     assert [(x["level"], x["state"]) for x in ver["levels"] if x["level"] == "V3"] == [("V3", "not run")]
     assert v["why_stopped"].startswith("V2 seeds_run: no seeds") and "{" not in v["why_stopped"] and "kind" not in v["why_stopped"]
+
+
+@pytest.mark.parametrize("gate,found", [(True, True), (False, False)])
+def test_a_bitstream_the_runs_own_build_already_wrote_is_recorded(tmp_path, gate, found):
+    import os
+    b = tmp_path / "run" / "x" / "build" / "base"
+    b.mkdir(parents=True)
+    (b / "x.bit").write_bytes(b"bits")
+    os.utime(b / "x.bit", (time.time() - 600, time.time() - 600))                                # written by the run, reused by the cache
+    (b / "gates.json").write_text(json.dumps({"pass": gate, "bitstream": {"file": "x.bit"}, "stages": {"bitstream": {"pass": gate}}}))
+    assert BS.record(b.parents[1], 0, time.time() - 5)["ok"] is found

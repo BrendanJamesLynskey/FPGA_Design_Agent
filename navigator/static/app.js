@@ -503,7 +503,7 @@
     if (!box.firstChild) add(box, [h("div", null), h("div", null)]);
     var facts = box.firstChild, ask = box.lastChild;
     facts.textContent = "";
-    var rows = [["Verification profile", s.profile ? s.profile.profile + (Object.keys(s.profile.overrides).length ? " with overrides " + Object.keys(s.profile.overrides).map(function (k) { return k + "=" + s.profile.overrides[k].value; }).join(", ") : " (no overrides)") + ", set by " + s.profile.set_by : "not recorded (a run from before profiles)"], ["Done", s.done], ["Doing now", s.doing], ["Next", s.next], ["Blocked or waiting", s.blocked.length ? s.blocked.join("; ") : "nothing"], ["Cost", s.cost_line]];
+    var rows = [["Verification profile", s.profile ? s.profile.profile + (Object.keys(s.profile.overrides).length ? " with overrides " + Object.keys(s.profile.overrides).map(function (k) { var o = s.profile.overrides[k]; return k + "=" + (o && typeof o === "object" ? o.value : o); }).join(", ") : " (no overrides)") + ", set by " + s.profile.set_by : "not recorded (a run from before profiles)"], ["Done", s.done], ["Doing now", s.doing], ["Next", s.next], ["Blocked or waiting", s.blocked.length ? s.blocked.join("; ") : "nothing"], ["Cost", s.cost_line]];
     add(facts, [h("h3", null, "What is happening"),
       h("dl", null, rows.map(function (r) { return [h("dt", null, r[0]), h("dd", null, r[1])]; })),
       h("p", { class: "src" }, "Written from the run's records by code, not by a model. Sentence built " + age(Math.round(Math.max(0, Date.now() / 1000 - s.built_at))) + "; it changes when a stage ends or a request changes, and at least every " + s.refresh_min + " min.")]);
