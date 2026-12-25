@@ -167,6 +167,20 @@ def named_in(text: str) -> list[str]:
     return [w for w in words if os.path.isabs(w) and os.path.exists(w) and _safe_tool_dir(w, [Path.home() / ".ssh", ROOT / ".env"])]
 
 
+def scratch_in(text: str) -> list[str]:
+    """The folders under the system temporary folder that a command line or tool script names files in: the harness's own scratch, which the
+    tool must write (its output files do not exist yet, so the folder is granted)."""
+    tmp = Path(tempfile.gettempdir()).resolve()
+    out = []
+    for w in (w.strip("'\"{};") for w in text.split()):
+        if os.path.isabs(w):
+            p = Path(w)
+            d = p if p.is_dir() else p.parent
+            if d.is_dir() and tmp in d.resolve().parents:
+                out.append(str(d))
+    return sorted(set(out))
+
+
 def takes_board_lock(argv: list[str]) -> bool:
     """Does this program take the board lock itself? It cannot create that file under the seal, so its parent takes it for it."""
     s = [str(a) for a in argv]

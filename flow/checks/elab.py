@@ -212,7 +212,7 @@ def _yosys(argv: list[str], script: str, cwd: Path, timeout: int) -> tuple[int, 
     assert t
     try:
         from agent.core import seal
-        r = seal.run([t[0], "-q", "-p", script], write=[cwd], read=seal.named_in(script), cwd=cwd, capture_output=True, text=True, timeout=timeout, env=t[1])
+        r = seal.run([t[0], "-q", "-p", script], write=[cwd, *seal.scratch_in(script)], read=seal.named_in(script), cwd=cwd, capture_output=True, text=True, timeout=timeout, env=t[1])
     except subprocess.TimeoutExpired:
         return 1, f"yosys timed out after {timeout} s"
     return r.returncode, (r.stdout + r.stderr)

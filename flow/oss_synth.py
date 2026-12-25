@@ -85,7 +85,7 @@ def synth(top: str, sources: list[str], family: str, script: str, out: Path, d_p
     cmds = yosys_script(top, [str(Path(s).resolve()) for s in sources], family, script, str(edif), str(net), d_ps)
     t0 = time.time()
     from agent.core import seal
-    r = seal.run([yosys, "-q", "-l", str(log), "-p", cmds], write=[out], read=seal.named_in(cmds), capture_output=True, text=True, env=env, timeout=1800)
+    r = seal.run([yosys, "-q", "-l", str(log), "-p", cmds], write=[out, *seal.scratch_in(cmds)], read=seal.named_in(cmds), capture_output=True, text=True, env=env, timeout=1800)
     secs = time.time() - t0
     if r.returncode != 0 or not edif.exists():
         raise OssError(f"yosys failed ({r.returncode}): {(r.stderr or r.stdout)[-600:]}")
