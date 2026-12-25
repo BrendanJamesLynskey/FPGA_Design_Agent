@@ -58,13 +58,16 @@ is (one implementation); this brief added the difference map to its Compare tab 
 2. Start runs `python -m agent run <that file> --interview on --stop-after 8 --docs off`, with the standard verification profile, Claude Code and the
    model, effort and budget shown in the drawer. When nothing is saved for the design, the permission mode is Auto within limits (actions on a board
    would still ask, and the run stops before the board anyway).
-3. If both heavy slots are busy the start is **queued**: the page names the holders and when they expect to finish, and it starts by itself. An answer
-   to a question queues the same way. The queue lives in the running Navigator: a restart drops it.
-4. **Questions** appear on the Live page with the agent's proposed answer. "Use the proposed answer" or write your own. While it waits no process
-   runs, so no time, turns or budget are used. Each answer resumes the run with the same budget cap.
-5. After a run that ends cleanly with DRC closure passed, the Navigator writes the **bitstream** with the flow (`python -m navigator.bitstream`, which runs
+3. **The interview needs no heavy slot.** Reading the request and asking questions is files and code checks only. The process that does it is told
+   (`FDA_HOLD_AFTER_CLARIFY=1`) to pause, by an ordinary pause request, when stage 0 passes, so no simulator and no Vivado can start in it. The usage
+   check still runs before every start.
+4. **Questions** appear on the Live page one at a time with the agent's proposed answer; there may be a dozen or more. "Use the proposed answer" or write
+   your own. While one waits no process runs. An answer you give is kept, also past the agent's own limit of 12 questions.
+5. When the questions are settled the **build takes one slot** by itself. If both are busy it is queued: the page names the holders and when they expect
+   to finish. The queue lives in the running Navigator; after a restart the Live page shows **Carry on**, which also resumes a pause you asked for.
+6. After a run that ends cleanly with DRC closure passed, the Navigator writes the **bitstream** with the flow (`python -m navigator.bitstream`, which runs
    `flow/run_vivado.sh <design> base`) in the same slot and records its SHA-256. It never programs a board.
-6. **Result** page: a check with no record says "not run". The agent's tests are its own, so the page says that too and never says "verified" without
+7. **Result** page: a check with no record says "not run". The agent's tests are its own, so the page says that too and never says "verified" without
    naming what did the checking.
 
 What a user could guess wrong:
@@ -72,10 +75,10 @@ What a user could guess wrong:
 | Guess | What happens |
 |---|---|
 | Stop, or closing the browser, pauses the run | Closing the browser changes nothing: the run goes on in the Navigator's process group. Stop ends it; use a mid-run "Pause" request to pause |
-| Closing the Navigator's terminal keeps the run | The run is its own session and goes on; a restarted Navigator finds it again. A queued start is lost, and a bitstream is not written for a run that ends while no Navigator is watching |
+| Closing the Navigator's terminal keeps the run | The run is its own session and goes on; a restarted Navigator finds it again. A queued build is lost (Carry on starts it again), and a bitstream is not written for a run that ends while no Navigator is watching |
 | Saving a second request under the same name keeps both | The later text replaces the saved one; each run keeps its own copy in its run folder |
 | "Finished" means the design works on the board | Nothing was loaded onto a board. The page lists what was not checked |
-| The budget cap limits the subscription | A Claude Code run reports no cost of its own, so the cap does not bind it; turns and hours do, and the weekly usage stop does |
+| There is a cost cap on a subscription run | No: a Claude Code run reports no cost of its own. The page offers none; the limits are 300 turns, 6 hours and the weekly usage stop |
 
 To rehearse the whole path without a model: `python navigator/tests/standin_claude.py --install <dir> --donor designs/t1_dimmer_counter`, then start the
 Navigator with `<dir>` first on `PATH`. The stand-in writes a donor design's files through the real tool server.

@@ -77,7 +77,7 @@ class Interview:
             q.answer, q.status, q.by, q.fact, q.evidence = answer_text(known), "answered", "package", known["key"], evidence_text(known)
             self.questions.append(q)
             return q
-        if len(self.questions) >= self.max_questions:
+        if len(self.questions) >= self.max_questions and getattr(who, "name", "") != "human":      # brief 388: a person who has answered is not overruled
             # a limit degrades, never crashes the run (a live run died here): the user is not asked, the default is
             # taken, and the record says it was the limit
             q.answer, q.status, q.by = q.default, "defaulted", "limit"

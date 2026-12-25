@@ -31,6 +31,7 @@ from typing import Any, Callable
 
 from flow import portable_setting as PS
 from agent.graph import profiles as VP
+from agent.graph import requests as RQ
 from agent.graph import settings as VS
 from navigator import guards, redact
 from navigator import bitstream as BS
@@ -117,6 +118,17 @@ def pgid_of(pid: int) -> int | None:
 
 def now_s() -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S")
+
+
+class NoSlot:
+    """What an interview process holds: nothing (see ``RunControl.no_slot``)."""
+    text, lock = "", None
+
+    def take(self) -> None:
+        pass
+
+    def release(self) -> bool:
+        return True
 
 
 class RunControl:
@@ -231,6 +243,26 @@ class RunControl:
                     self._end(sid, code, "the process ended")
                 finally:
                     self._save()
+            self._then_build(sid)
+
+    def _then_build(self, sid: str) -> None:
+        """Brief 388: an interview process that ended at the hold has settled the requirements: take a slot now (or queue for one) and carry on."""
+        try:
+            r = self.recs[sid]
+            rid = r.get("run_id")
+            if not r.get("no_slot") or r.get("stop_requested") or not rid:
+                return
+            rd = self.runs_dir / rid
+            pend = json.loads((rd / "pending.json").read_text()).get("paused") or {}
+            if pend.get("kind") != "paused" or not any(q["id"] == pend.get("id") and q.get("source") == RQ.HOLD for q in RQ.load(rd)):
+                return
+            with self.start_lock:
+                out = self._start({"kind": "answer", "run": rid, "answer": "resume", "confirm": "start", "queue": True})
+            if not (out.get("started") or out.get("queued")):
+                self.recs[sid]["ended_why"] = "the build was not started: " + str(out.get("refused"))
+                self._save()
+        except (OSError, ValueError, KeyError, AttributeError):
+            return
 
     def _bitstream_design(self, sid: str, code: int | None) -> Path | None:
         """The design folder to build a bitstream from: the run ended cleanly ('done', DRC closure passed, no question waiting) and was not stopped."""
@@ -671,6 +703,11 @@ class RunControl:
                 raise Refused("a permission question is answered allow or deny")
             argv = [self.python, "-m", "agent", "resume", rid, "--reply", json.dumps({"decision": ans, "by": "you (Navigator)"}), *self.run_cap(rid)]
             return argv, {"kind": "answer", "target": rid, "run_id": rid, "hardware": "no hardware: the run resumes at its permission question", "answer": ans}
+        if pend.get("kind") == "paused":                            # a pause (yours, or the hold after the interview): carry on
+            if p.get("answer") != "resume":
+                raise Refused("a paused run is answered with resume")
+            argv = [self.python, "-m", "agent", "resume", rid, "--reply", json.dumps({"resume": True}), *self.run_cap(rid)]
+            return argv, {"kind": "answer", "target": rid, "run_id": rid, "hardware": "no hardware: the run carries on from its pause", "answer": "resume"}
         if pend.get("kind") != "question":
             raise Refused("that run is not waiting for an answer to a question of its own")
         ans = p.get("answer")
@@ -695,6 +732,26 @@ class RunControl:
             return self._start(p)
         finally:
             self.start_lock.release()
+
+    def past_clarify(self, rd: Path) -> bool:
+        """Has the run got beyond stage 0 (requirements)? Unknown counts as yes: the next process then takes a slot."""
+        try:
+            name = json.loads((rd / "config.json").read_text())["name"]
+        except (OSError, ValueError, KeyError, TypeError):
+            return True
+        if any(r.get("source") == RQ.HOLD and r.get("status") == "done" for r in RQ.load(rd)):
+            return True
+        return any(not f.name.startswith("00_") for f in (rd / str(name) / "build" / "review").glob("[0-9][0-9]_*.html"))
+
+    def no_slot(self, p: dict[str, Any], summary: dict[str, Any]) -> bool:
+        """May this start run without a heavy slot (brief 388)? Only the interview: reading a new request of your own, and answering while the run is
+        still at stage 0. Such a process is told to stop before stage 1 (``agent.graph.requests.HOLD_ENV``), so no simulation and no Vivado starts in it."""
+        if p.get("kind") == "own":
+            return True
+        if p.get("kind") != "answer" or summary.get("answer") == "resume":
+            return False
+        rid = summary.get("run_id")
+        return bool(rid) and not self.past_clarify(self.runs_dir / rid)
 
     def _start(self, p: dict[str, Any]) -> dict[str, Any]:
         try:
@@ -724,7 +781,7 @@ class RunControl:
                 sf.parent.mkdir(parents=True, exist_ok=True)
                 sf.write_text(yaml.safe_dump(doc, sort_keys=False))
                 argv = [*argv, "--settings", str(sf), "--interview", "on"]          # the questions go to the Live page, as any interview question does
-            slot = self._slot(summary)
+            slot = NoSlot() if self.no_slot(p, summary) else self._slot(summary)
             try:
                 slot.take()
             except guards.LockBusy as e:
@@ -739,8 +796,11 @@ class RunControl:
         text = guards.lock_text(f"agent run {summary.get('target', '')[:40]} (Vivado impl, peak 6G)", RUN_HOURS)
         return guards.HeavySlot(self.handoff, self.runner, text)
 
-    def _spawn(self, argv: list[str], log: Path) -> Proc:
+    def _spawn(self, argv: list[str], log: Path, hold: bool = False) -> Proc:
         env = dict(os.environ)
+        env.pop(RQ.HOLD_ENV, None)
+        if hold:                                        # no slot is held: the run stops before stage 1
+            env[RQ.HOLD_ENV] = "1"
         env.setdefault("FDA_VIVADO_MAX", "2")          # brief 388: the run holds a slot the admission script gave, so another slot's Vivado must not fail its build
         return self.spawner.spawn(argv, self.root, env, log)
 
@@ -749,7 +809,7 @@ class RunControl:
         try:
             started = time.time()
             try:
-                proc = self._spawn(argv, self.runs_dir / "_navigator" / f"{sid}.log")
+                proc = self._spawn(argv, self.runs_dir / "_navigator" / f"{sid}.log", hold=isinstance(slot, NoSlot))
             except BaseException:
                 guards.release_all(slot)
                 raise
@@ -761,7 +821,7 @@ class RunControl:
                 self.procs[sid] = proc
                 rec = {"id": sid, "status": "running", "started": now_s(), "started_epoch": started, "pid": proc.pid, "pgid": pgid_of(proc.pid) or proc.pid,
                        "starttime": proc_start_time(proc.pid), "summary": summary, "argv_full": list(argv), "command": [Path(argv[0]).name if i == 0 else a for i, a in enumerate(argv)][:40],
-                       "log": f"runs/_navigator/{sid}.log", "slot_file": str(slot.lock), "slot_text": text, "run_id": summary.get("run_id"), "usage": {"percent": reading["percent"] if reading else None}}
+                       "log": f"runs/_navigator/{sid}.log", "slot_file": str(slot.lock or ""), "slot_text": text, "no_slot": isinstance(slot, NoSlot), "run_id": summary.get("run_id"), "usage": {"percent": reading["percent"] if reading else None}}
                 self.recs[sid] = rec
                 self._save()
                 t = threading.Thread(target=self._watch, args=(sid,), daemon=True)
@@ -796,6 +856,12 @@ class RunControl:
                 "note": f"Queued. It starts by itself when a slot is free (asked every {int(self.queue_poll_s)} s). Keep this Navigator running: a restart drops the queue."}
 
     def _wait_for_slot(self, sid: str, q: dict[str, Any]) -> None:
+        try:
+            self._wait(sid, q)
+        except Exception as e:                              # an entry is never left "queued" with nothing asking for it
+            self._drop(sid, "waiting for a slot failed: " + redact.brief(str(e), 120))
+
+    def _wait(self, sid: str, q: dict[str, Any]) -> None:
         while not q["stop"].wait(self.queue_poll_s):
             ok, why, reading = guards.usage_guard(self.handoff, self.runner, self.usage_stop)
             if not ok:
@@ -914,7 +980,7 @@ class RunControl:
     def _public(self, r: dict[str, Any]) -> dict[str, Any]:
         keys = ("id", "status", "started", "ended", "exit_code", "ended_why", "summary", "command", "log", "run_id", "stop_requested", "slot_released", "pid", "step", "bitstream_error")
         out = {k: r.get(k) for k in keys if k in r}
-        out["slot"] = {"job": r.get("slot_text"), "released": r.get("slot_released")}
+        out["slot"] = {"job": "none: reading your request and asking questions need no slot" if r.get("no_slot") else r.get("slot_text"), "released": r.get("slot_released")}
         return out
 
     def records(self) -> list[dict[str, Any]]:

@@ -13,7 +13,7 @@ from navigator import bitstream as BS
 from navigator import guards
 from navigator import own as OW
 from navigator import result as RS
-from navigator.tests.test_103s2_navigator import FakeSpawner, make_rc, env   # noqa: F401  (env is a fixture)
+from navigator.tests.test_103s2_navigator import TASK, FakeSpawner, make_rc, env   # noqa: F401  (env is a fixture)
 
 ROOT = Path(__file__).resolve().parents[2]
 BODY = "A push button toggles an LED on each press; the button is debounced for 10 ms. Board clock 100 MHz."
@@ -75,11 +75,11 @@ def test_a_busy_slot_queues_and_starts_later_and_can_be_cancelled(env):
         (env["handoff"] / n).write_text("other: a job, 10:00, expected end 11:30\n")
     rc, _, sp = make_rc(env)
     rc.queue_poll_s = 0.05
-    r = rc.start({**OWN, "queue": True})
+    r = rc.start({**TASK, "queue": True})
     assert r["started"] is False and r["queued"] is True and sp.calls == []
     assert [(h["who"], h["until"]) for h in r["holders"]] == [("other: a job, 10:00", "11:30")] * 2
     assert rc.records()[0]["status"] == "queued"
-    assert rc.start({**OWN, "queue": True})["started"] is False                                        # one at a time, the queued one counts
+    assert rc.start({**TASK, "queue": True})["started"] is False                                        # one at a time, the queued one counts
     (env["handoff"] / "heavy_slot.lock").unlink()
     for _ in range(200):
         if sp.calls:
@@ -93,7 +93,7 @@ def test_a_busy_slot_queues_and_starts_later_and_can_be_cancelled(env):
     for t in rc.threads:
         t.join(5)
     (env["handoff"] / "heavy_slot.lock").write_text("other: again\n")
-    r2 = rc.start({**OWN, "queue": True})
+    r2 = rc.start({**TASK, "queue": True})
     assert r2["queued"] is True and rc.stop(r2["id"])["stopped"] is True
     (env["handoff"] / "heavy_slot.lock").unlink()
     time.sleep(0.3)
@@ -104,7 +104,7 @@ def test_without_queue_a_busy_slot_still_refuses(env):
     for n in ("heavy_slot.lock", "heavy_slot2.lock"):
         (env["handoff"] / n).write_text("other: job\n")
     rc, _, sp = make_rc(env)
-    r = rc.start(dict(OWN))
+    r = rc.start(dict(TASK))
     assert r["started"] is False and "heavy slot" in r["refused"] and not rc.queued
 
 
