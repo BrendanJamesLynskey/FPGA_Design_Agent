@@ -23,6 +23,8 @@ The code is [`flow/reliability.py`](../../flow/reliability.py); it reads each re
 
 ## Reproduce
 
+Run from the repository root. It reads committed records only and writes the figures file again:
+
 ```bash
 python -m flow.reliability --json results/394_reliability/figures.json \
     --round "round 1" results/333_rate_baseline/records results/394_failure_kinds/round1.json \
