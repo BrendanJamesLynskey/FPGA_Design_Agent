@@ -95,7 +95,10 @@ class Snapshots:
     def rewind(self, n: int) -> dict[str, Any]:
         """Restore the design directory to the end of stage ``n`` exactly; returns the record with a
         ``verified`` field (manifest and .dcp hashes match)."""
-        rec = self.latest_for(n)
+        return self.restore(self.latest_for(n))
+
+    def restore(self, rec: dict[str, Any]) -> dict[str, Any]:
+        """Restore the design directory to the snapshot record ``rec`` (any visit's, not only a stage's last; brief 394)."""
         for p in _files(self.design):                      # remove files the snapshot does not have
             if str(p.relative_to(self.design)) not in rec["manifest"]:
                 p.unlink()

@@ -4401,7 +4401,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "bringup": ((state.get("evidence") or {}).get("bringup") or {}).get("pass"),
             **vendor_summary(state),
             **({"spec_test": __import__("agent.graph.spectest", fromlist=["x"]).record(rt.design)} if rt.cfg.spec_tests else {})}
-    return failure_kind.attach(out, hist)                      # brief 394: the kind of failure, set by code (docs/failure_kind.md)
+    return failure_kind.attach(out, hist, rt.design)           # brief 394: the kind of failure, set by code (docs/failure_kind.md)
 
 
 __getattr__ = _prompts.module_getattr(__name__, {'HW_FORMAT': 'graph/run/hw_format', 'FRESH_TESTS': 'graph/run/fresh_tests', 'CONVENTIONS': 'graph/run/conventions', 'NO_SHELL_BULLET': 'graph/run/no_shell_bullet'})
