@@ -398,7 +398,8 @@ def _verifier_turn(rt: Any, state: dict, note: str, allowed_files: tuple[str, ..
 
 
 def run_test(rt: Any, rel: str) -> tuple[str, dict | None, str]:
-    """One test file alone: ``("pass"|"fail"|"broken", first failure, text)``. Only a failed assertion is a fail."""
+    """One test file alone: ``("pass"|"fail"|"broken", first failure, text)``. Only an assertion that failed in a simulation that ran is a fail:
+    a build that stops, or any other error, says nothing about the design (the ordinary classifier calls what it does not know an RTL fault)."""
     from agent.core import cocotb_lint
     from agent.core.tools import PY, first_failure
     from agent.graph.repair import classify_sim
@@ -426,7 +427,8 @@ def run_test(rt: Any, rel: str) -> tuple[str, dict | None, str]:
             return "pass", None, text[-2000:]
         return "broken", None, "no test ran:\n" + text[-1500:]
     ff = first_failure(text)
-    if ff and classify_sim(ff, text) == ("rtl", "mismatch") and re.search(r"AssertionError|\bassert\b", text):
+    simulated = re.search(r"TESTS=\d+ PASS=\d+ FAIL=[1-9]", text)          # cocotb's own total: the simulator built the design and ran the test
+    if ff and simulated and "AssertionError" in text and classify_sim(ff, text) == ("rtl", "mismatch"):
         return "fail", ff, text[-3000:]
     return "broken", ff, text[-2000:]
 

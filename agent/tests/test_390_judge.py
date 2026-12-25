@@ -269,3 +269,20 @@ def test_a_bench_finding_is_counted_once_however_the_reader_words_it(tmp_path, m
     st["bench_reads"] = 2
     judge._bench_findings(st, [item("CUST-02", "within 3 cycles", 10), item("CUST-01", "a three-cycle limit", 14)])
     assert [(b["statement_id"], b["delivered"], b.get("raised_again")) for b in st["bench"]] == [("CUST-01", True, 2), ("CUST-02", False, None)]
+
+
+HEAD = "______ test_x ______\nE   SystemExit: 1\ntests/test_judge_x_rtl.py:2: SystemExit\n------ Captured stdout call ------\n"
+
+
+@pytest.mark.parametrize("output, result", [
+    ("** TESTS=1 PASS=0 FAIL=1 SKIP=0 **\nAssertionError: CUST-01: the word moved\nassert 3 == 4", "fail"),
+    ("top.sv: error: parameter W is not a parameter of top\n>   assert proc.returncode == 0\nAssertionError", "broken"),     # the build stopped
+    ("** TESTS=1 PASS=0 FAIL=1 SKIP=0 **\nAttributeError: top contains no child object named nothing\n# assert later", "broken"),
+    ("collected 0 items", "broken"),
+])
+def test_only_an_assertion_that_failed_in_a_simulation_that_ran_is_a_fail(tmp_path, monkeypatch, output, result):
+    rt, _ = make_rt(tmp_path, monkeypatch, flag_all)
+    (rt.design / "tests").mkdir()
+    (rt.design / "tests" / "test_judge_x_rtl.py").write_text("def test_x():\n    assert False, 'x'\n")
+    rt.session.runner = SimpleNamespace(run=lambda *a, **k: SimpleNamespace(returncode=1, stdout=HEAD + output, stderr=""))
+    assert judge.run_test(rt, "tests/test_judge_x_rtl.py")[0] == result
