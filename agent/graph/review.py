@@ -293,8 +293,12 @@ def traceability_html(verif: dict | None) -> str:
     rows = (verif or {}).get("traceability")
     if not rows:
         return '<p class="mut">No traceability table yet.</p>'
-    return _table([[r["requirement"], r["method"], r["artefact"], chip(True if r["result"] == "pass" else
-                    (None if r["result"] == "pending" else False)), r["detail"]] for r in rows],
+    def shown(r: dict) -> Markup:                          # brief 416: a re-planned method reads "not run", never PASS
+        got = r.get("replacement_result", r["result"])
+        if r.get("replaced_by") and got == "pass":
+            return chip(None)
+        return chip(True if got == "pass" else None if got == "pending" else False)
+    return _table([[r["requirement"], r["method"], r["artefact"], shown(r), r["detail"]] for r in rows],
                   ["requirement", "method", "artefact", "result", "detail"])
 
 
@@ -435,13 +439,15 @@ def trace_matrix_html(t: dict | None) -> str:
     method -> verifications -> result, then the gates with the ids each is missing."""
     if not t or "requirements" not in t:
         return '<p class="mut">No traceability matrix yet (flow/traceability.py writes build/trace/trace.json at stage 2).</p>'
+    from flow.traceability import method_text
     res = lambda r: chip(True if r == "pass" else None if r in ("pending",) else False)
     rows = []
     for r in t["requirements"]:
         for i, m in enumerate(r["methods"] or [{"method": "-", "status": "missing", "verifications": []}]):
             ver = "; ".join(f"{v['artefact']} ({v['via']}): {v['result']}" for v in m["verifications"]) or "none"
             rows.append([r["id"] if i == 0 else "", r.get("text", "") if i == 0 else "",
-                         ", ".join(r.get("design_elements") or []) or "-" if i == 0 else "", m["method"], ver, res(m["status"])])
+                         ", ".join(r.get("design_elements") or []) or "-" if i == 0 else "", m["method"], ver,
+                         method_text(m) if m["status"] == "replaced" else res(m["status"])])
     s = t.get("artefact_summary") or {}
     gates = [[n, chip(c["pass"]), c.get("why") or "none missing"] for n, c in (t.get("gates") or {}).items()]
     cov = (t.get("coverage") or {}).get("summary") or {}
