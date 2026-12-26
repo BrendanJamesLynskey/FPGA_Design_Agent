@@ -122,7 +122,7 @@ Steps 1-8 were done by hand for F0A. Since F2 the agent does steps 1-8 itself, a
 | Gates over the reports, one JSON per build | [flow/gates.py](../flow/gates.py) | CI: parser tests against real passing **and** deliberately failing Vivado reports |
 | ILA insertion from a probe list, built both ways, cost recorded | [flow/debug.tcl](../flow/debug.tcl) | local builds |
 | A reusable on-board test shell (UART register protocol, host driver, model) | [shell/](../shell/), [PROTOCOL.md](../shell/PROTOCOL.md) | CI: cocotb against the model, including 115200-baud bit timing |
-| One hand-written T1 design from spec to bitstream | [designs/t1_dimmer_counter](../designs/t1_dimmer_counter) | CI: cocotb against the model + mutants; local: gates |
+| One T1 reference design, built by a general coding agent, from spec to bitstream | [designs/t1_dimmer_counter](../designs/t1_dimmer_counter) | CI: cocotb against the model + mutants; local: gates |
 | Board files | [boards/nexys_a7_100t](../boards/nexys_a7_100t); the catalogue of 20 boards in [boards/catalogue.yaml](../boards/catalogue.yaml) | Digilent master XDCs (MIT, listed in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)) at a pinned commit; trust labels computed from evidence by [test_95_boards.py](../flow/tests/test_95_boards.py) |
 
 The T1 build numbers on Vivado 2026.1 (timing, utilisation, ILA cost, run time and memory) are in
