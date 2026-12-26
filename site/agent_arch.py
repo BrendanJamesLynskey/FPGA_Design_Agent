@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 NODE_WORDS = {
     "__start__": ("start", "A run begins at the interview."),
     "work": ("work", "The stage's role agents act: each writes only the files its role owns."),
-    "gate": ("gate", "The flow's own checks run: lint, simulation, Vivado reports, the stage gates. No model decides."),
+    "gate": ("gate", "The flow's own checks run: lint, simulation, the vendor tools' reports, the stage gates. No model decides."),
     "review": ("review", "A snapshot of the design is taken; a person may approve, edit or rewind. Always pauses before the board."),
     "advance": ("advance", "Code picks the next stage from the gate result: the next stage, or the stage that owns the failure."),
     "document": ("document", "The Designer writes the handover's prose; code fills every number from the run's records and "
@@ -90,7 +90,7 @@ ROLE_WORDS = {
     "clarify": ("Clarifier", "Turns the plain-English request into a structured spec, asking about what it leaves open."),
     "model": ("Modeller", "Writes a short Python reference model of the design from the spec alone. Blind to the RTL: never sees it."),
     "tests": ("Verifier", "Writes the tests and the test plan from the spec and the model. Never sees the RTL. Its own tests never decide a result; the hidden tests do."),
-    "rtl": ("Designer", "Writes the architecture, SystemVerilog, constraints and probes, and does every repair. Vivado implementation is run by the deterministic flow, not by this role."),
+    "rtl": ("Designer", "Writes the architecture, SystemVerilog, constraints and probes, and does every repair. Implementation in the vendor tools is run by the deterministic flow, not by this role."),
 }
 TOOL_GROUPS = [
     ("Files", ["read_file", "write_file", "list_files"]),

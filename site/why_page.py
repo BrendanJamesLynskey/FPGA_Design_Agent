@@ -9,7 +9,7 @@ e = html.escape
 # (id, label, sub-label, who): who is "you" for the two boxes the person owns
 STEPS = [("spec", "You specify", "ports, clocks, rules", "you"),
          ("agent", "Agent implements", "model, tests, RTL", "agent"),
-         ("gates", "Gates decide", "Vivado, sims, formal", "agent"),
+         ("gates", "Gates decide", "tools, sims, formal", "agent"),
          ("board", "Board measures", "instruments attached", "agent"),
          ("judge", "You judge", "evidence vs. spec", "you")]
 

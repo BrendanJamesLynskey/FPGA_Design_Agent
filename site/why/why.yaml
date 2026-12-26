@@ -5,7 +5,7 @@
 # Claims rest on what is merged into main; work still in review is left out or marked as not built.
 intro:
   answer: "An FPGA engineer's flow, run by an agent and judged by evidence."
-  note: "It does the implementation work and shows each result against your specification, using the simulators, Vivado and, where one is attached, a board. Your time goes to what the design must do and to whether the evidence is enough. It is not proven yet: there is no score on tasks the agent has never seen."
+  note: "It does the implementation work and shows each result against your specification, using the simulators, the vendor tools and, where one is attached, a board. Your time goes to what the design must do and to whether the evidence is enough. It is not proven yet: there is no score on tasks the agent has never seen."
 diagram_caption: "Who does what. The solid boxes are yours. A failed gate sends the work back to the agent; a gap in the evidence, or a wrong specification, sends it back to you."
 values:
   held_first: {source: site/data/catalogue.json, expr: 'get:counts.held_listed'}
@@ -200,15 +200,15 @@ drawers:
     not_yet: "Asking a running agent a question and queuing a request from the Navigator is built and has been tried in two development runs; that a queued request reached the model that writes the design is one observation, not evidence that it improved the design. Interview questions can be answered on the same page or on the command line. A run nobody answers stays at the loose level by default, because at standard nearly every such run would stop at clarify; the standard level is the default only with a person answering (exit status {rq_exit} when a run stops for unanswered requirements). The re-scoring cannot show that a high-risk default caused a failure: almost every run had one, so there is nothing to contrast with. The risk class comes from rules on the question's words; the Clarifier's own prompt does not set one yet."
     link: {href: agent.html, label: "The agent, its roles and a replayed run"}
   - id: referee
-    title: Vivado is the referee
+    title: The vendor tools are the referee
     claim: Code reads the tools' reports and decides every stage exit; a model cannot argue a failed gate into a pass.
     means:
-      - "A language model writes and repairs designs, but it never judges them. Each stage ends in a gate that reads Vivado 2026.1's reports, the simulators' results or a checker's output, and the controller moves on only when the gate says so. A failure goes back to the role that owns the fix, with a limit on visits so a run cannot loop for ever."
+      - "A language model writes and repairs designs, but it never judges them. Each stage ends in a gate that reads the vendor tools' reports, the simulators' results or a checker's output, and the controller moves on only when the gate says so. A failure goes back to the role that owns the fix, with a limit on visits so a run cannot loop for ever."
       - "A failed gate stays a failed gate in the record. A variant that fails is reported as failed, not repaired in the write-up."
     example:
       text: "In one recorded run of the agent, Vivado reported that it had ignored one of the agent's timing rules. The check that reads that report failed the stage, and the agent was sent back to try again. The stage allows {ref_limit} visits; the last one still failed, so the run ended there and no bitstream was made."
       sources: [results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json]
-    not_yet: "Gates judge what they are built to check. A property no gate covers is not judged, which is why the verification and traceability drawers matter as well. Vivado cannot run in the public continuous integration, so the Vivado results are committed records from the owner's machine."
+    not_yet: "Gates judge what they are built to check. A property no gate covers is not judged, which is why the verification and traceability drawers matter as well. Vivado cannot run in the public continuous integration, so the Vivado 2026.1 results are committed records from the owner's machine."
     link: {href: how.html, label: "The stages, the gates and the tools"}
   - id: expertise
     title: Many areas of expertise, each with its evidence
@@ -259,7 +259,7 @@ drawers:
     title: Blocks that can go beyond an FPGA
     claim: "The agent can design and verify a sub-block on its own: requirements, a reference model, a test bench and the RTL in plain SystemVerilog or VHDL, verified in simulation, ready to be placed in a larger system. A portable setting asks for RTL with no vendor primitives, attributes or initial values, which open tools check."
     means:
-      - "The requirements, the model, the tests and the RTL are written and checked in simulation before any FPGA tool runs, and a run can stop there. The Vivado and board stages then add evidence an FPGA user needs; for a block going into another kind of system they are an optional sanity check on timing and size."
+      - "The requirements, the model, the tests and the RTL are written and checked in simulation before any FPGA tool runs, and a run can stop there. The vendor tools and the board then add evidence an FPGA user needs; for a block going into another kind of system they are an optional sanity check on timing and size."
       - "Design and verification are separate services that can be switched on or off. The agent can verify a block someone else wrote, from its specification and without editing it, or design a block against a test bench you supply."
     example:
       text: "The same four requests were run twice, with the portable setting and without it. {pt_clean} of {pt_runs} portable runs passed the portable check and Yosys generic synthesis and their tests; of the {pt_fpga_runs} runs without the setting, {pt_fpga_clean} did. Across the project's IP library, which a general coding agent wrote, {pt_ip_yes} of {ip_n} blocks pass the same check today and {pt_ip_no} do not, mostly for initial values, synthesis attributes and memories written inside the block."

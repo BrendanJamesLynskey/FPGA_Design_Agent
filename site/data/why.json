@@ -330,11 +330,11 @@
      "label": "The stages, the gates and the tools"
     },
     "means": [
-     "A language model writes and repairs designs, but it never judges them. Each stage ends in a gate that reads Vivado 2026.1's reports, the simulators' results or a checker's output, and the controller moves on only when the gate says so. A failure goes back to the role that owns the fix, with a limit on visits so a run cannot loop for ever.",
+     "A language model writes and repairs designs, but it never judges them. Each stage ends in a gate that reads the vendor tools' reports, the simulators' results or a checker's output, and the controller moves on only when the gate says so. A failure goes back to the role that owns the fix, with a limit on visits so a run cannot loop for ever.",
      "A failed gate stays a failed gate in the record. A variant that fails is reported as failed, not repaired in the write-up."
     ],
-    "not_yet": "Gates judge what they are built to check. A property no gate covers is not judged, which is why the verification and traceability drawers matter as well. Vivado cannot run in the public continuous integration, so the Vivado results are committed records from the owner's machine.",
-    "title": "Vivado is the referee"
+    "not_yet": "Gates judge what they are built to check. A property no gate covers is not judged, which is why the verification and traceability drawers matter as well. Vivado cannot run in the public continuous integration, so the Vivado 2026.1 results are committed records from the owner's machine.",
+    "title": "The vendor tools are the referee"
    },
    {
     "claim": "Each area states how far its evidence goes, computed from committed files, and never claims more than they show.",
@@ -462,7 +462,7 @@
      "label": "How the agent's roles and services work"
     },
     "means": [
-     "The requirements, the model, the tests and the RTL are written and checked in simulation before any FPGA tool runs, and a run can stop there. The Vivado and board stages then add evidence an FPGA user needs; for a block going into another kind of system they are an optional sanity check on timing and size.",
+     "The requirements, the model, the tests and the RTL are written and checked in simulation before any FPGA tool runs, and a run can stop there. The vendor tools and the board then add evidence an FPGA user needs; for a block going into another kind of system they are an optional sanity check on timing and size.",
      "Design and verification are separate services that can be switched on or off. The agent can verify a block someone else wrote, from its specification and without editing it, or design a block against a test bench you supply."
     ],
     "not_yet": "This is portable, synthesisable RTL that open tools accept and simulation verifies, not ASIC sign-off: no scan or test insertion, no power intent, no library-cell clock-crossing sign-off, no physical design and no foundry process kit. No area or clock estimate on an open process kit has been run, because none is on the build machine. The checks are structural and have stated limits, and the setting was measured on a few small blocks, one run each.",
@@ -494,7 +494,7 @@
   ],
   "intro": {
    "answer": "An FPGA engineer's flow, run by an agent and judged by evidence.",
-   "note": "It does the implementation work and shows each result against your specification, using the simulators, Vivado and, where one is attached, a board. Your time goes to what the design must do and to whether the evidence is enough. It is not proven yet: there is no score on tasks the agent has never seen."
+   "note": "It does the implementation work and shows each result against your specification, using the simulators, the vendor tools and, where one is attached, a board. Your time goes to what the design must do and to whether the evidence is enough. It is not proven yet: there is no score on tasks the agent has never seen."
   },
   "values": {
    "all3_E": 20.0,
