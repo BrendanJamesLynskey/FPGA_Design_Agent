@@ -32,7 +32,8 @@ def test_declfilename_gets_a_repair_note_and_still_fails(session) -> None:
 
 
 def test_hints_only_for_the_codes_present() -> None:
-    assert lint_hints("%Warning-UNUSEDSIGNAL: x") == ""
+    assert lint_hints("%Warning-WIDTHTRUNC: x") == ""
+    assert lint_hints("%Warning-UNUSEDSIGNAL: x").strip() == LINT_HINTS["UNUSEDSIGNAL"]             # brief 420
     assert lint_hints(DECL).strip() == LINT_HINTS["DECLFILENAME"]
 
 

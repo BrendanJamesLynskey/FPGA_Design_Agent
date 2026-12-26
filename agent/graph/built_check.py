@@ -3,7 +3,7 @@
 F1. Only the stage 2 gate runs lint, the simulation and the verification gates, but the Designer may write ``rtl/*`` at every stage. A passing
 stage 2 gate writes ``build/verified_sources.json`` (a hash of every file those gates read). A later gate (stages 3 to 9, so also the pause for the
 board) compares the files now on disk with it; when they differ, the gate first runs stage 2's own checks on the current files (``run._reverify``),
-and a failure goes back to stage 2 the way a stage 2 failure does. ``build/`` is read-only to every role, so the record is the harness's.
+and a failure goes back to stage 2 the way a stage 2 failure does. A board test (``board_test``) is not among them: no stage 2 check runs it, stage 9 judges it. ``build/`` is read-only to every role, so the record is the harness's.
 
 F3. A waiver counts only when a person or the planner wrote it. The roles may not write a file the gates read to excuse a finding
 (``AGENT_WAIVER_FILES``) nor add a waiver comment to a source file; what the agent would waive goes to ``waiver_proposals.yaml``, which no gate reads.
@@ -66,6 +66,17 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def board_test(design: Path, rel: str) -> bool:
+    """Brief 420: is ``rel`` a board test (``tests/test_*_hw.py``) that no simulation reads? The simulator runs ``test_*_rtl.py`` only, so such a file is
+    stage 9's: ``bringup_ready`` judges it there (complete, scanned, imports) and its writer mends it. One that another Python file of the design names is
+    read by a bench, and stays among the verified files."""
+    if not fnmatch.fnmatch(rel, "tests/test_*_hw.py") or rel.count("/") != 1:
+        return False
+    name = re.compile(rf"\b{re.escape(Path(rel).stem)}\b")
+    others = [p for p in design.rglob("*.py") if not (_SKIP_PARTS & set(p.relative_to(design).parts)) and p.relative_to(design).as_posix() not in (rel, "hw_checks.py")]
+    return not any(name.search(p.read_text(errors="replace")) for p in others)
+
+
 def digest(design: Path) -> dict[str, Any]:
     """``{"sha256": <over the list>, "files": {relative path: file sha256}}`` of the files stage 2's gates read, by content (a rewrite with the same bytes is no change)."""
     design = Path(design)
@@ -74,7 +85,7 @@ def digest(design: Path) -> dict[str, Any]:
         if (design / d).is_dir():
             paths += [p for p in (design / d).rglob("*") if p.is_file() and p.suffix.lower() in _SOURCE_SUFFIXES
                       and not (_SKIP_PARTS & set(p.relative_to(design).parts))]
-    files = {p.relative_to(design).as_posix(): _sha(p) for p in sorted(set(paths))}
+    files = {rel: _sha(p) for p in sorted(set(paths)) if not board_test(design, rel := p.relative_to(design).as_posix())}
     return {"sha256": hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(), "files": files}
 
 
@@ -104,7 +115,7 @@ def changed_since(design: Path, rec: dict | None) -> list[str]:
     """The verified files that differ from the record (added, removed or changed), sorted. A record with no file list gives every current file."""
     cur = digest(design)["files"]
     old = (rec or {}).get("files") or {}
-    return sorted(k for k in {*cur, *old} if cur.get(k) != old.get(k))
+    return sorted(k for k in {*cur, *old} if cur.get(k) != old.get(k) and not board_test(Path(design), k))      # an older record may list a board test
 
 
 def log_recheck(run_dir: Path, **row: Any) -> None:

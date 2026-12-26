@@ -56,7 +56,8 @@ def holes_of(verif: dict[str, Any] | None, mutation: dict[str, Any] | None = Non
     v3 = (((verif or {}).get("stages") or {}).get("V3") or {}).get("checks") or {}
     for b in (v3.get("functional_bins_unhit") or {}).get("value") or []:
         out.append(_hole("bin", str(b), f"functional bin {b} was never hit"))
-    for c in (v3.get("cover_properties_unhit") or {}).get("value") or []:
+    cov = v3.get("cover_properties_unhit") or {}
+    for c in [] if str(cov.get("why")).startswith("not measured") else cov.get("value") or []:           # brief 420: not reached is not the same as not measured
         out.append(_hole("cover", str(c), f"cover property {c} was never reached"))
     unhit = (verif or {}).get("code_coverage_unhit") or {}
     for kind in ("line", "toggle", "branch"):

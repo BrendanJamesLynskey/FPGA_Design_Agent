@@ -170,7 +170,8 @@ class RoleJail(PathJail):
 
 
 def content_refusal(self, rel: str, content: str) -> str | None:
-    """Brief 316: the text a write is refused with when it adds a waiver comment to a source file (the count in the file may not rise), else None."""
+    """The text a write is refused with, else None: a waiver comment added to a source file (brief 316: the count in the file may not rise), or a Python
+    file the source scan refuses (brief 420)."""
     from agent.graph.built_check import inline_waiver_refusal
     from flow.softcpu import agent as soc_agent
     if soc_agent.is_guarded(self.root):                                                          # brief 337B3
@@ -184,6 +185,11 @@ def content_refusal(self, rel: str, content: str) -> str | None:
                 cfg = None                                  # load_build_cfg refuses it
             if isinstance(cfg, dict) and (found := soc_agent.source_refusals(cfg, repo, self.root)):
                 return "; ".join(found[:3])
+    if rel.endswith(".py"):                                      # brief 420: what `simulate`, `mutate` and the bring-up would refuse is said when it is written
+        from flow import py_scan
+        if found := py_scan.findings(rel, content):
+            py_scan.note_refused(self.root, rel, found)
+            return ("a design's Python may not reach outside the simulator or the board's serial link, and no gate runs a file that does:\n" + "\n".join(found[:10]))
     try:
         old = (self.root / rel).read_text(errors="replace") if (self.root / rel).is_file() else None
     except OSError:

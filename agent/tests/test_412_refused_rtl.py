@@ -146,7 +146,7 @@ def test_a_judge_test_that_the_scan_refuses_is_never_run_and_does_not_stop_the_r
     f = judge.load_state(rt)["findings"][0]
     assert stage2(st) == [True] and st["stop"] == "done", why(st)
     assert f["status"] == judge.REFUSED and "os.system" in f["note"] and not ran.exists()
-    assert not list((rt.design / "tests").glob("test_judge_*")) and list((judge.folder(rt) / "rejected").glob("test_judge_*"))
+    assert not list((rt.design / "tests").glob("test_judge_*")) and len([x for x in seen if x["role"] == "tests" and "os.system" in x["system"] + x["user"]]) >= 1     # brief 420: refused as it is written; its writer is asked once more
     assert not any("os.system" in x["system"] + x["user"] for x in seen if x["role"] == "rtl")
 
 

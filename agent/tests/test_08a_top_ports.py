@@ -37,7 +37,7 @@ def test_uart_pair_with_only_the_transmit_pin_is_rejected_for_a_no_shell_design(
     f = findings({"CLK100MHZ", "UART_RXD_OUT"})
     assert [x["rule"] for x in f] == ["FDA-CON-9"]
     assert "UART_TXD_IN" in f[0]["message"] and "never" not in f[0]["message"].split("UART_TXD_IN")[0]
-    assert "lint_off UNUSEDSIGNAL" in f[0]["message"]
+    assert "unused_ok = &{1'b0" in f[0]["message"]                 # brief 420: a lint_off comment is refused when it is written
 
 
 def test_both_pins_pass_and_a_design_without_the_uart_is_left_alone() -> None:

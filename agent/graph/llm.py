@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -102,6 +103,7 @@ class Meter:
     final_reserve: int = 0     # brief 334: turns kept for the last stage, on top of the run's turn cap (0: none); stages before ``final_stage`` cannot spend them
     final_stage: int = 9
     stage_n: int | None = None     # the stage the current visit belongs to (``start_stage``)
+    kept: int = 0                  # brief 420: turns of this visit that belong to a role still to run, whatever the roles before it used (``keep_back``)
     lock: Any = field(default_factory=threading.RLock, repr=False, compare=False)           # brief 265: two lanes add to the same counters; every update holds it
     _tl: Any = field(default_factory=threading.local, repr=False, compare=False)
 
@@ -114,6 +116,28 @@ class Meter:
     def reserved(self, n: int) -> None:
         self._tl.reserved = int(n)
 
+    def keep_back(self, n: int) -> None:
+        """Brief 420: at the start of a visit, set ``n`` turns aside for a role that runs later in it, or what the stage and the run have left if that is less.
+        A Claude Code call is stopped by the CLI at so many round trips (``--max-turns``), but the turns it reports, which are what is charged here, count its
+        tool calls: a role that asks for several tools at once is charged more turns than it was allowed (50 of 18 in one kept call). What is set aside is not
+        touched by that. No limit is raised: the turns were inside the limits when the visit began."""
+        self.kept = 0
+        self.kept = min(int(n), self.turns_left())
+
+    def drawing(self) -> int:
+        """The turns left of what was set aside, for the role now running it down (:meth:`draw_kept`); 0 for every other role."""
+        start = getattr(self._tl, "draw_from", None)
+        return 0 if start is None else max(0, self.kept - int(self.run["turns"] - start))
+
+    @contextmanager
+    def draw_kept(self):
+        """The role these turns were set aside for is running."""
+        self._tl.draw_from = self.run["turns"]
+        try:
+            yield
+        finally:
+            self.kept, self._tl.draw_from = self.drawing(), None
+
     def run_turn_limit(self) -> int | None:
         """Brief 334: the run's turn limit for the stage now running: the cap, plus the final-stage reserve only while the final stage runs (a meter whose stage was never started has the cap alone; None when the run has no turn limit)."""
         if "turns" not in self.run_limits:
@@ -124,7 +148,7 @@ class Meter:
         return lim
 
     def start_stage(self, limits: dict[str, float], n: int | None = None) -> None:
-        self.stage_n = n
+        self.stage_n, self.kept = n, 0
         self.stage_limits = {**limits, **({"usd": round(limits["usd"] * self.usd_scale, 6)} if "usd" in limits else {})}
         self.stage = {"turns": 0, "seconds": 0.0, "usd": 0.0, "tokens": 0}
         self.t_stage = time.monotonic()
@@ -138,6 +162,8 @@ class Meter:
             for k in ("turns", "seconds", "usd"):
                 held = self.reserved if k == "turns" else 0
                 cap = self.run_turn_limit() if (scope == "run" and k == "turns") else lim.get(k)
+                if k == "turns" and self.drawing():
+                    continue
                 if cap is not None and used[k] >= cap - held:
                     note = ""
                     if scope == "run" and k == "turns" and self.final_reserve:
@@ -152,7 +178,7 @@ class Meter:
         left = [int(lim["turns"] - used["turns"]) for used, lim in ((self.stage, self.stage_limits),) if "turns" in lim]
         if rl is not None:
             left.append(int(rl - self.run["turns"]))
-        return max(0, min(left or [0]) - self.reserved)
+        return max(0, min(left or [0]) - self.reserved, self.drawing())
 
     def add(self, r: Reply) -> None:
         usd = r.cost if r.cost is not None else UNREPORTED_COST_CEILING
