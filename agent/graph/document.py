@@ -816,6 +816,10 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
         gap(f"doubted_{d['id']}", f"customer statement {d['id']} (\"{d['statement']}\"): an independent reader doubted that the design follows it, "
                                   f"and it was not tested ({d['status']})")
         quoted |= set(H.NUMWORD.findall(f"{d['statement']} {d['status']}"))
+    unshown = (_json(design.joinpath(*RR.JSON_REL)) or {}).get("not_shown")
+    if unshown and str(run_id)[:8] >= SAID_AS_RUN_FROM:             # brief 420: an earlier handover keeps its gaps when its report is written again
+        gap("requirements_not_shown", f"no check that ran looks at what these requirements say: {', '.join(unshown)}. The gate named for each passed, but it checks "
+                                      "something else; REQUIREMENTS_REPORT.md says what, row by row")
     required = [g["about"] for g in gaps]
     passed = [s for s, r in res.items() if r == "pass"]
     stage = ("signed-off" if all(r == "pass" for r in res.values()) and not open_note else

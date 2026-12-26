@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from agent.graph.interview import _offset_int
-from flow import customer_ledger, sources, spec_read
+from flow import customer_ledger, gate_scope, sources, spec_read
 
 #: ``run(argv) -> (returncode, text)``
 Run = Callable[[list[str]], tuple[int, str]]
@@ -116,8 +116,9 @@ def told(errors: list[str]) -> str:
 
 
 def parse_vvp(text: str) -> dict[str, set[str]]:
-    """The top module's ports and every signal and parameter name of the elaborated design (lower case)."""
+    """The top module's ports and parameters, and every signal and parameter name of the elaborated design (lower case)."""
     ports: set[str] = set()
+    params: set[str] = set()
     names: set[str] = set()
     top = False
     for line in text.splitlines():
@@ -132,7 +133,9 @@ def parse_vvp(text: str) -> dict[str, set[str]]:
                 ports.add(m[1].lower())
         elif m := re.match(r'\w+ \.(?:var|net|param)[\w/]* "([^"]+)"', line):
             names.add(m[1].lower())
-    return {"ports": ports, "names": names}
+            if top and re.match(r'\w+ \.param[\w/]* "[^"]+" 0 ', line):                        # 1 marks a localparam
+                params.add(m[1].lower())
+    return {"ports": ports, "params": params, "names": names}
 
 
 def elaborate(design: Path, top: str, run: Run) -> tuple[dict[str, set[str]] | None, str]:
@@ -178,6 +181,7 @@ def design_check(design: Path, root: Path, board: str, top: str, run: Run) -> di
     found, why = elaborate(design, top, run)
     if found is None:
         return {"problems": [], "not_checked": why, "checked": 0}
+    gate_scope.record_names(design, top, found, board_ports(root, board))         # brief 420: the evidence of a statement that only names things
     pins = {n.lower() for n in _constrained(design, root, board)}
     problems = []
     for rid, kind, name in dict.fromkeys(wanted):
