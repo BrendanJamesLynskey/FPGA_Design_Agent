@@ -432,10 +432,24 @@ def formal_result(job: str, fr: dict[str, str], tasks_of: list[str] | None = Non
 
 
 # ---- the matrix ---------------------------------------------------------------------------------------------------
+def effective(mm: dict[str, Any]) -> str:
+    """The result a gate judges a method by. Brief 416: a re-planned method's status is ``replaced`` (it was not run); its replacement's result decides."""
+    return mm["replacement"]["result"] if mm.get("status") == "replaced" else mm["status"]
+
+
+def method_text(mm: dict[str, Any]) -> str:
+    """How a method stands, for a person. A re-planned method is never ``pass``."""
+    if mm.get("status") != "replaced":
+        return str(mm.get("status"))
+    r = mm["replacement"]
+    then = {"pass": "", "fail": "; that check failed", "pending": "; that check has not run yet"}.get(r["result"], f"; that check is {r['result']}")
+    return f"not run, checked by {r['by']} instead ({str(r['why']).rstrip('.')}){then}"
+
+
 def is_deferred(mm: dict[str, Any], defer: Any) -> bool:
     """Brief 340: a method that may still be pending at this stage: its method is listed in ``defer``, or its only missing evidence is a gate a later stage makes
     (``awaiting``) and ``defer`` carries the token ``awaiting`` (written before stage 9, never at stage 9). A failed or missing method is never deferred."""
-    return mm.get("status") == "pending" and (mm.get("method") in defer or (bool(mm.get("awaiting")) and "awaiting" in defer))
+    return effective(mm) == "pending" and (mm.get("method") in defer or (bool(mm.get("awaiting")) and "awaiting" in defer))
 
 
 def build(design: Path, runs: Path | None, also: list[Path] | None = None, coverage: Path | None = None,
@@ -517,8 +531,8 @@ def build(design: Path, runs: Path | None, also: list[Path] | None = None, cover
                     if rp:
                         a = by_name.get(("test", str(e["artefact"]))) if rp["to"] == "simulation" else None
                         row = vg.trace_table([r], [e], res, fr, gates_json, hw_json)
-                        resu = a["result"] if a else (row[0]["result"] if row else "fail")
-                        ver.append({"artefact": str(e["artefact"]), "via": f"replan formal->{rp['to']}", "result": resu,
+                        resu = a["result"] if a else (row[0].get("replacement_result", row[0]["result"]) if row else "fail")
+                        ver.append({"artefact": str(e["artefact"]), "via": f"replan formal->{rp['to']}", "result": resu, "why": rp["why"],
                                     "detail": f"re-planned ({rp['why']})"})
                     else:
                         a = by_name.get(("formal", str(e.get("artefact"))))
@@ -539,7 +553,9 @@ def build(design: Path, runs: Path | None, also: list[Path] | None = None, cover
                 status = "pass"
             else:
                 status = "pending"
-            methods.append({"method": m, "status": status, "verifications": ver,
+            replaced = bool(ver) and all(v["via"].startswith("replan formal->") for v in ver)     # brief 416: no job of this method ran
+            methods.append({"method": m, "status": "replaced" if replaced else status, "verifications": ver,
+                            **({"replacement": {"by": ver[0]["via"].split("->")[1], "result": status, "why": ver[0]["why"]}} if replaced else {}),
                             **({"awaiting": True} if status == "pending" and any(v.get("awaiting") for v in ver) else {})})   # brief 340: evidence a later stage makes
         support = [{"kind": a["kind"], "name": a["name"], "result": a["result"], "detail": a["detail"]}
                    for a in cites if a["kind"] in ("assertion", "cover")]
@@ -556,18 +572,18 @@ def build(design: Path, runs: Path | None, also: list[Path] | None = None, cover
                      "coverage": {"cover_properties": len(cov_props),
                                   "cover_properties_hit": sum(1 for a in cov_props if a["result"] == "pass")},
                      "req_hash": cr.req_hash(r), "evidence_hash": cr.evidence_hash(ev_items),
-                     "status": ("pass" if methods and all(mm["status"] == "pass" for mm in methods) else
-                                "fail" if any(mm["status"] in ("fail", "missing") for mm in methods) or not methods else "pending")})
+                     "status": ("pass" if methods and all(effective(mm) == "pass" for mm in methods) else
+                                "fail" if any(effective(mm) in ("fail", "missing") for mm in methods) or not methods else "pending")})
 
     # ---- gates
     defer = tuple(defer)
     not_verified = [f"{row['id']}:{mm['method']}={mm['status']}" for row in rows for mm in row["methods"]
-                    if mm["status"] != "pass" and not is_deferred(mm, defer)]
+                    if effective(mm) != "pass" and not is_deferred(mm, defer)]
     no_method = [row["id"] for row in rows if not row["methods"]]
     reasons = [f"{row['id']}:{mm['method']}: " + ("; ".join(f"{v['artefact']} {v['detail']}" for v in mm["verifications"])
                                                   or "nothing cites it")
                for row in rows for mm in row["methods"]
-               if mm["status"] != "pass" and not is_deferred(mm, defer)]
+               if effective(mm) != "pass" and not is_deferred(mm, defer)]
     g1 = vg.chk(not_verified + [f"{i}:no proof method" for i in no_method], [], not not_verified and not no_method and bool(rows),
                 ("requirements without a passing verification of their stated method: " + vg._more(not_verified + no_method, 12)
                  + (" (" + " | ".join(reasons[:6]) + ")" if reasons else "") + ". For each, add or fix a test or property that cites it (simulation: a test tagged with the id that passes "
@@ -671,7 +687,7 @@ def to_markdown(t: dict) -> str:
             ver = "; ".join(f"{v['artefact']} ({v['via']}): {v['result']}" for v in m["verifications"]) or "none"
             out.append("| " + " | ".join(_cell(x) for x in (
                 f"**{r['id']}** {r['text']}" if first else "", ", ".join(r["design_elements"]) or "-" if first else "",
-                m["method"], ver, m["status"], sup if first else "")) + " |")
+                m["method"], ver, method_text(m), sup if first else "")) + " |")
             first = False
     s = t["artefact_summary"]
     out += ["", f"Artefacts: {s['total']} ({s['citing']} cite a requirement, {s['robustness']} robustness, "

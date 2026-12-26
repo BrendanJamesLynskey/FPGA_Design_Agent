@@ -290,8 +290,8 @@ def gate(ledger: dict | None, spec: dict, trace: dict | None, stage: int | None 
                     continue
                 if m["status"] == "missing":
                     probs.append(f"customer requirement {rid} has no test, proof or analysis for {m['method']}")
-                elif linked.get(rid) and m["status"] in ("fail", "pending") and not is_deferred(m, defer):
-                    probs.append(f"customer requirement {', '.join(linked[rid])} ({rid}): {m['method']} did not pass ({m['status']})")
+                elif linked.get(rid) and _effective(m) in ("fail", "pending") and not is_deferred(m, defer):
+                    probs.append(f"customer requirement {', '.join(linked[rid])} ({rid}): {m['method']} did not pass ({_effective(m)})")
         for rid in (trace.get("change") or {}).get("stale") or []:   # brief 344: text or proof list changed since the baseline, evidence did not
             if linked.get(rid):
                 probs.append(f"customer requirement {', '.join(linked[rid])} ({rid}): the requirement changed since the baseline but its tests and proofs did not; "
@@ -299,9 +299,14 @@ def gate(ledger: dict | None, spec: dict, trace: dict | None, stage: int | None 
     return {"ok": not probs, "applies": True, "problems": probs, "hardware": hardware, "note": note, **({"stage": stage} if stage is not None else {})}
 
 
+def _effective(m: dict[str, Any]) -> str:
+    """Brief 416: the same rule as ``flow.traceability.effective``."""
+    return m["replacement"]["result"] if m.get("status") == "replaced" else m["status"]
+
+
 def is_deferred(m: dict[str, Any], defer: Any) -> bool:
     """Brief 340: the same rule as ``flow.traceability.is_deferred`` (kept here so the ledger needs no import of the matrix builder)."""
-    return m.get("status") == "pending" and (m.get("method") in defer or (bool(m.get("awaiting")) and "awaiting" in defer))
+    return _effective(m) == "pending" and (m.get("method") in defer or (bool(m.get("awaiting")) and "awaiting" in defer))
 
 
 def gate_for_design(design: Path, stage: int | None = None) -> dict[str, Any]:

@@ -748,6 +748,17 @@ used once) and the bring-up tool is then offered the board.
   Before this, `gates_last` at a pause still held the visit before: `false` when an earlier stage-9 visit had failed and been repaired, and no entry when there had been none. The December success-rate runs were
   scored with that behaviour and are not rescored. A reader that took a missing stage-9 entry to mean "paused" should read `paused` instead.
 
+## What the flow says about its own checks (brief 416)
+
+- **Turns.** A stage holds turns back only for a role that still has to run in this visit. A role that runs after it (the judge's test turn, the coverage
+  round, a repair visit without the Designer) gets what is left of the stage's budget.
+- **A role cut short.** A role given no turn, or that ran out of turns or time, is not recorded as having chosen to write nothing.
+- **Cut logs.** The verification gate's `BAD` lines count as failing lines. When failing lines are lost in a cut, the marker says how many.
+- **Re-planned checks.** A proof replaced by another method reads "formal: not run, checked by simulation instead (reason)", never "pass". Gate verdicts
+  are decided by the replacement's result, as before.
+- **Coverage.** Where no Verilator coverage run was made, the handover says that no coverage was collected and gives no percentage for it
+  (handovers of runs from 26 December 2026; an earlier one is re-derived in the words it was written in).
+
 ## Review and rewind (`agent/graph/review.py`, `snapshot.py`)
 
 Each stage end writes a self-contained page (light and dark, no external assets): gates, inputs and outputs, the

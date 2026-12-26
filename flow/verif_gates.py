@@ -439,8 +439,14 @@ def trace_table(reqs: list[dict], entries: list[dict], res: dict[int, dict[str, 
                 if rp:
                     detail = f"re-planned from formal to {me} ({rp['why']}): {detail}"
                 rows.append({"requirement": r.get("id"), "text": r.get("text", ""), "method": m, "artefact": a,
-                             "result": result, "detail": detail, **({"awaiting": True} if awaiting else {})})
+                             "result": "not run" if rp else result, **({"replaced_by": me, "replacement_result": result} if rp else {}),     # brief 416
+                             "detail": detail, **({"awaiting": True} if awaiting else {})})
     return rows
+
+
+def effective(row: dict[str, Any]) -> str:
+    """The result the sign-off judges a traceability row by. Brief 416: a re-planned method reads ``not run``; its replacement's result decides."""
+    return row.get("replacement_result", row["result"])
 
 
 def fsm_cov_check(path: Path) -> dict[str, Any]:
@@ -768,7 +774,7 @@ def evaluate(design: Path, runs: Path, also: list[Path], formal: Path, mutation:
     gates_json = json.loads(gates.read_text()) if gates and gates.exists() else None
     hw_json = json.loads(hw.read_text()) if hw and hw.exists() else None
     table = trace_table(spec_reqs, entries, res, read_formal(formal), gates_json, hw_json)
-    not_pass = [f"{r['requirement']}:{r['method']}={r['result']}" for r in table if r["result"] != "pass"]
+    not_pass = [f"{r['requirement']}:{r['method']}={effective(r)}" for r in table if effective(r) != "pass"]
     out["traceability"] = table
     out["stages"]["SIGNOFF"] = {"checks": {"every_method_has_passing_evidence": chk(not_pass, [], not not_pass and bool(table),
                                                                                  "no proof entries: declare a proof list per requirement in the testplan" if not table else None)}}
@@ -839,7 +845,8 @@ def main(argv: list[str] | None = None) -> int:
             if c.get("why"):
                 print(f"        why: {c['why']}")
     for r in rep.get("traceability") or []:
-        print(f"    trace {r['requirement']:8} {r['method']:10} {r['artefact']:55} {r['result']:8} {r['detail']}")
+        stood = f" ({r['replaced_by']} instead: {r['replacement_result']})" if r.get("replaced_by") else ""
+        print(f"    trace {r['requirement']:8} {r['method']:10} {r['artefact']:55} {r['result']:8} {r['detail']}{stood}")
     for w in rep.get("warnings") or []:
         print(f"WARNING: {w}")
     print(f"reached: {rep['reached']}  first failed: {rep['first_failed']}")

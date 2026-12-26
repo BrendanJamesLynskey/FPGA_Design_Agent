@@ -527,8 +527,8 @@ def problems(ddir: Path, h: dict | None = None, readme: str | None = None) -> tu
             except (ValueError, AttributeError):
                 rows = []
             for r in rows:
-                if isinstance(r, dict) and r.get("result") != "pass" and r.get("requirement") not in about:
-                    errs.append(f"requirement {r.get('requirement')}: {r.get('method')} evidence is {r.get('result')} in "
+                if isinstance(r, dict) and r.get("replacement_result", r.get("result")) != "pass" and r.get("requirement") not in about:
+                    errs.append(f"requirement {r.get('requirement')}: {r.get('method')} evidence is {r.get('replacement_result', r.get('result'))} in "
                                 f"{e['record']}; it needs a gap with about: {r.get('requirement')}")
     # measurements: the value must be the record's
     run_dir = agent_run_dir(h, ddir)

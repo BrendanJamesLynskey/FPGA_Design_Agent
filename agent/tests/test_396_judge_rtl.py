@@ -35,9 +35,9 @@ def test_a_wrong_judge_test_on_a_right_design_leaves_an_open_finding_and_the_run
     assert f["status"] == judge.OPEN_FAILS and "test_judge" in f["moved_to"] and f["statement"] and f["failure"]
     assert not list((rt.design / "tests").glob("test_judge_*")) and (judge.folder(rt) / f["moved_to"]).read_text() == wrong_test("CUST-05")
     summary = gr.summary(rt, st)
-    assert summary["outcome_note"] == "own gates passed, 1 finding open" and summary["judge"]["findings_open"] == 1
+    assert summary["outcome_note"] == "1 finding open" and summary["judge"]["findings_open"] == 1
     for page in (rt.design / "build" / "review" / "review_index.html",):
-        assert "own gates passed, 1 finding open" in page.read_text()
+        assert "1 finding open" in page.read_text()
     assert f["failure"][:20] in (judge.folder(rt) / "findings.html").read_text().replace("&#x27;", "'")
 
 
