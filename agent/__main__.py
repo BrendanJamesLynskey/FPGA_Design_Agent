@@ -345,7 +345,7 @@ def config_from_json(c: dict):
                   spec_tests=flag("spec_tests"), spectest_model=c.get("spectest_model", "claude-sonnet-5-5"),
                   spectest_effort=c.get("spectest_effort", "medium"), spectest_max_loops=int(c.get("spectest_max_loops", 2)),
                   skill_routing=c.get("skill_routing", "off"),
-                  skill_compiler=c.get("skill_compiler", "off"), required_facts=c.get("required_facts", "off"),     # a run from before brief 393 keeps its loading
+                  skill_compiler=c.get("skill_compiler", "off"), required_facts=c.get("required_facts", "off"),     # a run from before brief 393 compiles nothing; admission still applies (408)
                   router_model=c.get("router_model") if c.get("router_model") not in (None, "None") else None,
                   router_k=int(c.get("router_k", 8)),
                   harness_arms=c.get("harness_arms", "") if c.get("harness_arms") not in (None, "None") else "",
@@ -755,7 +755,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--skill-routing", choices=["off", "router"], default="off",
                    help="brief 36: router = a skill shortlist before each stage, skill_index/skill_excerpt, ranked load_skill")
     r.add_argument("--skill-compiler", choices=["on", "off"], default="on",
-                    help="brief 393: skills chosen by code from the approved files, admitted and digest-checked (off: loading as before)")
+                    help="brief 393: skills chosen by code from the approved files (off: not chosen by code; admission and digest checks stay on)")
     r.add_argument("--required-facts", choices=["on", "off"], default="on",
                     help="brief 393: stop before a call whose request lacks a required board or shell fact (off: no check)")
     r.add_argument("--router-model", help="brief 36: OpenRouter model of the router's section classifier (default: rules only)")
@@ -913,7 +913,7 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("--model-config", help="design resume: JSON command-line layer of the model table")
     rs.add_argument("--budget-scale", type=float, help="brief 209b: multiplies every stage USD budget and the default run cap")
     rs.add_argument("--skill-compiler", choices=["on", "off"], default="on",
-                     help="brief 393: skills chosen by code from the approved files, admitted and digest-checked (off: loading as before)")
+                     help="brief 393: skills chosen by code from the approved files (off: not chosen by code; admission and digest checks stay on)")
     rs.add_argument("--required-facts", choices=["on", "off"], default="on",
                      help="brief 393: stop before a call whose request lacks a required board or shell fact (off: no check)")
     rs.add_argument("--skill-routing", choices=["off", "router"], default="off",

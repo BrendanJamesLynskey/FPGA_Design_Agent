@@ -167,12 +167,11 @@ class LocalBank:
     #: brief 393: ``skill_admission.Guard`` when the run reads skills through the registry; set by ``skill_compiler.start``
     guard = None
 
-    def __init__(self, root: Path = DEFAULT_BANK, checked: bool = True):
-        """``checked``: a bank with a skill registry runs only the scripts the pinned registry names (``False``: ``--skill-compiler
-        off``, loading as before)."""
+    def __init__(self, root: Path = DEFAULT_BANK):
+        """A bank with a skill registry runs only the scripts the pinned registry names. No switch turns this off (brief 408)."""
         self.root = Path(root)
         self._catalogues: dict[tuple, list[Any]] = {}
-        found = read_registry(self.root) if checked else None
+        found = read_registry(self.root)
         if found:
             mods = _run_checked(self.root, found[0]["files"])
             self._search, self._select = mods["search_docs"], mods["select_skills"]
