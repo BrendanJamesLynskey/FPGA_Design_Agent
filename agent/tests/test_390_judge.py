@@ -263,11 +263,16 @@ def test_the_same_statement_in_another_file_is_another_finding(tmp_path, monkeyp
 def test_a_bench_finding_is_counted_once_however_the_reader_words_it(tmp_path, monkeypatch):
     def item(statement, what, line):
         return {"kind": "beyond_request", "file": "tests/t.py", "line": line, "what": what, "statement_id": statement, "reason": what}
+    def bench(above):                                        # the same check, with lines added above it (brief 411: another check is another finding)
+        (tmp_path / "tests" / "t.py").write_text("# note\n" * above + "def test_t():\n    assert n <= 3\n")
+    (tmp_path / "tests").mkdir()
     st = {"bench": [], "bench_reads": 1}
-    judge._bench_findings(st, [item("CUST-01", "within 3 cycles", 10)])
+    bench(8)
+    judge._bench_findings(st, [item("CUST-01", "within 3 cycles", 10)], tmp_path)
     st["bench"][0]["delivered"] = True
     st["bench_reads"] = 2
-    judge._bench_findings(st, [item("CUST-02", "within 3 cycles", 10), item("CUST-01", "a three-cycle limit", 14)])
+    bench(12)
+    judge._bench_findings(st, [item("CUST-02", "within 3 cycles", 10), item("CUST-01", "a three-cycle limit", 14)], tmp_path)
     assert [(b["statement_id"], b["delivered"], b.get("raised_again")) for b in st["bench"]] == [("CUST-01", True, 2), ("CUST-02", False, None)]
 
 

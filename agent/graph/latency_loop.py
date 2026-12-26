@@ -33,6 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from agent.core import cut
 from agent.graph.closure import Workspace, unified_diff
 from flow.latency import model as lm
 
@@ -64,7 +65,7 @@ def measure(root: Path, design: Path, timeout: int = 1500) -> dict[str, Any]:
         lm.run_trace(design, st, out=out, root=root, timeout=timeout, entry=str(rel / GATE_TESTS[0]),
                      extra=[str(rel / t) for t in GATE_TESTS[1:]])
     except lm.LatencyError as e:
-        return {"tests_pass": False, "failure": str(e)[-1800:], "seconds": round(time.monotonic() - t0, 1)}
+        return {"tests_pass": False, "failure": cut.log(str(e)), "seconds": round(time.monotonic() - t0, 1)}
     except subprocess.TimeoutExpired:
         return {"tests_pass": False, "failure": "the bench timed out", "seconds": round(time.monotonic() - t0, 1)}
     core = json.loads(out.read_text())
@@ -162,7 +163,7 @@ class Visit:
         out = str(r.get("output", ""))
         if name == "list_files":
             out = "\n".join(l for l in out.splitlines() if not any(d in l for d in READ_DENY))
-        return out[:12000]
+        return cut.head(out, cut.RESULT_CHARS)
 
     def run(self, system: str, user: str, current: dict[str, Any]) -> dict[str, Any]:
         msgs: list[dict[str, Any]] = [{"role": "system", "content": system}, {"role": "user", "content": user}]

@@ -19,6 +19,7 @@ limits per stage visit and per run come from ``stages.MACHINE`` / ``RUN_LIMITS``
 from __future__ import annotations
 
 from agent.core.prompts import load as _p
+from agent.core import cut
 from agent.core import prompts as _prompts
 
 import dataclasses
@@ -58,7 +59,7 @@ from agent.graph import customer, hier, independent, judge, judge_settle, owners
 from agent.graph import visit_cost
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
-from agent.graph import prompt_cap, role_start
+from agent.graph import prompt_cap, role_start, told
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
@@ -300,9 +301,13 @@ PROMPTS = _prompts.LazyDict("graph/run/prompt", ('clarify', 'model', 'tests', 'h
 
 
 
-def repair_note(role: str, reasons: list[str]) -> str:
-    """The extra prompt text of a repair visit: only this role's own failures, and the instruction to edit."""
-    return (_p("graph/run/repair_note_1").format(role) + "\n".join(f"- {r[:2200]}" for r in reasons)
+def repair_note(role: str, reasons: list[str], rt: Runtime | None = None) -> str:
+    """The extra prompt text of a repair visit: only this role's own failures, and the instruction to edit. Whole failures up to the message's limit,
+    then a line for the rest (brief 411); ``rt``: what the note holds is recorded when the role is given it."""
+    shown, left = told.choose(rt, role, reasons)
+    if rt is not None:
+        told.part(rt, role, "repair note", [r.removeprefix(judge.STATED_NOWHERE) for r in shown] + [cut.more(left)], left)
+    return (_p("graph/run/repair_note_1").format(role) + "\n".join(f"- {r}" for r in [*judge.with_note(shown), *([cut.more(left)] if left else [])])
             + _p("graph/run/repair_note_2"))
 
 
@@ -494,12 +499,9 @@ def _judged_before_interview(rt: Runtime, spec: dict, ev: dict) -> list[str]:
     return errs
 
 
-OWED_NOTE_LIMIT = 9000
-
-
 def _customer_owed_note(rt: Runtime) -> str:
     """Brief 339: what the customer said that spec.yaml does not yet account for, one line per entry with its CUST id, where it came from and its text, for the
-    Clarifier's visit (at the stage-0 exit, and when stage 2 sends the run back). Not cut at thirty entries: the whole list, up to ``OWED_NOTE_LIMIT`` characters."""
+    Clarifier's visit (at the stage-0 exit, and when stage 2 sends the run back): whole entries up to the limit of a list (agent/core/cut.py), then a line that names the rest."""
     if not _customer_checks_apply(rt):
         return ""
     try:
@@ -509,10 +511,10 @@ def _customer_owed_note(rt: Runtime) -> str:
         return ""
     if not gaps:
         return ""
-    lines = [f"{g['id']} ({g['source']}, {g['kind']}): {g['text'][:300]}" for g in gaps]
-    body = "\n".join(lines)
-    if len(body) > OWED_NOTE_LIMIT:
-        body = body[:OWED_NOTE_LIMIT] + "\n... (the rest are in build/trace/customer_ledger.json)"
+    lines = [f"{g['id']} ({g['source']}, {g['kind']}): {cut.clip(g['text'], cut.FIELD_CHARS)}" for g in gaps]
+    shown, left = told.choose(rt, "clarify", lines)
+    body = "\n".join([*shown, *([cut.more(left)] if left else [])])
+    told.part(rt, "clarify", "customer statements owed", [body], left, shown)
     return ("\nCustomer statements spec.yaml does not account for yet (each needs a requirement with from: [its id], or a declined_customer_requirements entry with a reason; "
             "a naming or language statement is accounted for when the spec carries the name or language):\n" + body + "\n")
 
@@ -780,13 +782,13 @@ def _core_tools(rt: Runtime, sess: Session, allowed: tuple[str, ...]):
             if "H9" in rt.cfg.arms and _n in H9_COMPACT:
                 from agent.core.report_digest import compact_result     # brief 42 H9: the typed summary digest plus the path
                 rt.offload_seq += 1
-                return compact_result(res, _n, rt.design, rt.offload_seq, getattr(sess.jail, "role", None) == "rtl",
-                                      "report_digest" in allowed)[:20000]
+                return cut.head(compact_result(res, _n, rt.design, rt.offload_seq, getattr(sess.jail, "role", None) == "rtl",
+                                      "report_digest" in allowed), cut.RESULT_CHARS)
             if "H1" in rt.cfg.arms and getattr(sess.jail, "role", None) == "rtl" and _n not in KNOWLEDGE_TOOLS:
                 from agent.graph.context import offload_result       # brief 42 H1
                 rt.offload_seq += 1
-                return offload_result(res, rt.design, _n, rt.offload_seq)[:20000]
-            return json.dumps(res)[:20000]
+                return cut.head(offload_result(res, rt.design, _n, rt.offload_seq), cut.RESULT_CHARS)
+            return cut.head(json.dumps(res), cut.RESULT_CHARS)
         out.append(StructuredTool.from_function(func=fn, name=f"fda_{name}", description=tool_description(name, sess.board),
                                                 args_schema={"type": "object", "properties": t.schema().get(
                                                     "properties", {}), "additionalProperties": False}))
@@ -1184,9 +1186,14 @@ def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (),
     if "H9" in rt.cfg.arms and "report" in allowed:          # brief 42 H9: typed digests beside the raw report tool
         allowed = tuple(dict.fromkeys([*allowed, "report_digest"]))
     rt.meter.reserved = ROLE_TURN_RESERVE.get(n, {}).get(role, 0)
+    turns0 = told.turns(rt)
     try:
-        return run_subagent(rt, role, prompt, allowed, repair)
+        out = run_subagent(rt, role, prompt, allowed, repair)
+        told.sent(rt, role, prompt)                      # brief 411: what the message held, now that the role has had it
+        return out
     except BudgetExceeded as e:
+        if told.turns(rt) > turns0:               # it had the message and ran out of turns; with no turn it was given nothing
+            told.sent(rt, role, prompt, ended="budget")
         rt.meter.reserved = 0
         try:
             rt.meter.check()
@@ -1341,9 +1348,10 @@ def stage2_plan(rt: Runtime, state: State) -> dict[str, list[str] | None]:
         elif role in owners:
             plan[role] = list(owners[role])
         elif not owners and role == "rtl":               # arrived from a later stage's failure: the RTL is the suspect
-            reason = ("; ".join(state.get("fails") or []) + "\n" + str(state.get("detail") or "")[:1500]).strip()
-            if reason:                                   # 05h: no reason, no repair visit (it only invites churn)
-                plan[role] = [reason]
+            detail = str(state.get("detail") or "").strip()
+            reasons = [str(f) for f in state.get("fails") or []] + ([detail] if detail else [])      # brief 411: one line, one reason
+            if reasons:                                  # 05h: no reason, no repair visit (it only invites churn)
+                plan[role] = reasons
     return plan
 
 
@@ -1688,7 +1696,7 @@ def bus_reverify_finish(rt: Runtime, job: "ReverifyJob | None", ok: bool, fails:
     if res.get("ok"):
         return ok, fails
     msg = "snapshot verification: the simulation of the RTL snapshot " + job.snap + " fails while this stage was building it; the build of it is not credited"
-    detail.append("[" + msg + "] " + str(res.get("text") or "")[-800:])
+    detail.append("[" + msg + "] " + str(res.get("log") or cut.log(str(res.get("text") or ""))))
     return False, [*fails, msg]
 
 
@@ -1716,12 +1724,12 @@ def reverify_built(rt: Runtime, state: State, n: int) -> dict | None:
 
     def d(name, r):
         if not r.get("ok"):
-            detail.append(f"[{name}] " + str(r.get("output", r.get("text", "")))[-800:])
+            detail.append(f"[{name}] " + cut.log(str(r.get("output", r.get("text", "")))))
         return r
     ev2: dict[str, Any] = {}
     try:
         lr = d("lint", dispatch(rt.session, "lint", {}))
-        ev2["lint"] = {"ok": lr.get("ok"), "text": str(lr.get("output", ""))[-1500:]}
+        ev2["lint"] = {"ok": lr.get("ok"), "text": str(lr.get("output", ""))[-1500:], "log": cut.log(str(lr.get("output", "")))}
         ev2["contract"] = _contract(rt, detail) if "verif" in rt.cfg.services else {"ok": True}
         ev2["simulate"] = simulate_gate(rt.session, d) if ev2["contract"]["ok"] else {"ok": False}
         note_cross_check(rt, ev2, detail)
@@ -1735,15 +1743,15 @@ def reverify_built(rt: Runtime, state: State, n: int) -> dict | None:
         from agent.graph.stages import standards_stage
         ev2["standards_fails"] = standards_stage(ev2["standards"], "rtl")[1]
         if ev2["standards_fails"]:
-            detail.append("[standards] " + "\n".join(ev2["standards_fails"])[:1800])
+            detail.append("[standards] " + cut.listed(ev2["standards_fails"]))
         ev2["constants"] = constants_gate(rt)
         if constants_blocks(ev2):
-            detail.append("[constants] " + "\n".join(f["message"] for f in ev2["constants"]["findings"] if f.get("blocking"))[:1800])
+            detail.append("[constants] " + cut.listed([f["message"] for f in ev2["constants"]["findings"] if f.get("blocking")]))
         if (rt.cfg.spec_tests and ev2["lint"]["ok"] and ev2["simulate"]["ok"] and not ev2["standards_fails"] and not constants_blocks(ev2)
                 and (ev2["verif"].get("reached") or "") >= rt.cfg.verif_level):
             ev2["spec_test"] = spec_test_gate(rt)
             if ev2["spec_test"]["blocks"]:
-                detail.append(ev2["spec_test"]["evidence"][:3000])
+                detail.append("[spec test] " + cut.clip(ev2["spec_test"]["evidence"]))
     finally:
         rt.session.stage = here
     gates = ("lint", "model_contract", "simulate", "standards_rtl", "constants", "verif_v3")
@@ -1814,6 +1822,20 @@ def entered_by_route(state: State, n: int) -> bool:
     return bool(last and last.get("gated", True) and not last.get("passed", True) and last.get("n") != n)
 
 
+def clarify_gate_message(rt: Runtime, state: State, owed: str) -> str:
+    """The gate's words for the Clarifier: the gate output, and every failing line that neither it nor the note on the customer's statements holds
+    (brief 411: a ``from:`` that names no statement, an open question left in spec.yaml, a line of a later stage)."""
+    own = state.get("fail_stage") in (None, 0)                # a later stage's logs are not the Clarifier's: the lines routed to it are
+    detail = cut.clip(str(state.get("detail") or ""), cut.LIST_CHARS + cut.ITEM_CHARS if own else cut.SUPPORT_CHARS)
+    missing = [f for f in told.lines_for(state, 0) if not told.holds(owed + "\n" + detail, f)]
+    shown, left = told.choose(rt, "clarify", missing)
+    text = "\n".join([*([detail] if detail else []), *shown, *([cut.more(left)] if left else [])])
+    if not text:
+        return ""
+    told.part(rt, "clarify", "gate message", [text], left, shown)
+    return "\nGate message: " + text
+
+
 def node_work(state: State) -> dict:
     rt, n = _rt(state), state["stage"]
     if state.get("hand_edit_only"):                    # the owner edited by hand: gate their files, do not rewrite them
@@ -1858,7 +1880,7 @@ def node_work(state: State) -> dict:
     _run_event(rt, "stage_start", st.name, n=n, visit=visits[str(n)])
     follow_spec_language(rt)                 # brief 55: `language: vhdl` in spec.yaml works like --hdl vhdl
     fmt = {"board": rt.cfg.board, "name": rt.cfg.name, "stage": n, "stage_name": st.name,
-           "allowed": ", ".join(st.tools), "fails": "; ".join(state.get("fails") or []) or "none",
+           "allowed": ", ".join(st.tools), "fails": "none",
            "note": state.get("note") or "none",
            "design_rel": str(rt.design.relative_to(ROOT)), "no_shell": rt.cfg.no_shell, "hdl": rt.cfg.hdl}
     conv0 = conventions_text(fmt)
@@ -1877,7 +1899,16 @@ def node_work(state: State) -> dict:
         from flow import iplookup as _ipl
         conv0 += _ipl.IP_LOOKUP_CONVENTION
     conv_tests = tests_conventions_text(fmt) + (JTAG_NOTE.replace("{design_rel}", fmt["design_rel"]) if jtag else "")
-    conv = conv0 + ("\nLast gate output:\n" + state["detail"][:3000] if state.get("detail") else "")
+    told.begin(rt)
+    conv = conv0
+    if n not in (0, 2):                      # brief 411: every failing line whole (stages 0 and 2 write their own messages below)
+        lines, left = told.choose(rt, "rtl", state.get("fails") or [])
+        fmt["fails"] = "; ".join([*lines, *([cut.more(left)] if left else [])]) or "none"
+        told.part(rt, "rtl", "failing lines", [fmt["fails"]] if lines else [], left, lines)
+        if state.get("detail"):
+            shown = cut.clip(state["detail"], cut.SUPPORT_CHARS)
+            told.part(rt, "rtl", "gate output", [shown])
+            conv += "\nLast gate output:\n" + shown
     # the owner's edit prompt (brief 05d, addition 6) goes to the role it names, default the stage's writer
     note_for = state.get("note_role") or ("clarify" if n == 0 else "rtl")
     def prompt_note(role: str) -> str:
@@ -1902,14 +1933,14 @@ def node_work(state: State) -> dict:
         if n == 2 and not arch_mod.approval_status(rt.design)[0]:       # no RTL before the architecture is approved
             return {"visits": visits, "note": "", "detail": "stage 2 did not start: " + arch_mod.approval_status(rt.design)[1]}
         if n == 0:
-            run_role(rt, "clarify", PROMPTS["clarify"].format(**fmt) + prompt_note("clarify") + _customer_owed_note(rt)      # brief 339: the customer's statements still owed, with their ids
-                         + ("\nGate message: " + state["detail"][:3000] if state.get("detail") else ""),
+            owed = _customer_owed_note(rt)                       # brief 339: the customer's statements still owed, with their ids
+            run_role(rt, "clarify", PROMPTS["clarify"].format(**fmt) + prompt_note("clarify") + owed + clarify_gate_message(rt, state, owed),
                          role_allowed("clarify", 0))
             tell_clarifier_pin_widths(rt, PROMPTS["clarify"].format(**fmt) + prompt_note("clarify"))       # brief 358
         elif n == 2:
             def stage2_one(role: str, reasons: list[str] | None) -> None:
                 repair = reasons is not None
-                note = repair_note(role, reasons) if repair else ""
+                note = repair_note(role, reasons, rt) if repair else ""
                 if role == "model":
                     run_writing_role(rt, "model", PROMPTS["model"].format(**fmt) + note + prompt_note("model"), role_allowed("model", 2), repair)
                 elif role == "firmware":                     # brief 337B2: the program of the supplied soft processor
@@ -1920,12 +1951,14 @@ def node_work(state: State) -> dict:
                     run_writing_role(rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + (note if repair else _p("graph/run/fresh_tests")) + mut
                                  + tests_checklist(rt, 2, repair) + prompt_note("tests") + conv_tests + (hier.integration_note(rt.design) if hier.on(rt.cfg) else ""), role_allowed("tests", 2), repair)
                     selfcheck_tests_role(rt, lambda extra: run_role(            # 07a2 fix 7 (2): convention misses end here
-                        rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + repair_note("tests", extra) + mut
+                        rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + repair_note("tests", extra, rt) + mut
                         + tests_checklist(rt, 2, True) + gap_note(rt.cfg, n) + conv_tests + (hier.integration_note(rt.design) if hier.on(rt.cfg) else ""),
                         role_allowed("tests", 2), True))      # brief 255: the repair call carries the note too
                 else:
-                    own = "; ".join(r[:1500] for r in reasons) if repair else (
-                        "; ".join(state.get("fails") or []) or "none")
+                    shown, left = told.choose(rt, "rtl", reasons if repair else state.get("fails") or [])
+                    own = "; ".join([*shown, *([cut.more(left)] if left else [])]) or "none"
+                    if not repair and shown:
+                        told.part(rt, "rtl", "failing lines", [own], left, shown)
                     run_writing_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**{**fmt, "fails": own})
                                      + (note if repair else "") + prompt_note("rtl") + conv0 + stage2_rules_note(board_vendor(rt.cfg.board)) + FILE_BY_FILE_NOTE
                                      + (hier.rtl_note(rt.design) if hier.on(rt.cfg) else "")
@@ -1957,6 +1990,7 @@ def node_work(state: State) -> dict:
                     own = [] if mk["ok"] else ["the checks fail against the mock bus: " + mk["error"]]
                 if own:
                     fails = prompt_cap.fails_text(own, rt.run_dir / f"hwtests_fails_visit{visits[str(n)]}.txt")     # brief 400
+                    told.part(rt, "tests", "bring-up checks to mend", [fails])
                     run_role(rt, "tests", role_prompt("hwtests", rt.cfg.board).format(**{**fmt, "fails": fails})
                                  + tests_checklist(rt, 9, True) + gap_note(rt.cfg, n) + (JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) + _p("graph/contract/model_contract"), role_allowed("tests", 9),
                                  repair=True)        # never "fresh": a fresh tests write deletes the stage-2 benches
@@ -1965,6 +1999,8 @@ def node_work(state: State) -> dict:
         if n == 9:                                       # brief 221: instrument steps for the requirements an instrument can check (no lab file: nothing written)
             from hil import lab_bringup
             lab_bringup.apply_to_design(rt.design, _spec(rt))
+        if len(svc) == 3:                                # brief 411 (with a service off, a line about a given artefact is a finding, not a role's to mend)
+            told.check(rt, state, n)
         files = [p for p in rt.design.rglob("*") if p.is_file() and "build" not in p.relative_to(rt.design).parts
                  and "__pycache__" not in p.parts]
         ownership.record(rt.design, "agent", st.name, f"stage {n} work, visit {visits[str(n)]}",
@@ -2356,7 +2392,7 @@ def _build(rt: Runtime, until: str, variant: str = "base") -> dict:
             from agent.core import vivado_busy as _vb
             raise VivadoBusy(str(b.get("output", ""))[:300], _vb.last_gave_up(rt.run_dir) or {"what": "build", "refusals": b.get("refusals"), "waited_s": b.get("waited_s")})
         if not b.get("ok"):
-            rt.last_build_output = str(b.get("output", ""))[-2000:]
+            rt.last_build_output = cut.log(str(b.get("output", "")))
         cache.write_text(json.dumps({"sources": key, "until": until, "ok": bool(b.get("ok"))}))
         _run_event(rt, "build_step", getattr(rt.session, "stage", None), state="end", until=until, variant=variant, ok=bool(b.get("ok")), seconds=round(time.time() - _t_build, 1))
     g = dispatch(rt.session, "gates", {"kind": "stages", "variant": variant})
@@ -2460,7 +2496,7 @@ def v3_evidence(rt: Runtime, sim_ok: bool) -> dict:
                 if lock is not None:
                     lock.unlink(missing_ok=True)
             st["coverage"] = {"ok": bool(r.get("ok")), "first_failure": r.get("first_failure"),
-                              "text": str(r.get("log_tail") or r.get("output", ""))[-3000:]}
+                              "text": str(r.get("log_tail") or r.get("output", ""))[-3000:], "log": _sim_log(r)}
             if not r.get("ok"):
                 st["coverage"]["why"] = ("the Verilator coverage run of the bench failed (the failing test is in the simulate "
                                          "result), so no code coverage was recorded")
@@ -2492,6 +2528,12 @@ def v3_evidence(rt: Runtime, sim_ok: bool) -> dict:
     return st
 
 
+def _sim_log(res: dict) -> str:
+    """A failed simulation's log for the role that mends it (brief 411): its failing lines and its tail; the first failure is told apart from it.
+    ``text``, which the routing reads, stays as it was."""
+    return cut.log(str(res.get("output", "")).split("[end first failure]\n", 1)[-1])
+
+
 def simulate_gate(session, d=lambda name, r: r) -> dict:
     """07a2 fix 5 E: the stage-2 simulation gate. The bench runs on Verilator first (``simulate(sim="auto")``: a few times
     faster, and a failure comes back in a minute instead of ten); only when that passes does Icarus run the same bench as
@@ -2507,7 +2549,7 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     used = sr.get("sim") or "icarus"
     if not (sr.get("ok") and used != "icarus"):
         return {"ok": sr.get("ok"), "first_failure": sr.get("first_failure"), "sim": used,
-                "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:],
+                "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:], "log": _sim_log(sr),
                 **({"kind": "firmware"} if sr.get("kind") == "firmware" else {}),        # brief 337B2: the program did not compile: its writer's
                 **({"kind": "bench_build", "no_parameter": sr["no_parameter"]} if sr.get("no_parameter") else {}),      # brief 395
                 **({"cut": sr["hang"]} if sr.get("hang") else {}),                       # brief 395: what the watchdog saw: the bench's writer is told
@@ -2519,7 +2561,7 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
         shutil.copytree(sim_dir, kept)
     sr = dispatch(session, "simulate", {"sim": "icarus"})
     ff, text, cut = sr.get("first_failure"), str(sr.get("log_tail") or sr.get("output", ""))[-3000:], sr.get("hang")
-    out: dict[str, Any] = {}
+    out: dict[str, Any] = {"log": _sim_log(sr)}
     if sr.get("no_parameter"):                                     # brief 395
         out.update(kind="bench_build", no_parameter=sr["no_parameter"])
     if sr.get("ok"):
@@ -2533,7 +2575,7 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
         if kept.is_dir():                                  # the verification gate reads every seed's results: the first simulator's, which are complete
             shutil.rmtree(sim_dir, ignore_errors=True)
             shutil.copytree(kept, sim_dir)
-        text = xc.line(cc)
+        text = out["log"] = xc.line(cc)
         sr = {**sr, "ok": cc["status"] == "partial", "output": text}
         if cc["status"] == "time_limit":
             out["kind"] = "time_limit"
@@ -2542,6 +2584,7 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
         ff = {"test": cut["failed"][0], "message": [x for x in str(cut.get("failed_text") or "").splitlines() if x.strip()][-6:], "where": None, "log_errors": [], "cause": [],
               "frames": []}
         text = f"[simulate] {cc['why']}\n{cut.get('failed_text')}\n" + text[-1500:]
+        out["log"] = f"[simulate] {cc['why']}\n{cut.get('failed_text')}\n" + out["log"]
     shutil.rmtree(kept, ignore_errors=True)
     d("simulate [icarus cross-check]", {**sr, "first_failure": ff})
     try:
@@ -2549,6 +2592,8 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
         (verif / "cross_check.json").write_text(json.dumps(cc, indent=1) + "\n")
     except OSError:
         pass
+    if sr.get("ok"):
+        out.pop("log")
     used = {"full": "verilator+icarus", "partial": "verilator+icarus (partial)"}.get(cc["status"], "icarus (cross-check)")
     return {"ok": sr.get("ok"), "first_failure": ff, "sim": used, "text": text, "cross_check": cc, **out}
 
@@ -2640,14 +2685,15 @@ def tell_clarifier_pin_widths(rt: Runtime, prompt: str) -> None:
     """Brief 358: once per run, straight after the Clarifier has written spec.yaml, put to it the ports it declared narrower than the board's where that is worth
     a word. A question, never a gate: keeping a port narrow may be what the customer wants."""
     from flow import pin_groups
-    told = rt.design / "build" / "pin_widths_told.json"
+    asked = rt.design / "build" / "pin_widths_told.json"
     records = pin_width_records(rt)
     text = pin_groups.clarify_text(records, rt.cfg.board) if records else ""
-    if not text or told.is_file():
+    if not text or asked.is_file():
         return
+    told.part(rt, "clarify", "pin widths", [text])
     run_role(rt, "clarify", prompt + text, role_allowed("clarify", 0))
-    told.parent.mkdir(parents=True, exist_ok=True)
-    told.write_text(json.dumps({"note": text}) + "\n")
+    asked.parent.mkdir(parents=True, exist_ok=True)
+    asked.write_text(json.dumps({"note": text}) + "\n")
     log_routing_event(rt, "pin_widths_sent_to_clarifier", ports=[f["port"] for f in records])
 
 
@@ -2706,7 +2752,7 @@ def report_gates_detail(ev: dict, detail: list, rt: Runtime | None = None) -> No
                           advisories=sorted({a["code"] for a in r.get("advisories") or []}), where=[f.get("where", "")[:120] for f in (r.get("findings") or [])[:3]],
                           text=why[:2] and why[0][:300])
     if not ok:
-        detail.append("[report gates] " + "\n".join(why)[:1800] + report_advisory_text(ev.get("report_gates")))
+        detail.append("[report gates] " + cut.listed(why) + report_advisory_text(ev.get("report_gates")))
 
 
 def _documents_summary(rt: Runtime) -> dict:
@@ -2812,7 +2858,7 @@ def hw_mock_gate(rt: Runtime) -> dict:
                 return x
         except ValueError:
             continue
-    return {"ok": False, "error": ((r.stderr or r.stdout or f"exit {r.returncode}")[-1200:])}
+    return {"ok": False, "error": cut.log(r.stderr or r.stdout or f"exit {r.returncode}")}
 
 
 def constants_blocks(ev: dict) -> bool:
@@ -2992,7 +3038,7 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
             can_repair_tests = "verif" in rt.cfg.services
             for r in tri:
                 if r["verdict"] == "test_fault" and can_repair_tests and rounds < SVC_TEST_FAULT_ROUNDS:
-                    tf_routed.setdefault("tests", []).append(f"[triage: your check {r['test']} expects what the specification does not say] " + "; ".join(x.get("reason", "") for x in r["readings"])[:700] + "\n" + r["message"][:500])
+                    tf_routed.setdefault("tests", []).append(f"[triage: your check {r['test']} expects what the specification does not say] " + "; ".join(x.get("reason", "") for x in r["readings"]) + "\n" + cut.clip(r["message"], cut.LOG_CHARS))
             keep = [r for r in tri if not (r["verdict"] == "test_fault" and can_repair_tests and rounds < SVC_TEST_FAULT_ROUNDS)]
             if given_tests_mode and not sim_only_mode and any(r["verdict"] == "rtl_bug" for r in tri):
                 keep = []                                   # design on: a failure the triage blames on the RTL is the Designer's to repair; no finding yet
@@ -3050,12 +3096,10 @@ def _node_gate(state: State) -> dict:
     def d(name, r):
         if not r.get("ok"):
             out = str(r.get("output", ""))
-            errs = "\n".join(l[:400] for l in out.splitlines() if l.startswith(("E ", "%Error", "ERROR", "error"))
-                             or ": error" in l)[:1500]
             ff = r.get("first_failure")
             head = (f"first failing test {ff['test']}: " + " | ".join(ff["message"]) + (f" ({ff['where']})" if ff.get("where") else "")
                     + "\n") if ff else ""
-            detail.append(f"[{name}] " + head + (errs + "\n...\n" if errs else "") + out[-800:])
+            detail.append(f"[{name}] " + head + cut.log(out.split("[end first failure]\n", 1)[-1] if ff else out))
         return r
     svc = tuple(rt.cfg.services)                          # brief 261: the services that are on
     sim_only_mode, given_tests_mode = "design" not in svc, "verif" not in svc
@@ -3070,7 +3114,7 @@ def _node_gate(state: State) -> dict:
             spec, errs = {}, [str(e)]
         if errs:
             ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, False, errs
-            detail.append("[given spec.yaml] " + "; ".join(errs))
+            detail.append("[given spec.yaml] " + cut.listed(errs, sep="; "))
         else:
             amb = _svc.ambiguity_findings(spec)
             (rt.design / "build" / "services").mkdir(parents=True, exist_ok=True)
@@ -3087,7 +3131,7 @@ def _node_gate(state: State) -> dict:
             spec, errs = {}, [str(e)]
         if errs:                                          # fail the gate with the parser's / schema's message
             ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, False, errs
-            detail.append("[spec.yaml] " + "; ".join(errs))
+            detail.append("[spec.yaml] " + cut.listed(errs, sep="; "))
         else:
             req = (rt.design / "spec.md").read_text() if (rt.design / "spec.md").is_file() else ""
             spec, _asked = ensure_register_question(req, spec)       # 07a2 fix 7: the harness asks for the register map itself
@@ -3105,7 +3149,7 @@ def _node_gate(state: State) -> dict:
             if errs:
                 errs += _judged_before_interview(rt, spec, ev)          # brief 379: every fault visible now, not one kind per visit
                 ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, False, errs
-                detail.append("[spec.yaml] " + "; ".join(errs))
+                detail.append("[spec.yaml] " + cut.listed(errs, sep="; "))
             else:
                 seen0 = stage0_wait.shown(rt.design)                   # brief 396: the statements the Clarifier was given
                 spec, summary = _interview(rt, spec, state)
@@ -3135,7 +3179,7 @@ def _node_gate(state: State) -> dict:
                 independent.write_record(rt)
                 ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, not spec.get("open_questions"), errs + cust
                 if errs:
-                    detail.append("[spec.yaml] " + "; ".join(errs))
+                    detail.append("[spec.yaml] " + cut.listed(errs, sep="; "))
     elif n == 1 and sim_only_mode:                        # brief 261: given RTL: the architecture note is written from its declarations; no design gate applies
         from agent.graph import services as _svc
         ev["arch"], ev["arch_check"], ev["inventory"] = True, {"ok": True, "errors": [], "given": True}, {"ok": True, "given": True}
@@ -3163,7 +3207,7 @@ def _node_gate(state: State) -> dict:
                 ev["contracts"] = {"ok": False, "errors": ["--hier on supports SystemVerilog only"], "map": None}
             hier.record_requirement_map(rt.design, ev["contracts"])
             if not ev["contracts"]["ok"]:
-                detail.append("[contracts] " + "; ".join(ev["contracts"]["errors"])[:1800])
+                detail.append("[contracts] " + cut.listed(ev["contracts"]["errors"], sep="; "))
     elif n == 2 and not arch_mod.approval_status(rt.design)[0]:     # nothing below this line runs without an approval
         ok_a, why_a = arch_mod.approval_status(rt.design)
         ev["arch_approval"] = {"ok": ok_a, "why": why_a}
@@ -3171,7 +3215,7 @@ def _node_gate(state: State) -> dict:
     elif n == 2:
         ev["arch_approval"] = {"ok": True, "why": ""}
         lr = d("lint", dispatch(rt.session, "lint", {}))
-        ev["lint"] = {"ok": lr.get("ok"), "text": str(lr.get("output", ""))[-1500:]}
+        ev["lint"] = {"ok": lr.get("ok"), "text": str(lr.get("output", ""))[-1500:], "log": cut.log(str(lr.get("output", "")))}
         bus_snap = bus_gate_snapshot(rt, "lint_clean") if ev["lint"]["ok"] else None        # brief 265 (concurrency on): the RTL on disk is a snapshot
         synth_job = None
         if sim_only_mode and not ev["lint"]["ok"]:       # brief 261: warnings of the house lint are the style gate's opinion of the user's code, recorded; only an error blocks
@@ -3221,8 +3265,8 @@ def _node_gate(state: State) -> dict:
             ev["v3_evidence"] = v3_evidence(rt, True)
             cov = ev["v3_evidence"]["coverage"]
             if "text" in cov and not cov["ok"]:                  # the Verilator run itself failed: a simulation failure to repair
-                ev["simulate"] = {"ok": False, "first_failure": cov.get("first_failure"), "text": cov["text"]}
-                detail.append("[simulate, verilator coverage run] " + cov["text"][-800:])
+                ev["simulate"] = {"ok": False, "first_failure": cov.get("first_failure"), "text": cov["text"], "log": cov.get("log")}
+                detail.append("[simulate, verilator coverage run] " + cut.log(cov.get("log") or cov["text"]))
             ev["verif"] = d("verif_gates", dispatch(rt.session, "gates", {"kind": "verif"})).get("gates") or {}
             from agent.graph import covsva                       # brief 218 (off by default): rounds of coverage-directed stimulus
             covsva.coverage_gate(rt, ev, d, detail)
@@ -3242,13 +3286,13 @@ def _node_gate(state: State) -> dict:
         if sim_only_mode:                                      # brief 261: the given RTL's style is the user's; the findings are recorded, they do not fail the run
             ev["standards_info"], ev["standards_fails"] = ev["standards_fails"], []
         if ev["standards_fails"]:
-            detail.append("[standards] " + "\n".join(ev["standards_fails"])[:1800])
+            detail.append("[standards] " + cut.listed(ev["standards_fails"]))
         ev["constants"] = {"findings": []} if sim_only_mode else mark_persisted(ev.get("constants"), constants_gate(rt))   # brief 82P4: the derived-constants gate (HDL-ORC-01);
         # ev still holds the earlier visit's table here (82P6: a wrong ID that survived a visit is routed to every holder)
         if constants_blocks(ev):
             from agent.graph.stages import _spec_holder_tag
-            detail.append("[constants] " + "\n".join(f["message"] + _spec_holder_tag(ev["constants"], f)
-                                                    for f in ev["constants"]["findings"] if f.get("blocking"))[:1800])
+            detail.append("[constants] " + cut.listed([f["message"] + _spec_holder_tag(ev["constants"], f)
+                                                      for f in ev["constants"]["findings"] if f.get("blocking")]))
         ev.pop("portable", None)
         if not sim_only_mode:                                   # brief 268: the portable target's gate (only when rtl.target is portable)
             _pg = portable_gate(rt)
@@ -3257,14 +3301,14 @@ def _node_gate(state: State) -> dict:
                 from agent.graph.stages import portable_stage
                 _ok, _why = portable_stage(_pg)
                 if not _ok:
-                    detail.append("[portable] " + "\n".join(_why)[:1800])
+                    detail.append("[portable] " + cut.listed(_why))
         spec_blocks = False
         if (rt.cfg.spec_tests and ev["lint"]["ok"] and ev["simulate"]["ok"] and not ev["standards_fails"] and not constants_blocks(ev)
                 and (ev["verif"].get("reached") or "") >= rt.cfg.verif_level):
             ev["spec_test"] = spec_test_gate(rt)                   # 08f: V2/V3 passed, now the independent spec-only bench
             spec_blocks = ev["spec_test"]["blocks"]
             if spec_blocks:
-                detail.append(ev["spec_test"]["evidence"][:3000])
+                detail.append("[spec test] " + cut.clip(ev["spec_test"]["evidence"]))
         if judge.on(rt.cfg):                                      # brief 390: before the synthesis, so that a finding's failing test costs no build
             judge.gate_step(rt, state, ev, detail)
         if ev["lint"]["ok"] and ev["simulate"]["ok"] and not spec_blocks and not constants_blocks(ev) and not no_build:   # no Vivado time on a design that fails its tests (brief 261: none with a service off: simulation only)
@@ -3279,7 +3323,7 @@ def _node_gate(state: State) -> dict:
         if n == 3:
             ev["constants"] = constants_gate(rt)                 # brief 82P4: the board clock period against the XDC
             if constants_blocks(ev):
-                detail.append("[constants] " + "\n".join(f["message"] for f in ev["constants"]["findings"] if f.get("blocking"))[:1800])
+                detail.append("[constants] " + cut.listed([f["message"] for f in ev["constants"]["findings"] if f.get("blocking")]))
         ev["gates_base"] = _build(rt, "synth")["gates"]
         ev["report_gates"] = report_gates_eval(rt)               # brief 209a
         report_gates_detail(ev, detail, rt)
@@ -3378,7 +3422,7 @@ def _node_gate(state: State) -> dict:
         log_routing_event(rt, "regrade", **{k: v for k, v in rg.items() if k != "digest"})
         if rg["blocking"]:
             ok, fails = False, ["fresh-stimulus regrade: " + str(rg.get("digest") or "")[:200].replace("\n", " ")]
-            detail.append(str(rg.get("digest") or "")[:1800])
+            detail.append("[fresh-stimulus regrade] " + cut.clip(str(rg.get("digest") or "")))
         elif rg["status"] == "fail":
             detail.append("[regrade, reported, not blocking at " + rt.cfg.verif_level + "] " + str(rg.get("digest") or "")[:600])
     if n == 2 and "R2" in rt.cfg.arms:          # brief 213 (R2): this visit's entry in the failure ledger
@@ -3396,13 +3440,15 @@ def _node_gate(state: State) -> dict:
             if no_build and (sim_only_mode or given_tests_mode):
                 services_finish(rt, ev, [], out)             # brief 261: nothing failed: the findings file says so (and carries the spec ambiguities, if any)
         else:
+            ev["other_fails"] = told.stage2_rest(fails)      # brief 411: the gate's lines that no tool's evidence names, each to the role that mends it
             prev, rep = state.get("sig") or "", state.get("repeat") or 0
             _, sig = hier.stage2_owners(ev)                  # this failure's signature
             rep = rep + 1 if (prev and sig == prev) else 0   # unchanged since the last visit: the repair did not work
             events: list[dict] = []
             owners, sig = hier.stage2_owners(ev, repeat=rep, events=events)      # brief 382: a --hier on run names a block or a contract
             if not (ev.get("reuse") or {"ok": True})["ok"]:          # brief 386: how the design uses the block is the Designer's to repair
-                owners = {"rtl": ["[reuse] " + x for x in reuse_route.lines(ev["reuse"])]}
+                kept = {r: [t for t in texts if not t.startswith(("[simulate]", "[gates] a gate failed"))] for r, texts in owners.items()}     # brief 411: no simulation ran
+                owners = {**{r: t for r, t in kept.items() if t}, "rtl": ["[reuse] " + x for x in reuse_route.lines(ev["reuse"])] + kept.get("rtl", [])}
                 sig = "rtl:reuse:" + "|".join(sorted({p["check"] for p in ev["reuse"]["problems"]}))
                 rep = rep + 1 if (prev and sig == prev) else 0
             for e in events:
@@ -4516,7 +4562,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "vivado_busy": __import__("agent.core.vivado_busy", fromlist=["x"]).summarise(rt.run_dir),      # brief 314: refusals for the Vivado limit, apart from agent failures
             "harness_fault": state["stop_detail"] if (state.get("stop_detail") or {}).get("kind") == "harness_fault" else None,      # brief 280: a fault of the harness, not a design failure
             "last_rtl_message": (getattr(rt, "last_role_message", None) or {}).get("rtl"),
-            "routing_events": routing_events(rt),
+            "routing_events": (events := routing_events(rt)), "told": told.summary(events),      # brief 411: failing lines no role was given
             **_built_check_summary(rt),                      # brief 316: the waivers in force (file and hash), the agent's proposals, the re-checks of changed RTL
             **({"cost_routing": cost_routing_summary(rt, usage)} if (rt.cfg.routing == "on" or rt.cfg.kway > 1) else {}),     # brief 214
             **({"repair_feedback": {"arms": [a for a in rt.cfg.arms if a in ("R1", "R2", "R3", "R4")], "ledger": state.get("ledger") or [],

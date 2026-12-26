@@ -41,6 +41,7 @@ The build, the G1 check and the Designer are passed in, so CI tests the controll
 
 from __future__ import annotations
 
+from agent.core import cut
 from agent.core.prompts import load as _p
 from agent.core import prompts as _prompts
 
@@ -354,7 +355,7 @@ def edit_prompt(r: EditRequest) -> str:
     if r.history:
         parts.append(_p("graph/closure/edit_prompt_3") + "\n".join(r.history[-6:]))
     if r.failure:
-        parts.append(_p("graph/closure/edit_prompt_4") + r.failure[:2500])
+        parts.append(_p("graph/closure/edit_prompt_4") + cut.clip(r.failure))
     parts.append(_p("graph/closure/edit_prompt_5") + (", ".join(r.other_files) or "none"))
     for p, t in r.files.items():
         parts.append(f"\n=== FILE: {p} ===\n```{'tcl' if p.endswith('.xdc') else 'systemverilog'}\n{t}\n```")
@@ -804,7 +805,7 @@ def early_check(syn: dict[str, Any] | None, dg: dict[str, Any] | None, vec: dict
         reasons.append(f"synthesis disagrees with simulation: {nm} new multi-driven net messages, newly removed {nr[:3]}")
         worse.append("G1")
     if plan_fails:
-        reasons.append("; ".join(plan_fails)[:300])
+        reasons.append(cut.listed(plan_fails, cut.LOG_CHARS, "; "))
     est = {"utilization": {k: u.get(k) for k in (*RES, "carry4")}, "wns_est_ns": (syn.get("timing") or {}).get("wns_ns"),
            "drc": syn.get("drc"), "methodology": syn.get("methodology")}
     return {"reject": bool(reasons), "reason": "; ".join(reasons) or "within the post-synthesis estimates",
@@ -860,7 +861,7 @@ def graph_stage(rt: Any, state: dict[str, Any]) -> dict[str, Any]:
         ok = bool(lint.get("ok")) and bool(sim.get("ok")) and (ver.get("reached") or "") >= rt.cfg.verif_level
         return {"pass": ok, "tests": {"lint": bool(lint.get("ok")), "simulate": bool(sim.get("ok")),
                                       f"verif>={rt.cfg.verif_level}": (ver.get("reached") or "") >= rt.cfg.verif_level},
-                "detail": str(sim.get("text") or lint.get("output") or "")[-1500:]}
+                "detail": cut.log(str(sim.get("text") or lint.get("output") or ""))}
 
     def build(d: Path) -> dict[str, Any]:
         gr._build(rt, "route")

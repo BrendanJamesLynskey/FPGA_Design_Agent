@@ -7,6 +7,7 @@ instantiate it with the spec's parameters, ``reset()``, ``step({})``) before the
 
 from __future__ import annotations
 
+from agent.core import cut
 from agent.core.prompts import load as _p
 from agent.core import prompts as _prompts
 
@@ -33,7 +34,8 @@ try:
     model.Model()
     print(json.dumps({"ok": True}))
 except BaseException:
-    print(json.dumps({"ok": False, "error": traceback.format_exc()[-1500:]}))
+    said = traceback.format_exc()
+    print(json.dumps({"ok": False, "error": said if len(said) <= 3000 else "[... %d characters cut ...]\n" % (len(said) - 3000) + said[-3000:]}))
     sys.exit(1)
 """
 
@@ -52,7 +54,7 @@ def parse_result(returncode: int, stdout: str, stderr: str) -> dict[str, Any]:
                 return r
         except ValueError:
             continue
-    return {"ok": False, "error": ((stderr or stdout or f"exit {returncode}")[-1500:])}
+    return {"ok": False, "error": cut.log(stderr or stdout or f"exit {returncode}")}
 
 
 __getattr__ = _prompts.module_getattr(__name__, {'MODEL_CONTRACT': 'graph/contract/model_contract'})

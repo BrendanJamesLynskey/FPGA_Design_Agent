@@ -6,7 +6,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Sequence
 
-FAILS_CHARS = 20_000                 # the most of the joined list that goes into the instructions
+from agent.core.cut import LIST_CHARS
+
+FAILS_CHARS = LIST_CHARS             # the most of the joined list that goes into the instructions; the reason is in agent/core/cut.py
 
 
 def fails_text(problems: Sequence[str], full_list: Path, limit: int = FAILS_CHARS) -> str:

@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from agent.core import cut
 from flow import coverage_loop as CL
 
 
@@ -81,7 +82,7 @@ def coverage_gate(rt: Any, ev: dict[str, Any], d: Any, detail: list[str]) -> dic
     def ask_tests(brief: str, n: int) -> dict[str, Any]:
         before = len(rt.budget_notes)
         try:
-            written = R.run_role(rt, "tests", R.role_prompt("tests", rt.cfg.board).format(**fmt) + R.repair_note("tests", [brief]) + R.tests_checklist(rt, 2, True) + R.gap_note(rt.cfg, 2) + conv_tests,
+            written = R.run_role(rt, "tests", R.role_prompt("tests", rt.cfg.board).format(**fmt) + R.repair_note("tests", [brief], rt) + R.tests_checklist(rt, 2, True) + R.gap_note(rt.cfg, 2) + conv_tests,
                                  R.role_allowed("tests", 2), True)
         except R.BudgetExceeded as e:
             if str(e).startswith("run "):                  # the real run limit stops the run, as everywhere else
@@ -97,7 +98,7 @@ def coverage_gate(rt: Any, ev: dict[str, Any], d: Any, detail: list[str]) -> dic
         sim = ev["v3_evidence"]["coverage"]
         if "text" in sim and not sim["ok"]:                # the new stimulus fails the design or does not build
             ev["simulate"] = {"ok": False, "first_failure": sim.get("first_failure"), "text": sim["text"]}
-            detail.append("[simulate, verilator coverage run, after a coverage round] " + sim["text"][-800:])
+            detail.append("[simulate, verilator coverage run, after a coverage round] " + cut.log(sim["text"]))
             state["halt"] = "the new stimulus fails the coverage run: the ordinary repair visit owns that"
 
     def halt() -> str | None:

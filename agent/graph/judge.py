@@ -26,6 +26,7 @@ from typing import Any
 
 import yaml
 
+from agent.core import cut
 from agent.core.prompts import load as _p
 from agent.graph import requirement_record, switches
 from flow import customer_ledger, sources
@@ -45,7 +46,8 @@ BENCH_KINDS = ("beyond_request", "unsettled_guess")
 
 FAILS = "its test fails: sent to the Designer"
 REPAIRED = "repaired: its test passes now"
-CLOSED = "closed: its test passes on the design as read"
+CLOSED = "its test passes; the case named was not shown to be covered"      # brief 411: the test may not drive the case the read named
+CLOSED_BEFORE_411 = "closed: its test passes on the design as read"         # the same status in the record of an older run
 NO_TEST = "no test can express it: for you to check"
 OPEN_FAILS = "open: its test still fails, for you to decide"      # brief 396: the test is out of the gate (agent/graph/judge_settle.py)
 
@@ -428,13 +430,13 @@ def run_test(rt: Any, rel: str) -> tuple[str, dict | None, str]:
     text = (r.stdout or "") + (r.stderr or "")
     if r.returncode == 0:
         if re.search(r"\b[1-9]\d* passed", text):
-            return "pass", None, text[-2000:]
-        return "broken", None, "no test ran:\n" + text[-1500:]
+            return "pass", None, cut.log(text)
+        return "broken", None, "no test ran:\n" + cut.log(text)
     ff = first_failure(text)
     simulated = re.search(r"TESTS=\d+ PASS=\d+ FAIL=[1-9]", text)          # cocotb's own total: the simulator built the design and ran the test
     if ff and simulated and "AssertionError" in text and classify_sim(ff, text) == ("rtl", "mismatch"):
-        return "fail", ff, text[-3000:]
-    return "broken", ff, text[-2000:]
+        return "fail", ff, cut.log(text)
+    return "broken", ff, cut.log(text)
 
 
 def _slug(finding: dict) -> str:
@@ -449,7 +451,7 @@ def make_test(rt: Any, state: dict, finding: dict) -> tuple[dict | None, str]:
     note = _p("graph/judge/test_note").format(id=finding["id"], statement=finding["statement"], test_file=test, notest_file=none)
     result, ff, text = "broken", None, ""
     for attempt in range(1 + TEST_REPAIRS):
-        extra = _p("graph/judge/test_fix").format(test_file=test, error=text[-2000:]) if attempt else ""
+        extra = _p("graph/judge/test_fix").format(test_file=test, error=cut.clip(text)) if attempt else ""
         try:
             _verifier_turn(rt, state, note + extra, (test, none))
         except Exception as e:                                # noqa: BLE001 (no turns left, no login, a cut reply: no test, and the run goes on)
@@ -539,7 +541,7 @@ def _gate_step(rt: Any, state: dict, ev: dict, detail: list) -> None:
     if ran and st["bench_reads"] < MAX_ROUNDS and _bench_sources(rt.design):
         files = bench_files(rt, items)
         if _key(files) != st["bench_key"]:
-            _bench_findings(st, _read(rt, st, "bench", files, parse_bench) or [])
+            _bench_findings(st, _read(rt, st, "bench", files, parse_bench) or [], rt.design)
             save_state(rt, st)
     held = [f for f in st["findings"] if f.get("untested")]                # brief 395: their visit was given back
     if held and design_tests_pass(rt, ev):
@@ -560,19 +562,43 @@ def _same(entry: dict, statement: str, file: str) -> bool:
     return entry["statement_key"] == statement and Path(entry["file"]).name == Path(file).name
 
 
-def _bench_findings(st: dict, rows: list[dict]) -> None:
-    """Add one bench read's findings. One that an earlier read made (same kind, statement and file; the line when no statement is named) is
-    counted once: it keeps what was done with it."""
+def _code_at(design: Path | None, file: str, line: int) -> str:
+    """The check a bench finding points at: its function and its line of code, so that moved lines do not make it another one. "" when the file
+    does not say."""
+    from agent.graph.judge_settle import _function_at
+    path = next((p for p in _bench_sources(design) if p.name == Path(file).name), None) if design else None
+    try:
+        src = path.read_text(errors="replace") if path else ""
+        code = " ".join(src.split("\n")[line - 1].split()) if line > 0 else ""
+        at = _function_at(ast.parse(src), line) if code and path.suffix == ".py" else None
+    except (OSError, SyntaxError, IndexError, ValueError):
+        return ""
+    return f"{at.name if at else ''}: {code}" if code else ""
+
+
+def _same_check(entry: dict, code: str, line: int) -> bool:
+    """Brief 411: two findings on one statement and file are one only when they point at one check. A record without the code (an older run, or a
+    line that is not in the file) is compared by its line."""
+    return entry["code"] == code if entry.get("code") and code else int(entry.get("line") or 0) == line
+
+
+def _bench_findings(st: dict, rows: list[dict], design: Path | None = None) -> None:
+    """Add one bench read's findings. One that an earlier read made (same kind, statement, file and check; the line when no statement is named) is
+    counted once: it keeps what was done with it. When it had been sent, it is sent once more, marked, and then stays open for the person."""
     earlier = list(st["bench"])
     for r in rows:
         file, line = _place(r)
         statement = str(r.get("statement_id") or "")
         key = statement or f"line {line}"
-        if old := next((b for b in earlier if b["kind"] == r["kind"] and _same(b, key, file)), None):
+        code = _code_at(design, file, line)
+        if old := next((b for b in earlier if b["kind"] == r["kind"] and _same(b, key, file) and _same_check(b, code, line)), None):
             old["raised_again"] = st["bench_reads"]
+            if old["delivered"] and int(old.get("sent") or 1) < 2:
+                old.update(line=line, send_again=True)
             continue
-        st["bench"].append({"round": st["bench_reads"], "kind": r["kind"], "file": file, "line": line, "statement_key": key, "what": str(r["what"])[:600],
-                            "statement_id": statement, "reason": str(r.get("reason") or "")[:600], "delivered": False})
+        st["bench"].append({"round": st["bench_reads"], "kind": r["kind"], "file": file, "line": line, "statement_key": key, "code": code,
+                            "what": cut.clip(str(r["what"]), cut.FIELD_CHARS),
+                            "statement_id": statement, "reason": cut.clip(str(r.get("reason") or ""), cut.FIELD_CHARS), "delivered": False})
 
 
 def _design_round(rt: Any, state: dict, ev: dict, detail: list, st: dict, items: list[dict], files: dict[str, str]) -> None:
@@ -588,7 +614,7 @@ def _design_round(rt: Any, state: dict, ev: dict, detail: list, st: dict, items:
             old["raised_again"] = st["design_reads"]
             continue
         new.append({"id": str(r["id"]), "statement_key": str(r["id"]), "round": st["design_reads"], "statement": words[str(r["id"])], "file": file, "line": line,
-                    "reason": str(r.get("reason") or "")[:600], "status": ""})
+                    "reason": cut.clip(str(r.get("reason") or ""), cut.FIELD_CHARS), "status": ""})
     st["findings"] += new
     _test_findings(rt, state, ev, detail, st, new)
 
@@ -608,10 +634,16 @@ def _test_findings(rt: Any, state: dict, ev: dict, detail: list, st: dict, new: 
                 failed.append((f, ff, text))
         save_state(rt, st)
     if failed:
-        heads = "".join(f"[{f['test']}: the customer's statement {f['id']}: {f['statement'][:300]}]\n" for f, _, _ in failed)
+        heads = "".join(f"[{f['test']}: the customer's statement {f['id']}: {f['statement']}]\n" for f, _, _ in failed)
         ev["simulate"] = {"ok": False, "first_failure": failed[0][1], "sim": "icarus", "judge": [f["id"] for f, _, _ in failed],
-                          "text": (heads + "\n".join(t[-1200:] for _, _, t in failed))[-3000:]}
-        detail.append("[simulate] " + heads + failed[0][2][-1200:])
+                          "text": (heads + "\n".join(t[-1200:] for _, _, t in failed))[-3000:],
+                          "log": heads + "\n".join(_failed_log(ff, t, cut.LOG_CHARS // len(failed)) for _, ff, t in failed)}
+        detail.append("[simulate] " + ev["simulate"]["log"])
+
+
+def _failed_log(ff: dict, text: str, limit: int) -> str:
+    """One failed test for the Designer: what failed first, then its log."""
+    return f"{ff.get('test')}: " + " | ".join(ff.get("message") or []) + "\n" + cut.log(text, limit)
 
 
 NO_VISIT = "not tested: no stage-2 visit is left to repair it: for you to check"
@@ -635,22 +667,53 @@ def after_charge(rt: Any, refunded: bool) -> None:
         _log(rt, "judge_error", error=f"after_charge: {type(e).__name__}: {e}"[:300])
 
 
+#: how a bench finding stands in the Verifier's list of failures; the private note that explains them is added once, where the message is written
+STATED_NOWHERE = "[stated nowhere] "
+REPEATED = " [a repeat: this was sent to you before, and the check is still there]"
+
+
+def row(b: dict) -> str:
+    return f"{b['file']} line {b['line']}: {b['what']} ({b['reason']})" + (REPEATED if b.get("send_again") else "")
+
+
+def _to_send(st: dict) -> list[dict]:
+    return [b for b in st["bench"] if b["kind"] == "beyond_request" and (not b["delivered"] or b.get("send_again"))]
+
+
 def deliver_bench(rt: Any, owners: dict[str, list[str]]) -> dict[str, list[str]]:
-    """The bench read's "stated nowhere" findings join the Verifier's repair list of a failed stage-2 visit, once. Nobody else's."""
-    st = load_state(rt)
-    todo = [b for b in st["bench"] if b["kind"] == "beyond_request" and not b["delivered"]]
+    """The bench read's "stated nowhere" findings join the Verifier's repair list of a failed stage-2 visit, one reason each. Nobody else's.
+    They count as sent when they were in the message (:func:`delivered`), not here."""
+    todo = _to_send(load_state(rt))
     if not todo or not owners:
         return owners
     try:
-        rows = "\n".join(f"- {b['file']} line {b['line']}: {b['what']} ({b['reason']})" for b in todo)
-        text = _p("graph/judge/bench_note").format(findings=rows)
+        _p("graph/judge/bench_note").format(findings="")
     except Exception as e:                                    # noqa: BLE001
         _log(rt, "judge_error", error=f"{type(e).__name__}: {e}"[:300])
         return owners
-    for b in todo:
-        b["delivered"] = True
-    save_state(rt, st)
-    return {**owners, "tests": [*owners.get("tests", []), text]}
+    return {**owners, "tests": [*owners.get("tests", []), *[STATED_NOWHERE + row(b) for b in todo]]}
+
+
+def with_note(reasons: list[str]) -> list[str]:
+    """The reasons of a message with the bench findings together under their private note, last."""
+    found = [r[len(STATED_NOWHERE):] for r in reasons if r.startswith(STATED_NOWHERE)]
+    if not found:
+        return list(reasons)
+    return [*[r for r in reasons if not r.startswith(STATED_NOWHERE)],
+            _p("graph/judge/bench_note").format(findings="\n".join(f"- {x}" for x in found))]
+
+
+def delivered(rt: Any, role: str, prompt: str) -> None:
+    """Marks the bench findings that are in the message the Verifier was given."""
+    if role != "tests" or not on(rt.cfg):
+        return
+    st = load_state(rt)
+    there = [b for b in _to_send(st) if row(b) in prompt]
+    for b in there:
+        b.update(delivered=True, sent=int(b.get("sent") or (1 if b["delivered"] else 0)) + 1)
+        b.pop("send_again", None)
+    if there:
+        save_state(rt, st)
 
 
 # ---- what is shown ------------------------------------------------------------------------------------------------------------------
@@ -661,12 +724,19 @@ def summary(rt: Any) -> dict:
     reads = [{k: v for k, v in r.items() if k != "files"} for r in st["reads"]]
     return {"reads": reads, "findings": st["findings"], "bench": st["bench"], "page": str(folder(rt) / "findings.html"),
             "findings_open": len(open_failing(st)),
+            "findings_not_shown_covered": {"count": len(not_shown(st)), "ids": [f["id"] for f in not_shown(st)]},
             "seconds": round(sum(r.get("seconds") or 0 for r in reads), 1), "turns": sum(r.get("turns") or 0 for r in reads),
             "tokens": sum(r.get("tokens") or 0 for r in reads)}
 
 
 def open_findings(st: dict) -> list[dict]:
-    return [f for f in st["findings"] if f["status"] not in (CLOSED, REPAIRED)]
+    """Everything without a passing test; :func:`not_shown` lists the ones with a test that passed at once."""
+    return [f for f in st["findings"] if f["status"] != REPAIRED and f not in not_shown(st)]
+
+
+def not_shown(st: dict) -> list[dict]:
+    """Brief 411: findings whose test passed on the design as it was read. Whether that test drives the case the read named is for a person to check."""
+    return [f for f in st["findings"] if f["status"] in (CLOSED, CLOSED_BEFORE_411)]
 
 
 def _e(x: Any) -> str:
@@ -699,13 +769,24 @@ def section_html(rt: Any) -> str:
     if not st["reads"]:
         return ""
     not_judged = [f"{_e(r['kind'])} read {r['round']}: <b>not judged</b>: {_e(r['why'])}" for r in st["reads"] if r["status"] != "read"]
-    rows = [f"{_e(f['id'])} \"{_e(f['statement'])}\" ({_e(f['file'])} line {f['line']}): {_e(f['status'])}" for f in open_findings(st)]
+    def line(f: dict) -> str:
+        return f"{_e(f['id'])} \"{_e(f['statement'])}\" ({_e(f['file'])} line {f['line']}): {_e(f['status'])}"
+    rows, passed = [line(f) for f in open_findings(st)], [line(f) for f in not_shown(st)]
     found = _list(rows) if rows or _answered(st, "design") else "<p>Not judged: no read of the design was answered.</p>"
     bench = len(st["bench"]) if _answered(st, "bench") else "not judged (no read of the bench was answered)"
     banner = "".join(f"<p><b>{_e(x)}</b></p>" for x in [outcome_note(rt)] if x)
     return (banner + "<h2>A second read of the request (--judge)</h2><p>Not a check: it passes and fails nothing, and finding nothing means nothing.</p>"
             + (_list(not_judged) if not_judged else "") + "<p>Open:</p>" + found
+            + (f"<p>For you to check, {len(passed)}: the test passes, and nothing shows that it drives the case the read named:</p>" + _list(passed) if passed else "")
             + f"<p>Notes on the agent's own bench: {bench}. All findings: <code>{_e(folder(rt) / 'findings.html')}</code></p>")
+
+
+def _sent(b: dict) -> str:
+    if not b["delivered"]:
+        return "for you to check"
+    if int(b.get("sent") or 1) > 1:
+        return "sent to the Verifier twice: open, for you to check"
+    return "sent to the Verifier" + ("; raised again since: for you to check" if b.get("send_again") else "")
 
 
 def _full_html(st: dict) -> str:
@@ -716,7 +797,7 @@ def _full_html(st: dict) -> str:
              + (f"; now at judge/{_e(f['moved_to'])}<br>failure: {_e(f['failure'])}" if f.get("moved_to") else "")
              + (f"<br>{_e(f['reason'])}" if f.get("reason") else "") for f in st["findings"]]
     limit = [f"{_e(b['file'])} line {b['line']}: {_e(b['what'])} ({_e(b['reason'])}): "
-             + ("sent to the Verifier" if b["delivered"] else "for you to check") for b in st["bench"] if b["kind"] == "beyond_request"]
+             + _sent(b) for b in st["bench"] if b["kind"] == "beyond_request"]
     ask = [f"{_e(b['what'])} ({_e(b['file'])} line {b['line']}; {_e(b['reason'])})" for b in st["bench"] if b["kind"] == "unsettled_guess"]
     def shown(rows: list[str], kind: str) -> str:
         return _list(rows) if rows or _answered(st, kind) else f"<p>Not judged: no read of the {kind} was answered.</p>"

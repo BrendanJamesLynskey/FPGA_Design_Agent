@@ -26,6 +26,7 @@ code with stubs or the real thing. Nothing here runs unless ``Config.spec_tests`
 
 from __future__ import annotations
 
+from agent.core import cut
 from agent.core.prompts import load as _p
 from agent.core import prompts as _prompts
 
@@ -141,7 +142,7 @@ def repair_prompt(design: Path, board: str, reason: str, evidence: str, root: Pa
     """The bench repair: the same inputs, the bench's own earlier output, and what the triage found wrong with it."""
     cur = "\n".join(_p("graph/spectest/repair_prompt_1").format(n, (design / SPEC_DIR / n).read_text())
                     for n in ("spec_ref.py", "spec_bench.py") if (design / SPEC_DIR / n).is_file())
-    return (role_prompt(design, board, root) + _p("graph/spectest/repair_prompt_2").format(cur, reason, evidence[:3000]))
+    return (role_prompt(design, board, root) + _p("graph/spectest/repair_prompt_2").format(cur, reason, cut.clip(evidence)))
 
 
 def parse_files(text: str) -> dict[str, str]:
@@ -233,7 +234,7 @@ def parse_results(design: Path) -> dict[str, Any]:
             if f is None:
                 passed.append(tc.get("name", "?"))
             else:
-                failing.append({"test": tc.get("name", "?"), "message": (f.get("message") or f.text or "").strip()[:600]})
+                failing.append({"test": tc.get("name", "?"), "message": (f.get("message") or f.text or "").strip()})
     return {"passed": passed, "failing": failing}
 
 
@@ -255,7 +256,7 @@ def run_bench(design: Path, runner: Any, sim: str = "icarus", timeout: float = S
             f["message"] = ex
     elaborated = bool(res["passed"] or res["failing"])
     return {"ok": r.returncode == 0 and elaborated and not res["failing"], "returncode": r.returncode, "seconds": r.seconds,
-            "built": elaborated, "passed": res["passed"], "failing": res["failing"], "text": out[-3500:]}
+            "built": elaborated, "passed": res["passed"], "failing": res["failing"], "text": cut.log(out)}
 
 
 def failing_checks_text(res: dict[str, Any]) -> str:
@@ -263,7 +264,7 @@ def failing_checks_text(res: dict[str, Any]) -> str:
         seen: set[str] = set()      # the simulator log excerpt is shared by every failing test: show it once
         return "\n".join(f"- {f['test']}: " + ("(same log excerpt as above)" if f["message"] in seen else f["message"])
                          + (seen.add(f["message"]) or "") for f in res["failing"])
-    return _p("graph/spectest/failing_checks_text_1") + str(res.get("text", ""))[-1800:]
+    return _p("graph/spectest/failing_checks_text_1") + cut.log(str(res.get("text", "")))
 
 
 # --- the triage step --------------------------------------------------------------------------------------------------
@@ -280,7 +281,7 @@ def triage_prompt(design: Path, failing: str, limit: int = 20_000) -> str:
         a += f"--- {p.relative_to(design)} ---\n{p.read_text(errors='replace')}\n"
     b = "".join(f"--- {n} ---\n{(design / SPEC_DIR / n).read_text()}\n" for n in ("spec_bench.py",) if (design / SPEC_DIR / n).is_file())
     spec_md = (design / "spec.md").read_text() if (design / "spec.md").is_file() else ""
-    return (_p("graph/spectest/triage_prompt_1").format(spec_md, interview_text(design), a[:limit], b[:limit], failing[:3500]))
+    return (_p("graph/spectest/triage_prompt_1").format(spec_md, interview_text(design), cut.head(a, limit), cut.head(b, limit), cut.clip(failing)))
 
 
 def parse_verdict(text: str) -> dict[str, str]:
@@ -299,7 +300,7 @@ def parse_verdict(text: str) -> dict[str, str]:
             d = None
     if not isinstance(d, dict) or d.get("verdict") not in ("design_wrong", "bench_wrong"):
         return {"verdict": "bench_wrong", "reason": "triage reply not understood; treated as bench_wrong (a design is not failed on an unreadable verdict)"}
-    return {"verdict": d["verdict"], "reason": str(d.get("reason", ""))[:600]}
+    return {"verdict": d["verdict"], "reason": cut.clip(str(d.get("reason", "")), cut.FIELD_CHARS)}
 
 
 # --- the state and the gate -------------------------------------------------------------------------------------------

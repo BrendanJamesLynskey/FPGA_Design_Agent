@@ -12,6 +12,7 @@ from typing import Any
 
 import yaml
 
+from agent.core import cut
 from agent.core.prompts import load as _p
 from flow import contracts
 
@@ -121,7 +122,7 @@ def bench_turn(rt: Any, state: dict, extra: str = "") -> list[str]:
         (design / PACKET).parent.mkdir(parents=True, exist_ok=True)
         (design / PACKET).write_text(packet)
         (design / CURRENT).write_text(block)
-        note = gr.repair_note(ROLE, own) if have and own else ""
+        note = gr.repair_note(ROLE, own, rt) if have and own else ""
         rt.route_reasons = own or None
         gr.run_writing_role(rt, ROLE, _p("graph/hier/prompt_blocktests").format(block=block) + note + extra, (), have)
         if bench_of(design, block).is_file():
@@ -225,7 +226,7 @@ def _bench_or_rtl(block: str, text: str) -> str:
 
 
 def _failed(block: str, owner: str, why: str, text: str = "", tags: list[str] | None = None) -> dict:
-    return {"ok": False, "block": block, "owner": owner, "why": why[:900], "log": text[-1800:], "tags": tags or [why[:120]]}
+    return {"ok": False, "block": block, "owner": owner, "why": cut.clip(why, cut.LOG_CHARS), "log": cut.log(text), "tags": tags or [why[:120]]}
 
 
 def sys_python() -> str:
@@ -272,9 +273,11 @@ def stage2_owners(ev: dict, repeat: int = 0, events: list | None = None) -> tupl
     broke = ev.get("contract_violations") or []
     if not bad and not broke:
         return repair.stage2_owners(ev, repeat=repeat, events=events)
-    rest = {**ev, "simulate": {"ok": True}, "verif": {"reached": ev.get("verif_level") or "V3"}, "spec_test": {}, "regrade": {}}
+    others = [x for x in ev.get("other_fails") or [] if not x[3]]
+    plan = [("tests", "verification", f, False) for f in repair.verif_failures(ev.get("verif"), "V3") if f.startswith(("V0 ", "V1 "))]     # brief 411: no simulation decides these
+    rest = {**ev, "other_fails": others + plan, "simulate": {"ok": True}, "verif": {"reached": ev.get("verif_level") or "V3"}, "spec_test": {}, "regrade": {}}
     owners, sig = repair.stage2_owners(rest, repeat=repeat, events=events)
-    if sig == "rtl:other":
+    if sig == "rtl:other" and not others:
         owners, sig = {}, ""
     tags = [t for t in sig.split("|") if t]
 
@@ -301,11 +304,11 @@ def gate_lines(ev: dict) -> list[str]:
     out = []
     c = ev.get("contracts")
     if c and not c["ok"]:
-        out += [f"interface contract: {e}" for e in c["errors"][:8]]
+        out += [f"interface contract: {e}" for e in cut.capped(c["errors"])]
     for r in ((ev.get("blocks") or {}).get("blocks") or {}).values():
         if not r["ok"]:
-            out.append(f"block test: block {r['block']} does not pass alone: {r['why'][:300]}")
-    out += [f"interface contract: {v['why']}" for v in (ev.get("contract_violations") or [])[:8]]
+            out.append(f"block test: block {r['block']} does not pass alone: {cut.clip(r['why'], cut.FIELD_CHARS)}")
+    out += [f"interface contract: {x}" for x in cut.capped([v["why"] for v in ev.get("contract_violations") or []])]
     return out
 
 

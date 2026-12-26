@@ -11,6 +11,7 @@ gets one repair call with the bench's failure text. The result is an RTL directo
 
 from __future__ import annotations
 
+from agent.core import cut
 from agent.core.prompts import load as _p
 from agent.core import prompts as _prompts
 
@@ -43,7 +44,7 @@ def write_core(client, spec_yaml: str, name: str, module: str, hdr: str, others:
     if plan:
         prompt += "\n" + plan + "\n"
     if failure:
-        prompt += _p("graph/plan_arm/write_core_2") + failure[:2500] + "\n"
+        prompt += _p("graph/plan_arm/write_core_2") + cut.clip(failure) + "\n"
     rep = client([{"role": "system", "content": _p("graph/plan_arm/system")}, {"role": "user", "content": prompt}])
     files, note = cl.parse_reply(rep.text, {f"rtl/{name}"})
     return files.get(f"rtl/{name}"), {"cost": rep.cost, "prompt_tokens": rep.prompt_tokens,
