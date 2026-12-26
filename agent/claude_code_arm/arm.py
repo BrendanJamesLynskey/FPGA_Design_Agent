@@ -299,6 +299,7 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
     from agent.access import require_or_exit
     require_or_exit("claude_code_arm")
     from agent.graph.run import ArmBlocked, drop_superseded
+    from agent.graph import role_start
     from agent.models import claude_cli
     if not claude_cli.available():
         raise ArmBlocked("the claude CLI is not on PATH")
@@ -350,6 +351,7 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
         err = ""
     finally:
         shutil.rmtree(work, ignore_errors=True)
+    role_start.launched()                                        # brief 400: the process ran
     secs = round(time.time() - t0, 1)
     _console.end(rt.run_dir, tag, secs)
     lines = out.splitlines()

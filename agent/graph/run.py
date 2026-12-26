@@ -58,6 +58,7 @@ from agent.graph import hier, independent, judge, judge_settle, ownership, requi
 from agent.graph import visit_cost
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
+from agent.graph import prompt_cap, role_start
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
@@ -1165,6 +1166,7 @@ def gap_note(cfg: Any, n: int) -> str:
     return SR.GAP_NOTE if getattr(cfg, "spec_return", "off") == "on" and n >= 1 else ""
 
 
+@role_start.guard                                                            # brief 400
 def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (), repair: bool = False) -> dict[str, str]:
     """``run_subagent`` with the stage's turn reserve for the roles after this one. A role that ends on the stage turn
     budget does not stop the visit: the roles after it still run (the gate decides). The run-wide limit still stops the
@@ -1218,11 +1220,13 @@ def _run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...],
     if role in ("rtl", "firmware"):            # these two edit the files on disk, so their tools (compile_firmware) see the edit
         agent = create_deep_agent(model=model, tools=_core_tools(rt, sess, allowed), system_prompt=prompt,
                                   backend=_jail_backend(rt, role), **({"middleware": mw} if mw else {}))
+        role_start.launched()
         out = agent.invoke({"messages": [{"role": "user", "content": msg}]}, {"recursion_limit": 200})
         record_role_message(rt, role, _last_ai_text(out))
         return {}
     agent = create_deep_agent(model=model, tools=_core_tools(rt, sess, allowed), system_prompt=prompt,
                               backend=_validating_state_backend(rt), **({"middleware": mw} if mw else {}))
+    role_start.launched()
     out = agent.invoke({"messages": [{"role": "user", "content": msg}],
                         "files": {f"/{k}": create_file_data(v) for k, v in inputs.items()}},
                        {"recursion_limit": 120})
@@ -1951,7 +1955,8 @@ def node_work(state: State) -> dict:
                     mk = hw_mock_gate(rt)
                     own = [] if mk["ok"] else ["the checks fail against the mock bus: " + mk["error"]]
                 if own:
-                    run_role(rt, "tests", role_prompt("hwtests", rt.cfg.board).format(**{**fmt, "fails": "; ".join(own)})
+                    fails = prompt_cap.fails_text(own, rt.run_dir / f"hwtests_fails_visit{visits[str(n)]}.txt")     # brief 400
+                    run_role(rt, "tests", role_prompt("hwtests", rt.cfg.board).format(**{**fmt, "fails": fails})
                                  + tests_checklist(rt, 9, True) + gap_note(rt.cfg, n) + (JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) + _p("graph/contract/model_contract"), role_allowed("tests", 9),
                                  repair=True)        # never "fresh": a fresh tests write deletes the stage-2 benches
         if n == 9 and getattr(rt.cfg, "soak", "off") == "on":      # brief 259: the optional soak mode (deterministic, no model call)
