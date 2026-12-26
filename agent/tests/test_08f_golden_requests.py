@@ -116,7 +116,8 @@ Goldens, oldest first:
 - ``b337b2_request_golden.json`` (brief 337B2, 2026-12-23): the registry gained ``compile_firmware`` (schema 1.28.0; the supplied soft processor). No stage is
   offered it: only the firmware writer of a design with ``soc:`` in build.yaml. Every hash other than ``tool_registry`` equals the b356a golden's.
 - ``b420_request_golden.json`` (brief 420, 2026-12-26): the design rule on unused signals, in the rules shown to the Designer, says to read an unused input in a named sink instead of
-  asking for a waiver, which the write tool refuses (``flow/hdl_rules.yaml``). Only ``stage2_rules_note`` differs from the b406 golden.
+  asking for a waiver, which the write tool refuses (``flow/hdl_rules.yaml``). The pin moved with it, so the conventions say the same:
+  ``conventions``, ``conventions_text_noshell_*`` and ``stage2_rules_note`` differ from the b406 golden, nothing else.
 - ``b406_request_golden.json`` (brief 406, 2026-12-25): the pin moved to knowledge 01a39c81 (KB PR #143, brief 396): the Clarifier is asked what each requirement creates
   (port, register or signal). Only ``prompts`` and ``prompts_formatted_*`` changed. The same step pins the skill registry as required (brief 393).
   what the test shell's parameters are for, and the Clarifier proposes no limit where the request gives none; the standards list shown to the Designer has STD-SHELL-01; and the shell's
