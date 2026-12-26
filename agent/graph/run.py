@@ -1956,7 +1956,8 @@ def node_work(state: State) -> dict:
                         role_allowed("tests", 2), True))      # brief 255: the repair call carries the note too
                 else:
                     shown, left = told.choose(rt, "rtl", reasons if repair else state.get("fails") or [])
-                    own = "; ".join([*shown, *([cut.more(left)] if left else [])]) or "none"
+                    own = ("the ones listed below, with this repair visit" if repair and shown else       # brief 412: once in a message
+                           "; ".join([*shown, *([cut.more(left)] if left else [])]) or "none")
                     if not repair and shown:
                         told.part(rt, "rtl", "failing lines", [own], left, shown)
                     run_writing_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**{**fmt, "fails": own})
@@ -3239,8 +3240,14 @@ def _node_gate(state: State) -> dict:
             bus_snap = bus_gate_sim_start(rt) if bus_snap else bus_snap
             if hier.on(rt.cfg):
                 hier.clear_monitor_log(rt.design)
-            ev["simulate"] = simulate_gate(rt.session, d)
-            ev["simulate"] = judge_settle.settle(rt, state, ev["simulate"], lambda: simulate_gate(rt.session, d))     # brief 396
+            before, runs = len(detail), []
+
+            def simulated() -> dict:
+                at = len(detail)
+                runs.append((simulate_gate(rt.session, d), detail[at:]))
+                return runs[-1][0]
+            ev["simulate"] = judge_settle.settle(rt, state, simulated(), simulated)     # brief 396
+            detail[before:] = next(said for r, said in runs if r is ev["simulate"])     # brief 412: the log of a run with a judge's test since set aside is nobody's gate output
             if hier.on(rt.cfg):
                 ev["contract_violations"] = hier.monitor_violations(rt.design)
                 if ev["contract_violations"]:

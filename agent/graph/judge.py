@@ -49,6 +49,7 @@ REPAIRED = "repaired: its test passes now"
 CLOSED = "its test passes; the case named was not shown to be covered"      # brief 411: the test may not drive the case the read named
 CLOSED_BEFORE_411 = "closed: its test passes on the design as read"         # the same status in the record of an older run
 NO_TEST = "no test can express it: for you to check"
+REFUSED = "not tested: the source scan refused its test: for you to check"      # brief 412
 OPEN_FAILS = "open: its test still fails, for you to decide"      # brief 396: the test is out of the gate (agent/graph/judge_settle.py)
 
 
@@ -405,13 +406,16 @@ def _verifier_turn(rt: Any, state: dict, note: str, allowed_files: tuple[str, ..
 
 def run_test(rt: Any, rel: str) -> tuple[str, dict | None, str]:
     """One test file alone: ``("pass"|"fail"|"broken", first failure, text)``. Only an assertion that failed in a simulation that ran is a fail:
-    a build that stops, or any other error, says nothing about the design (the ordinary classifier calls what it does not know an RTL fault)."""
+    a build that stops, or any other error, says nothing about the design (the ordinary classifier calls what it does not know an RTL fault).
+    ``"refused"``: the source scan of ``simulate`` refuses the design's files, this test among them or not, and nothing was run (brief 412)."""
     from agent.core import cocotb_lint
-    from agent.core.tools import PY, first_failure
+    from agent.core.tools import PY, first_failure, scan_sources
     from agent.graph.repair import classify_sim
     from flow.softcpu import agent as soc_agent
     design, root = rt.design, rt.session.root
     path = design / rel
+    if bad := scan_sources(rt.session, python=True, hdl=True):
+        return "refused", None, "refused: calls that reach outside the simulator or tool:\n" + "\n".join(bad)
     if found := cocotb_lint.unbounded_waits(path):
         return "broken", None, cocotb_lint.refusal_text(found, design)
     if cocotb_lint.no_assertion_bench(path):
@@ -443,6 +447,14 @@ def _slug(finding: dict) -> str:
     return re.sub(r"[^a-z0-9]+", "_", finding["id"].lower()) + f"_r{finding['round']}"
 
 
+def reject(rt: Any, test: str) -> None:
+    """Take a test that may not or cannot run out of the bench; the judge's folder keeps it."""
+    if (rt.design / test).is_file():
+        kept = folder(rt) / "rejected" / Path(test).name
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(rt.design / test), kept)
+
+
 def make_test(rt: Any, state: dict, finding: dict) -> tuple[dict | None, str]:
     """The Verifier writes a test of this one statement and the harness runs it alone. Sets the finding's status; returns
     ``(first failure, log)`` when the test fails on the design."""
@@ -468,15 +480,12 @@ def make_test(rt: Any, state: dict, finding: dict) -> tuple[dict | None, str]:
             result, ff, text = run_test(rt, test)
         except Exception as e:                                # noqa: BLE001
             result, ff, text = "broken", None, f"the test could not be run: {type(e).__name__}: {str(e)[:300]}"
-        if result != "broken":
+        if result not in ("broken", "refused"):
             break
-    if result == "broken":                                    # a test that does not run judges nothing and must not stand in the gate
-        if (rt.design / test).is_file():
-            kept = folder(rt) / "rejected" / Path(test).name
-            kept.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(rt.design / test), kept)
+    if result in ("broken", "refused"):                       # a test that does not run judges nothing and must not stand in the gate
+        reject(rt, test)
         if not finding.get("status"):
-            finding.update(status="not tested: its test did not run: for you to check", note=text[-600:])
+            finding.update(status=REFUSED if result == "refused" else "not tested: its test did not run: for you to check", note=text[-600:])
         return None, ""
     finding.update(test=test, test_sha256=_sha((rt.design / test).read_bytes()), status=CLOSED if result == "pass" else FAILS)
     return (ff, text) if result == "fail" else (None, "")

@@ -175,6 +175,20 @@ def report_advisory_text(r: dict | None) -> str:
     return "\n[advisories, not blocking] " + cut.listed([f"{a['code']} {a.get('where', '')}: {a.get('message', '')}" for a in adv], cut.LOG_CHARS, "; ")
 
 
+def failing_test_names(verif: dict) -> str:
+    """Brief 412: every failing test of the verification gate, and every planned one that did not run, by name: the log of a simulation shows the first ones."""
+    checks = (((verif or {}).get("stages") or {}).get("V2") or {}).get("checks") or {}
+    said = []
+    for name, head in (("failing_tests", "failing tests"), ("planned_tests_missing", "planned tests that did not run")):
+        c, seeds = checks.get(name) or {}, {}
+        for x in (c.get("value") if c.get("pass") is False and isinstance(c.get("value"), list) else None) or []:
+            seed, _, test = str(x).partition(":")
+            seeds.setdefault(test, []).append(seed)
+        if seeds:
+            said.append(f"{head} ({len(seeds)}): " + ", ".join(f"{t} ({' '.join(s)})" for t, s in seeds.items()) + "\n")
+    return "".join(said)
+
+
 def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, Any]] | None = None) -> tuple[dict[str, list[str]], str]:
     """Which roles must act on a failed stage-2 visit, with the failure text each one is given, and a signature of
     the failure (equal signatures on consecutive visits mean the last repair did not change it).
@@ -236,6 +250,8 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
         if names := sim.get("no_parameter"):                              # brief 395
             text = (f"[simulate] the bench passes parameters the top module does not have: {', '.join(names)}. Pass only parameters of the top; "
                     "the top's interface is not the bench's to change.\n" + str(sim.get("log") or cut.log(str(sim.get("text") or ""))))
+        if not sim.get("not_run") and (names := failing_test_names(ev.get("verif") or {})):
+            text = "[simulate] " + names + text.removeprefix("[simulate] ")
         add(role, text, f"sim:{(ff or {}).get('test')}:{'|'.join((ff or {}).get('message', [])[:1])[:120]}")
         if cut_said := visit_cost.cut_note(sim):                          # brief 395: whoever else owns it, the bench's writer is told of the cut
             if "tests" in owners:
