@@ -125,6 +125,9 @@ def compare(before: list[dict], after: list[dict]) -> dict:
 
 if __name__ == "__main__":
     if sys.argv[1] == "dump":
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from agent.access import require_or_exit
+        require_or_exit("tools/told_replay.py")
         dump(Path(sys.argv[2]).resolve(), Path(sys.argv[3]), Path(sys.argv[4]), [Path(x) for x in sys.argv[5:]])
     else:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

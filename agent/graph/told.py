@@ -201,6 +201,11 @@ def sent(rt: Any, role: str, prompt: str, ended: str = "") -> None:
         log_routing_event(rt, "told_error", error=f"{type(e).__name__}: {e}"[:300])
 
 
+def turns(rt: Any) -> int:
+    """The model turns the run has used; 0 when it keeps no meter."""
+    return int((getattr(getattr(rt, "meter", None), "run", None) or {}).get("turns") or 0)
+
+
 def check(rt: Any, state: dict, n: int) -> list[str]:
     """The failing lines of the last gate that no role of this visit was given. One ``not_told`` event for them. Never raises."""
     from agent.graph.run import log_routing_event

@@ -1186,13 +1186,13 @@ def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (),
     if "H9" in rt.cfg.arms and "report" in allowed:          # brief 42 H9: typed digests beside the raw report tool
         allowed = tuple(dict.fromkeys([*allowed, "report_digest"]))
     rt.meter.reserved = ROLE_TURN_RESERVE.get(n, {}).get(role, 0)
-    turns0 = rt.meter.run["turns"]
+    turns0 = told.turns(rt)
     try:
         out = run_subagent(rt, role, prompt, allowed, repair)
         told.sent(rt, role, prompt)                      # brief 411: what the message held, now that the role has had it
         return out
     except BudgetExceeded as e:
-        if rt.meter.run["turns"] > turns0:               # it had the message and ran out of turns; with no turn it was given nothing
+        if told.turns(rt) > turns0:               # it had the message and ran out of turns; with no turn it was given nothing
             told.sent(rt, role, prompt, ended="budget")
         rt.meter.reserved = 0
         try:
