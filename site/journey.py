@@ -82,7 +82,7 @@ def journey() -> list[dict]:
     assert board
     good = steps(a, summary(REACHED))
     good.append({"row": PERSON, "ok": True, "cap": "The bitstream is ready and the run pauses. Nothing is loaded into a board until a person says yes."})
-    good.append({"row": BOARD_ROW, "ok": True, "cap": "The board step is started separately, at the owner's request, not by the agent carrying on. On the board, the design passes every one of the agent's own checks. The full-length memory test in the "
+    good.append({"row": BOARD_ROW, "ok": True, "cap": "On the board, the design passes every one of the agent's own checks. The full-length memory test in the "
                  "request has not been run there."})
     return [{"id": "reached", "button": "An attempt that reached a board", "steps": good, "source": REACHED},
             {"id": "stopped", "button": "An attempt that stopped", "steps": steps(b, summary(STOPPED)), "source": STOPPED}]

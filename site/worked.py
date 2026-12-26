@@ -150,19 +150,19 @@ def flow(lay):
     o.append(text(20, 196, "EVIDENCE 1: tools only", "tg"))
     o.append(lines(20, 216, ["Simulation, formal, timing,", "clock crossings"], "s", 15))
     o.append(f'<path class="ed" d="M180 250 V268" marker-end="url(#{p}-ah)"/>')
-    o.append(box(10, 270, 340, 158, "band hwband"))
+    o.append(box(10, 270, 340, 144, "band hwband"))
     o.append(text(20, 290, "EVIDENCE 2: hardware", "tg"))
     o.append(box(20, 300, 320, 46, "chip hw"))
     o.append(lines(30, 319, ["Register reads over JTAG,", "temperature and voltage"], "s", 15))
-    o.append(box(20, 354, 320, 64, "chip other"))
+    o.append(box(20, 354, 320, 50, "chip other"))
     o.append(lines(30, 374, ["Debug captures, eye scan,", "latency loop, optical module readings"], "s", 15))
-    o.append(f'<g transform="translate(0 48)">')
+    o.append(f'<g transform="translate(0 34)">')
     o.append(f'<path class="ed" d="M180 380 V398" marker-end="url(#{p}-ah)"/>')
     o.append(_node(10, 400, 340, 44, ["Traceability matrix: every requirement"], "nd", "s"))
     o.append(f'<path class="ed" d="M180 444 V462" marker-end="url(#{p}-ah)"/>')
     o.append(text(10, 476, "YOU", "tg"))
     o.append(_node(10, 484, 340, 62, ["Judge: is it thorough enough?", "If not, back to the spec or the agent"], "nd youbox", "s") + "</g>")
-    return f'<svg class="ag flow" viewBox="0 0 {W} 604" role="img" aria-labelledby="{p}-t"><title id="{p}-t">{E(TITLE)}</title>{defs(p)}{"".join(o)}</svg>'
+    return f'<svg class="ag flow" viewBox="0 0 {W} 590" role="img" aria-labelledby="{p}-t"><title id="{p}-t">{E(TITLE)}</title>{defs(p)}{"".join(o)}</svg>'
 
 
 TITLE = ("The flow: you write the specification; the agent implements it in stages; two layers of evidence come back, tool checks "
