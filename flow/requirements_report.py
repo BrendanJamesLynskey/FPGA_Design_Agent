@@ -144,11 +144,11 @@ def _result(row: dict[str, Any], conflict: dict[str, Any] | None) -> tuple[str, 
     if st == "pass":
         return "pass", ""
     if st == "pending":
-        why = [f"{m['method']} evidence not produced yet" for m in row["methods"] if m["status"] == "pending"]
+        why = [f"{m['method']} evidence not produced yet" for m in row["methods"] if tr.effective(m) == "pending"]
         return "pending", "; ".join(why)
     if st == "stale":
         return "fail", "the requirement text changed since its evidence was made"
-    why = [f"{m['method']}: " + ("nothing cites it" if not m["verifications"] else "a verification failed") for m in row["methods"] if m["status"] in ("fail", "missing")]
+    why = [f"{m['method']}: " + ("nothing cites it" if not m["verifications"] else "a verification failed") for m in row["methods"] if tr.effective(m) in ("fail", "missing")]
     if not row["methods"]:
         why = ["no proof method"]
     return "fail", "; ".join(why)
@@ -230,12 +230,12 @@ def _mark_doubts(design: Path, rep: dict[str, Any], spec: dict[str, Any]) -> Non
         if isinstance(r, dict):
             f = r.get("from")
             froms[str(r.get("id"))] = [str(x) for x in (f if isinstance(f, list) else [f] if f else [])]
-    ids = [d["id"] for d in found]
     for row in rep["requirements"]:
-        mine = [i for i in dict.fromkeys(ids) if i == row["id"] or i in froms.get(row["id"], [])]
-        row.pop("doubted", None)
-        if mine:
-            row["doubted"] = mine
+        for key, tested in (("doubted", False), ("failing", True)):
+            ids = [d["id"] for d in found if bool(d.get("tested")) is tested]
+            row.pop(key, None)
+            if mine := [i for i in dict.fromkeys(ids) if i == row["id"] or i in froms.get(row["id"], [])]:
+                row[key] = mine
     rep["doubted"] = found
 
 
@@ -256,7 +256,8 @@ def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request:
             res, why = "fail", f"the independent instrument check failed ({lab['instrument']} read {lab.get('value')} {lab.get('unit')}, "\
                                f"{lab.get('error_ppm', 0):+.0f} ppm from the expected value)" if lab.get("error_ppm") is not None else "the independent instrument check failed"
         rows.append({"id": r["id"], "text": r["text"], "origin": og, "result": res, "reason": why,
-                     "methods": [{"method": m["method"], "status": m["status"], "evidence": _evidence(design, t, m)} for m in r["methods"]],
+                     "methods": [{"method": m["method"], "status": m["status"], **({"replacement": m["replacement"]} if "replacement" in m else {}),
+                                  "evidence": _evidence(design, t, m)} for m in r["methods"]],
                      **({"lab": lab} if lab else {}),
                      "rests_on_unconfirmed": res == "pass" and og["unconfirmed"],
                      "high_risk_default": og["kind"] in ("default", "waiver") and og.get("risk") == "high"})
@@ -335,18 +336,23 @@ def to_markdown(rep: dict[str, Any]) -> str:
         came = f"{og['kind']}: {og['detail']}" + (f" ({og['risk']} risk)" if og.get("risk") and og["kind"] in ("default", "waiver", "answered") else "")
         if og["unconfirmed"]:
             came += " **[not confirmed" + (", high risk" if r["high_risk_default"] else "") + "]**"
-        meth = "<br>".join([f"{m['method']}: {m['status']}" for m in r["methods"]] + ([lab_text(r["lab"])] if r.get("lab") else [])) or "none"
+        meth = "<br>".join([f"{m['method']}: {_c(tr.method_text(m))}" for m in r["methods"]] + ([lab_text(r["lab"])] if r.get("lab") else [])) or "none"
         ev = "<br>".join((", ".join(f"[{_c(e['name'])}]({e['link']}) {e['result']}" if e["link"] else f"{_c(e['name'])} {e['result']}" for e in m["evidence"]) or "none")
                          for m in r["methods"]) or "none"
         res = r["result"] + (f" ({_c(r['reason'])})" if r["reason"] else "") + (" **[on an unconfirmed default]**" if r["rests_on_unconfirmed"] else "")
         if r.get("doubted"):
             res += f" **[an independent reader doubted {', '.join(r['doubted'])}; it was not tested]**"
+        if r.get("failing"):
+            res += f" **[an independent reader doubted {', '.join(r['failing'])}; the test written for it still fails]**"
         out.append(f"| {r['id']} | {_c(r['text'])} | {_c(came)} | {_c(meth)} | {ev} | {res} |")
-    if rep.get("doubted"):
-        out += ["", "## Doubted by an independent reader and not tested", "",
-                "A second read of your request read the design as not following these statements. No test judged the doubt, so it is open: "
-                "a result above does not settle it.", "", "| Statement | Your words | What became of the doubt |", "|---|---|---|"]
-        out += [f"| {d['id']} | {_c(d['statement'])} | {_c(d['status'])} |" for d in rep["doubted"]]
+    for tested, title, says in ((False, "not tested", "No test judged the doubt, so it is open: a result above does not settle it."),
+                                (True, "with a test that still fails", "The test written for the doubt fails and was taken out of the gate: "
+                                                                       "the test or the design is wrong, and a result above does not settle which.")):
+        if mine := [d for d in rep.get("doubted") or [] if bool(d.get("tested")) is tested]:
+            out += ["", f"## Doubted by an independent reader, {title}", "",
+                    f"A second read of your request read the design as not following these statements. {says}", "",
+                    "| Statement | Your words | What became of the doubt |", "|---|---|---|"]
+            out += [f"| {d['id']} | {_c(d['statement'])} | {_c(d['status'])} |" for d in mine]
     sv = rep.get("assertions") or {}
     if sv.get("by_status"):
         out += ["", "## Assertions written from the requirements", "",

@@ -57,6 +57,7 @@ FILE_KINDS = (("spec.md", "the request the run started from"),
               ("design.sdc", "timing constraints (a Quartus board: the pins follow the port names)"),
               ("build.yaml", "the build description read by the flow"),
               ("model.py", "the Modeller's reference model of the visible behaviour"),
+              ("tests/test_*_hw.py", "the Verifier's board tests, run at bring-up (not simulated)"),
               ("tests/*.py", "the Verifier's cocotb benches and pytest entries"),
               ("verif/*.yaml", "the test plan and mutant list read by the verification gates"),
               ("verif/checkers/*", "bound assertion and cover checkers"),
@@ -358,22 +359,42 @@ def _vv(v) -> str:
     return str(v)
 
 
-def verif_text(vg: dict, level: str) -> str:
+COVERAGE_CHECKS = ("line_pct", "toggle_pct", "functional_bins_pct", "functional_bins_unhit", "cover_properties_pct", "cover_properties_unhit")
+
+
+def coverage_collected(vg: dict) -> bool:
+    """Brief 416: a Verilator coverage run was made: it measures the line coverage, which nothing else does."""
+    line = ((((vg.get("stages") or {}).get("V3") or {}).get("checks") or {}).get("line_pct") or {}).get("value")
+    return line is not None and not str(line).startswith("not ")
+
+
+#: brief 416: what a handover says of coverage and formal jobs changed here; the handover of an earlier run is re-derived in the words it was written in
+SAID_AS_RUN_FROM = "20261226"
+
+
+def verif_text(vg: dict, level: str, as_run: bool = True) -> str:
     """What the verification record says (68F): the V-stage reached, what it means, and what did not run or pass above it, so
     no entry reads "simulation, pass" for a run that stopped at V1."""
     reached = vg.get("reached")
     st = vg.get("stages") or {}
     out = [f"verification (flow/verif_gates.py) against the Modeller's reference model reached {reached or 'none'} of V3; the "
            f"run asked for {level}"]
+    means = dict(V_MEANS)
+    rows = vg.get("traceability") or []
+    if as_run and not any(r.get("method") == "formal" and r.get("result") == "pass" and not str(r.get("detail")).startswith("re-planned") for r in rows):
+        means["V2"] = means["V2"].replace("and formal tasks", "with no formal job passed")      # brief 416: only what ran is named
     if reached:
-        out.append(f"{reached} means {V_MEANS[reached]}")
+        out.append(f"{reached} means {means[reached]}")
     for k in ("V2", "V3"):
         if reached and k <= reached and (st.get(k) or {}).get("pass"):
             continue
         shown = [(n, c) for n, c in ((st.get(k) or {}).get("checks") or {}).items()
                  if not c.get("pass") and (c.get("threshold") not in ([], None) or (isinstance(c.get("value"), list) and c["value"]))]
+        if k == "V3" and as_run and not coverage_collected(vg) and any(n in COVERAGE_CHECKS for n, _ in shown):     # brief 416: 0 % of nothing is not a reading
+            shown = [(n, c) for n, c in shown if n not in COVERAGE_CHECKS]
+            out.append("no coverage was collected (line, toggle, functional bins, cover properties)")
         if shown:
-            out.append(f"{k} ({V_MEANS[k]}) did not pass: " + "; ".join(
+            out.append(f"{k} ({means[k]}) did not pass: " + "; ".join(
                 f"{n.replace('_', ' ')} {_vv(c.get('value'))}" + (f" (needs {_vv(c.get('threshold'))})" if c.get("threshold") not in ([], None) else "")
                 for n, c in shown[:8]))
     if not (st.get("V-HW") or {}).get("pass"):
@@ -647,14 +668,16 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
         reached = vg.get("reached")
         ok = bool(reached) and reached >= verif_level
         full = bool(reached) and reached >= "V3"
-        e("simulation", "pass" if ok and full else ("partial" if reached else "fail"), verif_text(vg, verif_level), vg_p,
+        as_run = str(run_id)[:8] >= SAID_AS_RUN_FROM
+        covered = not as_run or coverage_collected(vg)
+        e("simulation", "pass" if ok and full else ("partial" if reached else "fail"), verif_text(vg, verif_level, as_run), vg_p,
           short_gap=f"verification reached {reached or 'no stage'} of V3 (the run asked for {verif_level}); the checks that did "
                     "not pass or did not run are listed in the evidence row")
         open_rows: dict[str, list[str]] = {}
         for row in vg.get("traceability") or []:
-            if row.get("result") != "pass":
+            if (got := row.get("replacement_result", row.get("result"))) != "pass":
                 det = str(row.get("detail") or "")
-                res_r = "not run (the stage that makes this evidence did not run)" if det.endswith("= None") else row.get("result")
+                res_r = "not run (the stage that makes this evidence did not run)" if det.endswith("= None") else got
                 open_rows.setdefault(row["requirement"], []).append(
                     f"{row.get('method')} ({row.get('artefact')}) is {res_r}: {det[:200]}")
         for req, why in open_rows.items():
@@ -664,9 +687,10 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
             for what, k, unit in (("simulation seeds run", "seeds_run", ""), ("line coverage", "line_pct", "%"),
                                   ("toggle coverage", "toggle_pct", "%"), ("functional coverage bins hit", "functional_bins_pct", ""),
                                   ("cover properties hit", "cover_properties_pct", "%")):
-                if v3.get(k, {}).get("value") is not None:
+                if v3.get(k, {}).get("value") is not None and (k == "seeds_run" or covered):     # brief 416
                     m(what, "verification", unit, vg_p, f"stages.V3.checks.{k}.value",
-                      "Verilator coverage simulation of the RTL against the Modeller's model, every seed the bench ran")
+                      "Verilator coverage simulation of the RTL against the Modeller's model, every seed the bench ran" if covered else
+                      "simulation of the RTL against the Modeller's model, every seed that has a result; no coverage was collected")
         diag = cover_diagnosis(design, vg)
         if diag:
             gap("cover_properties", diag)
@@ -777,7 +801,7 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
                              "judge/findings.html in the run folder gives the statement, the test and the failure, for you to decide")
     from flow import requirements_report as RR
     quoted: set[str] = set()                                        # numbers of the customer's own words, quoted in a gap
-    for d in RR.doubts(design):                                     # brief 416: read as not followed by the second reader, and no test judged it
+    for d in [x for x in RR.doubts(design) if not x.get("tested")]:     # brief 416: read as not followed by the second reader, and no test judged it
         gap(f"doubted_{d['id']}", f"customer statement {d['id']} (\"{d['statement']}\"): an independent reader doubted that the design follows it, "
                                   f"and it was not tested ({d['status']})")
         quoted |= set(H.NUMWORD.findall(f"{d['statement']} {d['status']}"))
@@ -809,7 +833,7 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
                  "cmd": f"python -m pytest -q {rd}/tests/test_{design.name}_rtl.py", "heavy": False, "minutes": None,
                  "needs": "Icarus Verilog and cocotb, or the simulation container"}]
                if (design / "tests" / f"test_{design.name}_rtl.py").is_file() else []),
-             *([{"what": "re-run the Verilator coverage simulation and the verification gates (line, toggle, functional and cover results)",
+             *([{"what": ("re-run" if coverage_collected(vg) else "run (this run did not)") + " the Verilator coverage simulation and the verification gates (line, toggle, functional and cover results)",
                  "cmd": cover_command(design), "heavy": False, "minutes": None,
                  "needs": "Verilator 5.036 or later and cocotb (the simulation container has them)"}]
                if vg and (design / "tests" / f"test_{design.name}_rtl.py").is_file() else []),

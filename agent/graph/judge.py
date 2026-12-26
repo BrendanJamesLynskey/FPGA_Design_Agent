@@ -106,7 +106,8 @@ def _record_doubts(rt: Any, st: dict) -> None:
         return
     try:
         from flow import requirements_report as RR
-        RR.record_doubts(Path(design), [{"id": f["id"], "statement": f["statement"], "status": f["status"] or "not tested"} for f in untested(st)])
+        RR.record_doubts(Path(design), [{"id": f["id"], "statement": f["statement"], "status": f["status"] or "not tested",
+                                          "tested": f["status"] == OPEN_FAILS} for f in [*untested(st), *open_failing(st)]])
     except Exception as e:                                    # noqa: BLE001 (the judge must never stop a run)
         _log(rt, "judge_error", error=f"doubts: {type(e).__name__}: {e}"[:300])
 
