@@ -195,7 +195,7 @@ def route(rt: Any, owners: dict[str, list[str]], sim: dict) -> dict[str, list[st
             judge.save_state(rt, st)
             failures = [t for r in owners for t in owners[r] if t.startswith("[simulate]")]
             rest = {r: [t for t in texts if r == "tests" or not t.startswith("[simulate]")] for r, texts in owners.items()}
-            rows = f"- {b['file']} line {b['line']}: {b['what']} ({b['reason']})"
+            rows = "- " + judge.row(b)
             rest["tests"] = [*[t for t in rest.get("tests", []) if t not in failures], *failures, BENCH_FIRST_NOTE.format(rows=rows)]
             judge._log(rt, "judge_bench_check_to_verifier_alone", file=b["file"], line=b["line"], verifier_visit=tries + 1)
             return {r: rest[r] for r in ("model", "tests", "rtl") if rest.get(r)} | {r: v for r, v in rest.items() if r not in ("model", "tests", "rtl") and v}
