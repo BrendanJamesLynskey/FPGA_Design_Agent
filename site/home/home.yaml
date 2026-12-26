@@ -20,6 +20,22 @@ status:
       text: "It is not reliable. On benchmark tasks (set problems), fewer than half of the runs pass both the agents' own checks and hidden tests, which the agents never see."
     - label: "Not known"
       text: "In every measured run a model stood in for the engineer. No saving of time or money has been measured."
+exists:                       # brief 423: what was built and measured, under "Where it stands". Every figure is read from a committed file (site/home.py)
+  heading: "What exists"
+  note: "These figures say how much was built, not how well it does."
+  values:                     # site/expertise.py's expressions; `runs`, `merged` and `checks` are counted in site/home.py
+    bugs: {source: site/data/catalogue.json, expr: 'get:counts.mutants'}
+    tasks: {source: site/data/catalogue.json, expr: 'get:counts.dev_pages'}
+    c_mut: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=mutant'}
+    c_tool: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=mutant,report_cdc_alone_flags=true'}
+    c_gate: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=mutant,gate_flags=true'}
+  figures:
+    - {n: runs, text: "full runs recorded, passed or not", href: "results.html#set333"}
+    - {n: bugs, text: "bugs planted in {tasks} benchmark tasks, for the tests to catch", href: "problems.html"}
+    - {n: merged, text: "changes merged into the project", href: "changes.html"}
+    - {n: checks, text: "automatic checks on each proposed change", href: "how.html"}
+  catch: "One check flagged {c_gate} of {c_mut} planted clock-crossing faults; Vivado's own report, used alone, flagged {c_tool}. It was written after those faults were known."
+  catch_href: "verification.html#cdc"
 team:
   heading: "What a team of FPGA engineers would get"
   know: "How would you know it is right? Read each requirement against its check. A design that misreads the request can still pass every check."
@@ -59,7 +75,7 @@ team:
       how: "Vivado ignored a timing rule an agent wrote, and the check stopped the run before a bitstream."
       catch: "A check refuses only what it looks for."
       records: [results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json]
-      more: "Measured on AMD FPGAs with Vivado. The checks are not tied to one vendor: the public repository documents a second vendor's flow behind the same build step, with fewer checks. No result is claimed for it."
+      more: "Measured on AMD FPGAs with Vivado. The checks are not tied to one vendor: the public repository documents a second vendor's flow behind the same build step, with fewer checks. No result of FPGA Force's agents is claimed for it."
   cannot:
     title: "What it cannot do yet"
     items:

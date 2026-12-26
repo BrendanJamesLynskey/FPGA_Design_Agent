@@ -3,7 +3,7 @@
 A design can ask the flow for a MicroBlaze V system and give it a program. The system is a component the maintainers own
 ([flow/softcpu](../flow/softcpu)): a design chooses and parameterises it and writes no block-design Tcl, so no design-written Tcl
 runs in Vivado. Built and simulated for `xc7a100tcsg324-1` (Nexys A7-100T) with Vivado 2026.1; nothing here has been run on a board.
-The agent can use these keys ([In the agent](#in-the-agent)); no live model has been run on such a task.
+The agent can use these keys ([In the agent](#in-the-agent)); three live attempts at such a task have been recorded and none passed ([record](../results/337b3_first_attempt/README.md)).
 
 ## build.yaml
 

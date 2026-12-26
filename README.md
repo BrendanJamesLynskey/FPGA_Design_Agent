@@ -1,13 +1,13 @@
 # FPGA Force
 
-**A force multiplier: a whole team's work, from your spec to a checked bitstream.**
+**Agents write the FPGA design. Engineers keep the specification and the sign-off.**
 
 An agentic FPGA design environment: from a plain-English request to a checked bitstream. It was developed as the
 FPGA Design Agent; the repository and the Python package keep that name. Site: **[fpgaforce.vercel.app](https://fpgaforce.vercel.app)** (built from [site/](site)).
 
 Describe a block in plain English. FPGA Force interviews you about what you left out, writes the spec, a model, the tests and
 the SystemVerilog, and drives the simulators and the vendor tools to a bitstream for an AMD FPGA board, checking every stage with gates run by code. The models write the tests that several of those gates run, and a model has played
-the customer in every measured run.
+the customer in every measured run. It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet.
 
 <details>
 <summary>More on what it does and how runs are checked</summary>
@@ -25,7 +25,7 @@ off in every recorded run), and otherwise the spec counts as signed off once no 
 
 ## How a run goes
 
-1. **Interview.** The agents ask what the request left out and write the spec; a person signs it off.
+1. **Interview.** The agents ask what the request left out and write the spec, for the engineer to agree. In every measured run a model stood in for the engineer.
 2. **Design.** An architecture, then a golden model (from the spec alone) and the SystemVerilog, written by separate agents.
 3. **Check.** Simulation against the model, lint, deliberate bugs that the tests must catch.
 4. **Build.** The vendor tools, in the stages of AMD's UltraFast methodology, each stage ending in a gate run by code.
@@ -71,8 +71,7 @@ LED-dimmer design) passed its serial-link tests (3 of 3) and failed its logic-an
 
 There is no held-out score. Development tasks are the ones used to find and fix faults,
 so their results are a record of the work, not a measure of how the agent does on new tasks. The first held-out
-evaluation (`eval-1`) was stopped on 2026-11-09 before any result was analysed and reports nothing; 14 held-out tasks of the first
-benchmark and course tier and 10 of the benchmark's second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version.
+evaluation (`eval-1`) was stopped on 2026-11-09 before any result was analysed. 14 tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (held-out tasks, never used while the agent is built). One attempt on the first group was started and stopped: nothing from it is reported, and it spent one of the two fair uses a held-out set has here.
 
 ## Try it
 

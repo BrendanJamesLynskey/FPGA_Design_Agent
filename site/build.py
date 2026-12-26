@@ -601,7 +601,7 @@ def build(outdir: Path, d, check_numbers=True):
                             else {"shared": shared, "run": d["fullrun"]} if fname == "run.html"
                             else {"shared": shared, "questions": d["questions"]["check"]} if fname == "questions.html"
                             else {"shared": shared, "changes": d["changes"]["check"]} if fname == "changes.html"
-                            else {"shared": shared, "stand": d["stand"]["check"], "held": d["stand"]["content"]["set333"]["text"]["held"], "journey": d["journey"]} if fname in ("index.html", "results.html", "evaluation.html") and "stand" in d
+                            else {"shared": shared, "stand": d["stand"]["check"], "held": d["stand"]["content"]["set333"]["text"]["held"], "journey": d["journey"], **({"home": d["home"]["exists"]["values"]} if fname == "index.html" else {})} if fname in ("index.html", "results.html", "evaluation.html") and "stand" in d
                             else {"shared": shared, "verified": d["verified"]["check"]} if fname == "verified.html" else shared)
     if "catalogue" in d:
         order = task_order(d)

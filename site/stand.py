@@ -29,10 +29,11 @@ DIR = HERE / "stand"
 RECORDS = ROOT / "results" / "333_rate_baseline" / "records"
 RECORDS2 = ROOT / "results" / "361_rate_round2" / "records"
 RESCORE = ROOT / "results" / "361_rate_round2" / "rescore.json"
+KINDS2 = ROOT / "results" / "394_failure_kinds" / "round2.json"        # brief 423
 LEVEL = 95
 
 #: names that contain digits but are not measurements (added to story.PROSE_OK)
-EXTRA_OK = re.compile(r"\bstage-\d\b|\bp[1-6]\b|\b333\b", re.I)
+EXTRA_OK = re.compile(r"\bstage-\d\b|\bp[1-6](?:_\w+)?\b|\bI2C\b|\b333\b", re.I)
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 
@@ -203,6 +204,15 @@ def computed(y, recs, shape) -> dict:
     v["p6_stage"] = max((r["stage"] for r in p6 if r["stage"] is not None), default=0)
     p6b = [r for r in read_records(RECORDS2) if r["design"].startswith("p6_")]
     v["p6b_made"], v["p6b_ok"] = len(p6b), sum(r["success"] for r in p6b)
+    kinds = [r for r in json.loads(KINDS2.read_text())["rows"] if r["kind"]]          # brief 423: what went wrong in round two, one label a run
+    failed = [r for r in kinds if not r["own_gates"]]
+    v["f_own"], v["f_hidden"] = len(failed), sum(r["hidden_tests_failed"] and r["own_gates"] for r in kinds)
+    v["f_flow"] = sum(r["kind"] == "our_flow" for r in failed)
+    v["f_open"] = sum(r["kind"] == "unknown" for r in failed)
+    v["f_refused"] = sum(r["rule"] == "recheck_refuted" for r in failed)
+    v["f_xdc"] = sum(r["rule"].startswith("flow_xdc") for r in failed)
+    if v["f_flow"] + v["f_open"] != v["f_own"] or v["f_refused"] + v["f_xdc"] != v["f_flow"]:
+        raise ContractError("results/394_failure_kinds/round2.json holds a kind of failure that the text on the Results page does not name")
     v["t45_records"] = len([p for p in (ROOT / "results").iterdir()
                             if p.is_dir() and re.search(r"firmware|driver|microblaze|(?:^|[_\d])t[45](?:_|$)", p.name, re.I)])
     v["sw_attempts"] = len([p for p in (ROOT / "results" / "337b3_first_attempt").glob("run*") if p.is_dir()])
@@ -296,6 +306,10 @@ def build(records_dir: Path | None = None) -> dict:
             "two_by_two": [["First, scored again", two_by_two(two[1])], ["Second", two_by_two(two[2])]],
             "evidence": _links(["results/361_rate_round2/README.md", "results/361_rate_round2/comparison.json", "results/361_rate_round2/rescore.json", "results/394_detectable/README.md"]),
         }
+        said = lambda w, x: ([said(w, i) for i in x] if isinstance(x, list) else {k: said(w, i) for k, i in x.items()} if isinstance(x, dict)   # noqa: E731
+                             else _fill(w, x, vals))
+        for w in ("failures", "audit"):                                         # brief 423
+            set333[w] = {**said(w, {k: t for k, t in y[w].items() if k != "evidence"}), "evidence": _links(y[w]["evidence"])}
     if state == "done":
         set333["summary"].update(r_lo=vals["r_lo"], r_hi=vals["r_hi"], r_level=LEVEL)
     # a judgement is about the real records: a build from another folder (the tests' fixtures) leaves it out

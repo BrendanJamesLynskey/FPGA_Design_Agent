@@ -171,14 +171,14 @@ def body(S: dict) -> str:
            '<p class="lede">The agent was improved by measuring it: change one thing, compare, and keep only what holds up. Few of the experiments were clear wins. The ones that found nothing are shown beside the ones that worked.</p>']
     import pictures
     vs = C["verdicts"]
-    say = {"win": "Worked", "mixed": "Mixed: some of it held up", "null": "No difference found", "negative": "Made things worse", "inconclusive": "Could not tell", "stopped": "Stopped before any score"}
+    say = {"win": "Worked", "mixed": "Mixed: some of it held up", "null": "No difference found", "negative": "Made things worse", "inconclusive": "Could not tell", "stopped": "Stopped, no score reported"}
     counts = {k: sum(x["verdict"] == k for x in C["experiments"]) for k in vs}
     assert set(say) == set(vs) and 0 < counts["win"] < len(C["experiments"]) / 3, "the opening line says that few were clear wins"
     out.append('<h2 id="outcomes">How the experiments came out</h2>'
                + pictures.tally([(say[k], [("both" if k == "win" else "own" if k == "mixed" else "plain", counts[k])]) for k in say if counts[k]],
                                 [("both", "worked"), ("own", "mixed"), ("plain", "no gain shown")],
                                 "One square is one experiment, up to mid-November. The newer measurements are on the results page.")
-               + '<p><b>What is still not shown:</b> how often the agent solves a task it has never seen. The first attempt to measure that was stopped without a score.</p>'
+               + '<p><b>What is still not shown:</b> how often the agent solves a task it has never seen. The first attempt to measure that was stopped, and nothing from it is reported.</p>'
                f'<details class="more"><summary>The best result, the counts and the scope, with their figures</summary><p>{E(T["lede"])}</p><p>{E(T["best"])}</p><p>{E(T["scope"])}</p>'
                f'<p>By outcome: ' + ", ".join(f'{V["v_" + k]} {vs[k].lower()}' for k in vs if V["v_" + k]) + f'. The improvement loop has {V["findings_n"]} faults with a recorded fix, in {V["causes_n"]} cause classes.</p></details>'
                f'<details class="more"><summary>Terms used on this page</summary><p>{E(T["glossary"])}</p></details>')

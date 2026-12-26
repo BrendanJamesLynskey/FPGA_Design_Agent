@@ -1,7 +1,7 @@
 # Checking a design against the request, not against the agent's own reading (brief 396)
 
 The agent writes the design, the reference model and the tests. A misreading that all three share passes every gate. These parts narrow that gap. Each has a
-switch, on by default, taken out with `--switch-off NAME` (the run's `config.json` and summary record it). None of it has been run with a live model yet: the
+switch, on by default, taken out with `--switch-off NAME` (the run's `config.json` and summary record it). It has been on in a few trial runs with a live model, with no effect measured: the
 behaviour below was proved with scripted stand-ins, real Icarus simulations and replays of saved runs.
 
 | Switch | What it does |

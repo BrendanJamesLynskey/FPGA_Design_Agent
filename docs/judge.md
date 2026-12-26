@@ -1,7 +1,7 @@
 # A second read of the request (`--judge on`, brief 390; off by default)
 
 The agent's own tests are written from its own reading of the request, so they can pass on a design built wrongly. `--judge on` adds two reads by a model context that
-starts from nothing. **They pass and fail nothing.** A finding counts only through a test, or goes to the person who asked. No live run of this switch has been made yet:
+starts from nothing. **They pass and fail nothing.** A finding counts only through a test, or goes to the person who asked. It has been on in a few trial runs, with no effect measured:
 everything below that concerns behaviour was proved with scripted stand-ins for every model and real Icarus simulations (`agent/tests/test_390_judge.py`,
 `agent/tests/test_390_judge_rtl.py`). The idea was tried first in an offline trial.
 
