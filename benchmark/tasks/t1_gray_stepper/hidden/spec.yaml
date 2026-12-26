@@ -39,8 +39,8 @@ behaviour:
     - A step sets BIN to (BIN + 1) mod 1024 when DIR = 0, (BIN - 1) mod 1024 when DIR = 1, so GRAY changes in exactly one bit, the wrap included.
     - DIR is SW[15], synchronised by two flops (not debounced); 1 = down.
     - Each step adds 1 to STEPS (16 bits, wrapping). Shell writes to BIN are not steps.
-    - If a press and an automatic step fall on the same clock, the counter moves one step only (STEPS += 1).
-    - A shell write to BIN on the same clock as a step wins (the step is lost and not counted).
+    - "A press and an automatic step that fall on the same clock are two steps, taken one after the other: each changes one bit of GRAY and each adds 1 to STEPS. The automatic one stays on its grid; the press's own may come a few clocks before or after it."
+    - "A shell write to BIN on the same clock as an automatic step wins (that step is lost and not counted). The request does not say what a BIN write on the clock of a press's step does: it is not tested (the reference takes the press on the next clock)."
   button:
     - BTNU is synchronised (two flops), then debounced. The debounced level changes only after the synchronised
       input has differed from it for DEBOUNCE_CYCLES consecutive clocks; a shorter difference restarts the count.
@@ -65,7 +65,7 @@ registers:
 timing:
   clock_constraint: 10 ns on CLK100MHZ
   latency:
-    button_to_step: "2 (sync) + DEBOUNCE_CYCLES + 1 clocks"
+    button_to_step: "2 (sync) + DEBOUNCE_CYCLES + 1 clocks; more when the press waits for an automatic step or a BIN write"
   async_inputs: BTNU, SW, CPU_RESETN and UART RX are synchronised and false-pathed
   outputs: slow registered outputs, false-pathed
 

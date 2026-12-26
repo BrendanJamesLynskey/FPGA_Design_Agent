@@ -27,12 +27,16 @@ pytestmark = pytest.mark.skipif(vhdl.ghdl_exe() is None or shutil.which("iverilo
                                 reason="GHDL and Icarus are needed")
 
 
+#: brief 418 added this test and mended the reference; the brief 55 translations copy the reference as it was, so it is the one test they fail
+LOST_PRESS = ["test_press_on_automatic_step"]
+
+
 def test_translation_passes_the_hidden_bench(tmp_path):
     from flow.vhdl_score import score
     r = score(ROOT / "benchmark" / "tasks" / "t1_gray_stepper", T / "B" / "t1_gray_stepper" / "rtl", "icarus",
               build_root=tmp_path)
-    assert r["built"] and r["pass"], r.get("error") or r["tests"]
-    assert len(r["tests"]) == 9
+    assert r["built"] and [t for t, ok in r["tests"].items() if not ok] == LOST_PRESS, r.get("error") or r["tests"]
+    assert len(r["tests"]) == 10
 
 
 def test_a_translation_that_clashes_with_the_shell_is_graded_on_the_shells_modules(tmp_path):
@@ -40,7 +44,8 @@ def test_a_translation_that_clashes_with_the_shell_is_graded_on_the_shells_modul
     from flow.vhdl_score import score
     r = score(ROOT / "benchmark" / "tasks" / "t1_gray_stepper", T / "A" / "t1_gray_stepper" / "rtl", "icarus",
               build_root=tmp_path)
-    assert r["built"] and r["pass"] and sorted(m["module"] for m in r["replaced_modules"]) == ["reset_sync", "sync2"]
+    assert r["built"] and [t for t, ok in r["tests"].items() if not ok] == LOST_PRESS
+    assert sorted(m["module"] for m in r["replaced_modules"]) == ["reset_sync", "sync2"]
 
 
 def _cdc(name: str, rtl: Path, tmp_path: Path, monkeypatch) -> None:

@@ -1,7 +1,7 @@
 {
   "task": "t1_gray_stepper",
   "sim": "icarus",
-  "date": "2026-11-10",
+  "date": "2026-12-26",
   "ref": {
     "pass": true,
     "tests": {
@@ -11,6 +11,7 @@
       "test_every_transition_one_bit": true,
       "test_auto_rate_exact": true,
       "test_press_during_auto": true,
+      "test_press_on_automatic_step": true,
       "test_debounce_rejects_bounce": true,
       "test_register_rules": true,
       "test_random_sequence": true
@@ -28,6 +29,7 @@
         "test_every_transition_one_bit",
         "test_auto_rate_exact",
         "test_press_during_auto",
+        "test_press_on_automatic_step",
         "test_debounce_rejects_bounce",
         "test_random_sequence"
       ]
@@ -43,6 +45,7 @@
         "test_every_transition_one_bit",
         "test_auto_rate_exact",
         "test_press_during_auto",
+        "test_press_on_automatic_step",
         "test_debounce_rejects_bounce",
         "test_random_sequence"
       ]
@@ -58,6 +61,7 @@
         "test_every_transition_one_bit",
         "test_auto_rate_exact",
         "test_press_during_auto",
+        "test_press_on_automatic_step",
         "test_register_rules",
         "test_random_sequence"
       ]
@@ -70,7 +74,8 @@
       "failed_tests": [
         "test_every_transition_one_bit",
         "test_auto_rate_exact",
-        "test_press_during_auto"
+        "test_press_during_auto",
+        "test_press_on_automatic_step"
       ]
     },
     {
@@ -85,6 +90,7 @@
         "test_every_transition_one_bit",
         "test_auto_rate_exact",
         "test_press_during_auto",
+        "test_press_on_automatic_step",
         "test_debounce_rejects_bounce",
         "test_register_rules",
         "test_random_sequence"
@@ -129,10 +135,29 @@
       "killed": true,
       "built": true,
       "failed_tests": [
-        "test_press_during_auto"
+        "test_press_during_auto",
+        "test_press_on_automatic_step"
+      ]
+    },
+    {
+      "name": "coincident_press_lost",
+      "why": "a press on the clock of an automatic step is lost",
+      "killed": true,
+      "built": true,
+      "failed_tests": [
+        "test_press_on_automatic_step"
+      ]
+    },
+    {
+      "name": "coincident_double_step",
+      "why": "a press and an automatic step on one clock move two codes at once: two LEDs change",
+      "killed": true,
+      "built": true,
+      "failed_tests": [
+        "test_press_on_automatic_step"
       ]
     }
   ],
-  "mutants_killed": 9,
-  "mutants_total": 9
+  "mutants_killed": 11,
+  "mutants_total": 11
 }
