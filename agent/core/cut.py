@@ -77,8 +77,8 @@ def log(text: str, limit: int = LOG_CHARS) -> str:
         return text
     # brief 416: the marker claims only what is so: how many failing lines it kept, and how many it lost
     above = f"; {len(kept)} failing line{'s' if len(kept) != 1 else ''} from before the cut {'are' if len(kept) != 1 else 'is'} above" if kept else ""
-    more = f", {left} {'more ' if kept else ''}failing line{'s' if left != 1 else ''} not shown" if left else ""
-    return "\n".join([*kept, f"[... {lost} characters cut{above}{more} ...]", text[at:]])
+    more = f", {left} failing line{'s' if left != 1 else ''} among them" if left else ""
+    return "\n".join([*kept, f"[... {lost} characters cut{more}{above} ...]", text[at:]])
 
 
 def name_of(item: str) -> str:

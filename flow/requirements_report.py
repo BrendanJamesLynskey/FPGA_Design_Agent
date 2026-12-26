@@ -345,11 +345,11 @@ def to_markdown(rep: dict[str, Any]) -> str:
         if r.get("failing"):
             res += f" **[an independent reader doubted {', '.join(r['failing'])}; the test written for it still fails]**"
         out.append(f"| {r['id']} | {_c(r['text'])} | {_c(came)} | {_c(meth)} | {ev} | {res} |")
-    for tested, title, says in ((False, "not tested", "No test judged the doubt, so it is open: a result above does not settle it."),
-                                (True, "with a test that still fails", "The test written for the doubt fails and was taken out of the gate: "
+    for tested, title, says in ((False, " and not tested", "No test judged the doubt, so it is open: a result above does not settle it."),
+                                (True, ", with a test that still fails", "The test written for the doubt fails and was taken out of the gate: "
                                                                        "the test or the design is wrong, and a result above does not settle which.")):
         if mine := [d for d in rep.get("doubted") or [] if bool(d.get("tested")) is tested]:
-            out += ["", f"## Doubted by an independent reader, {title}", "",
+            out += ["", f"## Doubted by an independent reader{title}", "",
                     f"A second read of your request read the design as not following these statements. {says}", "",
                     "| Statement | Your words | What became of the doubt |", "|---|---|---|"]
             out += [f"| {d['id']} | {_c(d['statement'])} | {_c(d['status'])} |" for d in mine]

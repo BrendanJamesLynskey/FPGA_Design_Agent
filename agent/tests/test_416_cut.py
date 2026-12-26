@@ -16,13 +16,13 @@ GATE = "V3: FAIL\n" + "".join(f"    BAD check_{k}: 0.0  (threshold 90)\n" for k 
 def test_the_gates_bad_lines_are_failing_lines_and_survive_a_cut() -> None:
     out = cut.log(GATE, 1500)
     assert all(f"BAD check_{k}:" in out for k in range(11)), out
-    assert "12 failing lines from before the cut are above" in out and "not shown" not in out
+    assert "12 failing lines from before the cut are above" in out and "among them" not in out
 
 
 def test_the_marker_counts_the_failing_lines_it_lost() -> None:
     out = cut.log(GATE, 200)
     kept = sum("BAD check_" in x for x in out.splitlines()) + sum(x == "V3: FAIL" for x in out.splitlines())
-    assert f"{kept} failing line{'s' if kept != 1 else ''} from before the cut" in out and f"{12 - kept} more failing lines not shown" in out, out
+    assert f"{kept} failing line{'s' if kept != 1 else ''} from before the cut" in out and f"{12 - kept} failing lines among them" in out, out
     assert cut.cuts(out)
 
 
