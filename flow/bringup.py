@@ -57,15 +57,9 @@ SENTINEL = 0x5EED_F0B0
 
 def _load_checks(design: Path) -> Any:
     """The design's hw_checks.py by file path: an agent run's design lives under runs/<id>/, not under designs/
-    (the reference designs import it as designs.<name>.hw_checks, which a path load also allows)."""
-    import importlib.util
-    spec = importlib.util.spec_from_file_location(f"hw_checks_{design.name}", design / "hw_checks.py")
-    if spec is None or spec.loader is None:
-        raise StepFailed(f"cannot load {design / 'hw_checks.py'}")
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = mod
-    spec.loader.exec_module(mod)
-    return mod
+    (the reference designs import it as designs.<name>.hw_checks, which a path load also allows). Its own folder is on the import path while it loads,
+    as for the board tests (:func:`pytest_env`), so a plain ``from model import Model`` at the top of the file finds the design's model (brief 420)."""
+    return host_transport.load_hw_checks(design)
 
 
 def pytest_env(design: Path) -> dict[str, str]:

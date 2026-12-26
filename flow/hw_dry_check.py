@@ -5,7 +5,7 @@
 
 ``flow/bringup.py`` needs, in the design directory: ``hw_checks.py`` (a module-level ``CAPTURES`` list of captures
 and a ``restore(sh)`` function), ``tests/test_*_hw.py`` (pytest tests marked ``hw``) and ``probes.yaml``; and the
-human tester needs ``BRINGUP.md`` (Setup, Testing, Debug aids, If it fails). The check reads them as text and
+human tester needs ``BRINGUP.md`` (Setup, Testing, Debug aids, If it fails). The Python files must pass the source scan (flow/py_scan.py). The check reads them as text and
 syntax trees only: agent-written code is never imported or run on the host here. Raw problems, no hints.
 """
 
@@ -33,6 +33,15 @@ def _parse(p: Path, probs: list[str]) -> ast.Module | None:
     except OSError as e:
         probs.append(f"{p.name}: cannot be read ({e.strerror})")
     return None
+
+
+def _scan(design: Path, files: list[Path]) -> list[str]:
+    """Brief 420: the source scan of the files the bring-up runs on this PC, with what to use instead (flow/py_scan.py)."""
+    try:
+        from flow import py_scan
+    except ImportError:                       # run as a script: flow/ itself is on sys.path
+        import py_scan                     # type: ignore[no-redef]
+    return [x for f in files if f.is_file() for x in py_scan.file_findings(design, f)]
 
 
 def _or_problem(i: int, call: ast.Call) -> list[str]:
@@ -65,6 +74,7 @@ def check_jtag_design(design: Path) -> dict[str, Any]:
                         ("run", "run(bus) -> list of (name, ok, detail), reading and writing registers with bus.rd(addr) / bus.wr(addr, value)")):
             if f_ not in funcs:
                 probs.append(f"hw_checks.py defines no {f_}(): {why}")
+    probs += _scan(design, [hc])
     bu = design / "BRINGUP.md"
     if not bu.is_file():
         probs.append("BRINGUP.md does not exist")
@@ -135,6 +145,7 @@ def check_design(design: Path, transport: str = "uart") -> dict[str, Any]:
             probs.append(f"{t.name}: no pytest.mark.hw (pytestmark = pytest.mark.hw): the tests would be deselected")
         if "hw-port" not in text and "hw_port" not in text:
             probs.append(f"{t.name}: never reads the --hw-port option (request.config.getoption('--hw-port'))")
+    probs += _scan(design, [hc, *tests])
     bu = design / "BRINGUP.md"
     if not bu.is_file():
         probs.append("BRINGUP.md does not exist")

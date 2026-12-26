@@ -15,7 +15,11 @@ claude -p <user message> --output-format stream-json --verbose --system-prompt <
   --model <id> --effort <level> --max-turns <stage turn limit>
 ```
 
-with an empty temporary `HOME` and `CLAUDE_CONFIG_DIR`, a temporary working directory outside the repo (so no CLAUDE.md
+`--max-turns` limits the call's round trips. The `num_turns` that the call reports, which is what the run's turn budget is charged, is the number of its tool calls
+plus one. A role that asks for several tools in one message is therefore charged more turns than it was allowed (50 for 18 in one kept call), and the CLI does not
+stop it. At stage 9 the board test's writer keeps its own turns whatever the Designer's call is charged ([agent.md](agent.md), brief 420).
+
+The call runs with an empty temporary `HOME` and `CLAUDE_CONFIG_DIR`, a temporary working directory outside the repo (so no CLAUDE.md
 is found by walking up), only `PATH`, `LANG` and `CLAUDE_CODE_OAUTH_TOKEN` in the environment, and the wall cap as the
 subprocess timeout. The flags are explained, with the reference they come from, in the module docstring.
 

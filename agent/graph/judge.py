@@ -29,7 +29,7 @@ import yaml
 from agent.core import cut
 from agent.core.prompts import load as _p
 from agent.graph import requirement_record, switches
-from flow import customer_ledger, sources
+from flow import customer_ledger, py_scan, sources
 
 PURPOSE = "judge"
 PROMPTS = ("graph/judge/design_system", "graph/judge/bench_system", "graph/judge/test_note", "graph/judge/test_fix", "graph/judge/bench_note")
@@ -495,6 +495,9 @@ def make_test(rt: Any, state: dict, finding: dict) -> tuple[dict | None, str]:
             finding.update(status=NO_TEST, note=(rt.design / none).read_text(errors="replace")[:600])
             (rt.design / test).unlink(missing_ok=True)
             return None, ""
+        if not (rt.design / test).is_file() and (lines := py_scan.refused_write(rt.design, test)):      # brief 420: it wrote one, and the write was refused
+            result, text = "refused", "refused: calls that reach outside the simulator:\n" + "\n".join(lines)
+            continue
         if not (rt.design / test).is_file():
             finding["status"] = f"not tested: the Verifier {short or 'wrote no test'}: for you to check"
             return None, ""

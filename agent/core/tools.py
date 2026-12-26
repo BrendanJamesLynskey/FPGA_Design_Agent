@@ -36,7 +36,7 @@ from agent.core.artefacts import check_artefact
 from agent.core.registry import MAX_OUTPUT, clip, tool
 from agent.core.security import FLASH_WORDS, SecurityError
 from agent.core.session import STAGES, Session
-from flow import design_guard, lint_vector, srcorder, vhdl
+from flow import design_guard, lint_vector, py_scan, srcorder, vhdl
 
 PY = sys.executable
 _ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
@@ -198,13 +198,12 @@ def load_build_cfg(s: Session) -> dict[str, Any]:
 _SV_BAD = re.compile(r"\$system\b|\$fopen\b|\$fwrite\b|\$readmem[bh]\s*\(\s*\"(?:/|[^\"]*\.\.)|`include\s+\"(?:/|[^\"]*\.\.)|\$dumpfile\s*\(\s*\"/")
 #: brief 55: VHDL file I/O that reaches outside the design (an absolute or parent path in file_open or a file declaration)
 _VHD_BAD = re.compile(r"\bfile_open\s*\([^;]*\"(?:/|[^\"]*\.\.)|\bfile\s+\w+\s*:[^;]*\bis\s+(?:in\s+|out\s+)?\"(?:/|[^\"]*\.\.)", re.I)
-_PY_BAD = re.compile(r"\b(subprocess|os\.system|os\.popen|os\.exec\w*|os\.spawn\w*|socket|urllib|requests|http\.client|"
-                     r"ctypes|shutil\.rmtree|importlib|__import__|pty|ftplib|smtplib|pickle)\b|\b(eval|exec|compile)\s*\(")
 
 
 def scan_sources(s: Session, *, python: bool, hdl: bool) -> list[str]:
     """Best-effort static scan of the agent's own files for calls that reach outside the simulator.
-    It is defence in depth, not a sandbox: agent-written tests run as host code (see docs/security.md)."""
+    It is defence in depth, not a sandbox: agent-written tests run as host code (see docs/security.md). Python is read by its syntax tree
+    (flow/py_scan.py, brief 420): a word in a string or a variable's name is not a call."""
     bad: list[str] = []
     from flow.softcpu import agent as soc_agent
     guarded = hdl and soc_agent.is_guarded(s.design)     # brief 337B3: a --soc on run: no HDL may name a file outside the design
@@ -239,9 +238,7 @@ def scan_sources(s: Session, *, python: bool, hdl: bool) -> list[str]:
                 if _VHD_BAD.search(line.split("--", 1)[0]):
                     bad.append(f"{rel}:{n}: {line.strip()[:100]}")
         if python and p.suffix == ".py":
-            for n, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
-                if _PY_BAD.search(line.split("#", 1)[0]):
-                    bad.append(f"{rel}:{n}: {line.strip()[:100]}")
+            bad += py_scan.file_findings(s.design, p)
     return bad
 
 
@@ -356,7 +353,9 @@ def list_files(s: Session, path: str = ".") -> dict:
 #: initial values and resets instead, with the reset model in view.
 LINT_OFF = ["-Wno-PROCASSINIT"]
 #: one-line repair notes appended to the lint output for a warning whose fix is not obvious from Verilator's text (brief 231)
-LINT_HINTS = {"DECLFILENAME": "[lint note: DECLFILENAME (HDL-STY-01) is a naming mismatch, not a logic defect. Rename the file to <module>.sv "
+LINT_HINTS = {"UNUSEDSIGNAL": "[lint note: UNUSEDSIGNAL (HDL-SIG-01) is often a missed connection: connect the signal if the specification uses it. If not, "
+                              + con.UNUSED_SINK + ". Verilator's own advice above to use lint_off does not apply here.]",
+              "DECLFILENAME": "[lint note: DECLFILENAME (HDL-STY-01) is a naming mismatch, not a logic defect. Rename the file to <module>.sv "
                               "(the first module it holds), or move the module into the file named after it, and update the build.yaml "
                               "sources glob if it lists the file by name.]"}
 
@@ -685,12 +684,12 @@ sys.exit(1 if bad else 0)
 """
 
 
-def _import_check_tests(s: Session) -> dict | None:
+def _import_check_tests(s: Session, files: list[Path] | None = None) -> dict | None:
     """07a2 fix 3: import every Python file under the design's tests/ before simulating (the sim environment, the
     same runner as ``simulate``). A bench that raises at import (run 3: a cocotb_coverage ``CoverPoint`` with no
     parent) otherwise fails inside cocotb's test discovery, where the simulator log shows the root cause only above
     cocotb's own follow-on ``AttributeError``. Returns the failed ``simulate`` result (kind ``import_error``), or None."""
-    files = sorted((s.design / "tests").rglob("*.py"))
+    files = sorted((s.design / "tests").rglob("*.py")) if files is None else files
     if not files:
         return None
     r = s.runner.run("import_check", [PY, "-c", _IMPORT_CHECK, *[_rel(s, f) for f in files]], s.root, {}, timeout=300)
@@ -707,6 +706,14 @@ def _import_check_tests(s: Session) -> dict | None:
     return {"ok": False, "kind": "import_error", "output": text, "returncode": r.returncode, "import_errors": errs,
             "first_failure": {"test": "import " + errs[0]["file"], "message": [errs[0]["error"]], "where": None,
                               "log_errors": [], "cause": [errs[0]["error"]], "frames": []}}
+
+
+def board_test_import_errors(s: Session) -> list[str]:
+    """Brief 420: the board tests (tests/test_*_hw.py) that fail on import, one line each, by the check ``simulate`` makes of the benches. A new board
+    test starts no simulation (``built_check.digest``), so stage 9 makes the check itself, in the sandbox, before a person is asked for the board."""
+    files = [f for f in sorted((s.design / "tests").glob("test_*_hw.py")) if not py_scan.file_findings(s.design, f)]      # a refused file is not run
+    bad = _import_check_tests(s, files) if files else None
+    return [f"tests/{Path(e['file']).name} fails on import: {e['error']}" for e in (bad or {}).get("import_errors") or []]
 
 
 @tool("simulate", "Run the design's cocotb tests (tests/test_*_rtl.py) under the chosen simulator. sim=auto (the default) "
@@ -1155,7 +1162,12 @@ def gates(s: Session, kind: str = "stages", variant: str = "base") -> dict:
         out.unlink(missing_ok=True)
         r = s.runner.run("bringup_ready", [PY, str(s.root / "flow" / "hw_dry_check.py"), str(s.design), "--json", str(out), "--board", str(s.board)],
                          s.root, timeout=120)
-        return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "gates": _read_json(out)}
+        res = {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "gates": _read_json(out)}
+        if res["ok"] and (errs := board_test_import_errors(s)):         # brief 420: what the stage's gate will say
+            res.update(ok=False, returncode=1, output="\n".join(f"bringup artefacts: {e}" for e in errs) + "\nbringup artefacts: NOT READY",
+                       gates={"ok": False, "problems": errs})
+            out.write_text(json.dumps(res["gates"], indent=1) + "\n")
+        return res
     if kind == "verif":
         # per design, and never a stale file: a crashed run must not be read as the previous result (05b)
         out = s.design / "build" / "verif" / "verif_gates.json"
@@ -2026,7 +2038,7 @@ def bringup(s: Session) -> dict:
         return _quartus_bringup(s)
     if not (s.design / "hw_checks.py").is_file() or not list((s.design / "tests").glob("test_*_hw.py")):
         raise SecurityError("hardware-bringup", "the design has no hw_checks.py and tests/test_*_hw.py for bring-up")
-    _refuse_on_scan(s, python=False, hdl=True)
+    _refuse_on_scan(s, python=True, hdl=True)            # brief 420: hw_checks.py and the board tests run on this PC, outside the sandbox
     pre = _hw_common(s, "bringup", ["base", "ila"])
     out = s.design / "build" / "bringup"          # agent runs never write another milestone's committed results
     r = s.runner.run("bringup", [PY, str(s.root / "flow" / "bringup.py"), str(s.design),
