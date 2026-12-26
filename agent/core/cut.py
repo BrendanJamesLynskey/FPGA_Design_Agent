@@ -30,7 +30,9 @@ VALUE_CHARS = 1_500
 FIELD_CHARS = 2_000
 
 FAILING = re.compile(r"%(?:Error|Warning|Fatal)|\b(?:error|fatal|failed|failure|traceback)\b|^E\s|\bFAIL\b|(?:Error|Exception)\b|Assertion|"
-                     r"syntax error|CRITICAL WARNING|\.(?:s?vh?|vhdl?):\d+:\d+:", re.I)
+                     r"syntax error|CRITICAL WARNING|\.(?:s?vh?|vhdl?):\d+:\d+:|"
+                     # brief 416: the verification gate's failed checks, a Vivado timing path, and the bring-up artefact check
+                     r"(?-i:^\s*BAD\s)|(?-i:\bVIOLATED\b)|(?-i:\bNOT READY\b)|^bringup artefacts: (?!ready\b)", re.I)
 _CLEAN = re.compile(r"\b(?:0|no) (?:errors?|failed|failures?)\b|\bFAIL=0\b", re.I)
 _CUT = re.compile(r"\[\.\.\. \d+ characters cut[^\]]*\.\.\.\]|\[\d+ more not shown[^\]]*\]|\[[^\[\]]*\d+ of \d+ failures left out[^\]]*\]")
 _NAME = re.compile(r"\b(?:CUST|REQ|F|S|STD|RPT|PORT|CONST|FDA)-[\w-]*\w|(?<![\w./-])[\w./-]{1,120}\.(?:py|svh?|vh?|vhdl?|xdc|sdc|ya?ml)(?::| line )\d+")
@@ -73,9 +75,10 @@ def log(text: str, limit: int = LOG_CHARS) -> str:
     lost = at - sum(len(x) + 1 for x in kept)
     if not left and lost < 200:                              # the part to cut is almost all failing lines: a cut would lose less than its marker says
         return text
-    more = f", {left} failing lines among them" if left else ""
-    return "\n".join([*kept, f"[... {lost} characters cut{more}; the failing lines before the cut are above ...]" if kept else
-                      f"[... {lost} characters cut{more} ...]", text[at:]])
+    # brief 416: the marker claims only what is so: how many failing lines it kept, and how many it lost
+    above = f"; {len(kept)} failing line{'s' if len(kept) != 1 else ''} from before the cut {'are' if len(kept) != 1 else 'is'} above" if kept else ""
+    more = f", {left} {'more ' if kept else ''}failing line{'s' if left != 1 else ''} not shown" if left else ""
+    return "\n".join([*kept, f"[... {lost} characters cut{above}{more} ...]", text[at:]])
 
 
 def name_of(item: str) -> str:
