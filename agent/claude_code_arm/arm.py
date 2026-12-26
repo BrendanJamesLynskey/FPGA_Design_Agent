@@ -76,18 +76,32 @@ def tool_ids(plan: dict[str, Any]) -> list[str]:
     return [f"mcp__{MCP_NAME}__{n}" for n in names]
 
 
+#: the switches of the person who started the run that the tool server's own code, or a tool it starts, reads: handed on by name when set (brief 412; the
+#: CLI starts the server without this process's environment, so a switch that is missing here is off in the graph and on in the role's tools).
+#: agent/tests/test_412_refused.py compares the list with what that code reads. Never a key: the access key goes as a reference, below
+SERVER_SWITCHES = (
+    "FDA_TOOLS_FILE", "FDA_BOARDS_FILE", "FDA_KNOWLEDGE", "FDA_SKILL_INDEX_URL", "FDA_ALLOW_HOST_SANDBOX", "FDA_OSS_CAD",
+    # brief 334: a Vivado build the model starts through this server records its heavy-slot wait (call_hints.slot_wait_s) only when it knows the slot's
+    # prefix; 331's p6 r5 had slot_wait_s null on 28 of 46 call-hint lines because this server never got the variable
+    "FDA_SLOT_PREFIX", "FDA_CALL_HINTS",
+    "FDA_SEAL_HOST_TOOLS", "FDA_SEAL_RO", "FDA_SEAL_RW", "FDA_DEFAULT_DENY",       # brief 395
+    # brief 412: what a check or a tool does
+    "FDA_SIM_REASONS", "FDA_KNOWN_XDC", "FDA_STALE", "FDA_SIM_WALL_CAP_S", "FDA_VIVADO_WAIT_S", "FDA_VIVADO_POLL_S", "FDA_VIVADO_MAX", "FDA_DELAY_MODEL",
+    "FDA_PREDICT_SHADOW", "FDA_RAPIDWRIGHT", "FDA_NO_SYSTEMD_CAP", "FDA_HEAVY_LOCK", "FDA_HEAVY_SLOT", "FDA_SKILLS_UNPINNED", "FDA_SKILL_EMBED",
+    "FDA_WORK_MACHINE", "FDA_FW_HOST", "MEM_MAX", "MIN_AVAIL_GB", "HW_MIN_AVAIL_GB",
+    # brief 412: where a person's setup keeps a tool or a file
+    "FDA_PERMISSIONS_FILE", "FDA_DOCS_DIR", "FDA_LAB_FILE", "FDA_QUARTUS_ROOT", "FDA_QUARTUS_PGM_BIN", "FDA_GHDL", "FDA_FW_IMAGE", "FDA_RW_JAVA_HOME",
+    "FDA_SOC_CACHE", "FDA_BD_COMPONENTS", "VIVADO",
+    "HW_SERVER", "BOARD_LOCK", "PORT_VERILATORS", "MUTATE_PYTHON", "MUTATION_PYTHON", "RISCV_PREFIX", "XDG_CONFIG_HOME", "FASTEMBED_CACHE_PATH")
+
+
 def mcp_config(rt, plan: dict[str, Any]) -> dict[str, Any]:
     """The strict MCP config: our server only, jailed to this role and stage, exposing only the stage's tools."""
     names = list(dict.fromkeys([*plan["file_tools"], *plan["core_tools"]]))
     env = {"PYTHONPATH": str(ROOT), "PATH": os.environ.get("PATH", ""), "HOME": os.environ.get("HOME", "")}
     if getattr(rt, "run_dir", None):
         env["FDA_RUN_DIR"] = str(rt.run_dir)                      # brief 182: the live console: the server's tool runs leave console/<step>.log
-    # brief 334: FDA_SLOT_PREFIX and FDA_CALL_HINTS too: a Vivado build the model starts through this server records its heavy-slot wait (call_hints.slot_wait_s) only when it
-    # knows the slot's prefix; 331's p6 r5 had slot_wait_s null on 28 of 46 call-hint lines because this server never got the variable
-    for k in ("FDA_TOOLS_FILE", "FDA_BOARDS_FILE", "FDA_KNOWLEDGE", "FDA_SKILL_INDEX_URL", "FDA_SLOT_PREFIX", "FDA_CALL_HINTS", "FDA_ALLOW_HOST_SANDBOX", "FDA_OSS_CAD",
-              "FDA_SEAL_HOST_TOOLS", "FDA_SEAL_RO", "FDA_SEAL_RW", "FDA_DEFAULT_DENY"):       # brief 395: the person's switches reach the server
-        if os.environ.get(k):
-            env[k] = os.environ[k]
+    env.update({k: os.environ[k] for k in SERVER_SWITCHES if os.environ.get(k)})
     tf = Path.home() / ".config" / "fpga_design_agent" / "tools.yaml"
     env.setdefault("FDA_TOOLS_FILE", str(tf))
     if os.environ.get("FDA_ACCESS_KEY"):                          # brief 94: a reference, never the value, in the config file
