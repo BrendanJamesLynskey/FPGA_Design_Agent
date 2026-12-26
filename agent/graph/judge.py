@@ -91,6 +91,25 @@ def save_state(rt: Any, st: dict) -> None:
     folder(rt).mkdir(parents=True, exist_ok=True)
     (folder(rt) / "state.json").write_text(json.dumps(st, indent=1) + "\n")
     (folder(rt) / "findings.html").write_text(_full_html(st))
+    _record_doubts(rt, st)
+
+
+def untested(st: dict) -> list[dict]:
+    """Brief 416: findings against a statement of the customer's that no test judged: refused, broken, not expressible, or never written."""
+    return [f for f in st["findings"] if f["status"] not in (FAILS, REPAIRED, CLOSED, CLOSED_BEFORE_411, OPEN_FAILS)]
+
+
+def _record_doubts(rt: Any, st: dict) -> None:
+    """The design's own copy of the untested findings, which the requirements report and the handover read. Never raises."""
+    design = getattr(rt, "design", None)
+    if design is None:
+        return
+    try:
+        from flow import requirements_report as RR
+        RR.record_doubts(Path(design), [{"id": f["id"], "statement": f["statement"], "status": f["status"] or "not tested",
+                                          "tested": f["status"] == OPEN_FAILS} for f in [*untested(st), *open_failing(st)]])
+    except Exception as e:                                    # noqa: BLE001 (the judge must never stop a run)
+        _log(rt, "judge_error", error=f"doubts: {type(e).__name__}: {e}"[:300])
 
 
 def _log(rt: Any, event: str, **kw: Any) -> None:
@@ -389,7 +408,8 @@ def _keep_only(design: Path, before: dict[str, bytes], allowed: tuple[str, ...])
     return undone
 
 
-def _verifier_turn(rt: Any, state: dict, note: str, allowed_files: tuple[str, ...]) -> None:
+def _verifier_turn(rt: Any, state: dict, note: str, allowed_files: tuple[str, ...]) -> str:
+    """One Verifier call for a finding. Returns why it was cut short (brief 416: ``run.cut_short``), "" when it ended by itself."""
     from agent.graph import run as gr
     fmt = {"board": rt.cfg.board, "name": rt.cfg.name, "stage": 2, "stage_name": rt.session.stage, "allowed": ", ".join(gr.MACHINE[2].tools),
            "fails": "none", "note": "none", "design_rel": str(rt.design.relative_to(rt.session.root)), "no_shell": rt.cfg.no_shell, "hdl": rt.cfg.hdl}
@@ -397,8 +417,10 @@ def _verifier_turn(rt: Any, state: dict, note: str, allowed_files: tuple[str, ..
     if gr.transport_of(rt) == "jtag_bus":
         conv += gr.JTAG_NOTE.replace("{design_rel}", fmt["design_rel"])
     before = _tree(rt.design)
+    mark = gr.turn_mark(rt)
     try:
         gr.run_writing_role(rt, "tests", gr.role_prompt("tests", rt.cfg.board).format(**fmt) + note + conv, gr.role_allowed("tests", 2), True)
+        return gr.cut_short(rt, "tests", mark)
     finally:
         if undone := _keep_only(rt.design, before, allowed_files):
             _log(rt, "judge_test_turn_changes_undone", files=undone[:12])
@@ -461,11 +483,11 @@ def make_test(rt: Any, state: dict, finding: dict) -> tuple[dict | None, str]:
     slug = _slug(finding)
     test, none = f"tests/test_judge_{slug}_rtl.py", f"verif/judge_{slug}.notest"
     note = _p("graph/judge/test_note").format(id=finding["id"], statement=finding["statement"], test_file=test, notest_file=none)
-    result, ff, text = "broken", None, ""
+    result, ff, text, short = "broken", None, "", ""
     for attempt in range(1 + TEST_REPAIRS):
         extra = _p("graph/judge/test_fix").format(test_file=test, error=cut.clip(text)) if attempt else ""
         try:
-            _verifier_turn(rt, state, note + extra, (test, none))
+            short = _verifier_turn(rt, state, note + extra, (test, none))
         except Exception as e:                                # noqa: BLE001 (no turns left, no login, a cut reply: no test, and the run goes on)
             finding["status"] = f"not tested: the Verifier's turn did not finish ({type(e).__name__}): for you to check"
             break
@@ -474,7 +496,7 @@ def make_test(rt: Any, state: dict, finding: dict) -> tuple[dict | None, str]:
             (rt.design / test).unlink(missing_ok=True)
             return None, ""
         if not (rt.design / test).is_file():
-            finding["status"] = "not tested: the Verifier wrote no test: for you to check"
+            finding["status"] = f"not tested: the Verifier {short or 'wrote no test'}: for you to check"
             return None, ""
         try:
             result, ff, text = run_test(rt, test)
@@ -485,7 +507,8 @@ def make_test(rt: Any, state: dict, finding: dict) -> tuple[dict | None, str]:
     if result in ("broken", "refused"):                       # a test that does not run judges nothing and must not stand in the gate
         reject(rt, test)
         if not finding.get("status"):
-            finding.update(status=REFUSED if result == "refused" else "not tested: its test did not run: for you to check", note=text[-600:])
+            why = "its test did not run" + (f", and the Verifier {short}" if short else "")
+            finding.update(status=REFUSED if result == "refused" else f"not tested: {why}: for you to check", note=text[-600:])
         return None, ""
     finding.update(test=test, test_sha256=_sha((rt.design / test).read_bytes()), status=CLOSED if result == "pass" else FAILS)
     return (ff, text) if result == "fail" else (None, "")
@@ -733,6 +756,7 @@ def summary(rt: Any) -> dict:
     reads = [{k: v for k, v in r.items() if k != "files"} for r in st["reads"]]
     return {"reads": reads, "findings": st["findings"], "bench": st["bench"], "page": str(folder(rt) / "findings.html"),
             "findings_open": len(open_failing(st)),
+            "findings_untested": {"count": len(untested(st)), "ids": [f["id"] for f in untested(st)]},       # brief 416: open too, and counted apart
             "findings_not_shown_covered": {"count": len(not_shown(st)), "ids": [f["id"] for f in not_shown(st)]},
             "seconds": round(sum(r.get("seconds") or 0 for r in reads), 1), "turns": sum(r.get("turns") or 0 for r in reads),
             "tokens": sum(r.get("tokens") or 0 for r in reads)}
@@ -766,9 +790,10 @@ def open_failing(st: dict) -> list[dict]:
 
 
 def outcome_note(rt: Any) -> str:
-    """"own gates passed, N findings open" when N findings were taken out of the gate with their tests failing; "" otherwise."""
+    """"N findings open" when N findings were taken out of the gate with their tests failing; "" otherwise. Brief 416: it no longer says that the
+    run's own gates passed, which nothing here has looked at (a later stage can still fail)."""
     n = len(open_failing(load_state(rt))) if on(rt.cfg) else 0
-    return f"own gates passed, {n} finding{'s' if n != 1 else ''} open" if n else ""
+    return f"{n} finding{'s' if n != 1 else ''} open" if n else ""
 
 
 def section_html(rt: Any) -> str:

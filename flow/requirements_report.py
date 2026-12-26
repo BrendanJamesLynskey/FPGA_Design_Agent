@@ -144,11 +144,11 @@ def _result(row: dict[str, Any], conflict: dict[str, Any] | None) -> tuple[str, 
     if st == "pass":
         return "pass", ""
     if st == "pending":
-        why = [f"{m['method']} evidence not produced yet" for m in row["methods"] if m["status"] == "pending"]
+        why = [f"{m['method']} evidence not produced yet" for m in row["methods"] if tr.effective(m) == "pending"]
         return "pending", "; ".join(why)
     if st == "stale":
         return "fail", "the requirement text changed since its evidence was made"
-    why = [f"{m['method']}: " + ("nothing cites it" if not m["verifications"] else "a verification failed") for m in row["methods"] if m["status"] in ("fail", "missing")]
+    why = [f"{m['method']}: " + ("nothing cites it" if not m["verifications"] else "a verification failed") for m in row["methods"] if tr.effective(m) in ("fail", "missing")]
     if not row["methods"]:
         why = ["no proof method"]
     return "fail", "; ".join(why)
@@ -192,6 +192,53 @@ def lab_text(lab: dict[str, Any]) -> str:
     return f"instrument ({lab['instrument']} {lab['channel']} on {lab['probes']}, {lab['method']}): {lab['status']}{val}"
 
 
+# ---- what an independent reader doubted and nothing tested (brief 416) ------------------------------------------------------------------
+DOUBTS_REL = ("build", "requirements", "doubted.json")
+
+
+def doubts(design: Path) -> list[dict[str, Any]]:
+    """``[{id, statement, status}]``: the findings of the second read (``--judge``) that no test judged. Empty when there is no record."""
+    try:
+        return list(json.loads(design.joinpath(*DOUBTS_REL).read_text()))
+    except (OSError, ValueError):
+        return []
+
+
+def record_doubts(design: Path, rows: list[dict[str, Any]]) -> None:
+    """Write the record, and bring a report already written up to it (a finding's status can change after the report was made). No result changes."""
+    design = Path(design)
+    p = design.joinpath(*DOUBTS_REL)
+    if not rows and not p.is_file():
+        return
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(rows, indent=1) + "\n")
+    jp = design.joinpath(*JSON_REL)
+    if not jp.is_file():
+        return
+    rep = json.loads(jp.read_text())
+    spec = yaml.safe_load((design / "spec.yaml").read_text()) if (design / "spec.yaml").is_file() else {}
+    _mark_doubts(design, rep, spec or {})
+    jp.write_text(json.dumps(rep, indent=1, default=str) + "\n")
+    (design / REPORT).write_text(to_markdown(rep))
+
+
+def _mark_doubts(design: Path, rep: dict[str, Any], spec: dict[str, Any]) -> None:
+    """Each row of the report that comes from a doubted statement (its ``from``, or its own id) names it."""
+    found = doubts(design)
+    froms: dict[str, list[str]] = {}
+    for r in spec.get("requirements") or []:
+        if isinstance(r, dict):
+            f = r.get("from")
+            froms[str(r.get("id"))] = [str(x) for x in (f if isinstance(f, list) else [f] if f else [])]
+    for row in rep["requirements"]:
+        for key, tested in (("doubted", False), ("failing", True)):
+            ids = [d["id"] for d in found if bool(d.get("tested")) is tested]
+            row.pop(key, None)
+            if mine := [i for i in dict.fromkeys(ids) if i == row["id"] or i in froms.get(row["id"], [])]:
+                row[key] = mine
+    rep["doubted"] = found
+
+
 # ---- the report -----------------------------------------------------------------------------------------------------------------------
 def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request: str, state: dict[str, Any] | None = None) -> dict[str, Any]:
     """The report as data (``report.json``). ``t`` is ``flow.traceability.build``'s record."""
@@ -209,7 +256,8 @@ def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request:
             res, why = "fail", f"the independent instrument check failed ({lab['instrument']} read {lab.get('value')} {lab.get('unit')}, "\
                                f"{lab.get('error_ppm', 0):+.0f} ppm from the expected value)" if lab.get("error_ppm") is not None else "the independent instrument check failed"
         rows.append({"id": r["id"], "text": r["text"], "origin": og, "result": res, "reason": why,
-                     "methods": [{"method": m["method"], "status": m["status"], "evidence": _evidence(design, t, m)} for m in r["methods"]],
+                     "methods": [{"method": m["method"], "status": m["status"], **({"replacement": m["replacement"]} if "replacement" in m else {}),
+                                  "evidence": _evidence(design, t, m)} for m in r["methods"]],
                      **({"lab": lab} if lab else {}),
                      "rests_on_unconfirmed": res == "pass" and og["unconfirmed"],
                      "high_risk_default": og["kind"] in ("default", "waiver") and og.get("risk") == "high"})
@@ -223,7 +271,7 @@ def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request:
     srows = RDY.reqs_of(spec)
     if any(k in r for r in srows for k in ("modal", "l2", "method", "validated_by_user", "derived", "compliance", "formalised_by")) or design.joinpath(*RDY.STATE_DIR, RDY.READINESS_FILE).is_file():
         vcrm = RDY.vcrm_markdown(spec, {"requirements": rows}, independent={r["id"]: RDY.independence_of(r) for r in rows})     # brief 227: the report as a VCRM
-    return {"schema": SCHEMA, "design": design.name, "vcrm": vcrm, "generated": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    rep = {"schema": SCHEMA, "design": design.name, "vcrm": vcrm, "generated": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "level": state.get("level"), "level_source": state.get("source"),
             "total": len(rows), "passed": n["pass"], "pending": n["pending"], "failed": n["fail"],
             "unconfirmed_passes": sum(r["rests_on_unconfirmed"] for r in rows),
@@ -233,6 +281,8 @@ def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request:
             "requirements": rows, "conflicts": list(conflicts.values()),
             "assumptions": RQ.assumptions_of(spec),
             "evidence_sources": t.get("evidence_sources"), "trace_pass": t.get("pass")}
+    _mark_doubts(design, rep, spec)
+    return rep
 
 
 def _sva_rows(design: Path) -> dict[str, dict[str, Any]]:
@@ -286,11 +336,23 @@ def to_markdown(rep: dict[str, Any]) -> str:
         came = f"{og['kind']}: {og['detail']}" + (f" ({og['risk']} risk)" if og.get("risk") and og["kind"] in ("default", "waiver", "answered") else "")
         if og["unconfirmed"]:
             came += " **[not confirmed" + (", high risk" if r["high_risk_default"] else "") + "]**"
-        meth = "<br>".join([f"{m['method']}: {m['status']}" for m in r["methods"]] + ([lab_text(r["lab"])] if r.get("lab") else [])) or "none"
+        meth = "<br>".join([f"{m['method']}: {_c(tr.method_text(m))}" for m in r["methods"]] + ([lab_text(r["lab"])] if r.get("lab") else [])) or "none"
         ev = "<br>".join((", ".join(f"[{_c(e['name'])}]({e['link']}) {e['result']}" if e["link"] else f"{_c(e['name'])} {e['result']}" for e in m["evidence"]) or "none")
                          for m in r["methods"]) or "none"
         res = r["result"] + (f" ({_c(r['reason'])})" if r["reason"] else "") + (" **[on an unconfirmed default]**" if r["rests_on_unconfirmed"] else "")
+        if r.get("doubted"):
+            res += f" **[an independent reader doubted {', '.join(r['doubted'])}; it was not tested]**"
+        if r.get("failing"):
+            res += f" **[an independent reader doubted {', '.join(r['failing'])}; the test written for it still fails]**"
         out.append(f"| {r['id']} | {_c(r['text'])} | {_c(came)} | {_c(meth)} | {ev} | {res} |")
+    for tested, title, says in ((False, " and not tested", "No test judged the doubt, so it is open: a result above does not settle it."),
+                                (True, ", with a test that still fails", "The test written for the doubt fails and was taken out of the gate: "
+                                                                       "the test or the design is wrong, and a result above does not settle which.")):
+        if mine := [d for d in rep.get("doubted") or [] if bool(d.get("tested")) is tested]:
+            out += ["", f"## Doubted by an independent reader{title}", "",
+                    f"A second read of your request read the design as not following these statements. {says}", "",
+                    "| Statement | Your words | What became of the doubt |", "|---|---|---|"]
+            out += [f"| {d['id']} | {_c(d['statement'])} | {_c(d['status'])} |" for d in mine]
     sv = rep.get("assertions") or {}
     if sv.get("by_status"):
         out += ["", "## Assertions written from the requirements", "",

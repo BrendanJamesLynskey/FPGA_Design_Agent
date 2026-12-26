@@ -789,6 +789,8 @@ def independence_of(report_row: dict[str, Any]) -> str:
     parts = []
     for m in report_row.get("methods") or []:
         names = [str(e.get("name", "")) for e in m.get("evidence") or []]
+        if m.get("status") == "replaced":                  # brief 416: the method was not run: what stood in for it is what counts
+            m = {**m, "method": m["replacement"]["by"], "status": m["replacement"]["result"]}
         if m.get("method") == "formal" and any(n.startswith("sva_") for n in names):
             parts.append("property written without the RTL, read back by a different model")
         elif m.get("method") == "formal":

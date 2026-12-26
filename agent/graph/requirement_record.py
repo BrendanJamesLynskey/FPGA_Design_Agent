@@ -145,6 +145,10 @@ def settled(reading: str, words: str) -> bool:
     return bool(chose) and all(has(t, words) for t in chose)
 
 
+#: a reading is taken to the end of its sentence, within this many comment lines and characters; what is left out is said
+READING_LINES, READING_CHARS = 6, 600
+
+
 def readings(design: Path, words: str) -> list[dict]:
     """What the roles wrote about a reading they chose, with ``settled``."""
     files = [p for p in sources.design_rtl(design)] + _bench(design) + [design / n for n in ("ARCHITECTURE.md", "BUILD_NOTE.md", "spec.yaml")]
@@ -156,12 +160,20 @@ def readings(design: Path, words: str) -> list[dict]:
         for i, (line, text) in enumerate(rows):
             if not _READING.search(text):
                 continue
-            said = " ".join(text.split())
-            if i + 1 < len(rows) and rows[i + 1][0] == line + 1 and not said.endswith("."):      # a sentence that runs on to the next comment line
-                said += " " + " ".join(rows[i + 1][1].split())
+            said, k = " ".join(text.split()), i
+            while (not said.endswith(".") and k + 1 < len(rows) and rows[k + 1][0] == rows[k][0] + 1       # a sentence that runs on over comment lines
+                   and k - i + 1 < READING_LINES):
+                k += 1
+                said += " " + " ".join(rows[k][1].split())
+            rest = []                                                                  # brief 416: what a reading that is not ended leaves out
+            while not said.endswith(".") and k + 1 < len(rows) and rows[k + 1][0] == rows[k][0] + 1:
+                k += 1
+                rest.append(" ".join(rows[k][1].split()))
+            left = len(said[READING_CHARS:]) + len(" ".join(rest))
             if said.lower() not in seen:
                 seen.add(said.lower())
-                out.append({"file": str(p.relative_to(design)), "line": line, "text": said[:300], "settled": settled(said, words)})
+                out.append({"file": str(p.relative_to(design)), "line": line, "settled": settled(said, words),
+                            "text": said[:READING_CHARS] + (f" [... {left} characters cut ...]" if left else "")})
     return out
 
 

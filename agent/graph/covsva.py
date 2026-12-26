@@ -80,7 +80,7 @@ def coverage_gate(rt: Any, ev: dict[str, Any], d: Any, detail: list[str]) -> dic
         return CL.holes_of(v, _mutation(rt))
 
     def ask_tests(brief: str, n: int) -> dict[str, Any]:
-        before = len(rt.budget_notes)
+        before, mark = len(rt.budget_notes), R.turn_mark(rt)
         try:
             written = R.run_role(rt, "tests", R.role_prompt("tests", rt.cfg.board).format(**fmt) + R.repair_note("tests", [brief], rt) + R.tests_checklist(rt, 2, True) + R.gap_note(rt.cfg, 2) + conv_tests,
                                  R.role_allowed("tests", 2), True)
@@ -90,6 +90,8 @@ def coverage_gate(rt: Any, ev: dict[str, Any], d: Any, detail: list[str]) -> dic
             return {"ok": False, "error": f"budget: {e}"}
         if len(rt.budget_notes) > before:
             return {"ok": False, "error": "budget: " + rt.budget_notes[-1]}
+        if not written and (short := R.cut_short(rt, "tests", mark)):      # brief 416: not a round in which the role chose to add nothing
+            return {"ok": False, "error": f"budget: the tests role {short}"}
         state["wrote"] = state["wrote"] or bool(written)
         return {"ok": True, "files": sorted(written)}
 

@@ -269,6 +269,7 @@ class Runtime:
     visit: int = 0                                          # the current stage's visit number (for the turn trace)
     last_role_message: dict = field(default_factory=dict)   # brief 82P6 (P3): role -> {stage, visit, text} of its last final message
     budget_notes: list = field(default_factory=list)        # roles whose turn budget ended this visit (05g)
+    to_run: set | None = None                               # brief 416: the roles this visit has not finished (turn_reserve)
     spectest_llm: Callable[[str, str], str] | None = None   # 08f: the spec-test role's model call (None: a Claude Code call per cfg)
     spectest_triage_llm: Callable[[str, str], str] | None = None
     judge_llm: Callable[[str, str], str] | None = None      # brief 390: the judge's model call (None: the "judge" purpose of the model table)
@@ -1119,7 +1120,39 @@ def _routed_spec(rt: Runtime, role: str, spec: dict, repair: bool) -> tuple[dict
 
 #: Turns held back while a role runs, for the roles that follow it in the same stage visit (brief 05g). Before this,
 #: the stage-9 Designer used the whole stage budget and the tests role never got a turn (luna run f7ba, visits 1-2).
-ROLE_TURN_RESERVE = {2: {"model": 35, "tests": 25}, 9: {"rtl": 15}}
+#: Brief 416: per follower, so that turns are held only for a role that still has to run in this visit. A call made after the Designer (the judge's test, a
+#: coverage round) gets what is left of the stage's budget.
+ROLE_TURN_SHARES = {2: {"model": {"tests": 10, "rtl": 25}, "tests": {"rtl": 25}}, 9: {"rtl": {"tests": 15}}}
+ROLE_TURN_RESERVE = {n: {role: sum(by.values()) for role, by in stage.items()} for n, stage in ROLE_TURN_SHARES.items()}
+
+
+def turn_reserve(rt: Any, n: int, role: str) -> int:
+    """The turns held back from ``role`` now. ``rt.to_run`` is the roles the visit has not finished (empty once the gate has it); ``None``, when no
+    visit has said, holds the whole reserve."""
+    to_run = getattr(rt, "to_run", None)
+    if to_run is None:
+        return ROLE_TURN_RESERVE.get(n, {}).get(role, 0)
+    return sum(v for r, v in ROLE_TURN_SHARES.get(n, {}).get(role, {}).items() if r in to_run)
+
+
+def turn_mark(rt: Any) -> tuple[int, int, int]:
+    """Where the run stands before a role call, for :func:`cut_short`."""
+    return len(rt.budget_notes), told.turns(rt), len(_cc_calls(rt))
+
+
+def cut_short(rt: Any, role: str, mark: tuple[int, int, int]) -> str:
+    """Brief 416: why the role calls since ``mark`` did not have their say: given no turn, or ran out of turns or time. "" when they ended by
+    themselves. A file that is missing after a cut-short call is not the role's choice."""
+    notes, turns0, calls = mark
+    if any(x.startswith(f"{role}:") for x in rt.budget_notes[notes:]):
+        return "was given no turn (the turn budget was used up)" if told.turns(rt) == turns0 else "ran out of turns before it finished"
+    mine = [c for c in _cc_calls(rt)[calls:] if c.get("role") == role]
+    if mine and mine[-1].get("subtype") == "error_max_turns":
+        return "ran out of turns before it finished"
+    if mine and mine[-1].get("timed_out"):
+        return "ran out of time before it finished"
+    return ""
+
 
 
 def role_allowed(role: str, stage_n: int) -> tuple[str, ...]:
@@ -1185,7 +1218,7 @@ def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (),
         allowed = tuple(dict.fromkeys([*allowed, "bus"]))       # brief 265: read the others' checkpoints, post a note, wait for one
     if "H9" in rt.cfg.arms and "report" in allowed:          # brief 42 H9: typed digests beside the raw report tool
         allowed = tuple(dict.fromkeys([*allowed, "report_digest"]))
-    rt.meter.reserved = ROLE_TURN_RESERVE.get(n, {}).get(role, 0)
+    rt.meter.reserved = turn_reserve(rt, n, role)
     turns0 = told.turns(rt)
     try:
         out = run_subagent(rt, role, prompt, allowed, repair)
@@ -1875,6 +1908,7 @@ def node_work(state: State) -> dict:
         return {"visits": visits, "stop": spent[0], "stop_detail": spent[1]}
     rt.session.stage = st.name
     rt.visit, rt.budget_notes = visits[str(n)], []
+    rt.to_run = {"rtl", "tests"} if n == 9 else set()
     from agent.core import vivado_busy as _vb
     busy0 = _vb.gave_up_count(rt.run_dir)               # brief 314: waits that ran out before this visit
     _run_event(rt, "stage_start", st.name, n=n, visit=visits[str(n)])
@@ -1965,19 +1999,26 @@ def node_work(state: State) -> dict:
                                      + (hier.rtl_note(rt.design) if hier.on(rt.cfg) else "")
                                      + (reuse_route.rtl_note(rt.design) if reuse_route.on(rt.cfg) else ""), role_allowed("rtl", 2), repair)
             plan2 = stage2_plan(rt, state)
+            rt.to_run = set(plan2)                           # brief 416: who the turn reserve is held for
+
+            def stage2_role(role: str, reasons: list[str] | None) -> None:
+                try:
+                    stage2_one(role, reasons)
+                finally:
+                    rt.to_run.discard(role)
             if hier.on(rt.cfg):                              # brief 382: each block's bench, after the model and before the Designer
                 if "model" in plan2:
                     rt.route_reasons = plan2["model"]
-                    stage2_one("model", plan2.pop("model"))
+                    stage2_role("model", plan2.pop("model"))
                 hier.bench_turn(rt, state, gap_note(rt.cfg, n))
             from agent.graph import bus as _bus
             bus = _bus.for_runtime(rt)
             if bus is None:
                 for role, reasons in plan2.items():
                     rt.route_reasons = reasons
-                    stage2_one(role, reasons)
+                    stage2_role(role, reasons)
             else:
-                run_stage2_lanes(rt, bus, plan2, stage2_one)         # brief 265: the verification lane and the design lane at the same time
+                run_stage2_lanes(rt, bus, plan2, stage2_role)         # brief 265: the verification lane and the design lane at the same time
             firmware_turn(rt, state, stage2_one)                     # brief 337B2: after the Designer, whose build.yaml says there is a processor
         else:           # stage 9 too: the model writes probes.yaml and BRINGUP.md BEFORE the builds and the hardware pause
             run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + (hier.architect_note(rt.design) if n == 1 and hier.on(rt.cfg) else "") + (reuse_route.architect_note() if n == 1 and reuse_route.on(rt.cfg) else "") + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
@@ -2736,7 +2777,10 @@ def tell_clarifier_pin_widths(rt: Runtime, prompt: str) -> None:
     if not text or asked.is_file():
         return
     told.part(rt, "clarify", "pin widths", [text])
+    mark = turn_mark(rt)
     run_role(rt, "clarify", prompt + text, role_allowed("clarify", 0))
+    if cut_short(rt, "clarify", mark).startswith("was given no turn"):
+        return                                                              # brief 416: not asked, so not recorded as sent
     asked.parent.mkdir(parents=True, exist_ok=True)
     asked.write_text(json.dumps({"note": text}) + "\n")
     log_routing_event(rt, "pin_widths_sent_to_clarifier", ports=[f["port"] for f in records])
@@ -3104,6 +3148,8 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
 
 def node_gate(state: State) -> dict:
     """Brief 314: the gate's build can meet a busy machine whose wait ran out; that is a harness fault with the visit given back, never a gate result."""
+    if (rt := _RT.get(state.get("run_id"))) is not None:
+        rt.to_run = set()                                                    # brief 416: no role of the visit is still to run
     try:
         out = visit_cost.gate_again(_node_gate, state, _node_gate(state))      # brief 395: "did not run" with no cause is tried once more
         out.setdefault("reasons", [])                                          # brief 395: never the reasons of an earlier visit
