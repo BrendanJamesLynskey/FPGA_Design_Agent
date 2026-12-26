@@ -19,6 +19,7 @@ module gray_stepper #(
     localparam int PW = $clog2(TICK_CYCLES + 1);
 
     logic          lvl, press, dir, auto_on, run, astep, step;
+    logic          press_due, press_waits, press_held;
     logic [9:0]    bin, gray, bin_nx;
     logic [15:0]   rate, tk, steps;
     logic [PW-1:0] pre;
@@ -32,8 +33,16 @@ module gray_stepper #(
 
     assign run    = auto_on && rate != 16'd0;
     assign astep  = run && !wr_ctrl && !wr_rate && pre == PW'(TICK_CYCLES - 1) && tk == rate - 16'd1;
-    assign step   = press || astep;
+    // A press on the clock of an automatic step (or of a BIN write) is held for the next free clock: two steps, one LED each.
+    assign press_due   = press || press_held;
+    assign step        = press_due || astep;
+    assign press_waits = press_due && (astep || wr_bin);
     assign bin_nx = dir ? bin - 10'd1 : bin + 10'd1;
+
+    always_ff @(posedge clk) begin
+        if (rst) press_held <= 1'b0;
+        else     press_held <= press_waits;
+    end
 
     always_ff @(posedge clk) begin
         if (rst) begin

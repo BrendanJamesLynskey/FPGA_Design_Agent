@@ -17,3 +17,12 @@
   step to be checked on every step of the whole count, in both directions, which is what `test_every_transition_one_bit`
   scores. The grader has no formal stage, so a pass never covered a proof; REQ-01/02 are now `proof: [simulation]`. spec.md
   also states the press-during-automatic rule that `test_press_during_auto` and `press_restarts_prescaler` already enforced.
+- **Amended 2026-12-26 (brief 418, benchmark/AMENDMENTS.md):** `test_press_on_automatic_step` added. A press and an automatic
+  step on one clock must give two LED changes of one bit each, the automatic one on its grid, both in STEPS. The test uses
+  only the pins and the shell: it measures the press-to-LED delay with AUTO off, then sweeps presses one clock at a time from
+  6 clocks before to 6 after an automatic step, in both directions. It accepts either order, lets the press's step come up to
+  8 clocks off its measured delay, and fails with "NO COINCIDENCE REACHED" if the sweep never saw the press's step on both
+  sides of the automatic one (so a design whose delay in automatic mode differs by more than about 6 clocks fails there). The
+  reference lost the press on that clock (`step = press || astep`); it now holds it for the next clock without an automatic
+  step or a BIN write. Mutants `coincident_press_lost` and `coincident_double_step`. A BIN write on the clock of a press's
+  step is left untested: the request does not say.

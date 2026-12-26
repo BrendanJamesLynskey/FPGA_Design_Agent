@@ -215,6 +215,69 @@ async def test_press_during_auto(dut):
 
 
 @cocotb.test()
+async def test_press_on_automatic_step(dut):
+    """A press whose step falls on an automatic one still gives two steps: each changes one LED, the automatic one stays
+    on its grid, both are counted. Only the pins and the shell are used: the delay from press to LED change is measured
+    with AUTO off, then presses are aimed at automatic steps and swept one clock at a time across them, both ways."""
+    sweep, apart = 6, 8                          # clocks swept each side of the aim; allowed drift of the press's step
+    e = Env(dut)
+    await e.start()
+    delays = []
+    for _ in range(3):
+        e.w.take()
+        t_press = e.w.t
+        await e.press()
+        ev = e.w.take()
+        assert len(ev) == 1, f"one press gave {len(ev)} LED changes"
+        delays.append(ev[0][0] - t_press)
+    lo, hi = min(delays), max(delays)
+    period = 40 * e.tick
+    await e.wr(RATE, 40)
+    for d in (0, 1):
+        await e.direction(d)
+        e.w.take()
+        await e.wr(CTRL, 1)
+        for _ in range(2 * period):
+            if e.w.events:
+                break
+            await e.b.cycles(1)
+        assert e.w.events, "no automatic step"
+        t0 = e.w.events[0][0]
+        extras, gaps = [], []
+        for off in range(-sweep - (hi - lo), sweep + 1):
+            await e.b.cycles(1)
+            g = t0 + period * ((e.w.t + hi + sweep + apart - t0) // period + 1)
+            await e.b.cycles(g - lo + off - e.w.t)
+            t_press, seen = e.w.t, len(e.w.events)
+            await e.press()
+            await e.b.cycles(g + period // 2 - e.w.t)
+            near = [x for x in e.w.events[seen:] if x[0] > g - period // 2]
+            e.check_steps(near)
+            where = f"direction {d}, press aimed {off:+d} clocks from an automatic step"
+            assert len(near) == 2, f"{where}: {len(near)} LED changes, want 2 (the automatic step and the press's own)"
+            assert g in [x[0] for x in near], (
+                f"{where}: the automatic step left its grid (changes at {[x[0] - g for x in near]} clocks from it)")
+            extra = next(x[0] for x in near if x[0] != g)
+            assert t_press + lo - apart <= extra <= t_press + hi + apart, (
+                f"{where}: the press's step came {extra - t_press} clocks after the press, {lo}..{hi} with AUTO off")
+            extras.append(extra)
+            gaps.append(extra - g)
+        assert min(gaps) < 0 < max(gaps), (
+            f"direction {d}: NO COINCIDENCE REACHED: the press's step was never seen on both sides of the automatic "
+            f"one (clocks apart: {gaps}), so this sweep tested nothing")
+        dut._log.info("coincidence reached, direction %d: press step minus automatic step, in clocks: %s", d, gaps)
+        await e.wr(CTRL, 0)
+        ev = e.w.take()
+        e.check_steps(ev)
+        grid = [x[0] for x in ev if x[0] not in extras]
+        assert grid == [t0 + period * k for k in range(len(grid))], "an automatic step left its grid"
+        assert len(ev) == len(grid) + len(extras)
+        e.m.step(len(ev) - len(extras))          # press() has counted the presses
+        await e.check_regs()
+        await e.check_leds()
+
+
+@cocotb.test()
 async def test_debounce_rejects_bounce(dut):
     e = Env(dut)
     await e.start()
