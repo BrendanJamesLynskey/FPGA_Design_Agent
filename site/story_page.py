@@ -4,6 +4,8 @@ from __future__ import annotations
 import html
 from datetime import date
 
+import credits as who
+
 E = html.escape
 REPO = "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent"
 OUTCOME = {"escape": "escape: own checks passed, hidden tests failed",
@@ -159,7 +161,7 @@ def card(e: dict, C: dict) -> str:
             f'<dt>Uncertainty</dt><dd>{E(e["interval"])}</dd>'
             f'<dt>Decision</dt><dd>{E(e["decision"])}</dd>'
             f'<dt>What it taught</dt><dd>{E(e["lesson"])}</dd></dl>{plot}'
-            f'<details class="more"><summary>Setup and evidence</summary><p><b>Setup.</b> {E(e["setup"])}</p>{det}<p class="evl">Evidence: {ev}</p></details></article>')
+            f'<details class="more"><summary>Setup and evidence</summary><p><b>Setup.</b> {E(e["setup"])}</p>{det}<p class="evl">Evidence: {ev}</p></details>{who.note(l["path"] for l in e["links"])}</article>')
 
 
 def body(S: dict) -> str:

@@ -1,0 +1,50 @@
+# Who built the design behind each record the site links to (brief 414). Read by site/credits.py, which writes the "Who built it" lines and
+# refuses a page that uses a record of a design FPGA Force's own agent did not build without saying so in the same place.
+#   coding: built by a general coding agent (each design's README says "written by a Claude Code session")
+#   hand:   written by hand (the reference design, the board self-checks)
+#   agent:  a run, or the design of a run, of FPGA Force's own staged agent
+#   tool:   a measurement of a tool, the flow or a check; the small circuits in it were made to be measured, and no design is claimed
+# A results folder that the site links and this file does not name fails the check, so a new one has to be placed.
+folders:          # defaults for whole trees
+  designs: coding
+  ip_lib: coding
+  arith: coding
+  hil: coding
+designs:          # the exceptions to the default above
+  hand: [t1_dimmer_counter, b2_acl_adxl362, b2_mic_pdm, b2_qspi_jedec, b2_tmp_adt7420, b92_history_attention]
+results:
+  coding: [50a_nl_debug, 59a_axi_tx, 65a_blockdesign, 102_managed, 116_traceability, 118_inspect, 146_verilator_cov, 152_b96_mutation, 158_cov_closure,
+           162_kr260_si, 164_si_expertise, 178_tournament, 191_trading_variants, 201_fmax_cap, 216_closure_recipes, 241_dma, 248_pblock, 251_ce_sync, 252_cdc_uptake,
+           267_documents, 283_ipchar_timed_boundary, 284_placement_fingerprint, 286_registered_boundary, 287_tournament_fingerprint, 289_k26_clock_insertion,
+           292_k26_remeasure, 293_nexys_fmax_validation, 294_nexys_timing_margin, 295_nexys_hot_margin, 296_nexys_registered_margin,
+           297_regpair_placement_spread, 299_regpair_more_placements, 300_closure_place_directive, 301_fixed_clock_failure_count,
+           303_closure_directives_live, 304_boundary_real_pin, 305_directive_weights, 306_pad_charge, 311_p7_resource_mapping,
+           b115, b119, b131, b140, b141, b194, b30, b58a, b63d, b96, b96c, b96d, b96e, b96f1, b97c]
+  hand: [04f, 05k, 05l, 53_traceability, board_v2, f0a_2026_1, f0b, f0b_2026_1, 350_ila_build]
+  agent: [08f, 42_workflows, 62a_closure, 81_verification, 124_lean, 195_repro_examples, 209_kr260_pilot, 210_requirements, 214_cost_routing, 215_public_benchmarks,
+          217_repair_memory, 218_coverage_sva, 221_lab_instruments, 222_permission_modes, 225_redpitaya, 227_requirements_readiness, 229_spec_return,
+          235_redpitaya, 239_stage2_diagnosis, 243_redpitaya, 244_redpitaya, 253_spec_return_live, 254_roles_report_gaps, 255_gap_report_reach,
+          256_kept_files_live_pause, 257_spec_return_tidy, 261_rtl_given, 265_concurrent_roles, 266_low_power, 268_portable, 270_layer_norm_v21,
+          271_layer_norm_v22, 272_layer_norm_v23, 278_attach_live, 307_failed_pilots_cc, 309_pilot_stop_causes, 310_failed_pilots_rerun,
+          324_p5r3_p6r3_rerun, 326_p5r4_p6r4_rerun, 327_requirement_trace, 331_p6r5_rerun, 333_rate_baseline, 335_p6r6_rerun, 337_mbv_console,
+          337b3_first_attempt, 338_p6r7_rerun, 341_board_bringup, 343_customer_gate_letthrough, 344_gate_fix, 346_can_fail, 355_false_rejections,
+          356_three_causes, 361_rate_round2, 394_detectable, course, f2]
+  tool: [16_cdc_gate_2026_1, 19_ipgen_2026_1, 20_timing_exceptions, 20_timing_exceptions_2026_1, 24_fsm, 24_fsm_2026_1, 33_vivado_speed_2026_1,
+         36_skill_routing, 55_vhdl, 68_agent_docs, 69_amd_ip_conventions, 71_check_suite, 71b_netlist_scans, 84_review, 155_offchip, 182_navigator_s3,
+         185_dsp_slices, 199_dsp_fmax, 204a_report_gates, 206_power_up, 207_cdc_margin, "208", 231_yosys_depth, 238_navigator_animation, 242_clock_groups,
+         250_sta_book, 259_soak_mode, 260_sva_width_check, 269_requirements_style, 274_ooc_boundary_delays, 276_ooc_output_delay_insertion,
+         277_req_style_recall, 281_req_style_rework, 288_req_style_false_flags, 308_mtbf_parse_gate, 312_lutram_fifo_segmentation,
+         313_cg_overridden_cdc_rows, 314_refused_build, 316_verify_what_is_built, 317_routing_stops, 318_know_how_maps,
+         319_clock_objects_xpm_exceptions, 320_flow_tests_waiver_lists, 322_clock_followups, 323_mux_cascade_baselines_evidence, 325_stage2_fixes,
+         328_call_hints, 329_p6_stop_replay, 332_requirements_gate, 339_gate_answer_timing, 340_gate_defer_sim_cap, 353_de10_bringup,
+         358_board_widths, 359_assertion_owner, b194_navigator, f1b, gate_replay, p0, project_parity_2026_1, vivado_2026_1_remeasure]
+names:            # how a page may speak of a design that a general coding agent built, without a link
+  coding: ['10G (?:link|design|Ethernet)', 'trading[- ]path', 'elastic buffer', 'eye scan', 'receive eye', 'latency loop', 'optical module', 'fibre loopback', 'wrong-pin fault', 'seeded pin fault', 'board''s jack',
+           'b\d{2,3}[a-z]?\d?_[a-z]\w+']
+whole_page:       # pages about such designs only: the credit is in the opening, above every section
+  - inspect.html
+  - traceability.html
+  - verified.html
+  - worked-example.html
+  - blockdesign/
+  - showcase/

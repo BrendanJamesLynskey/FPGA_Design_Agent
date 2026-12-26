@@ -58,5 +58,5 @@ def test_the_pictures_are_drawn_from_the_records():
 def test_the_limits_are_in_view_on_the_home_page():
     home = (PUB / "index.html").read_text()
     seen = " ".join(t for tag, view, t in rc.read(home).blocks if view)
-    for must in ("Plausible, but not shown yet", "The fixes have shown no gain", "There is no held-out score"):
+    for must in ("Plausible, but not shown yet", "The fixes have shown no gain", "There is no score on unseen tasks"):
         assert must in seen, must

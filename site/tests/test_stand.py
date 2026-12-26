@@ -112,7 +112,7 @@ def test_fixture_records_render_as_a_partial_set():
     assert "Where we stand" in pages[0] and "Success rate on the fixed set, December" in pages[1]
     assert "t1_fixture_task" in pages[1] and "Benchmark hidden tests" in pages[1]
     # the November section stays, under its own dated heading
-    assert re.search(r"Development tasks, [^<]+ to [^<]+</h2>", pages[1]) and "Held-out evaluation" in pages[1]
+    assert re.search(r"Development tasks, [^<]+ to [^<]+</h2>", pages[1]) and "A score on tasks the agent has never seen" in pages[1]
 
 
 def test_complete_set_gives_a_rate_with_an_interval(monkeypatch):

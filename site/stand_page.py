@@ -97,7 +97,8 @@ def results(C: dict, picture: str = "", shares: str = "") -> str:
         head = (f'<p><span class="tag">{tag}</span> {s["r_made"]} of the {s["r_total"]} runs are recorded: <strong>{s["r_ok"]} passed every one of the agent\'s own checks</strong> '
                 f'and {s["r_fail"]} did not. Pilots: {s["pilots_ok"]} of {s["pilots_made"]} passed. Benchmark development tasks: {s["dev_ok"]} of {s["dev_made"]} passed.'
                 + ("" if done else " This is not a rate until the whole set is in.")
-                + (f' Interval ({s["r_level"]} percent Wilson): {s["r_lo"]} to {s["r_hi"]} percent.' if done else "") + "</p>")
+                + (f' Interval ({s["r_level"]} percent Wilson): {s["r_lo"]} to {s["r_hi"]} percent.' if done else "") + "</p>"
+                + (f'<p>These are the counts as first published. Two scoring faults were then mended; the squares show the counts as scored again: {S["round2"]["rows"][0][2]} runs and {S["round2"]["rows"][1][2]} tasks passing both.</p>' if S.get("round2") else ""))
     shape = (f'<p class="small muted">The set: {s["n_pilots"]} designs, each run {s["r_repeats"]} times (the pilots, small designs written for this measurement), and {s["n_dev"]} benchmark development tasks, each run once: '
              f'{s["r_total"]} runs, on pinned versions of the agent (a flow fault found part-way was fixed and the affected runs were repeated; the report names both versions and lists the superseded runs).</p>')
     if S["state"] == "done":

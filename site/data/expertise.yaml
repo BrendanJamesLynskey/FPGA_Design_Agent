@@ -90,7 +90,7 @@ areas:
     source: site/data/flow_notes.json
     link: [hil/cdc_soak/results/cdc_rig_sim.json]
     values: ["get:counts.rig_mutants", "get:counts.rig_sim_flags"]
-    text: "On the {0} mutants of the soak rig, its simulation with injection flagged {1}."
+    text: "On the {0} mutants of the soak rig, which a general coding agent built, its simulation with injection flagged {1}."
   cards:
   - {href: "flow-notes.html#cdc-gate", label: "Beyond the flow: the crossing report passes some unsafe crossings"}
   - {href: "flow-notes.html#xpm-cdc", label: "Beyond the flow: AMD's crossing macros lose their exceptions"}
@@ -157,7 +157,7 @@ areas:
   cards: []
   gaps:
   - "The I/O delay and eye-scan procedures exist as skills, and the rig that would measure them is designed on paper only."
-  - "The transceiver evidence in this project is the 10G link on the KR260 (the worked example); no development run and no run of the fixed set covers a transceiver."
+  - "The transceiver evidence in this project is the 10G link on the KR260 (the worked example), which a general coding agent built; no development run and no run of the fixed set covers a transceiver."
   - "The pin and standard checks are a tool the agent can run, not a stage gate, so nothing in this area is enforced."
 - id: memory
   name: Memory, on-chip and off-chip
@@ -232,7 +232,7 @@ areas:
     source: results/241_dma/summary.json
     values: ["get:rlat", "pick@points:size|dir=0,data_w=32,max_burst=16,outstanding=4,size=64,n=6", "pick@points:fraction_of_port_limit|dir=0,data_w=32,max_burst=16,outstanding=4,size=64,n=6", "pick@points:size|dir=0,data_w=32,max_burst=16,outstanding=4,size=4096,n=6", "pick@points:fraction_of_port_limit|dir=0,data_w=32,max_burst=16,outstanding=4,size=4096,n=6", "pick@points:size|dir=0,data_w=32,max_burst=16,outstanding=4,size=16384,n=6", "pick@points:fraction_of_port_limit|dir=0,data_w=32,max_burst=16,outstanding=4,size=16384,n=6", "pick@points:fraction_of_port_limit|dir=0,data_w=32,max_burst=16,outstanding=1,size=16384,n=6"]
     round: 2
-    text: "In simulation against a memory with {0} clocks of read latency, the scatter-gather engine reads {2} of the memory port's limit for descriptors of {1} bytes, {4} for {3} bytes and {6} for {5} bytes, with four bursts in flight; with one burst in flight it stays at {7}. Descriptor overhead, not the data, sets the small-transfer figure."
+    text: "In simulation against a memory with {0} clocks of read latency, the scatter-gather engine, which a general coding agent built, reads {2} of the memory port's limit for descriptors of {1} bytes, {4} for {3} bytes and {6} for {5} bytes, with four bursts in flight; with one burst in flight it stays at {7}. Descriptor overhead, not the data, sets the small-transfer figure."
   - kind: model
     source: results/241_dma/faults.json
     values: ["count@faults:status=caught", "count@faults:name?"]
@@ -491,7 +491,7 @@ areas:
   - "Two drills were built for the registered-output and zero-latency choices; see the brief report for how many agent runs were made."
 - id: verification
   name: Verification
-  summary: Self-checking tests, assertions, formal checks, mutation testing, coverage, and CDC fault injection, staged V0 to V3 with a hardware step.
+  summary: Self-checking tests, assertions, formal checks, mutation testing, coverage, and CDC fault injection, in stages, with a hardware step.
   about: "The agent writes its own tests, assertions and formal checks, and they must reach staged floors that it cannot lower: a plan, traced requirements, tests passing on every seed, then coverage and a mutation score. Formal proofs run where the test plan promises one. Even so, the agent's tests never decide a pass; the hidden tests do."
   kb: [techniques/verification, procedures/verification-stages, vendor/free_simulators/simulation, vendor/ross_distilled/simulation,
        vendor/amba_axi/simulation, techniques/debugging, family/artix7/cdc~verification]
@@ -503,7 +503,7 @@ areas:
   - kind: measured
     source: results/04f/mutation_t1.json
     values: [get:mutants, "get:first_run.score_pct", get:score_pct]
-    text: "On the reference design, mutation testing made {0} valid changes; the tests caught {1} percent on the first run and {2} percent after the bench was fixed."
+    text: "On the hand-written reference design, mutation testing made {0} valid changes; the tests caught {1} percent on the first run and {2} percent after the bench was fixed."
   - kind: agent
     source: results/course/*/run_*.json
     where: split=dev,gates.V3^=pass
@@ -526,7 +526,7 @@ areas:
     source: results/board_v2/*.json
     where: pass=true
     values: [nfiles, n]
-    text: "There are {0} board-check result files, each a design built by the flow and run on the board, and {1} are marked pass."
+    text: "There are {0} board-check result files, each a hand-written design built by the flow and run on the board, and {1} are marked pass."
   - kind: agent
     source: results/f2/agent_luna_05c2_run7_bringup.json
     values: ["get:run_as_written.steps.uart_tests.tests", "get:run_as_written.steps.uart_tests.failures", "get:run_as_written.failed_step"]
@@ -539,7 +539,7 @@ areas:
   - kind: measured
     source: results/b30/hil_runs/b30_hil_audio.hil.json
     values: ["get:checks.tone_at_the_jack.measured.freq_hz", "get:checks.tone_at_the_jack.measured.thd_percent", "get:checks.xadc_vs_jtag.measured.tj_c"]
-    text: "On the board, a tone made by the design's own signal generator was read at the audio jack at {0} Hz with {1} percent distortion, and the fabric temperature readout gave {2} degrees C against the JTAG reading."
+    text: "On the board, a tone made by the signal generator of a design a general coding agent built was read at the audio jack at {0} Hz with {1} percent distortion, and the fabric temperature readout gave {2} degrees C against the JTAG reading."
   - kind: measured
     source: results/b30/hil_runs/b30_hil_audio_pinfault.hil.json
     values: ["get:checks.tone_at_the_jack.measured.level_dbfs_rms", "get:checks.tone_at_the_jack.measured.sinad_db"]

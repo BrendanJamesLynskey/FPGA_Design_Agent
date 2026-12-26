@@ -177,7 +177,7 @@ def index_body(C):
 <p>Pick a kind of design, or filter the list.</p>
 {filt}
 {"".join(lists)}
-<h2 id="held-out">Held-out tasks</h2>
+<h2 id="held-out">Tasks kept aside for scoring (held-out)</h2>
 <p>These are kept for scoring. Their specs, tests, models and reference designs are in a private repository and never appear on this site.</p>
 {table(["Set", "Tier", "Tasks", "Ids"], ho_rows, num=(2,))}
 {moved}

@@ -94,7 +94,10 @@ def build():
 # stage names are the controller's own (site/data/agent_graph.json: stages); the layers are this project's
 AGENT_STAGES = ["Interview", "Plan", "RTL and tests", "Constraints", "Build", "Closure"]
 TOOL_EVID = ["Simulation", "Formal", "Timing", "Clock crossings"]
-HW_EVID = ["Eye scan", "JTAG and SYSMON reads", "Debug captures", "Latency loop", "Optical module readings"]
+# what the agent's own designs have produced on a board (results/341_board_bringup, results/f2), then what has so far come only from other designs:
+# debug captures (hand-built T1, a coding agent's designs), eye scan, latency loop and optical readings (the 10G link, a general coding agent's)
+HW_EVID = ["Register reads over JTAG", "Temperature and voltage"]
+HW_OTHER = ["Debug captures", "Eye scan, latency loop", "Optical module readings"]
 
 
 def _node(x, y, w, h, rows, cls="nd", tcls="s"):
@@ -124,8 +127,8 @@ def flow(lay):
             o.append(text(605, 63 + i * 34, s, "s", "middle"))
         o.append(box(480, 200, 250, 190, "band hwband"))
         o.append(text(495, 222, "EVIDENCE 2: hardware", "tg"))
-        for i, s in enumerate(HW_EVID):
-            o.append(box(495, 234 + i * 30, 220, 25, "chip hw"))
+        for i, s in enumerate(HW_EVID + HW_OTHER):
+            o.append(box(495, 234 + i * 30, 220, 25, "chip hw" if i < len(HW_EVID) else "chip other"))
             o.append(text(605, 251 + i * 30, s, "s", "middle"))
         o.append(f'<path class="ed" d="M730 185 H760" marker-end="url(#{p}-ah)"/>')
         o.append(_node(760, 130, 180, 110, ["Evidence against", "every requirement:", "the traceability", "matrix"], "nd", "s"))
@@ -147,23 +150,27 @@ def flow(lay):
     o.append(text(20, 196, "EVIDENCE 1: tools only", "tg"))
     o.append(lines(20, 216, ["Simulation, formal, timing,", "clock crossings"], "s", 15))
     o.append(f'<path class="ed" d="M180 250 V268" marker-end="url(#{p}-ah)"/>')
-    o.append(box(10, 270, 340, 110, "band hwband"))
+    o.append(box(10, 270, 340, 158, "band hwband"))
     o.append(text(20, 290, "EVIDENCE 2: hardware", "tg"))
-    o.append(lines(20, 310, ["Eye scan, JTAG and SYSMON reads,", "debug captures, latency loop,", "optical module readings"], "s", 15))
+    o.append(box(20, 300, 320, 46, "chip hw"))
+    o.append(lines(30, 319, ["Register reads over JTAG,", "temperature and voltage"], "s", 15))
+    o.append(box(20, 354, 320, 64, "chip other"))
+    o.append(lines(30, 374, ["Debug captures, eye scan,", "latency loop, optical module readings"], "s", 15))
+    o.append(f'<g transform="translate(0 48)">')
     o.append(f'<path class="ed" d="M180 380 V398" marker-end="url(#{p}-ah)"/>')
     o.append(_node(10, 400, 340, 44, ["Traceability matrix: every requirement"], "nd", "s"))
     o.append(f'<path class="ed" d="M180 444 V462" marker-end="url(#{p}-ah)"/>')
     o.append(text(10, 476, "YOU", "tg"))
-    o.append(_node(10, 484, 340, 62, ["Judge: is it thorough enough?", "If not, back to the spec or the agent"], "nd youbox", "s"))
-    return f'<svg class="ag flow" viewBox="0 0 {W} 556" role="img" aria-labelledby="{p}-t"><title id="{p}-t">{E(TITLE)}</title>{defs(p)}{"".join(o)}</svg>'
+    o.append(_node(10, 484, 340, 62, ["Judge: is it thorough enough?", "If not, back to the spec or the agent"], "nd youbox", "s") + "</g>")
+    return f'<svg class="ag flow" viewBox="0 0 {W} 604" role="img" aria-labelledby="{p}-t"><title id="{p}-t">{E(TITLE)}</title>{defs(p)}{"".join(o)}</svg>'
 
 
 TITLE = ("The flow: you write the specification; the agent implements it in stages; two layers of evidence come back, tool checks "
-         "and hardware verification on the board with instruments; you judge the traceability matrix, send work back if it is not thorough enough, and validate that the requirements and checks serve the goals.")
+         "and hardware verification on the board, where solid boxes are evidence the agent's own designs have produced and dashed boxes evidence that so far comes only from designs a general coding agent or a person built; you judge the traceability matrix, send work back if it is not thorough enough, and validate that the requirements and checks serve the goals.")
 
 
 def flow_both():
-    return f'<div class="agfig"><div class="lay-w">{flow("wide")}</div><div class="lay-n">{flow("narrow")}</div></div>'
+    return f'<div class="agfig"><div class="lay-w">{flow("wide")}</div><div class="lay-n">{flow("narrow")}</div></div><p class="small">Dashed: possible, but so far done only on designs that a general coding agent or a person built.</p>'
 
 
 # ------------------------------------------------------------------ the mini matrix (home page) and the builds table

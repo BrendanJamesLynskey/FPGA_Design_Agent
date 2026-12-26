@@ -58,22 +58,22 @@ def picture() -> str:
         else:
             w, bw, bh, step = 360, 150, 28, 38
             for i, t in enumerate(PATH):
-                y = 22 + i * step
+                y = 36 + i * step
                 out.append(f'<rect class="box" x=".5" y="{y}" width="{bw}" height="{bh}"/><text x="{bw / 2}" y="{y + 18}" text-anchor="middle">{e(t)}</text>')
                 if i:
                     out.append(f'<line class="ink" x1="{bw / 2}" y1="{y - step + bh + 1}" x2="{bw / 2}" y2="{y - 1}"/>')
-            for r, (k, name) in enumerate((("team", "team"), ("device", "device"), ("tools", "tools"))):
-                x = 190 + 64 * r
-                out.append(f'<text x="{x}" y="12" text-anchor="middle">{name}</text>')
+            for r, (k, name) in enumerate((("team", ("product", "team")), ("device", ("device or", "board maker")), ("tools", ("tool", "company")))):
+                x = 184 + 70 * r
+                out += [f'<text x="{x}" y="{12 + 14 * i}" text-anchor="middle">{t}</text>' for i, t in enumerate(name)]
                 for a, b in SPANS[k]:
-                    out.append(f'<line class="gline" x1="{x}" y1="{22 + a * step}" x2="{x}" y2="{22 + b * step + bh}"/>')
-            h = 22 + n * step
+                    out.append(f'<line class="gline" x1="{x}" y1="{36 + a * step}" x2="{x}" y2="{36 + b * step + bh}"/>')
+            h = 36 + n * step
         uid = "gn" + ("w" if wide else "n")
         return (f'<svg class="jr" viewBox="0 0 {w} {h}" role="img" aria-labelledby="{uid}t {uid}d"><title id="{uid}t">Where on the path from request to board each business gains</title>'
                 f'<desc id="{uid}d">The path runs {e(", ".join(PATH).lower())}. A product team gains at the specification and at the reports it judges; a device or board maker at the bitstream and the board; '
                 f'a tool company from the design through the tool reports to the bitstream.</desc>{"".join(out)}</svg>')
     import agent_page
-    return '<figure class="gainfig">' + agent_page.both(draw(True), draw(False)) + "</figure>"
+    return '<figure class="gainfig">' + agent_page.both(draw(True), draw(False)) + "<figcaption>A thick bar covers the steps where that business would gain.</figcaption></figure>"
 
 
 def _card(g: dict, long: bool) -> str:

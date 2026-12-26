@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 
+import credits as who
 from story_page import REPO, link_chips
 
 E = html.escape
@@ -137,14 +138,14 @@ def card(t: dict) -> str:
             f'<dt>Cannot find</dt><dd>{E(t["cannot"])}</dd>'
             f'<dt>Where it runs</dt><dd>{E(t["how"])}</dd>'
             f'<dt>Evidence</dt><dd>{E(t["evidence"])}</dd></dl>'
-            f'<details class="more"><summary>Engineering detail and records</summary>{det}<p class="evl">Records: {ev}</p></details></article>')
+            f'<details class="more"><summary>Engineering detail and records</summary>{det}<p class="evl">Records: {ev}</p></details>{who.note(l["path"] for l in t["links"])}</article>')
 
 
 def body(S: dict) -> str:
     C = S["content"]
     T, V = C["text"], C["values"]
     out = ['<p class="eyebrow">Verification</p><h1>How the designs are verified</h1>',
-           f'<p class="lede">{E(T["lede"])} Together they have caught planted faults that the vendor tool&#39;s own report missed. They have also let some wrong designs through.</p>']
+           f'<p class="lede">{E(T["lede"])} The check on clock crossings flagged planted faults that Vivado&#39;s own crossing report missed; it was written after those faults were known. The checks have also let some wrong designs through.</p>']
     import pictures
     tool = C["cdc"]["totals"][C["cdc"]["cols"].index("AMD report_cdc")]
     gate = C["cdc"]["totals"][C["cdc"]["cols"].index("The gate")]
@@ -153,9 +154,11 @@ def body(S: dict) -> str:
                + pictures.tally([("Unsafe clock crossings planted on purpose: Vivado's own crossing report", [("both", tool), ("no", V["c_mut"] - tool)]),
                                  ("The same planted faults: the agent's crossing check", [("both", gate), ("no", V["c_mut"] - gate)]),
                                  ("Faults planted in the hand-written reference design: its tests, first time run", [("both", V["m_n"] - V["m_surv"]), ("no", V["m_surv"])]),
-                                 ("Agent runs in November: did the agent's own checks miss a wrong design?", [("both", V["d_runs"] - V["d_esc"]), ("no", V["d_esc"])])],
-                                [("both", "caught, or nothing wrong was missed"), ("no", "missed")],
-                                "One square is one planted fault or one run. The crossing check was written after those faults were known, so this is not a test on unseen ones.")
+                                 ],
+                                [("both", "caught"), ("no", "missed")],
+                                "One square is one planted fault. The crossing check was written after those faults were known, so this is not a test on unseen ones. A person wrote the reference design.")
+               + pictures.tally([("The agent's November runs: did a wrong design get past its own checks?", [("both", V["d_runs"] - V["d_esc"]), ("no", V["d_esc"])])],
+                                [("both", "no"), ("no", "yes: its own checks passed and the hidden tests failed")], "One square is one run.")
                + f'<details class="more"><summary>The figures, and what they do not show</summary><p>{E(T["best"])}</p><p>{E(T["nulls"])}</p>'
                f'<p>Clock crossings: the gate flagged {V["c_gate"]} of {V["c_mut"]}, the tool&#39;s own report {V["c_tool"]}. November runs: in {V["d_esc"]} of {V["d_runs"]} the agent&#39;s own checks passed and the hidden tests failed. '
                f'Reference design: the first-run mutation score was {fm(V["m_first"])} %; the {V["m_surv"]} survivors were reset-state faults the tests had never looked at.</p></details>'

@@ -37,10 +37,10 @@ def body(S: dict) -> str:
     withplan = [r for r in recs if r["label_kind"] != "not_assessed"]
     without = [r for r in recs if r["label_kind"] == "not_assessed"]
     out = ['<p class="eyebrow">The defining property</p><h1>Verified by construction</h1>',
-           '<p class="lede">Each design the agent finishes comes with a record of what was checked, who agreed the requirements and where the evidence stops. '
+           '<p class="lede">Each design here has a record of what was checked, who agreed the requirements and where the evidence stops. A general coding agent or a person built them all; none is by FPGA Force\'s own agent. '
            'Code works out the label on top, and it says <i>verified</i> only when every criterion is met. Nothing here has earned that yet.</p>',
            _standing(C["by_label"]),
-           '<details class="more"><summary>What the record holds, and how the label is worked out</summary><p>Every design, arithmetic function and IP-library entry the agent produces ships a verification record: a generated, hash-pinned statement of what '
+           '<details class="more"><summary>What the record holds, and how the label is worked out</summary><p>Every design, arithmetic function and IP-library entry in the project has a verification record: a generated, hash-pinned statement of what '
            'is verified, who agreed the requirements, which evidence covers each one, how fresh it is and where it stops. The label on top is computed, never typed, '
            'and it is earned only when every criterion below is met. Otherwise it says <i>verified except</i> and names what is missing.</p></details>',
            '<h2>The label</h2><div class="tablewrap" tabindex="0"><table class="mx"><thead><tr><th scope="col">Label</th><th scope="col">When</th></tr></thead><tbody>'

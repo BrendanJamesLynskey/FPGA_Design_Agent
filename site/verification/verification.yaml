@@ -124,9 +124,9 @@ values:
 
 text:
   lede: >-
-    Every design the agent makes is checked by several techniques that fail in different ways, and none is trusted alone.
+    Each design is checked by several techniques that fail in different ways, and none is trusted alone.
   best: >-
-    Best evidence, each from deliberately seeded faults written by the project's own author: a wrong-pin fault that passes
+    Best evidence, each from deliberately seeded faults written by the project's own author: a wrong-pin fault, in a design a general coding agent built, that passes
     simulation and every check inside the FPGA was found only by measuring the board's audio output; and a gate for crossings
     between clocks flagged {c_gate} of {c_mut} such faulty designs where the vendor tool's own report flagged {c_tool}, with {c_false} false
     alarms on {c_ok} correct designs. The gate was built after these faults were known, so this is not a held-out result.
@@ -154,10 +154,10 @@ text:
     Fixtures are small hand-written designs, not a sample of real designs. The report and the structural check read Vivado
     {c_vivado} output; the injected simulation adds an extra synchroniser cycle at random, over {c_seeds} seeds.
   axi_note: >-
-    Seeded into the board design and run on the Nexys A7 board. The vendor's checker watches only the AXI4-Lite bus, so on
+    Seeded into a board design that a general coding agent built, and run on the Nexys A7 board. The vendor's checker watches only the AXI4-Lite bus, so on
     the stream runs it is shown as a dash. The same plan was run in simulation, and the digests and cycle counts matched.
   pin_intro: >-
-    One fault, three levels of checking. The design's RTL is identical to a working one; only the constraint file differs,
+    One fault, three levels of checking, in a design that a general coding agent built. The design's RTL is identical to a working one; only the constraint file differs,
     so the audio output is routed to the wrong pin.
   pin_note: >-
     The check at the jack passes only above {pf_min_level} dBFS rms and below {pf_max_thd} % distortion. A simulation-only
@@ -174,7 +174,7 @@ text:
     but it needs the block's internal state to be constrained enough to make that step true. PDR (property-directed
     reachability) searches for that constraint itself.
   unb_intro: >-
-    Unbounded attempts on the AXI4-Lite checker, the stream checker and a generated register block, run with {u_tool} and
+    Unbounded attempts on the AXI4-Lite checker, the stream checker and a generated register block, all built by a general coding agent, run with {u_tool} and
     recorded whatever they returned. k-induction returned unknown on {u_ind_unknown} of {u_ind_n}: it could not show the step
     case without a hand-written invariant, and the cause was not investigated further. PDR proved {u_pdr_ok} of {u_pdr_n}, so for these blocks the properties hold for every
     cycle, not only to a depth. The property for the checkers is that they never fire on legal traffic; for the register
@@ -198,8 +198,8 @@ text:
   formal_note: >-
     A null: {fk_unknown} returned unknown and those tasks were removed, so the MAC state machines are proved only to a bounded depth.
   limits: >-
-    Everything here is measured on small blocks and a few designs: the hand-written T1 reference, the AXI checker and the
-    network blocks. A technique that caught every seeded fault shows the faults were findable by it, not that no other
+    Everything here is measured on small blocks and a few designs: the hand-written T1 reference, and the AXI checker and the
+    network blocks, which a general coding agent built. A technique that caught every seeded fault shows the faults were findable by it, not that no other
     fault exists; faults written by the same author as the checks share their blind spots, which is why the
     hidden tests and the board are kept separate. Formal results are bounded unless stated. Results not repeated on
     Vivado 2026.1 are not shown. The map of techniques to checks is the

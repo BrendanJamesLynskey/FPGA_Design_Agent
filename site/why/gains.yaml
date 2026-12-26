@@ -16,15 +16,15 @@ gains:
     gain: "A customer could start from a design that already runs on the part, and not from an empty project."
     state: "Partly shown"
     how: "one design built by the agent has passed its own checks on a real board."
-    catch: "That is a single small design. Whether customers would get there sooner has not been measured."
+    catch: "That is one small design, and time to a product has not been measured."
     longer: "The agent builds for a named board, checks the pins and clocks against the board's own files, and stops for a person before anything is loaded. One of its designs has been through all of that and then passed on the board. The larger designs in the showcase were measured on boards too, but a general coding agent built those, so they show what a reference design could look like and not what this agent can do."
     records: [results/341_board_bringup/README.md, results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json]
   - id: tools
     who: "A company that sells design tools"
     gain: "The tools are driven through their own reports, by an agent that cannot argue with a failed check."
     state: "Shown"
-    how: "with AMD's Vivado. A recorded run was refused on the tool's own report."
+    how: "in one run Vivado reported ignoring a timing rule the agent wrote. The check failed the run, so no bitstream was made."
     catch: "A check refuses only what it looks for, so some wrong designs still pass."
     longer: "Code reads the timing, power, design-rule and clock-crossing reports and decides whether a stage has passed. The model never makes that decision. In one recorded run Vivado reported that it had ignored a timing exception the agent wrote; the check refused the stage until the tries ran out, and the run ended without a bitstream. That is the behaviour wanted. The catch is what no report covers: a design that misreads the request can still pass every one of these checks."
     records: [results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json, results/333_rate_baseline/README.md]
-settle: "No saving of time or money has been measured. What would settle the rest: engineers using it on their own designs, with the time measured, and a score on tasks it has never seen."
+settle: "No saving of time or money has been measured. Timed use by engineers, on their own designs, would settle it."

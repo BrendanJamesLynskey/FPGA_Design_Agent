@@ -71,6 +71,8 @@ def drawer(a: dict) -> str:
     if not shown:
         shown = "<p><strong>Measured.</strong> Nothing yet for this area.</p>"
     shown += figures(a)
+    import credits as who
+    shown += who.note([s["path"] for x in a["evidence"] for s in x["sources"]] + [s["path"] for fg in a.get("figures") or [] for s in fg["sources"]])
     gaps = " ".join(e(g) for g in a["gaps"])
     cap = f' {e(a["cap_reason"])}' if a["cap_reason"] else ""
     notyet = f"<p><strong>Not yet shown.</strong> {gaps}{cap}</p>"

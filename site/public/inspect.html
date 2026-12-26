@@ -666,6 +666,8 @@ svg .bdtick { stroke: var(--ink-3); }
 .ag .youbox { stroke-width: 2.5; }
 .ag .hwband { stroke: var(--accent); stroke-width: 2; }
 .ag .chip.hw { stroke: var(--accent); }
+.ag .chip.other { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+.built { font-size: .92rem; } span.built { display: block; }
 .ag.flow .band { fill: var(--panel); }
 .evm { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .evm th, .evm td { border: 1px solid var(--rule); padding: 6px 8px; text-align: left; vertical-align: top; }
@@ -818,8 +820,10 @@ ol.parts > li { margin-bottom: .3em; }
 .sq3 { width: 22px; height: 22px; border: 1.5px solid var(--ink); display: inline-block; position: relative; flex: 0 0 auto; }
 .sq3.both { background: var(--ink); }
 .sq3.own { background: linear-gradient(135deg, var(--ink) 0 50%, var(--panel) 50%); }
+.sq3.unpub { background: radial-gradient(circle, var(--ink) 0 27%, var(--panel) 31%); }
 .sq3.no { border-color: var(--warn); background: linear-gradient(45deg, transparent 46%, var(--warn) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--warn) 46% 54%, transparent 54%); }
 .rkey { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; color: var(--ink-2); }
+.rkey .jkey { width: 16px; height: 16px; flex: 0 0 auto; }
 .rkey li { display: flex; gap: 8px; align-items: center; } .rkey .sq3 { width: 16px; height: 16px; }
 @media (forced-colors: active) { .sq3 { forced-color-adjust: none; } }
 .answer { font-size: 1.1rem; }
@@ -847,10 +851,10 @@ details.area.why > summary, details.area.why > summary > span { display: block; 
 <main id="main" class="wrap">
 <p class="eyebrow">Inspect it</p>
 <h1>Everything the agent writes is open to inspection. You do not have to read it.</h1>
-<p class="lede">The RTL, the documents, the tool reports, the checkpoints and the run records are all there to open. This page says where they are and how to look at them. Start from the evidence, and open the implementation only where the evidence leaves you unsure.</p>
+<p class="lede">The RTL, the documents, the tool reports, the checkpoints and the run records are all there to open. This page says where they are and how to look at them. Start from the evidence, and open the implementation only where the evidence leaves you unsure. The design used as the example was built by a general coding agent, not by FPGA Force's own agent.</p>
 
-<div class="areactl" id="areactl" hidden><button type="button" id="expand-all">Expand all</button><button type="button" id="collapse-all">Collapse all</button></div><details class="area sec" id="where-each-part-is"><summary><h2 class="sech">Where each part is</h2><span class="as">The table uses the 10G link design from the worked example, which a general coding agent wrote.</span></summary><div class="abody">
-<p>The table uses the 10G link design from the <a href="worked-example.html">worked example</a>, which a general coding agent wrote.</p>
+<div class="areactl" id="areactl" hidden><button type="button" id="expand-all">Expand all</button><button type="button" id="collapse-all">Collapse all</button></div><details class="area sec" id="where-each-part-is"><summary><h2 class="sech">Where each part is</h2><span class="as">The table uses the 10G link design from the worked example. The specification: designs/b96_kr260_10g/docs/design.md and handover.yaml: Any text editor or the GitHub page.</span></summary><div class="abody">
+<p>The table uses the 10G link design from the <a href="worked-example.html">worked example</a>.</p>
 <div class="tablewrap" tabindex="0"><table><thead><tr><th>What</th><th>Where, for the KR260 10G design</th><th>How to look at it</th></tr></thead><tbody>
 <tr><td>The specification</td><td><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/designs/b96_kr260_10g/docs/design.md"><code>designs/b96_kr260_10g/docs/design.md</code></a> and <code>handover.yaml</code></td><td>Any text editor or the GitHub page.</td></tr>
 <tr><td>The RTL</td><td><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/designs/b96_kr260_10g/rtl"><code>designs/b96_kr260_10g/rtl/</code></a></td><td>SystemVerilog; any editor.</td></tr>

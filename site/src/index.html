@@ -1,17 +1,18 @@
 <section class="hero">
 <p class="eyebrow">FPGA Force</p>
 <h1>You specify, verify and validate. The agent implements. The board closes the loop.</h1>
-<p class="lede">Write down what an FPGA should do. Language-model agents ask about what you left out, then write the design and its tests and build the bitstream, the file that configures the chip. Code, not a model, checks every stage, and nothing reaches a board until a person approves it.</p>
-<p><b>Where it stands:</b> plausible, but <a href="#judgement">not shown yet</a>. The whole path has worked, and many runs still go wrong.</p>
+<p class="lede">Write down what an FPGA should do. Language-model agents ask about what you left out, then write the design and its tests and build the bitstream, the file that configures the chip. Code, not a model, checks every stage, and nothing reaches a board until a person approves it. For AMD FPGAs, using Vivado.</p>
+<p><b>Where it stands:</b> plausible, but <a href="#judgement">not shown yet</a>. One small design has gone from request to a real board. On benchmark tasks (set problems), fewer than half of the runs also pass hidden tests, which the agent never sees.</p>
 <p><a href="why.html" id="why-cta">Why FPGA Force: the one-page summary</a></p>
 </section>
 
 <h2 id="journey">One request, from words to a board</h2>
 <p>The request: a small memory design, to &ldquo;prove that block RAM contents survive configuration exactly&rdquo;.</p>
 {{!journey_figure}}
+<p class="small">The board step was started separately, at the project owner's request; the agent did not carry on by itself.</p>
 <details class="more"><summary>Which runs these are, and what they do not show</summary>
 <p>Both runs start from the same written request (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/pilots/209/p2_bram_rom/spec.md">read it</a>), with Claude Sonnet as the agents and a smaller Claude model playing the customer. The one that reached the board comes from an earlier set of runs and is not counted in the results below; the one that stopped is.</p>
-<p>The board step was started directly, at the owner's request, and not by the agent carrying on after its pause. The memory test on the board ran one pass, where the request asks for many more. The <a href="#stand-board">board row</a> has the figures and the record.</p>
+<p>For the board step, the agent's own bring-up command was run directly, after the owner approved it. The memory test on the board ran one pass, where the request asks for many more. The <a href="#stand-board">board row</a> has the figures and the record.</p>
 </details>
 
 {{!gains_home}}
@@ -19,7 +20,6 @@
 {{!stand_home}}
 
 <h2 id="flow">Who does what</h2>
-<p>You state what the design must do and judge the evidence. The agent does the work in between.</p>
 {{!flow_figure}}
 
 <h2 id="more">Look closer</h2>
@@ -77,13 +77,15 @@
 <p>What has not been measured yet is how much the controller and its gates add over a single model session given the same tasks; the <a href="agent.html#harness">harness experiments</a> are the first step towards that comparison.</p>
 
 <h2 id="evidence">How evidence builds up against each requirement</h2>
-<p>For one design, the 10G link on the KR260, each requirement against each kind of evidence recorded for it. <button type="button" id="evm-replay" hidden>Replay</button> With script on, the replay lights each kind in turn; a filled square is passed, a hatched square is measured (no pass line), a dash is a kind of evidence not recorded for that requirement.</p>
+<p>For one design, the 10G link on the KR260, each requirement against each kind of evidence recorded for it. A general coding agent built that design, not FPGA Force's own agent; it is shown for the method. <button type="button" id="evm-replay" hidden>Replay</button> With script on, the replay lights each kind in turn; a filled square is passed, a hatched square is measured (no pass line), a dash is a kind of evidence not recorded for that requirement.</p>
 {{!evidence_matrix}}
 <p class="small muted">Open a cell for its figure and record. The full matrix is on the <a href="{{TRACE_HREF}}">traceability page</a>; <a href="worked-example.html">the worked example</a> tells the same design's story: what was specified, what was built, what the board measured and where judgement mattered.</p>
 
 <h2 id="hardware">Hardware verification is its own layer</h2>
-<p>Simulation and formal tools check a design against a model of the world. An FPGA can also be checked against the world itself, with instruments attached: the on-chip eye scan, register reads over JTAG, SYSMON temperature and voltage, debug captures, a latency loop with predictions written down first, and the optical module's own readings.</p>
+<p>Simulation and formal tools check a design against a model of the world. An FPGA can also be checked against the world itself, with instruments attached.</p>
+<p>On its own designs, FPGA Force's agent has so far produced register reads over JTAG and temperature and voltage readings, and serial-link tests on an earlier design. Debug captures failed on that design and have passed only on others. The on-chip eye scan, the latency loop with predictions written down first, and the optical module's own readings come from one design, the 10G link, which a general coding agent built. They show what the bench can measure, not what the agent has done.</p>
 <p>This extra layer should always be used. Where an external element is involved, such as an external data source, a network card, an optical link or another device, it may be the only way to verify at all, so the flow makes room for it, including the wait when the hardware has not arrived.</p>
+<p>Records from the 10G link, built by a general coding agent:</p>
 <ul>
 <li>The first measured receive eye of the KR260's 10G link, after two faults found on the way: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/b96d/hw/README.md">record</a>.</li>
 <li>A board latency run against pre-registered predictions: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/b96e/README.md">record</a>.</li>
@@ -100,7 +102,7 @@
 <p class="cap" aria-live="polite">The stations of the loop, what each returns and the gate it enters. With script on, a recorded run travels the loop.</p>
 </div>
 </div>
-<figcaption>Labels on the downward arrows are values from recorded runs, named in the details below; most instrument legs have no committed measurement yet. Solid arrows run with no person, dashed ones are being built, and a tag marks a step that needs a person.</figcaption>
+<figcaption>Labels on the downward arrows are values from recorded runs, named in the details below; most instrument legs have no committed measurement yet. The audio measurement is of a design a general coding agent built. Solid arrows run with no person, dashed ones are being built, and a tag marks a step that needs a person.</figcaption>
 </figure>
 <details class="more"><summary>Details: where each label comes from</summary>
 {{!loop_sources}}
@@ -112,7 +114,7 @@
 </details>
 
 <h2 id="today">The earlier development runs, from November</h2>
-<p>The newer figure is the December fixed set at <a href="#stand">the top of this page</a>: {{stand.content.set333.summary.r_ok}} of {{stand.content.set333.summary.r_made}} runs passed every one of the agent's own checks, and {{stand.content.set333.summary.dev_both}} of its {{stand.content.set333.summary.dev_made}} development tasks passed both those checks and the hidden tests. The figures below are from an older, separate set, kept as history; the two sets use different tasks and measures, so their numbers are not comparable.</p>
+<p>The newer figure is the December fixed set <a href="#stand">higher on this page</a>. The figures below are from an older, separate set, kept as history; the two sets use different tasks and measures, so their numbers are not comparable.</p>
 <div class="facts status">
 <div class="fact"><div class="n">{{dev.hidden_pass}} of {{dev.runs}}</div><p>development runs passed every hidden test, on {{dev.tasks}} tasks, with Anthropic's Claude Sonnet (<code>{{dev.model.0}}</code>) through Claude Code. Not yet known: how a single model session without the controller does on the same tasks.</p></div>
 <div class="fact"><div class="n">{{dev.escapes}}</div><p>more were <a href="how.html#term-escape">escapes</a>: the agent's own checks passed and the hidden tests failed, each time because it read the spec differently from the test author.</p></div>

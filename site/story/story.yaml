@@ -142,7 +142,7 @@ timeline:
     title: A flow that a board can check
     changed: The Vivado flow, its gates, an ILA debug core and a test shell on the Nexys A7 board, then automated bring-up that programs the board by its JTAG serial number and runs tests against a model.
     why: A design only counts when hardware shows it behaving as specified. Everything later is judged against that bar.
-    showed: The first design, T1 (a dimmer and counter), went from source to bitstream to a board test with no hand steps.
+    showed: The first design, T1 (a dimmer and counter, hand-written), went from source to bitstream to a board test with no hand steps.
     prs: [1, 2, 9]
     links: [results/f0b, docs/methodology.md]
   - id: t_models
@@ -159,7 +159,7 @@ timeline:
     title: Verification stages V0 to V3
     changed: A staged verification backbone, from requirements tracing to coverage and mutation testing, on a simulator-portable stack.
     why: The agent's own testbench never counts as a pass. A model's test shares its misreading of the spec, so checks must come from code and from tests the agent does not see.
-    showed: Mutation testing of T1's tests found two survivors that no test looked at, both reset-state faults (card below).
+    showed: Mutation testing of the hand-written T1 design's tests found two survivors that no test looked at, both reset-state faults (card below).
     prs: [11]
     experiment: x_mutation
     links: [results/04f, docs/verification.md]
@@ -192,7 +192,7 @@ timeline:
     title: Gates the agent cannot lower
     changed: The harness runs coverage and mutation testing itself, gate messages name what is missing, and V3 thresholds have floors the agent's plan cannot lower.
     why: A live run set its own mutation threshold low in its own test plan and passed V3 with few mutants evaluated.
-    showed: The floors are now fixed numbers in a file the agent never writes (mutation score floor {fl_mut} percent, at least {fl_mineval} mutants evaluated).
+    showed: Tried on the hand-written T1 design. The floors are now fixed numbers in a file the agent never writes (mutation score floor {fl_mut} percent, at least {fl_mineval} mutants evaluated).
     prs: [27, 31, 34, 40, 41]
     links: [flow/verif_floors.yaml, results/05l]
   - id: t_devruns
@@ -523,7 +523,7 @@ lessons:
     evidence: "The tool's own CDC report alone flagged {c_tool} of {c_mut} faulty designs; the gate flagged {c_gate}, with {c_false} false alarms on {c_ok} correct designs."
     links: [results/16_cdc_gate_2026_1/mutant_table.md]
   - claim: A test bench that looks complete can miss reset-state faults.
-    evidence: "The first full mutation run killed {m_first} percent of {m_n} mutants; the survivors were both reset-state faults."
+    evidence: "On a hand-written design, the first full mutation run killed {m_first} percent of {m_n} mutants; the survivors were both reset-state faults."
     links: [results/04f/mutation_t1.json]
   - claim: A cheaper model is not evidence of equal quality.
     evidence: "Paired over {f1_probs} problems, one cheaper model was {f1_d_est|abs} points worse (interval {f1_d_lo} to {f1_d_hi}) and the other showed no detectable difference."

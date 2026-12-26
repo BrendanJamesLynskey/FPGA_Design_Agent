@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import html
 
+import credits as who
+
 REPO = "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent"
 e = html.escape
 
@@ -26,7 +28,7 @@ def item(it):
     return (f'<details class="area" id="{e(it["id"])}"><summary><span class="an">{e(it["title"])}</span><span class="as">{e(_first(it["changed"]))}</span></summary>'
             f'<div class="abody"><h4>What changed</h4><p>{e(it["changed"])}</p><h4>What a record shows</h4><p>{e(it["result"])}</p>'
             f'<h4>What it does not show</h4><p>{e(it["limits"])}</p>'
-            f'<p class="evl">Pull request: {_prs(it["prs"])}. Evidence: {_ev(it["evidence"])}</p>{more}</div></details>')
+            f'<p class="evl">Pull request: {_prs(it["prs"])}. Evidence: {_ev(it["evidence"])}</p>{who.note(x["path"] for x in it["evidence"])}{more}</div></details>')
 
 
 def body(C: dict) -> str:
@@ -37,7 +39,7 @@ def body(C: dict) -> str:
     for g in C["groups"]:
         out.append(f'<h2 id="{e(g["id"])}">{e(g["title"])}</h2><p>{e(g["intro"])}</p>' + "".join(item(i) for i in g["items"]))
     S = C["smaller"]
-    li = "".join(f'<li>{e(s["text"])} <span class="evl">Pull request: {_prs(s["prs"])}. Evidence: {_ev(s["evidence"])}</span></li>' for s in S["items"])
+    li = "".join(f'<li>{e(s["text"])} <span class="evl">Pull request: {_prs(s["prs"])}. Evidence: {_ev(s["evidence"])}</span>{who.note([x["path"] for x in s["evidence"]], "span")}</li>' for s in S["items"])
     out.append(f'<h2 id="smaller">Smaller changes</h2><p>{e(S["intro"])}</p><ul class="fixes">{li}</ul>')
     where = {}
     for g in C["groups"]:

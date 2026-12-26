@@ -11,7 +11,7 @@ e = html.escape
 REPO = "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/"
 
 ABOUT = {
-    "reached": ("Reached a board", "Drawn from the run's own record. A hollow mark is a try whose checks did not pass."),
+    "reached": ("Reached a board", "Drawn from the run's own record."),
     "stopped": ("Stopped, no bitstream", "The same request, a later version of the agent. It goes back to its plan twice, then runs out of tries."),
 }
 
@@ -51,7 +51,9 @@ def _path(J: dict, R: dict, wide: bool) -> str:
 
 
 def journey(J: dict) -> str:
-    out = ['<figure class="journey" id="journey-fig"><div class="jtabs" hidden></div>']
+    k = lambda c: f'<svg class="jr jkey" viewBox="0 0 16 16" aria-hidden="true"><circle class="{c}" cx="8" cy="8" r="6"/></svg>'       # noqa: E731
+    out = ['<figure class="journey" id="journey-fig"><div class="jtabs" hidden></div>'
+           f'<ul class="rkey"><li>{k("jy")}checks passed</li><li>{k("jn")}checks failed, tried again</li></ul>']
     for R in J["runs"]:
         name, cap = ABOUT[R["id"]]
         out.append(f'<div class="player jrun" data-run="{R["id"]}" role="group" aria-label="{e(name)}"><h3>{e(name)}</h3><div class="phost">'
@@ -61,22 +63,24 @@ def journey(J: dict) -> str:
     return "".join(out) + "</figure>"
 
 
-MARK = {"both": "passed the agent's own checks and every hidden test", "own": "passed the agent's own checks", "no": "did not pass the agent's own checks"}
+MARK = {"both": "passed the agent's own checks and every hidden test", "own": "passed the agent's own checks and failed a hidden test",
+        "unpub": "passed the agent's own checks, hidden result not published", "no": "did not pass the agent's own checks"}
 
 
-def _squares(rows: list[dict], small: bool) -> str:
-    sq = "".join(f'<span class="sq3 {r["state"]}" title="{e(r["task"])}: {e(MARK[r["state"]] + (", failed a hidden test" if r["state"] == "own" and not small else ""))}"></span>' for r in rows)
+def _squares(rows: list[dict]) -> str:
+    sq = "".join(f'<span class="sq3 {r["state"]}" title="{e(r["task"])}: {e(MARK[r["state"]])}"></span>' for r in rows)
     n = {k: sum(r["state"] == k for r in rows) for k in MARK}
-    say = "; ".join(f"{n[k]} {MARK[k]}" + (" only" if k == "own" and not small else "") for k in MARK if n[k])
+    say = "; ".join(f"{n[k]} {MARK[k]}" for k in MARK if n[k])
     return f'<div class="sqs" role="img" aria-label="{len(rows)} runs: {e(say)}">{sq}</div>'
 
 
 def rounds(J: dict) -> str:
     out = ['<figure class="rounds" id="rounds-fig"><div class="rpair">']
     for r in J["rounds"]:
-        out.append(f'<div class="rpanel"><h3>{e(r["title"])}</h3><p>Benchmark tasks</p>{_squares(r["dev"], False)}<p>Small designs, repeated</p>{_squares(r["pilots"], True)}</div>')
+        out.append(f'<div class="rpanel"><h3>{e(r["title"])}</h3><p>Benchmark tasks</p>{_squares(r["dev"])}<p>Small designs, repeated</p>{_squares(r["pilots"])}</div>')
     return ("".join(out) + '</div><ul class="rkey"><li><span class="sq3 both"></span>passed its own checks and the hidden tests</li>'
-            '<li><span class="sq3 own"></span>passed its own checks only (small designs: hidden results are not public)</li>'
+            '<li><span class="sq3 own"></span>passed its own checks, failed hidden tests</li>'
+            '<li><span class="sq3 unpub"></span>passed its own checks, hidden result not published</li>'
             '<li><span class="sq3 no"></span>did not pass its own checks</li></ul></figure>')
 
 
@@ -85,14 +89,15 @@ def share(J: dict) -> str:
     S = J["share"]
 
     def draw(wide: bool) -> str:
-        x0, x1, rh, top, w = (210, 740, 24, 26, 760) if wide else (142, 348, 24, 26, 360)
+        x0, x1, rh, top, w = (210, 740, 24, 46, 760) if wide else (142, 348, 24, 46, 360)
         h = top + rh * len(S) + 6
         X = lambda v: x0 + (x1 - x0) * v / 100.0                            # noqa: E731
         uid = "sh" + ("w" if wide else "n")
         out = [f'<svg class="jr" viewBox="0 0 {w} {h}" role="img" aria-labelledby="{uid}t {uid}d"><title id="{uid}t">Hidden tests passed on each benchmark task, first round and second</title>'
                f'<desc id="{uid}d">{e("; ".join(r["task"] + ": " + ("the same" if r["first"] == r["second"] else "lower in the second round" if r["second"] < r["first"] else "higher in the second round") for r in S))}.</desc>']
+        out.append(f'<text x="{X(50):.1f}" y="12" text-anchor="middle">share of hidden tests passed</text>')
         for v, t, a in ((0, "none", "start"), (50, "half", "middle"), (100, "all", "end")):
-            out.append(f'<line class="rule" x1="{X(v):.1f}" y1="{top - 8}" x2="{X(v):.1f}" y2="{h - 6}"/><text x="{X(v):.1f}" y="12" text-anchor="{a}">{t}</text>')
+            out.append(f'<line class="rule" x1="{X(v):.1f}" y1="{top - 8}" x2="{X(v):.1f}" y2="{h - 6}"/><text x="{X(v):.1f}" y="32" text-anchor="{a}">{t}</text>')
         for i, r in enumerate(S):
             y, a, b = top + rh * i + rh / 2, X(r["first"]), X(r["second"])
             name = r["task"].split("_", 1)[1].replace("_", " ")

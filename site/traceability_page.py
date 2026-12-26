@@ -122,7 +122,7 @@ def body(S: dict) -> str:
     import verified_page
     C = S["content"]
     out = ['<p class="eyebrow">Specification and evidence</p><h1>What is specified, and what checks it</h1>',
-           '<p class="lede">You say what a design must do. This page shows, requirement by requirement, which check covers it and whether that check has passed. The gaps are shown as plainly as the passes.</p>',
+           '<p class="lede">You say what a design must do. This page shows, requirement by requirement, which check covers it and whether that check has passed. The designs here were built by a general coding agent or by hand, not by FPGA Force&#39;s own agent.</p>',
            _standing(C["designs"]),
            f'<details class="more"><summary>How to read the tables, and what counts as verified</summary><p>{E(C["framing"])}</p>',
            '<p>Each row is a requirement. Each column is a way of checking it. Every status is computed by code from an evidence file; none is typed. '
