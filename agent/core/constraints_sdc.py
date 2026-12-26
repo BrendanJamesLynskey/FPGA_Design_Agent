@@ -304,7 +304,7 @@ def top_findings(board_dir: Path, top: str, ports: list[tuple[str, str]] | None,
         same = have | {qp.board_port(p, pins) for _, p in ports}
         if s not in same and s not in elsewhere and re.split(r"[:.\s]+", s.strip())[-1] not in elsewhere:
             add("FDA-CON-8", f"spec.yaml declares port {s}, but the top module {top} has no port {s}. Every port the spec declares must exist on the top, even "
-                             "when the design does not use it: declare it and mark an unused input with `/* verilator lint_off UNUSEDSIGNAL */`; never delete the port.")
+                             f"when the design does not use it: declare it, never delete it, and {con.UNUSED_SINK}.")
     if sdc_text is None:
         return out
     covered = {"input": set(), "output": set()}

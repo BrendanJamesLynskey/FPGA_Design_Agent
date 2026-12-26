@@ -22,6 +22,7 @@ from agent.core.prompts import load as _p
 from agent.core import cut
 from agent.core import prompts as _prompts
 
+import contextlib
 import dataclasses
 import hashlib
 import shutil
@@ -1221,7 +1222,8 @@ def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (),
     rt.meter.reserved = turn_reserve(rt, n, role)
     turns0 = told.turns(rt)
     try:
-        out = run_subagent(rt, role, prompt, allowed, repair)
+        with rt.meter.draw_kept() if n == 9 and role == "tests" else contextlib.nullcontext():      # brief 420
+            out = run_subagent(rt, role, prompt, allowed, repair)
         told.sent(rt, role, prompt)                      # brief 411: what the message held, now that the role has had it
         return out
     except BudgetExceeded as e:
@@ -1909,6 +1911,8 @@ def node_work(state: State) -> dict:
     rt.session.stage = st.name
     rt.visit, rt.budget_notes = visits[str(n)], []
     rt.to_run = {"rtl", "tests"} if n == 9 else set()
+    if n == 9:                                            # brief 420: the board test's writer has its turns, whatever the Designer's call is charged
+        rt.meter.keep_back(ROLE_TURN_RESERVE[9]["rtl"])
     from agent.core import vivado_busy as _vb
     busy0 = _vb.gave_up_count(rt.run_dir)               # brief 314: waits that ran out before this visit
     _run_event(rt, "stage_start", st.name, n=n, visit=visits[str(n)])
@@ -2024,9 +2028,11 @@ def node_work(state: State) -> dict:
             run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + (hier.architect_note(rt.design) if n == 1 and hier.on(rt.cfg) else "") + (reuse_route.architect_note() if n == 1 and reuse_route.on(rt.cfg) else "") + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
                          role_allowed("rtl", n))
             if n == 9:                                  # then the bring-up tests, which need the probe names (planner item, 05d)
+                from agent.core.tools import board_test_import_errors
                 from flow import hw_dry_check
                 dry = hw_dry_check.check_design(rt.design, transport_of(rt))
                 own = [q for q in dry["problems"] if not q.startswith(("BRINGUP.md", "probes.yaml"))]
+                own = own or board_test_import_errors(rt.session)          # brief 420
                 if jtag and not own:                              # brief 209a: every check against the mock bus, in the sandbox
                     mk = hw_mock_gate(rt)
                     own = [] if mk["ok"] else ["the checks fail against the mock bus: " + mk["error"]]
@@ -3444,6 +3450,7 @@ def _node_gate(state: State) -> dict:
             from flow import timing_plan as _tp
             _tp.record_calibration(rt.design, rt.run_dir / "plan_calibration.jsonl")
     elif n == 9:
+        from agent.core.tools import board_test_import_errors
         from flow import hw_dry_check
         jtag9 = transport_of(rt) == "jtag_bus"
         ev["bringup_ready"] = hw_dry_check.check_design(rt.design, transport_of(rt))     # before the approval pause, not after it
@@ -3452,6 +3459,8 @@ def _node_gate(state: State) -> dict:
             ev["hw_mock"] = mk
             if not mk["ok"]:
                 ev["bringup_ready"] = {"ok": False, "problems": ["the checks fail against the mock bus: " + mk["error"]]}
+        if ev["bringup_ready"]["ok"] and (errs := board_test_import_errors(rt.session)):       # brief 420: no simulation imports a new board test
+            ev["bringup_ready"] = {"ok": False, "problems": errs}
         ev["gates_base"] = _build(rt, "bitstream")["gates"]
         if not no_ila_build(rt):                                       # a JTAG-bus design has no ILA build, nor has a Quartus board (brief 352)
             ev["gates_ila"] = _build(rt, "bitstream", "ila")["gates"]
@@ -3988,10 +3997,18 @@ def node_advance(state: State) -> dict:
     waiting.clear(rt.run_dir)                      # brief 395: the review is answered and checkpointed: nothing waits
     _run_event(rt, "stage_end", MACHINE[n].name, n=n, visit=(state.get("visits") or {}).get(str(n)), passed=not state.get("fails") and not state.get("stop"))
     generate_documents(rt, state, n)
-    upd = rq.safe_point(rt, state, _advance_core)
+    upd = keep_stop(state, rq.safe_point(rt, state, lambda r, k, st: keep_stop(st, _advance_core(r, k, st))))
     if n == 2 and judge.on(rt.cfg):                # briefs 395, 396: whether a visit is left is known only now that this one is charged
         judge.after_charge(rt, refunded=visit_cost.refunded({**state, **upd}))
     return upd
+
+
+def keep_stop(state: State, upd: dict) -> dict:
+    """Brief 420: the one place where the end of a visit writes the run's stop. A stop that was set during the visit (a budget, a fault, a refusal) is the
+    reason the run ends, and nothing the stage machine says afterwards replaces it: a run whose last stage was cut by the turn budget used to be recorded as ``done``."""
+    if not state.get("stop"):
+        return upd
+    return {**upd, "stop": state["stop"], "stop_detail": state.get("stop_detail")}
 
 
 def route_exhausted_stop(rt: Runtime, n: int, target: int, cause: str | None, rows: list[dict], visits: dict, state: dict) -> dict:

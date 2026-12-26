@@ -131,7 +131,7 @@ rules:
     title: Every signal is driven and used, every port connected
     rationale: An undriven signal is a constant the author did not choose; an unused one is often a missed connection.
     checks: {verilator: [UNDRIVEN, UNUSED, UNUSEDSIGNAL, UNUSEDPARAM, UNUSEDGENVAR, PINMISSING, PINCONNECTEMPTY, PINNOCONNECT, IMPLICIT]}
-    fix: drive or remove the signal, connect every port (or waive a deliberate open with a reason)
+    fix: "drive or remove the signal, connect every port; read an input or bits unused on purpose in a named sink (wire unused_ok = &{1'b0, the_bits};) with a comment saying why"
     skill: sequential-and-combinational-coding
   - id: HDL-CLK-01
     title: Synchronous design on declared clocks; no derived or gated clocks

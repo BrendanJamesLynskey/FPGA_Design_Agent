@@ -24,6 +24,8 @@ A test can only count for a thing that is in the design. Two places:
   no role is given is a `not_told` event, counted in the run's summary ([agent.md](agent.md#what-a-role-is-told-brief-411)).
 - **Stage 2**: a board signal that a statement names as a signal (in code marks, or written with an index or underscore), and every port or signal that a
   requirement says it creates, must be in the design as Icarus elaborates it, or constrained to a board pin.
+  The names of the top module, its ports and its parameters are kept with a hash of the RTL (`build/requirements/names.json`). They are the evidence of a
+  requirement that only names these ([agent.md](agent.md), "not shown").
 
 What it does not do: a register is not looked for in the RTL (a design that decodes by address holds no register's name), a name in plain prose is not taken as a
 signal, VHDL and designs Icarus cannot elaborate are "not judged" and logged, and existing is not working.

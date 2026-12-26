@@ -3,8 +3,8 @@
 
 One row per requirement of ``spec.yaml``: its id and text, **where it came from** (a line of the user's request, an answered question,
 a default with its risk class, a waiver, or "unrecorded": the request or the Clarifier's reading of it, which spec.yaml does not tell apart), the method(s) that verify it, the evidence as links
-(test, formal job, gate or bring-up step) and the result: ``pass``, ``fail`` or ``pending`` (the evidence is not produced yet, for example a
-board check before the visit). The headline line counts them: "N of M requirements verified and passed; K pending; F failed".
+(test, formal job, gate or bring-up step) and the result: ``pass``, ``fail``, ``pending`` (the evidence is not produced yet, for example a
+board check before the visit) or ``not shown`` (brief 420: only a gate passed, and it does not look at the statement; ``flow/gate_scope.py``). The headline line counts them: "N of M requirements verified and passed; K pending; F failed".
 
 A requirement that rests on a default the user did not confirm is marked, so a pass is never read as confirming a guess. A requirement
 that a gate's fix broke at ``loose`` (``build/requirements/state.json`` ``conflicts``) is marked ``fail`` with the reason.
@@ -31,14 +31,17 @@ from typing import Any
 import yaml
 
 try:
+    from flow import gate_scope
     from flow import traceability as tr
 except ImportError:                                  # run as a script: flow/ itself is on sys.path
+    import gate_scope                                # type: ignore[no-redef]
     import traceability as tr                        # type: ignore[no-redef]
 
 ROOT = tr.ROOT
 SCHEMA = "fpga-force/requirements-report/v1"
 REPORT = "REQUIREMENTS_REPORT.md"
 JSON_REL = ("build", "requirements", "report.json")
+NOT_SHOWN = "not shown"
 STOP = {"the", "a", "an", "and", "or", "of", "to", "in", "on", "is", "are", "be", "it", "its", "for", "with", "at", "by", "as", "that", "this",
         "must", "shall", "should", "never", "no", "not", "one", "each", "every", "any", "when", "then", "than", "from", "into", "over"}
 _TOK = re.compile(r"[a-z0-9_]+(?:\.[0-9]+)?")
@@ -101,6 +104,26 @@ def origin_of(req: dict[str, Any], spec: dict[str, Any], request: str) -> dict[s
     return {"kind": "unrecorded", "detail": "the request or the Clarifier's reading of it (spec.yaml does not record which)", "risk": None, "unconfirmed": False}
 
 
+def linked_origin(req: dict[str, Any], entries: dict[str, dict[str, Any]], request: str) -> dict[str, Any] | None:
+    """Brief 420: the origin from the requirement's own link (``from: [CUST-nn]``) to the customer's statements; None when it has none that is on record."""
+    f = req.get("from")
+    mine = [entries[str(i)] for i in (f if isinstance(f, list) else [f]) if str(i) in entries]
+    if not mine:
+        return None
+    lines = [" ".join(x.split()) for x in request.splitlines()]
+    out = []
+    for e in mine:
+        words = " ".join(str(e["text"]).split())
+        quote = words if len(words) <= 90 else words[:90].rsplit(" ", 1)[0] + " ..."
+        if e.get("source") == "request":
+            at = next((n for n, x in enumerate(lines, 1) if words[:40] in x), 0)
+            out.append(f'your request{f", line {at}" if at else ""} ({e["id"]}): "{quote}"')
+        else:
+            out.append(f'the {str(e.get("source")).replace("answer ", "answer to question ")} ({e["id"]}): "{quote}"')
+    asked = all(e.get("source") != "request" for e in mine)
+    return {"kind": "answered" if asked else "spec", "detail": "; ".join(out), "risk": None, "unconfirmed": False}
+
+
 # ---- the evidence as links ------------------------------------------------------------------------------------------------------------
 def _link(design: Path, file: str | None, line: int | None = None) -> str:
     """A path as a Markdown-relative target from the design root (the report lives there)."""
@@ -132,6 +155,22 @@ def _evidence(design: Path, t: dict[str, Any], m: dict[str, Any]) -> list[dict[s
             tgt = ""
         out.append({"name": v["artefact"], "link": tgt, "result": v["result"], "how": v.get("via", ""), "detail": v.get("detail", "")})
     return out
+
+
+def _shown(m: dict[str, Any], text: str, names: dict[str, Any] | None) -> dict[str, Any]:
+    """Brief 420: a method row of the report whose passing evidence is gates that do not look at the statement reads "not shown", and each says what it looks at. Where the
+    statement only names things and the elaborated design has them, that is the evidence. The trace keeps the gates' own results."""
+    if m["method"] != "analysis" or m["status"] != "pass":
+        return m
+    for e in m["evidence"]:
+        if looks := gate_scope.not_about(e["name"], text):
+            e["looks_at"] = looks
+    if m["evidence"] and all(e.get("looks_at") for e in m["evidence"]):
+        if gate_scope.names_shown(names, text):
+            m["evidence"].append({"name": "names in the elaborated design", "link": "/".join(gate_scope.NAMES), "result": "pass", "how": "omission check", "detail": ""})
+        else:
+            m["status"] = NOT_SHOWN
+    return m
 
 
 def _result(row: dict[str, Any], conflict: dict[str, Any] | None) -> tuple[str, str]:
@@ -247,24 +286,33 @@ def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request:
     by_id = {str(r.get("id")): r for r in spec.get("requirements") or [] if isinstance(r, dict)}
     rows = []
     labs = lab_rows(design)
+    names = gate_scope.load_names(design)
+    try:
+        entries = {str(e.get("id")): e for e in json.loads(Path(design).joinpath("build", "trace", "customer_ledger.json").read_text()).get("entries") or []}
+    except (OSError, ValueError):
+        entries = {}
     for r in t.get("requirements") or []:
         src = by_id.get(r["id"], {"id": r["id"], "text": r["text"]})
         og = origin_of(src, spec, request)
+        if not src.get("origin") and not og["unconfirmed"]:                  # a guess nobody confirmed stays marked, whatever the requirement is linked to
+            og = linked_origin(src, entries, request) or og
         res, why = _result(r, conflicts.get(r["id"]))
         lab = labs.get(r["id"])
         if lab and lab["status"] == "fail" and res != "fail":                  # an independent instrument check that fails fails the requirement
             res, why = "fail", f"the independent instrument check failed ({lab['instrument']} read {lab.get('value')} {lab.get('unit')}, "\
                                f"{lab.get('error_ppm', 0):+.0f} ppm from the expected value)" if lab.get("error_ppm") is not None else "the independent instrument check failed"
-        rows.append({"id": r["id"], "text": r["text"], "origin": og, "result": res, "reason": why,
-                     "methods": [{"method": m["method"], "status": m["status"], **({"replacement": m["replacement"]} if "replacement" in m else {}),
-                                  "evidence": _evidence(design, t, m)} for m in r["methods"]],
+        methods = [_shown({"method": m["method"], "status": m["status"], **({"replacement": m["replacement"]} if "replacement" in m else {}),
+                           "evidence": _evidence(design, t, m)}, r["text"], names) for m in r["methods"]]
+        if res == "pass" and methods and all(m["status"] == NOT_SHOWN for m in methods) and (lab or {}).get("status") != "pass":
+            res, why = NOT_SHOWN, "no check that ran looks at this statement"
+        rows.append({"id": r["id"], "text": r["text"], "origin": og, "result": res, "reason": why, "methods": methods,
                      **({"lab": lab} if lab else {}),
                      "rests_on_unconfirmed": res == "pass" and og["unconfirmed"],
                      "high_risk_default": og["kind"] in ("default", "waiver") and og.get("risk") == "high"})
     sva = _sva_rows(design)                                # brief 218: the assertion written from each requirement, with what became of it
     for r in rows:
         r["assertion"] = sva.get(r["id"])
-    n = {k: sum(r["result"] == k for r in rows) for k in ("pass", "pending", "fail")}
+    n = {k: sum(r["result"] == k for r in rows) for k in ("pass", "pending", "fail", NOT_SHOWN)}
     from agent.graph import requirements as RQ
     from flow import readiness as RDY
     vcrm = None
@@ -274,8 +322,9 @@ def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request:
     rep = {"schema": SCHEMA, "design": design.name, "vcrm": vcrm, "generated": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "level": state.get("level"), "level_source": state.get("source"),
             "total": len(rows), "passed": n["pass"], "pending": n["pending"], "failed": n["fail"],
+            "not_shown": [r["id"] for r in rows if r["result"] == NOT_SHOWN],
             "unconfirmed_passes": sum(r["rests_on_unconfirmed"] for r in rows),
-            "headline": headline(len(rows), n["pass"], n["pending"], n["fail"]),
+            "headline": headline(len(rows), n["pass"], n["pending"], n["fail"], n[NOT_SHOWN]),
             "assertions": _sva_summary(rows, sva),
             "unverified": [r["id"] for r in rows if not any(m["evidence"] for m in r["methods"])],
             "requirements": rows, "conflicts": list(conflicts.values()),
@@ -312,8 +361,12 @@ def _sva_summary(rows: list[dict[str, Any]], sva: dict[str, dict[str, Any]]) -> 
     return {"tried": sum(1 for a in sva.values() if a["status"] != "skipped"), "with_evidence": len(ev), "ids_with_evidence": ev, "by_status": c}
 
 
-def headline(m: int, ok: int, pending: int, failed: int) -> str:
-    return f"{ok} of {m} requirements verified and passed; {pending} pending; {failed} failed"
+def headline(m: int, ok: int, pending: int, failed: int, unshown: int = 0) -> str:
+    return f"{ok} of {m} requirements verified and passed; {pending} pending; {failed} failed" + (f"; {unshown} not shown" if unshown else "")
+
+
+def _but(e: dict[str, Any]) -> str:
+    return f", but it looks at {e['looks_at']}: it does not show this statement by itself" if e.get("looks_at") else ""
 
 
 def _c(x: Any) -> str:
@@ -337,7 +390,7 @@ def to_markdown(rep: dict[str, Any]) -> str:
         if og["unconfirmed"]:
             came += " **[not confirmed" + (", high risk" if r["high_risk_default"] else "") + "]**"
         meth = "<br>".join([f"{m['method']}: {_c(tr.method_text(m))}" for m in r["methods"]] + ([lab_text(r["lab"])] if r.get("lab") else [])) or "none"
-        ev = "<br>".join((", ".join(f"[{_c(e['name'])}]({e['link']}) {e['result']}" if e["link"] else f"{_c(e['name'])} {e['result']}" for e in m["evidence"]) or "none")
+        ev = "<br>".join((", ".join((f"[{_c(e['name'])}]({e['link']}) {e['result']}" if e["link"] else f"{_c(e['name'])} {e['result']}") + _but(e) for e in m["evidence"]) or "none")
                          for m in r["methods"]) or "none"
         res = r["result"] + (f" ({_c(r['reason'])})" if r["reason"] else "") + (" **[on an unconfirmed default]**" if r["rests_on_unconfirmed"] else "")
         if r.get("doubted"):

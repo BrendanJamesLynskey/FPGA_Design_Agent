@@ -86,6 +86,11 @@ import yaml
 from flow import spec_read
 from tools.inventory_check import board_gt_pins, parse_gt_pins, parse_xdc  # noqa: F401  (brief 336)
 
+#: brief 420: the one text on an unused input, in every message that asks for a port the design may not use; what it says is what the write tool accepts
+UNUSED_SINK = ("read an input or bits that are unused on purpose in a named sink (SystemVerilog: `wire unused_ok = &{1'b0, <the unused signals or bits>};`, with a "
+               "comment saying why; Verilator does not report a signal whose name holds `unused`). That is code, not a waiver; a `verilator lint_off` comment is a "
+               "waiver, and the write is refused")
+
 _CLOCK = re.compile(r"create_clock\b.*?get_ports\s*\{?\s*([^\s}\]]+)", re.I)
 _DEDICATED = re.compile(r"CLOCK_DEDICATED_ROUTE\s+(FALSE|0)", re.I)
 _WAIVER = re.compile(r"\b(set_false_path|set_clock_groups\b.*-asynchronous)", re.I)
@@ -447,8 +452,8 @@ def check_top_ports(top: str, top_ports: set[str] | None, spec_ports: list[str],
     for name in dict.fromkeys(spec_ports):
         if name not in have and name not in elsewhere and re.split(r"[:.\s]+", name.strip())[-1] not in elsewhere and mapped.get(name) not in have:
             add("FDA-CON-8", f"spec.yaml declares port {name}, but the top module {top} has no port {name}. Every port "
-                f"the spec declares must exist on the top, even when the design does not use it: declare it and mark an "
-                f"unused input with `/* verilator lint_off UNUSEDSIGNAL */`; never delete the port.")
+                f"the spec declares must exist on the top, even when the design does not use it: declare it, never "
+                f"delete it, and {UNUSED_SINK}.")
     board = yaml.safe_load((board_dir / "board.yaml").read_text())
     uart = [board["uart"][k]["port"] for k in ("fpga_rx", "fpga_tx") if k in (board.get("uart") or {})]
     if len(uart) == 2:
@@ -461,7 +466,7 @@ def check_top_ports(top: str, top_ports: set[str] | None, spec_ports: list[str],
                 if u not in have:
                     add("FDA-CON-9", f"{why}, so the top module {top} must declare the port {u} (the USB-UART is a pair; "
                         f"the bench drives {uart[0]} and reads {uart[1]}). Declare {u} even if the design never uses it, "
-                        f"with `/* verilator lint_off UNUSEDSIGNAL */` for an unused input.")
+                        f"and {UNUSED_SINK}.")
                 elif xdc_ports is not None and u not in {_base(p) for p in xdc_ports}:
                     add("FDA-CON-9", f"the top declares {u} but design.xdc does not constrain it: add board resource "
                         f"{'uart_rx' if u == uart[0] else 'uart_tx'} -> {u} to the board_constraints map.")
@@ -530,8 +535,8 @@ def check_block_ports(top: str, top_ports: dict[str, dict[str, Any]] | None, she
     sname = shell.get("shell", "the shell")
     for name, p in want.items():
         if name not in have:
-            add("FDA-BLK-4", f"the top module {top} has no port {name} ({p['dir']}, {p['width']} bit): the shell {sname} connects it by name. Declare it "
-                f"(mark an unused input with `/* verilator lint_off UNUSEDSIGNAL */`); never delete it.")
+            add("FDA-BLK-4", f"the top module {top} has no port {name} ({p['dir']}, {p['width']} bit): the shell {sname} connects it by name. Declare it, "
+                f"never delete it, and {UNUSED_SINK}.")
             continue
         h = have[name]
         if h.get("dir") and h["dir"] != p["dir"]:
