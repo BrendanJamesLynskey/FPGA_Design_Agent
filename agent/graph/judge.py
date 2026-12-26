@@ -790,9 +790,10 @@ def open_failing(st: dict) -> list[dict]:
 
 
 def outcome_note(rt: Any) -> str:
-    """"own gates passed, N findings open" when N findings were taken out of the gate with their tests failing; "" otherwise."""
+    """"N findings open" when N findings were taken out of the gate with their tests failing; "" otherwise. Brief 416: it no longer says that the
+    run's own gates passed, which nothing here has looked at (a later stage can still fail)."""
     n = len(open_failing(load_state(rt))) if on(rt.cfg) else 0
-    return f"own gates passed, {n} finding{'s' if n != 1 else ''} open" if n else ""
+    return f"{n} finding{'s' if n != 1 else ''} open" if n else ""
 
 
 def section_html(rt: Any) -> str:

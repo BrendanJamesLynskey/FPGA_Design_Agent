@@ -41,7 +41,7 @@ runs the new file alone:
 **A judge's test never loses a run** (brief 396, switch `set_aside`, on by default). When the only failures left in the simulation are tests written for judge
 findings, and either one repair has not made such a test pass or no stage-2 visit is left, the test is moved to `<run>/judge/open/`, the finding is marked
 "open: its test still fails, for you to decide" with the statement, the test and the failure, the simulation is run again, and the run goes on. The run summary and
-the pages then say "own gates passed, N finding(s) open", the sign-off state is not "signed-off", and a results record does not count such a run as a plain pass.
+the pages then say "N finding(s) open", the sign-off state is not "signed-off", and a results record does not count such a run as a plain pass.
 Two limits: a Designer who breaks one of the bench's own tests while trying to satisfy a wrong judge test is an ordinary failure, and a judge test that fails only in
 the coverage run is not seen by this rule.
 
