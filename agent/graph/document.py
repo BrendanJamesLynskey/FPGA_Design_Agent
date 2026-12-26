@@ -775,6 +775,12 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
     if open_note:
         gap("open_findings", f"{open_note}: a test written for a second read of the request still fails and was taken out of the gate; "
                              "judge/findings.html in the run folder gives the statement, the test and the failure, for you to decide")
+    from flow import requirements_report as RR
+    quoted: set[str] = set()                                        # numbers of the customer's own words, quoted in a gap
+    for d in RR.doubts(design):                                     # brief 416: read as not followed by the second reader, and no test judged it
+        gap(f"doubted_{d['id']}", f"customer statement {d['id']} (\"{d['statement']}\"): an independent reader doubted that the design follows it, "
+                                  f"and it was not tested ({d['status']})")
+        quoted |= set(H.NUMWORD.findall(f"{d['statement']} {d['status']}"))
     required = [g["about"] for g in gaps]
     passed = [s for s, r in res.items() if r == "pass"]
     stage = ("signed-off" if all(r == "pass" for r in res.values()) and not open_note else
@@ -810,7 +816,8 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
              {"what": "rebuild the bitstream with the flow", "cmd": f"flow/run_vivado.sh {rd} base", "heavy": True,
               "minutes": base_min, "needs": f"Vivado {rel_now} and a heavy slot" + base_mem}],
          "evidence": ev, "measurements": ms, "gaps": gaps, "next_steps": ["WRITE"], "open_questions": [seg_q] if seg_q else [],
-         **({"numbers_allow": cited_lines(seg_gap, seg_q, sp_gap)} if (seg_gap or sp_gap) else {}),
+         **({"numbers_allow": allow} if (allow := [*(cited_lines(seg_gap, seg_q, sp_gap) if (seg_gap or sp_gap) else []),
+                                                   *({"token": n, "reason": "a number in the customer's statement the flow quotes in a gap"} for n in sorted(quoted))]) else {}),
          "history": [{"date": _date(run_id), "brief": "agent run",
                       "note": ("resumed from an earlier handover (summary.json resumed_from names it); " if resumed_from else "")
                       + "produced by the agent graph; stages that passed: " + (", ".join(passed) or "none")

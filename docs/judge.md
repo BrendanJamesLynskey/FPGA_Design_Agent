@@ -90,6 +90,11 @@ purposes:
 
 Its turns, tokens and time count in the run's limits, as does the Verifier's turn for a test.
 
+A finding against one of your statements that no test judged (refused, broken, not expressible as a test, or never written because the Verifier
+was given no turn or ran out) counts as open: `summary.json` gives `findings_untested` beside `findings_open`, and the statement's line in
+`REQUIREMENTS_REPORT.md` and the handover's known gaps say that an independent reader doubted it and that it was not tested. A finding whose test still
+fails is marked in the same two places as far as they are not already. Neither fails a gate.
+
 ## What it does not do
 
 - It is not evidence. A reader can read a line wrongly and be sure of it.

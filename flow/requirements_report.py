@@ -192,6 +192,53 @@ def lab_text(lab: dict[str, Any]) -> str:
     return f"instrument ({lab['instrument']} {lab['channel']} on {lab['probes']}, {lab['method']}): {lab['status']}{val}"
 
 
+# ---- what an independent reader doubted and nothing tested (brief 416) ------------------------------------------------------------------
+DOUBTS_REL = ("build", "requirements", "doubted.json")
+
+
+def doubts(design: Path) -> list[dict[str, Any]]:
+    """``[{id, statement, status}]``: the findings of the second read (``--judge``) that no test judged. Empty when there is no record."""
+    try:
+        return list(json.loads(design.joinpath(*DOUBTS_REL).read_text()))
+    except (OSError, ValueError):
+        return []
+
+
+def record_doubts(design: Path, rows: list[dict[str, Any]]) -> None:
+    """Write the record, and bring a report already written up to it (a finding's status can change after the report was made). No result changes."""
+    design = Path(design)
+    p = design.joinpath(*DOUBTS_REL)
+    if not rows and not p.is_file():
+        return
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(rows, indent=1) + "\n")
+    jp = design.joinpath(*JSON_REL)
+    if not jp.is_file():
+        return
+    rep = json.loads(jp.read_text())
+    spec = yaml.safe_load((design / "spec.yaml").read_text()) if (design / "spec.yaml").is_file() else {}
+    _mark_doubts(design, rep, spec or {})
+    jp.write_text(json.dumps(rep, indent=1, default=str) + "\n")
+    (design / REPORT).write_text(to_markdown(rep))
+
+
+def _mark_doubts(design: Path, rep: dict[str, Any], spec: dict[str, Any]) -> None:
+    """Each row of the report that comes from a doubted statement (its ``from``, or its own id) names it."""
+    found = doubts(design)
+    froms: dict[str, list[str]] = {}
+    for r in spec.get("requirements") or []:
+        if isinstance(r, dict):
+            f = r.get("from")
+            froms[str(r.get("id"))] = [str(x) for x in (f if isinstance(f, list) else [f] if f else [])]
+    ids = [d["id"] for d in found]
+    for row in rep["requirements"]:
+        mine = [i for i in dict.fromkeys(ids) if i == row["id"] or i in froms.get(row["id"], [])]
+        row.pop("doubted", None)
+        if mine:
+            row["doubted"] = mine
+    rep["doubted"] = found
+
+
 # ---- the report -----------------------------------------------------------------------------------------------------------------------
 def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request: str, state: dict[str, Any] | None = None) -> dict[str, Any]:
     """The report as data (``report.json``). ``t`` is ``flow.traceability.build``'s record."""
@@ -223,7 +270,7 @@ def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request:
     srows = RDY.reqs_of(spec)
     if any(k in r for r in srows for k in ("modal", "l2", "method", "validated_by_user", "derived", "compliance", "formalised_by")) or design.joinpath(*RDY.STATE_DIR, RDY.READINESS_FILE).is_file():
         vcrm = RDY.vcrm_markdown(spec, {"requirements": rows}, independent={r["id"]: RDY.independence_of(r) for r in rows})     # brief 227: the report as a VCRM
-    return {"schema": SCHEMA, "design": design.name, "vcrm": vcrm, "generated": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    rep = {"schema": SCHEMA, "design": design.name, "vcrm": vcrm, "generated": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "level": state.get("level"), "level_source": state.get("source"),
             "total": len(rows), "passed": n["pass"], "pending": n["pending"], "failed": n["fail"],
             "unconfirmed_passes": sum(r["rests_on_unconfirmed"] for r in rows),
@@ -233,6 +280,8 @@ def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request:
             "requirements": rows, "conflicts": list(conflicts.values()),
             "assumptions": RQ.assumptions_of(spec),
             "evidence_sources": t.get("evidence_sources"), "trace_pass": t.get("pass")}
+    _mark_doubts(design, rep, spec)
+    return rep
 
 
 def _sva_rows(design: Path) -> dict[str, dict[str, Any]]:
@@ -290,7 +339,14 @@ def to_markdown(rep: dict[str, Any]) -> str:
         ev = "<br>".join((", ".join(f"[{_c(e['name'])}]({e['link']}) {e['result']}" if e["link"] else f"{_c(e['name'])} {e['result']}" for e in m["evidence"]) or "none")
                          for m in r["methods"]) or "none"
         res = r["result"] + (f" ({_c(r['reason'])})" if r["reason"] else "") + (" **[on an unconfirmed default]**" if r["rests_on_unconfirmed"] else "")
+        if r.get("doubted"):
+            res += f" **[an independent reader doubted {', '.join(r['doubted'])}; it was not tested]**"
         out.append(f"| {r['id']} | {_c(r['text'])} | {_c(came)} | {_c(meth)} | {ev} | {res} |")
+    if rep.get("doubted"):
+        out += ["", "## Doubted by an independent reader and not tested", "",
+                "A second read of your request read the design as not following these statements. No test judged the doubt, so it is open: "
+                "a result above does not settle it.", "", "| Statement | Your words | What became of the doubt |", "|---|---|---|"]
+        out += [f"| {d['id']} | {_c(d['statement'])} | {_c(d['status'])} |" for d in rep["doubted"]]
     sv = rep.get("assertions") or {}
     if sv.get("by_status"):
         out += ["", "## Assertions written from the requirements", "",
