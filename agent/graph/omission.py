@@ -19,6 +19,7 @@ from flow import customer_ledger, sources
 #: ``run(argv) -> (returncode, text)``
 Run = Callable[[list[str]], tuple[int, str]]
 PREFIX = "omission: "
+_NO_CREATES = re.compile(r"omission: requirement (\S+) does not say what it creates\b")
 _ANSWER_ROW = re.compile(r"(?<![\w.])([A-Za-z_]\w*): offset (0x[0-9a-fA-F]+|\d+)\s*,\s*(?=R[OW]|W[O1])")
 _TABLE_ROW = re.compile(r"(?<![\w-])(0x[0-9a-fA-F]+)\s+([A-Z][A-Z0-9_]+)\s+(?:RO|RW|WO|W1C|W1P)\b")
 _NEGATED = re.compile(r"(?i)\b(?:not (?:used|needed|required|connected|driven)|unused|no need|without|do(?:es)? not use)\b|^\s*if\b|\bif (?:the|my|your) design\b")
@@ -102,6 +103,17 @@ def spec_errors(design: Path, spec: dict) -> list[str]:
         if kind == "register" and name.lower() not in names:
             errs.append(f"{PREFIX}requirement {rid} says it creates the register {name}; spec.yaml registers.map has no register of that name")
     return errs
+
+
+def told(errors: list[str]) -> str:
+    """:func:`spec_errors` as the Clarifier reads them: the requirements that lack ``creates`` in one line with their ids (thirty such lines
+    would be cut off by the message's length limit), every other line whole. Empty for no error."""
+    ids = [m[1] for e in errors if (m := _NO_CREATES.match(e))]
+    lines = [e for e in errors if not _NO_CREATES.match(e)]
+    if ids:
+        lines.append(f"{PREFIX}{len(ids)} requirement(s) that must be met do not say what they create; give each one creates: "
+                     f"[{{port|register|signal: NAME}}]: {', '.join(ids)}")
+    return "; ".join(lines)
 
 
 def parse_vvp(text: str) -> dict[str, set[str]]:
