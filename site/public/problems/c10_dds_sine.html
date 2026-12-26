@@ -844,11 +844,41 @@ details.standrow > summary { grid-template-areas: "n" "s"; grid-template-columns
 @media (max-width: 640px) { .hero { padding-top: 12px; } }
 .rpanel .sqs { gap: 3px; } .rpanel .sq3 { width: 19px; height: 19px; }
 details.area.why > summary, details.area.why > summary > span { display: block; }
+
+/* brief 417: the home page's pictures, strips and next step, and the one complete run */
+.hm { display: block; width: 100%; height: auto; }
+.lay-n .hm { max-width: 360px; margin: 0 auto; }
+.hm rect { fill: var(--panel); stroke: var(--ink-3); stroke-width: 1.2; }
+.hm rect.you { fill: var(--ink); stroke: var(--ink); }
+.hm rect.wall { fill: var(--ink); stroke: none; }
+.hm text { fill: var(--ink); font: 13px var(--f-body); }
+.hm text.inv { fill: var(--panel); font-weight: 600; }
+.hm line, .hm path { stroke: var(--ink); stroke-width: 1.8; fill: var(--ink); }
+.hm path.run { fill: none; }
+.hmfig { margin: 14px 0 20px; }
+.hmfig.desk { border-top: 4px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 16px 0 8px; }
+p.answer strong { font-size: 1.25rem; }
+.nextstep { border: 2px solid var(--ink); padding: 14px 16px 2px; background: var(--panel); margin: 10px 0; }
+.nextstep p { margin: 0 0 .7em; }
+.bigstep { display: inline-block; font-weight: 700; font-size: 1.15rem; border: 2px solid var(--ink); background: var(--ink); color: var(--panel); padding: 8px 16px; text-decoration: none; }
+.visits { margin: 14px 0; display: block; }
+.visits figcaption { display: block; margin-top: 8px; }
+.vline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 8px; }
+.vlab { flex: 0 0 12.5rem; font-weight: 600; font-size: .92rem; }
+.vrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.v { width: 16px; height: 16px; border-radius: 50%; border: 1.6px solid var(--ink); display: inline-block; flex: 0 0 auto; }
+.v.y { background: var(--ink); }
+.v.x { border-radius: 0; border-color: transparent; background: linear-gradient(45deg, transparent 43%, var(--warn) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--warn) 43% 57%, transparent 57%); }
+.vend { font-size: .88rem; font-weight: 700; margin-left: 4px; }
+.gains ul { margin: 0; padding-left: 1.1em; font-size: .95rem; }
+.runpart td { vertical-align: top; }
+@media (forced-colors: active) { .v { forced-color-adjust: none; } }
+a.evsrc { white-space: normal; overflow-wrap: anywhere; }               /* brief 417: a long record path never widens a narrow page */
 </style>
 </head>
 <body>
 <a class="visually-hidden" href="#main">Skip to content</a>
-<header class="bar"><div class="wrap"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><rect x="4" y="12" width="30" height="40" rx="2" fill="none" stroke="currentColor" stroke-width="4"/><path d="M4 41 L11 46 L4 51" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 20 V37 M11 20 H16 M11 28 H15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M22 20 V37 M22 20 H27 M22 28 H26" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M34 32 H50" stroke="currentColor" stroke-width="6"/><path d="M49 24 L62 32 L49 40 Z" fill="currentColor"/></svg><span>FPGA Force</span></a><nav aria-label="Pages"><details class="navgroup"><summary>What it is</summary><div class="navmenu"><a href="../why.html">Why</a><a href="../agent.html">The agent</a><a class="sub" href="../agent.html#harness">Harness</a><a href="../story.html">How it was built</a><a href="../changes.html">What&#x27;s new</a></div></details><details class="navgroup"><summary>How it works</summary><div class="navmenu"><a href="../how.html">How it works</a><a href="../verification.html">Verification</a><a href="../verified.html">Verified</a><a href="../flow-notes.html">Beyond the flow</a><a href="../expertise.html">Expertise</a><a href="../inspect.html">Inspect it</a></div></details><details class="navgroup has-current"><summary>Evidence</summary><div class="navmenu"><a href="../results.html">Results</a><a href="../evaluation.html">Evaluation</a><a href="../questions.html">Have you tried?</a><a href="../traceability.html">Traceability</a><a href="../problems.html" aria-current="page">Problems</a></div></details><details class="navgroup"><summary>Examples</summary><div class="navmenu"><a href="../worked-example.html">Worked example</a><a href="../examples.html">Examples</a><a href="../showcase.html">Showcase</a></div></details></nav><button id="theme" type="button" aria-label="Switch to dark theme">Dark</button></div></header>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><rect x="4" y="12" width="30" height="40" rx="2" fill="none" stroke="currentColor" stroke-width="4"/><path d="M4 41 L11 46 L4 51" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 20 V37 M11 20 H16 M11 28 H15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M22 20 V37 M22 20 H27 M22 28 H26" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M34 32 H50" stroke="currentColor" stroke-width="6"/><path d="M49 24 L62 32 L49 40 Z" fill="currentColor"/></svg><span>FPGA Force</span></a><nav aria-label="Pages"><details class="navgroup"><summary>What it is</summary><div class="navmenu"><a href="../why.html">Why</a><a href="../agent.html">The agent</a><a class="sub" href="../agent.html#harness">Harness</a><a href="../story.html">How it was built</a><a href="../changes.html">What&#x27;s new</a></div></details><details class="navgroup"><summary>How it works</summary><div class="navmenu"><a href="../how.html">How it works</a><a href="../verification.html">Verification</a><a href="../verified.html">Verified</a><a href="../flow-notes.html">Beyond the flow</a><a href="../expertise.html">Expertise</a><a href="../inspect.html">Inspect it</a></div></details><details class="navgroup has-current"><summary>Evidence</summary><div class="navmenu"><a href="../results.html">Results</a><a href="../evaluation.html">Evaluation</a><a href="../questions.html">Have you tried?</a><a href="../traceability.html">Traceability</a><a href="../problems.html" aria-current="page">Problems</a></div></details><details class="navgroup"><summary>Examples</summary><div class="navmenu"><a href="../run.html">One complete run</a><a href="../worked-example.html">Worked example</a><a href="../examples.html">Examples</a><a href="../showcase.html">Showcase</a></div></details></nav><button id="theme" type="button" aria-label="Switch to dark theme">Dark</button></div></header>
 <main id="main" class="wrap">
 <p class="crumbs small"><a href="../problems.html">Problems</a> / <a href="../problems.html#dom-B">B. DSP</a></p>
 <h1>Sine-wave generator behind the test shell</h1>
@@ -2246,6 +2276,14 @@ FW, GO, STATUS, PTR, DATA = 0x00, 0x01, 0x02, 0x03, 0x04
     document.getElementById("expand-all").addEventListener("click", function () { all().forEach(function (d) { d.open = true; }); });
     document.getElementById("collapse-all").addEventListener("click", function () { all().forEach(function (d) { d.open = false; }); });
   }
+  /* brief 417: sections that left the home page keep their old addresses */
+  var MOVED = { loop: "how.html#loop", evidence: "worked-example.html#evidence", hardware: "worked-example.html#hardware", today: "story.html#today", stand: "results.html#stand" };
+  function moved() {
+    var id = (location.hash || "").slice(1), to = MOVED[id] || (/^stand-/.test(id) ? "results.html#" + id : "");
+    if (to && /(\/|\/index(\.html)?)$/.test(location.pathname) && !document.getElementById(id)) location.replace(to);
+  }
+  moved();
+  window.addEventListener("hashchange", moved);
   function openHash() {
     var id = decodeURIComponent((location.hash || "").slice(1)), t = id && document.getElementById(id);
     if (!t) return;

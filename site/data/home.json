@@ -1,0 +1,116 @@
+{
+ "author": {
+  "by": "Designed by Brendan Lynskey.",
+  "label": "Contact the author on LinkedIn",
+  "url": "https://www.linkedin.com/in/brendan-lynskey-a891705"
+ },
+ "checking": {
+  "heading": "How the checking is built",
+  "points": [
+   "The test writer never sees the design. The design writer cannot edit the specification or the tests.",
+   "Code reads the tool reports and test results and decides each pass. A model's opinion is never a check.",
+   "What code does not settle: models write the tests, and the check against the request only matches words."
+  ]
+ },
+ "job": {
+  "heading": "You specify, verify and validate. The agent implements. The board closes the loop.",
+  "intro": "One job, from request to board. Solid boxes are the engineer's."
+ },
+ "next": {
+  "href": "run.html",
+  "label": "Read one complete run",
+  "text": "The request, the questions and answers, the design, the checks, the board log, and what was not checked."
+ },
+ "status": {
+  "answer": "Plausible, but not shown yet.",
+  "lines": [
+   "FPGA Force gets from request to bitstream on small designs, but not reliably. One small design it built has passed its checks on a real board.",
+   "On benchmark tasks (set problems), fewer than half of the runs pass both the agents' own checks and hidden tests, which the agents never see.",
+   "It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet.",
+   "In every measured run a model stood in for the engineer. No saving of time or money has been measured."
+  ]
+ },
+ "team": {
+  "cannot": {
+   "items": [
+    "Larger designs with several dependent blocks are unmeasured.",
+    "No design with its own software has passed.",
+    "A design that misreads the request can still pass every check."
+   ],
+   "title": "What it cannot do yet"
+  },
+  "gains": [
+   {
+    "catch": "No engineer has done that part in a measured run.",
+    "how": "the time has not been measured.",
+    "id": "time",
+    "records": [],
+    "state": "Design aim",
+    "text": "Engineers say what the design must do and judge the evidence. The agents write the design, tests and constraints.",
+    "title": "Time spent on judgement"
+   },
+   {
+    "catch": "Nobody has approved those tables, and a run that stops early leaves less.",
+    "how": "on recorded runs.",
+    "id": "evidence",
+    "records": [
+     {
+      "path": "results/333_rate_baseline/records/p2_bram_rom_r1/trace__trace.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/333_rate_baseline/records/p2_bram_rom_r1/trace__trace.md"
+     },
+     {
+      "path": "results/333_rate_baseline/README.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/333_rate_baseline/README.md"
+     }
+    ],
+    "state": "Shown",
+    "text": "A run record, the tools' own reports, and each requirement set against the check that covers it.",
+    "title": "Evidence with each design"
+   },
+   {
+    "catch": "In the recorded runs no person reviewed the requirements or the evidence.",
+    "how": "a run stops for a person before a board is loaded.",
+    "id": "sign",
+    "records": [
+     {
+      "path": "results/341_board_bringup/README.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/341_board_bringup/README.md"
+     }
+    ],
+    "state": "Partly shown",
+    "text": "The requirements, whether the evidence is enough, and anything that touches a board.",
+    "title": "Sign-off stays with an engineer"
+   },
+   {
+    "catch": "Both agents can still misread a request the same way.",
+    "how": "enforced by file permissions.",
+    "id": "checks",
+    "records": [
+     {
+      "path": "agent/graph/roles.py",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/graph/roles.py"
+     }
+    ],
+    "state": "Built in",
+    "text": "The designer's mistake is not copied into the tests: another agent writes them, without seeing the design.",
+    "title": "Checks worth reading"
+   },
+   {
+    "catch": "A check refuses only what it looks for.",
+    "how": "Vivado ignored a timing rule an agent wrote, and the check stopped the run before a bitstream.",
+    "id": "tools",
+    "records": [
+     {
+      "path": "results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json"
+     }
+    ],
+    "state": "Shown once",
+    "text": "Vivado and open simulators, driven and read through their own reports.",
+    "title": "The tools already in use"
+   }
+  ],
+  "heading": "What a team of FPGA engineers would get",
+  "settle": "Engineers using it on their own designs, timed, would settle what is argued here."
+ }
+}

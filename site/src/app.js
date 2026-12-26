@@ -1143,6 +1143,14 @@
     document.getElementById("expand-all").addEventListener("click", function () { all().forEach(function (d) { d.open = true; }); });
     document.getElementById("collapse-all").addEventListener("click", function () { all().forEach(function (d) { d.open = false; }); });
   }
+  /* brief 417: sections that left the home page keep their old addresses */
+  var MOVED = { loop: "how.html#loop", evidence: "worked-example.html#evidence", hardware: "worked-example.html#hardware", today: "story.html#today", stand: "results.html#stand" };
+  function moved() {
+    var id = (location.hash || "").slice(1), to = MOVED[id] || (/^stand-/.test(id) ? "results.html#" + id : "");
+    if (to && /(\/|\/index(\.html)?)$/.test(location.pathname) && !document.getElementById(id)) location.replace(to);
+  }
+  moved();
+  window.addEventListener("hashchange", moved);
   function openHash() {
     var id = decodeURIComponent((location.hash || "").slice(1)), t = id && document.getElementById(id);
     if (!t) return;

@@ -57,6 +57,27 @@
 <p>When a design joins several blocks on a bus, the agent writes the top level as a block design: a text file of instances, connections and an address map, which the flow validates, completes (the interconnect, clocks and resets, the address map) and turns into the top-level RTL. Each one has a diagram drawn from the same data. After a build the page says what was checked in the synthesised netlist: every block is present at its path in the hierarchy with the module the diagram names, and each link between blocks is a net between those instances in a synthesis that keeps the hierarchy (a link through logic, such as an inverted bit, is counted as not compared).</p>
 <p>The one below was built by a general coding agent, not by FPGA Force's own agent.</p>
 {{!blockdesign_index}}
+<h2 id="loop">The bench loop: simulators, Vivado, the board and back</h2>
+<p>This is the agent loop of plan, act, observe and decide, drawn with the parts of the real set-up. The agents plan and write; the design goes through the simulators, Vivado and the board; and each part returns something a program can read, which enters a gate. A pass moves on to the next stage, a failure goes back to the agent that owns it.</p>
+<figure>
+<div class="player loopplay" id="loop-player" aria-label="The feedback loop, replayed from a recorded run">
+<p class="runinfo small muted">Replayed: a recorded run on the small LED-dimmer design, from the interview to two bitstreams in {{loop.tour_info.visits}} stage visits, {{loop.tour_info.repairs}} of them repairs, in {{loop.tour_info.wall_h}} h, then the board tests on its files as written. Its model and harness are named in the details below.</p>
+<div class="phost">
+{{!loop_hero}}
+<p class="cap" aria-live="polite">The stations of the loop, what each returns and the gate it enters. With script on, a recorded run travels the loop.</p>
+</div>
+</div>
+<figcaption>Labels on the downward arrows are values from recorded runs, named in the details below; most instrument legs have no committed measurement yet. The audio measurement is of a design a general coding agent built. Solid arrows run with no person, dashed ones are being built, and a tag marks a step that needs a person.</figcaption>
+</figure>
+<details class="more"><summary>Details: where each label comes from</summary>
+{{!loop_sources}}
+</details>
+<p>Every leg of this loop is a measurement a program can read, so the whole loop can be automated; that is the aim, not yet the result. Today {{loop.counts.automated}} of {{loop.counts.total}} legs run with no one at the bench: {{loop.counts.shown_own}} of them shown on FPGA Force's own designs, {{loop.counts.shown_other}} only on designs or rigs a general coding agent built, and the rest the project's own merging and deploying. {{loop.counts.building}} are being built (the instrument captures and the stage that feeds them back), and {{loop.counts.person}} need a person: wiring, approvals and buying.</p>
+<details class="more"><summary>Every leg of the loop, with the run record or code that shows each</summary>
+{{!loop_legs}}
+<p class="small muted">Counted from <code>site/data/loop_legs.yaml</code>.</p>
+</details>
+
 <h2 id="glossary">Glossary</h2>
 <dl class="gloss">
 <dt id="term-agent">Agent</dt><dd>A language model working in a loop: it reads, calls a tool, reads the result and decides what to do next.</dd>

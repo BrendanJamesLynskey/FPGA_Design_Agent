@@ -13,7 +13,7 @@ import expertise
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 e = html.escape
-STATES = ("Shown", "Partly shown", "Argued")
+STATES = ("Shown", "Shown once", "Partly shown", "Argued")
 PATH = ["Request", "Specification", "Design and tests", "Tool reports", "Bitstream", "Board"]
 SPANS = {"team": [(1, 1), (3, 3)], "device": [(4, 5)], "tools": [(2, 4)]}         # where on the path each gain falls: an illustration, not a measurement
 
@@ -87,5 +87,6 @@ def _card(g: dict, long: bool) -> str:
 
 def section(G: dict, long: bool = False) -> str:
     link = "" if long else ' <a href="why.html#gains">More on each, with the records</a>.'
-    return (f'<h2 id="gains">{e(G["heading"])}</h2>{picture()}<div class="gains">' + "".join(_card(g, long) for g in G["gains"])
+    fig = f'<details class="more"><summary>Where on the path each would gain, as a picture</summary>{picture()}</details>' if long else picture()
+    return (f'<h2 id="gains">{e(G["heading"])}</h2>{fig}<div class="gains">' + "".join(_card(g, long) for g in G["gains"])
             + f'</div><p>{e(G["settle"])}{link}</p>')

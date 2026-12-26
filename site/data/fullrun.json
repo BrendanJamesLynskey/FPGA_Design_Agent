@@ -1,0 +1,754 @@
+{
+ "board_checks": [
+  {
+   "detail": "read 0x20920001, expected 0x20920001",
+   "name": "id register"
+  },
+  {
+   "detail": "read 0x970a5669, expected 0x970a5669",
+   "name": "build stamp"
+  },
+  {
+   "detail": "read back four patterns",
+   "name": "scratch register"
+  },
+  {
+   "detail": "got 0x00000000 expected 0x00000000",
+   "name": "reset MEM ADDR"
+  },
+  {
+   "detail": "got 0x00000000 expected 0x00000000",
+   "name": "reset MEM CTRL"
+  },
+  {
+   "detail": "got 0x00000000 expected 0x00000000",
+   "name": "reset MARCH CTRL"
+  },
+  {
+   "detail": "got 0x00000001 expected 0x00000001",
+   "name": "reset MARCH PASSES"
+  },
+  {
+   "detail": "got 0x00000000 expected 0x00000000",
+   "name": "reset MARCH STATUS"
+  },
+  {
+   "detail": "got 0x00000000 expected 0x00000000",
+   "name": "reset MARCH ERRS"
+  },
+  {
+   "detail": "got 0xffffffff expected 0xffffffff",
+   "name": "reset MARCH FIRST ERR"
+  },
+  {
+   "detail": "got 0xc0de0000 expected 0xc0de0000",
+   "name": "ram init 0"
+  },
+  {
+   "detail": "got 0xc0de0001 expected 0xc0de0001",
+   "name": "ram init 1"
+  },
+  {
+   "detail": "got 0xc0de0005 expected 0xc0de0005",
+   "name": "ram init 5"
+  },
+  {
+   "detail": "got 0xc0de01ff expected 0xc0de01ff",
+   "name": "ram init 511"
+  },
+  {
+   "detail": "got 0xc0de03ff expected 0xc0de03ff",
+   "name": "ram init 1023"
+  },
+  {
+   "detail": "got 0x0fc607be expected 0x0fc607be",
+   "name": "rom 0"
+  },
+  {
+   "detail": "got 0xaf72e82f expected 0xaf72e82f",
+   "name": "rom 1"
+  },
+  {
+   "detail": "got 0x69e857e7 expected 0x69e857e7",
+   "name": "rom 2"
+  },
+  {
+   "detail": "got 0x90a769d5 expected 0x90a769d5",
+   "name": "rom 1023"
+  },
+  {
+   "detail": "got 0x000003ff expected 0x000003ff",
+   "name": "memaddr unchanged no autoinc"
+  },
+  {
+   "detail": "['0x5b291881', '0x90a769d5', '0xfc607be']",
+   "name": "rom autoinc seq"
+  },
+  {
+   "detail": "got 0x00000001 expected 0x00000001",
+   "name": "rom autoinc addr wrap"
+  },
+  {
+   "detail": "got 0x00000068 expected 0x00000068",
+   "name": "ram autoinc addr"
+  },
+  {
+   "detail": "['0xa5a50000', '0xa5a50001', '0xa5a50002', '0xa5a50003']",
+   "name": "ram write readback"
+  },
+  {
+   "detail": "got 0x00000003 expected 0x00000003",
+   "name": "passes readback"
+  },
+  {
+   "detail": "got 0x00000000 expected 0x00000000",
+   "name": "start reads back 0"
+  },
+  {
+   "detail": "got 0x00030002 expected 0x00030002",
+   "name": "fault run status"
+  },
+  {
+   "detail": "got 0x00000003 expected 0x00000003",
+   "name": "fault run errs"
+  },
+  {
+   "detail": "got 0x00000005 expected 0x00000005",
+   "name": "fault run first err"
+  },
+  {
+   "detail": "words 0,5,512,1023",
+   "name": "ram zero after march"
+  },
+  {
+   "detail": "got 0x00000000 expected 0x00000000",
+   "name": "passes zero kept"
+  },
+  {
+   "detail": "got 0x00010002 expected 0x00010002",
+   "name": "clean run status"
+  },
+  {
+   "detail": "got 0x00000000 expected 0x00000000",
+   "name": "clean run errs"
+  },
+  {
+   "detail": "got 0xffffffff expected 0xffffffff",
+   "name": "clean run first err"
+  }
+ ],
+ "board_date": "2026-12-21",
+ "board_readme": "results/341_board_bringup/README.md",
+ "board_record": "results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json",
+ "board_steps": [
+  {
+   "note": "the bus is opened by serial in bus_checks",
+   "ok": true,
+   "step": "discover"
+  },
+  {
+   "note": "",
+   "ok": true,
+   "step": "program base"
+  },
+  {
+   "note": "",
+   "ok": true,
+   "step": "bus checks"
+  },
+  {
+   "note": "the design has no instrument steps (no lab_steps.yaml)",
+   "ok": true,
+   "step": "lab instruments"
+  },
+  {
+   "note": "",
+   "ok": true,
+   "step": "still alive"
+  }
+ ],
+ "models": {
+  "agents": "claude-sonnet-5-5",
+  "customer": "claude-haiku-5-5"
+ },
+ "part": "xck26-sfvc784-2LV-c",
+ "power": {
+  "junction": 42.6,
+  "junction_limit": 85.0,
+  "limit": 2.0,
+  "total": 0.357
+ },
+ "questions": [
+  {
+   "a": "not specified. The specification gives reset values for MEM_ADDR, MEM_CTRL, MARCH_CTRL, MARCH_PASSES, MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR, but no register offsets and no access types, so the offsets in the proposed default cannot be confirmed. It also contradicts the proposed default's 32-bit width: MEM_ADDR is 10 bits, and MARCH_PASSES is 16 bits.",
+   "how": "answered by the model playing the customer",
+   "q": "Please confirm the register map (offset, width, reset value and access of every register)."
+  },
+  {
+   "a": "A power-up counter in top holds rst high for 16 clocks.",
+   "how": "not answered: the proposed default was taken",
+   "q": "How is rst generated for the top?"
+  },
+  {
+   "a": "Top-level module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`. The register-port core is a separate module `p2_bram_rom_core` in `rtl/p2_bram_rom_core.sv`. Files are SystemVerilog (`.sv`). The proposed default ('top' in rtl/top.sv, mem_regs.sv, march.sv) does not match the specification.",
+   "how": "answered by the model playing the customer",
+   "q": "What are the top module name and file names?"
+  },
+  {
+   "a": "No, the proposed default is wrong on the address. The fault is injected at address 5, not 0x155. It produces one wrong word per pass, so a 3-pass run gives 3 errors in total. Only the first pass sets MARCH_FIRST_ERR, to 5.",
+   "how": "answered by the model playing the customer",
+   "q": "Which address gets the injected fault, and how many errors per pass are expected?"
+  },
+  {
+   "a": "Partly specified. Host RAM access while BUSY: RAM_DATA writes are ignored and RAM_DATA reads return 0, because the march test owns the RAM. MEM_ADDR can still be written. The spec does not say what happens when the host writes MARCH_STATUS, MARCH_ERRS or MARCH_FIRST_ERR, so the proposed default's claim that those writes are ignored is not confirmed.",
+   "how": "answered by the model playing the customer",
+   "q": "What do MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR do on writes, and what happens on host RAM access while BUSY?"
+  },
+  {
+   "a": "Treated as 1 pass. The pass count used is max(1, value), and the MARCH_PASSES register keeps the value written (0).",
+   "how": "answered by the model playing the customer",
+   "q": "What is the behaviour if MARCH_PASSES is 0 at START?"
+  },
+  {
+   "a": "led[0] = BUSY, led[1] = DONE.",
+   "how": "not answered: the proposed default was taken",
+   "q": "What do the LEDs show?"
+  },
+  {
+   "a": "Yes. The ROM_DATA read returns the word at MEM_ADDR as it is before the increment, because the increment happens after the data is captured.",
+   "how": "answered by the model playing the customer",
+   "q": "Does ROM_DATA with AUTOINC return the word at the old MEM_ADDR?"
+  },
+  {
+   "a": "Every reset is a reconfiguration of the FPGA (reset model: reprogram): registers get initial values, control state included, and the design has no reset input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts while it runs is reset: {model: reset} with a reset port.",
+   "how": "not answered: the proposed default was taken",
+   "q": "This design has no reset input. Is every reset a reconfiguration of the FPGA (the device is reprogrammed, so every register starts from its initial value), or does something restart the running design (then it needs a reset input)?"
+  },
+  {
+   "a": "standard",
+   "how": "not answered: the proposed default was taken",
+   "q": "Which verification profile should this run use? Profiles: prototype: fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks; standard: today's default: V3 with the floors, constrained-random, bounded formal on the control logic, board smoke run; thorough: standard plus the netlist checks (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper formal; ip_release: thorough plus an independent spec bench, mutation floor 85, induction and PDR proofs, pyuvm bench: what a library 'verified' label needs; high_dependability: thorough plus the structures the interview chose (ECC, parity, safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard plus the latency budget checks and the latency-path documentation rule. Answer with a profile name."
+  },
+  {
+   "a": "no",
+   "how": "not answered: the proposed default was taken",
+   "q": "Is this a production build that must be hard to copy, read back or debug? A yes turns on: readback security and JTAG access to the system monitor and the BSCAN block off, no debug core or debug port in the built design, and system-monitor alarms wired to a latched safe shutdown; the build then fails a gate for each of these that Vivado's own outputs do not show. Bitstream encryption and authentication are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that are yours: the record lists them as handed over, never as done. You keep the key: the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer yes or no."
+  }
+ ],
+ "record": "results/333_rate_baseline/attempt2_pre340/records/p2_bram_rom_r1/run_record.json",
+ "replaced": 11,
+ "report_checks": [
+  "bitstream present",
+  "cdc no critical",
+  "drc clean",
+  "exceptions clean",
+  "hold",
+  "io timing clean",
+  "methodology no critical",
+  "no unconstrained endpoints",
+  "post place hold",
+  "post route bus skew met",
+  "post synth cdc no critical",
+  "post synth cdc structure clean",
+  "post synth drc clean",
+  "post synth exceptions clean",
+  "post synth io constraints clean",
+  "post synth methodology no critical",
+  "post synth no unconstrained endpoints",
+  "post synth resets clean",
+  "post synth resources in range",
+  "power junction ok",
+  "pulse width",
+  "rtl methodology no critical",
+  "setup"
+ ],
+ "request": "# P2: ROM, RAM and a memory test (natural-language spec)\n\n*Written as a user would write it, for a Kria KR260 on my desk. Design ID register 0x000 reads 0x20920001.*\n\nI want to prove that block RAM contents survive configuration exactly, and that the memory itself is sound.\n\n- A ROM of 1,024 words of 32 bits, filled from `data/rom_init.hex` (one hex word per line) when the FPGA is configured (read the file with `$readmemh`).\n- A RAM of 1,024 words of 32 bits. Its power-up contents must be defined: word *i* holds 0xC0DE0000 + *i* straight after configuration, before anyone writes to it.\n- The host reads and writes both memories one word at a time through an address register, with an optional auto-increment.\n- A memory test that runs on the chip by itself, so it runs at full speed: the classic **March C-** over the whole RAM, with all-zero and all-one words as the backgrounds,\n  for a number of passes I choose. It counts the words that read back wrong, and remembers the address of the first one. A control bit injects a fault on purpose (the test then expects a\n  wrong value at one address each pass), so I can see the test notices errors.\n\nRegisters (from 0x010):\n\n| Addr | Name | Access | Meaning |\n|---|---|---|---|\n| 0x010 | MEM_ADDR | RW | word address, 10 bits |\n| 0x014 | ROM_DATA | RO | the ROM word at MEM_ADDR; with AUTOINC, a read then adds 1 to MEM_ADDR (wraps at 1,024) |\n| 0x018 | RAM_DATA | RW | read or write the RAM word at MEM_ADDR; with AUTOINC, each access then adds 1 to MEM_ADDR |\n| 0x01C | MEM_CTRL | RW | bit 0 AUTOINC |\n| 0x020 | MARCH_CTRL | RW | bit 0 START (self-clearing; clears the counters), bit 1 INJECT_FAULT |\n| 0x024 | MARCH_PASSES | RW | number of passes, 1 to 65,535 |\n| 0x028 | MARCH_STATUS | RO | bit 0 BUSY, bit 1 DONE, bits 31:16 passes completed |\n| 0x02C | MARCH_ERRS | RO | words that read wrong, since START |\n| 0x030 | MARCH_FIRST_ERR | RO | address of the first wrong word, 0xFFFFFFFF if none |\n\n**How I check it:** straight after programming, before any write, the script reads all 1,024 ROM words and all 1,024 RAM words and compares them with the file and with 0xC0DE0000 + *i*.\nThen it writes and reads back some patterns, runs the March test for 200 passes with no fault (zero errors expected), and runs it for 3 passes with the fault injected (errors expected). Afterwards the RAM must hold all zeros, which is where March C- leaves it.\n\n## How I talk to it\n\nThere is no UART on this board. I reach the design from the PC over the JTAG cable, through the register bus module in\n`data/jtag_bus.sv` (the one we already use on this board; please use it unchanged). It gives the design a simple\nregister port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start):\n`h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`. All registers are 32 bits on 4-byte steps.\nA write takes effect the clock after `h_we`. After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it. Unmapped\naddresses read 0 and ignore writes. The module contains Xilinx primitives, so the simulation need not include it: test the register port\ndirectly.\n\nRegisters every one of my designs has:\n\n| Addr | Name | Access | Meaning |\n|---|---|---|---|\n| 0x000 | ID | RO | the design ID given below |\n| 0x004 | BUILD | RO | the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test |\n| 0x008 | SCRATCH | RW | 32 bits, reads back what was written, resets to 0 |\n\nThe board is the Kria KR260 (K26). The two user LEDs are `led[1:0]`. The 25 MHz clock is the C3 pin. If the design drives the SFP+\n`sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.\n",
+ "request_path": "pilots/209/p2_bram_rom/spec.md",
+ "requirements": [
+  {
+   "how": [
+    "simulation: passed",
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-01",
+   "text": "ROM holds 1024 words of 32 bits equal to the lines of data/rom_init.hex straight after configuration."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-02",
+   "text": "RAM word i reads 0xC0DE0000 + i for i in 0 to 1023 straight after configuration and before any write."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-03",
+   "text": "A write to RAM_DATA stores the word at the address held in MEM_ADDR."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-38",
+   "text": "A read of RAM_DATA at an address previously written returns the value written."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-04",
+   "text": "With AUTOINC set, each ROM_DATA read adds 1 to MEM_ADDR modulo 1024."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-05",
+   "text": "With AUTOINC set, each RAM_DATA read or write adds 1 to MEM_ADDR modulo 1024."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-06",
+   "text": "With AUTOINC clear, MEM_ADDR is unchanged by ROM_DATA and RAM_DATA accesses."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-07",
+   "text": "MEM_ADDR is a 10-bit read/write register at 0x010."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-08",
+   "text": "MEM_CTRL at 0x01C holds AUTOINC in bit 0."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-09",
+   "text": "ROM_DATA at 0x014 is read-only."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-39",
+   "text": "A write to ROM_DATA changes no register."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-10",
+   "text": "A write of 1 to MARCH_CTRL bit 0 starts the March test."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-40",
+   "text": "A write of 1 to MARCH_CTRL bit 0 clears MARCH_ERRS to 0."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-41",
+   "text": "A write of 1 to MARCH_CTRL bit 0 sets MARCH_FIRST_ERR to 0xFFFFFFFF."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-11",
+   "text": "MARCH_CTRL bit 0 (START) reads 0 the clock after it is written."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-12",
+   "text": "MARCH_CTRL bit 1 (INJECT_FAULT) reads back what was written."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-13",
+   "text": "MARCH_PASSES at 0x024 holds a 16-bit pass count from 1 to 65535."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-14",
+   "text": "The March test runs the March C- sequence up(w0), up(r0,w1), up(r1,w0), down(r0,w1), down(r1,w0), down(r0) in this order in each pass."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-42",
+   "text": "Each March pass covers all 1024 RAM words."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-15",
+   "text": "MARCH_STATUS bit 0 BUSY is 1 from START until the last pass ends."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-16",
+   "text": "MARCH_STATUS bit 1 DONE is 1 after the last pass completes and 0 after START."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-17",
+   "text": "MARCH_STATUS bits 31:16 count the passes completed since START."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-18",
+   "text": "MARCH_ERRS counts the words that read wrong since START."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-19",
+   "text": "MARCH_FIRST_ERR holds the address of the first wrong word, and 0xFFFFFFFF if none."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-20",
+   "text": "A 200-pass run with INJECT_FAULT clear ends with MARCH_ERRS equal to 0."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-21",
+   "text": "A 3-pass run with INJECT_FAULT set ends with MARCH_ERRS equal to 3."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-43",
+   "text": "With INJECT_FAULT set the wrong word is at address 5, one wrong word per pass."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-44",
+   "text": "With INJECT_FAULT set, only the first pass sets MARCH_FIRST_ERR, to 5."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-22",
+   "text": "After a completed March run every RAM word reads 0."
+  },
+  {
+   "how": [
+    "tool report: passed"
+   ],
+   "id": "REQ-23",
+   "text": "The design instantiates data/jtag_bus.sv unchanged."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-24",
+   "text": "The register port uses clk, rst, h_we, h_re, h_addr[11:0], h_wdata[31:0] and h_rdata[31:0]."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-25",
+   "text": "All registers are 32 bits wide on 4-byte address steps."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-26",
+   "text": "A register write takes effect 1 clock after h_we."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-27",
+   "text": "h_rdata shows the addressed register within 2 clocks after h_re."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-45",
+   "text": "h_rdata holds the addressed register value after it is shown until the next h_re."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-28",
+   "text": "Unmapped addresses read 0."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-29",
+   "text": "Writes to unmapped addresses change no register."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-30",
+   "text": "ID at 0x000 reads 0x20920001."
+  },
+  {
+   "how": [
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-31",
+   "text": "BUILD at 0x004 reads the USR_ACCESSE2 word of the bitstream."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-32",
+   "text": "SCRATCH at 0x008 reads back the 32-bit value written."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-33",
+   "text": "SCRATCH resets to 0."
+  },
+  {
+   "how": [
+    "tool report: passed"
+   ],
+   "id": "REQ-34",
+   "text": "The two user LEDs are the output port led[1:0]."
+  },
+  {
+   "how": [
+    "tool report: passed"
+   ],
+   "id": "REQ-35",
+   "text": "The clock input is on pin C3 at 25 MHz."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "tool report: passed"
+   ],
+   "id": "REQ-36",
+   "text": "sfp_tx_disable is driven to 1 at all times."
+  },
+  {
+   "how": [
+    "tool report: passed"
+   ],
+   "id": "REQ-37",
+   "text": "The design uses 0 GT transceiver channels."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-46",
+   "text": "Register reset values are MEM_ADDR 0, MEM_CTRL 0, MARCH_CTRL 0, MARCH_PASSES 1, MARCH_STATUS 0, MARCH_ERRS 0 and MARCH_FIRST_ERR 0xFFFFFFFF."
+  },
+  {
+   "how": [
+    "tool report: passed"
+   ],
+   "id": "REQ-47",
+   "text": "The top module is named p2_bram_rom_top in rtl/p2_bram_rom_top.sv."
+  },
+  {
+   "how": [
+    "tool report: passed"
+   ],
+   "id": "REQ-48",
+   "text": "The register-port core is module p2_bram_rom_core in rtl/p2_bram_rom_core.sv."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-49",
+   "text": "While BUSY, a RAM_DATA write leaves the RAM unchanged."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-50",
+   "text": "While BUSY, a RAM_DATA read returns 0."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-51",
+   "text": "While BUSY, a write to MEM_ADDR updates MEM_ADDR."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-52",
+   "text": "The pass count used is max(1, MARCH_PASSES), so a value of 0 runs 1 pass."
+  },
+  {
+   "how": [
+    "simulation: passed"
+   ],
+   "id": "REQ-53",
+   "text": "MARCH_PASSES reads back the value written, including 0."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-54",
+   "text": "A ROM_DATA read returns the word at MEM_ADDR before the AUTOINC increment."
+  }
+ ],
+ "rtl": [
+  {
+   "code": "// p2_bram_rom_top: JTAG register bus + power-up reset generator + register core.\nmodule p2_bram_rom_top (\n    input  logic       clk,\n    output logic [1:0] led,\n    output logic       sfp_tx_disable\n);\n    // Power-up reset: rst high for 16 clocks after configuration (reset model reprogram).\n    logic [4:0] rst_cnt = 5'd0;\n    logic       rst     = 1'b1;\n    always_ff @(posedge clk) begin\n        if (!rst_cnt[4]) rst_cnt <= rst_cnt + 5'd1;\n        rst <= !rst_cnt[4];\n    end\n\n    logic        h_we, h_re;\n    logic [11:0] h_addr;\n    logic [31:0] h_wdata, h_rdata;\n\n    jtag_bus u_bus (\n        .clk(clk), .rst(rst),\n        .h_we(h_we), .h_re(h_re), .h_addr(h_addr), .h_wdata(h_wdata), .h_rdata(h_rdata)\n    );\n\n    p2_bram_rom_core u_core (\n        .clk(clk), .rst(rst),\n        .h_we(h_we), .h_re(h_re), .h_addr(h_addr), .h_wdata(h_wdata), .h_rdata(h_rdata),\n        .led(led), .sfp_tx_disable(sfp_tx_disable)\n    );\nendmodule\n",
+   "name": "p2_bram_rom_top.sv",
+   "path": "results/333_rate_baseline/attempt2_pre340/records/p2_bram_rom_r1/design/rtl/p2_bram_rom_top.sv"
+  },
+  {
+   "code": "// p2_bram_rom_core: register core with ROM, RAM and a March C- memory test.\n// Register port in clk domain: writes take effect the clock after h_we; h_rdata shows the\n// addressed register 2 clocks after h_re (strobe edge E0, data after E1) and holds it.\nmodule p2_bram_rom_core #(\n    parameter logic [31:0] DESIGN_ID     = 32'h20920001,\n    parameter logic [31:0] RAM_INIT_BASE = 32'hC0DE0000,\n    parameter logic [9:0]  FAULT_ADDR    = 10'd5,\n    parameter string       ROM_FILE      = \"data/rom_init.hex\"\n) (\n    input  logic        clk,\n    input  logic        rst,\n    input  logic        h_we,\n    input  logic        h_re,\n    input  logic [11:0] h_addr,\n    input  logic [31:0] h_wdata,\n    output logic [31:0] h_rdata,\n    output logic [1:0]  led,\n    output logic        sfp_tx_disable\n);\n    localparam logic [31:0] ALL1 = 32'hFFFF_FFFF;\n\n    // ---------------- build stamp ----------------\n    logic [31:0] usr_word;\n    logic        usr_cfgclk, usr_valid;\n    USR_ACCESSE2 u_usr (.CFGCLK(usr_cfgclk), .DATA(usr_word), .DATAVALID(usr_valid));\n    logic unused_usr;\n    assign unused_usr = usr_cfgclk ^ usr_valid;\n\n    // ---------------- registers (reset model reprogram: initial value = reset value) ----------------\n    logic [31:0] scratch     = 32'h0;\n    logic [9:0]  mem_addr    = 10'h0;\n    logic        autoinc     = 1'b0;\n    logic        inject      = 1'b0;\n    logic [15:0] passes_reg  = 16'd1;\n    logic        busy        = 1'b0;\n    logic        done        = 1'b0;\n    logic [15:0] passes_done = 16'h0;\n    logic [31:0] errs        = 32'h0;\n    logic [31:0] first_err   = 32'hFFFF_FFFF;\n    logic [15:0] target      = 16'd1;\n    logic        m_drain     = 1'b0;\n    logic [2:0]  m_ph        = 3'd0;\n    logic [9:0]  m_addr      = 10'h0;\n    logic        m_sub       = 1'b0;\n    logic        c_vld       = 1'b0;\n    logic        c_e         = 1'b0;\n    logic [9:0]  c_addr      = 10'h0;\n    logic        rd_v        = 1'b0;\n    logic [11:0] rd_a        = 12'h0;\n\n    // ---------------- memories ----------------\n    (* ram_style = \"block\" *) logic [31:0] rom [0:1023];\n    (* ram_style = \"block\" *) logic [31:0] ram [0:1023];\n    logic [31:0] rom_q;\n    logic [31:0] ram_q;\n\n    initial begin\n        $readmemh(ROM_FILE, rom);\n        for (int i = 0; i < 1024; i++) ram[i] = RAM_INIT_BASE + 32'(i);\n    end\n\n    // ---------------- march operation decode ----------------\n    logic m_rd, m_we, m_adv, m_e1, m_up, m_last, m_run;\n    logic [31:0] m_din;\n    always_comb begin\n        m_rd  = 1'b0;\n        m_we  = 1'b0;\n        m_din = 32'h0;\n        m_e1  = 1'b0;\n        m_adv = 1'b1;\n        case (m_ph)\n            3'd0: m_we = 1'b1;                                   // up(w0)\n            3'd1, 3'd3: begin                                    // (r0,w1)\n                if (!m_sub) begin m_rd = 1'b1; m_e1 = 1'b0; m_adv = 1'b0; end\n                else begin m_we = 1'b1; m_din = ALL1; end\n            end\n            3'd2, 3'd4: begin                                    // (r1,w0)\n                if (!m_sub) begin m_rd = 1'b1; m_e1 = 1'b1; m_adv = 1'b0; end\n                else begin m_we = 1'b1; end\n            end\n            3'd5: begin m_rd = 1'b1; m_e1 = 1'b0; end            // down(r0)\n            default: ;\n        endcase\n        m_up   = (m_ph < 3'd3);\n        m_last = m_up ? (m_addr == 10'd1023) : (m_addr == 10'd0);\n        m_run  = busy && !m_drain;\n    end\n\n    // ---------------- RAM port: the test owns it while BUSY ----------------\n    logic        h_ram_wr;\n    logic        ram_we;\n    logic [9:0]  ram_a;\n    logic [31:0] ram_d;\n    assign h_ram_wr = h_we && (h_addr == 12'h018) && !busy;\n    assign ram_we   = busy ? (m_run && m_we) : h_ram_wr;\n    assign ram_a    = busy ? m_addr : mem_addr;\n    assign ram_d    = busy ? m_din : h_wdata;\n\n    always_ff @(posedge clk) begin\n        if (ram_we) ram[ram_a] <= ram_d;\n        ram_q <= ram[ram_a];\n        rom_q <= rom[mem_addr];\n    end\n\n    // ---------------- read mux (evaluated one clock after h_re) ----------------\n    logic [31:0] rd_mux;\n    always_comb begin\n        case (rd_a)\n            12'h000: rd_mux = DESIGN_ID;\n            12'h004: rd_mux = usr_word;\n            12'h008: rd_mux = scratch;\n            12'h010: rd_mux = {22'h0, mem_addr};\n            12'h014: rd_mux = rom_q;\n            12'h018: rd_mux = busy ? 32'h0 : ram_q;\n            12'h01C: rd_mux = {31'h0, autoinc};\n            12'h020: rd_mux = {30'h0, inject, 1'b0};\n            12'h024: rd_mux = {16'h0, passes_reg};\n            12'h028: rd_mux = {passes_done, 14'h0, done, busy};\n            12'h02C: rd_mux = errs;\n            12'h030: rd_mux = first_err;\n            default: rd_mux = 32'h0;\n        endcase\n    end\n\n    // passes_done < target <= 65535 while running, so the increment does not wrap\n    logic [15:0] pd_next;\n    assign pd_next = passes_done + 16'd1;\n\n    // ---------------- sequential ----------------\n    always_ff @(posedge clk) begin\n        if (rst) begin\n            scratch     <= 32'h0;\n            mem_addr    <= 10'h0;\n            autoinc     <= 1'b0;\n            inject      <= 1'b0;\n            passes_reg  <= 16'd1;\n            busy        <= 1'b0;\n            done        <= 1'b0;\n            passes_done <= 16'h0;\n            errs        <= 32'h0;\n            first_err   <= ALL1;\n            target      <= 16'd1;\n            m_drain     <= 1'b0;\n            m_ph        <= 3'd0;\n            m_addr      <= 10'h0;\n            m_sub       <= 1'b0;\n            c_vld       <= 1'b0;\n            c_e         <= 1'b0;\n            c_addr      <= 10'h0;\n            rd_v        <= 1'b0;\n            rd_a        <= 12'h0;\n            h_rdata     <= 32'h0;\n        end else begin\n            rd_v <= h_re;\n            rd_a <= h_addr;\n            if (rd_v) h_rdata <= rd_mux;\n\n            // AUTOINC on ROM_DATA / RAM_DATA read (RAM read while BUSY returns 0 and does not increment)\n            if (h_re && autoinc && (h_addr == 12'h014 || (h_addr == 12'h018 && !busy)))\n                mem_addr <= mem_addr + 10'd1;\n            if (h_ram_wr && autoinc) mem_addr <= mem_addr + 10'd1;\n\n            if (h_we) begin\n                case (h_addr)\n                    12'h008: scratch    <= h_wdata;\n                    12'h010: mem_addr   <= h_wdata[9:0];   // wins over AUTOINC if both in one clock\n                    12'h01C: autoinc    <= h_wdata[0];\n                    12'h020: begin\n                        inject <= h_wdata[1];\n                        if (h_wdata[0] && !busy) begin     // START (ignored while BUSY)\n                            busy        <= 1'b1;\n                            done        <= 1'b0;\n                            passes_done <= 16'h0;\n                            errs        <= 32'h0;\n                            first_err   <= ALL1;\n                            target      <= (passes_reg == 16'h0) ? 16'd1 : passes_reg;\n                            m_ph        <= 3'd0;\n                            m_addr      <= 10'h0;\n                            m_sub       <= 1'b0;\n                            m_drain     <= 1'b0;\n                        end\n                    end\n                    12'h024: passes_reg <= h_wdata[15:0];\n                    default: ;\n                endcase\n            end\n\n            // March engine\n            c_vld <= 1'b0;\n            if (busy) begin\n                // compare stage: the read issued last clock is in ram_q\n                // Reading: first_err is the address of the first wrong word since START\n                // (with the fault injected on every pass this is the first pass).\n                if (c_vld && (ram_q != {32{c_e}})) begin\n                    errs <= errs + 32'd1;\n                    if (first_err == ALL1) first_err <= {22'h0, c_addr};\n                end\n                if (m_drain) begin\n                    m_drain     <= 1'b0;\n                    passes_done <= pd_next;\n                    if (pd_next == target) begin\n                        busy <= 1'b0;\n                        done <= 1'b1;\n                    end else begin\n                        m_ph   <= 3'd0;\n                        m_addr <= 10'h0;\n                        m_sub  <= 1'b0;\n                    end\n                end else begin\n                    c_vld  <= m_rd;\n                    c_e    <= m_e1 ^ (inject && (m_ph == 3'd1) && (m_addr == FAULT_ADDR));\n                    c_addr <= m_addr;\n                    m_sub  <= !m_adv;\n                    if (m_adv) begin\n                        if (m_last && (m_ph == 3'd5)) m_drain <= 1'b1;\n                        if (m_last && (m_ph != 3'd5)) m_ph <= m_ph + 3'd1;\n                        if (!(m_last && (m_ph == 3'd2)))\n                            m_addr <= m_up ? (m_addr + 10'd1) : (m_addr - 10'd1);\n                    end\n                end\n            end\n        end\n    end\n\n    assign led            = {done, busy};\n    assign sfp_tx_disable = 1'b1;\nendmodule\n",
+   "name": "p2_bram_rom_core.sv",
+   "path": "results/333_rate_baseline/attempt2_pre340/records/p2_bram_rom_r1/design/rtl/p2_bram_rom_core.sv"
+  }
+ ],
+ "run_folder": "results/333_rate_baseline/attempt2_pre340/records/p2_bram_rom_r1",
+ "run_id": "20261219-142756-ef3a",
+ "seconds": 123.8,
+ "stages": [
+  {
+   "ok": false,
+   "row": "Interview"
+  },
+  {
+   "ok": true,
+   "row": "Interview"
+  },
+  {
+   "ok": false,
+   "row": "Plan"
+  },
+  {
+   "ok": true,
+   "row": "Plan"
+  },
+  {
+   "ok": true,
+   "row": "RTL and tests"
+  },
+  {
+   "ok": true,
+   "row": "Constraints"
+  },
+  {
+   "ok": true,
+   "row": "Synthesis"
+  },
+  {
+   "ok": true,
+   "row": "Implementation"
+  },
+  {
+   "ok": true,
+   "row": "Timing closure"
+  },
+  {
+   "ok": true,
+   "row": "Power closure"
+  },
+  {
+   "ok": true,
+   "row": "Design-rule closure"
+  }
+ ],
+ "statements": {
+  "carried": 25,
+  "changed": 12,
+  "lost": 9,
+  "stated": 46
+ },
+ "timing": {
+  "hold": 0.015,
+  "setup": 4.373
+ },
+ "used": {
+  "Block RAMs": "2",
+  "DSP slices": "0",
+  "Flip-flops": "628",
+  "Look-up tables": "341"
+ },
+ "vivado": "2026.1",
+ "warnings": [
+  "set_clock_groups -asynchronous removes timing from 32 endpoint(s) between usr_cclk and sys_clk_pin; confirm each crossing is declared and bounded (set_max_delay -datapath_only, set_bus_skew), or constrain this pair on its own"
+ ],
+ "xdc": {
+  "code": "## design.xdc: generated by the core's board_constraints tool from the board's master XDC\n## (kr260-pins.xdc). Pins and I/O standards are the board's; do not edit pin numbers.\n\nset_property -dict { PACKAGE_PIN C3   IOSTANDARD LVCMOS18 } [get_ports { clk }];  # clk_25\ncreate_clock -add -name sys_clk_pin -period 40.00 -waveform {0 20} [get_ports { clk }];\nset_property -dict { PACKAGE_PIN F8   IOSTANDARD LVCMOS18 } [get_ports { led[0] }];  # led[0]\nset_property -dict { PACKAGE_PIN E8   IOSTANDARD LVCMOS18 } [get_ports { led[1] }];  # led[1]\nset_property -dict { PACKAGE_PIN Y10  IOSTANDARD LVCMOS33 } [get_ports { sfp_tx_disable }];  # sfp_tx_disable\n\n# led and sfp_tx_disable are slow static outputs: the flow's known_post.xdc\n# supplies their placeholder delay and false path, so none is written here.\n\n# usr_cclk is the USR_ACCESSE2 configuration clock (internal, no common source\n# with the 25 MHz board clock). The BUILD word is static after configuration,\n# so the two clocks are asynchronous to each other.\nset_clock_groups -asynchronous -group [get_clocks sys_clk_pin] -group [get_clocks usr_cclk]\n",
+  "path": "results/333_rate_baseline/attempt2_pre340/records/p2_bram_rom_r1/design/design.xdc"
+ }
+}

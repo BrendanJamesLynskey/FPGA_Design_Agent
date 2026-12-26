@@ -555,6 +555,8 @@ def main():
     emit({"journey": journey.build()})                                  # brief 414: the pictures, from the run records; reads board.json, written just above
     import gains
     emit({"gains": gains.build()})                                      # brief 414: what a business would gain (home and why.html)
+    import home, runfull                                                # brief 417: the home page's words and the one complete run
+    emit({"home": home.build(), "fullrun": runfull.build()})            # read board.json and journey.json, written above
     import questions                                                    # brief 402: "Have you tried ...?", site/questions/questions.yaml
     emit({"questions": questions.build()})
     import why                                                          # brief 193: "Why FPGA Force", site/why/why.yaml; reads the data files

@@ -59,6 +59,17 @@
 <h2 id="hardware-only">What only hardware could settle, and what is still waiting</h2>
 <p>A fibre loopback has no frequency offset between its two ends, so it cannot exercise the buffer's rate-matching path. The transceiver's phase-interpolator route was tried as a substitute and gave no relative offset, so rate matching under a real offset is <b>not demonstrated on hardware</b>; only simulation shows it. It needs a second reference clock or a 10G network card (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/designs/b96_kr260_10g/docs/real_offset_plan.md"><code>real_offset_plan.md</code></a>). The same goes for interoperability: a PCS talking to itself accepts its own symmetric mistakes, so only an external device proves it. Where an external element is involved, the hardware test may be the only verification there is, so the flow has to make room for it and for the wait.</p>
 
+<h2 id="hardware">Hardware verification is its own layer</h2>
+<p>Simulation and formal tools check a design against a model of the world. An FPGA can also be checked against the world itself, with instruments attached.</p>
+<p>On its own designs, FPGA Force's agent has so far produced register reads over JTAG and temperature and voltage readings, and serial-link tests on an earlier design. Debug captures failed on that design and have passed only on others. The on-chip eye scan, the latency loop with predictions written down first, and the optical module's own readings come from one design, the 10G link, which a general coding agent built. They show what the bench can measure, not what the agent has done.</p>
+<p>This extra layer should always be used. Where an external element is involved, such as an external data source, a network card, an optical link or another device, it may be the only way to verify at all, so the flow makes room for it, including the wait when the hardware has not arrived.</p>
+<p>Records from the 10G link, built by a general coding agent:</p>
+<ul>
+<li>The first measured receive eye of the KR260's 10G link, after two faults found on the way: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/b96d/hw/README.md">record</a>.</li>
+<li>A board latency run against pre-registered predictions: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/b96e/README.md">record</a>.</li>
+<li>What a fibre loopback cannot show, and the network-card test that waits for hardware: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/designs/b96_kr260_10g/docs/real_offset_plan.md">plan</a>.</li>
+</ul>
+
 <h2>Gaps and limits</h2>
 <ul>
 <li>Latency figures are from stamps inside the FPGA at one-clock resolution, in a fibre loopback, with the optical module's delay inside them.</li>
