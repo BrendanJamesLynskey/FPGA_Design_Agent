@@ -42,6 +42,8 @@ from typing import Any, Iterable
 
 import yaml
 
+from flow import spec_read
+
 SCHEMA = "fpga-force/readiness/v1"
 STATE_DIR = ("build", "requirements")
 READINESS_FILE = "readiness.json"
@@ -370,27 +372,26 @@ def interface_problems(spec: dict[str, Any]) -> list[Problem]:
     A missing item is a question, never a default. Reads spec.yaml ``ports``, ``clocks``, ``reset`` and the optional ``latencies`` (output, from, cycles,
     clock) and ``handshakes`` (name, rule) tables."""
     out: list[Problem] = []
-    ports = [p for p in spec.get("ports") or [] if isinstance(p, dict) and p.get("name")]
-    clock_ports = {str(c.get("port") or c.get("name")) for c in spec.get("clocks") or [] if isinstance(c, dict)}
-    rst = spec.get("reset") or {}
-    rport = str(rst.get("port") or rst.get("name") or "") if isinstance(rst, dict) else ""
+    ports = spec_read.port_entries(spec)
+    clock_ports = {c["port"] for c in spec_read.clock_entries(spec)}
+    rst = spec_read.reset(spec)
     multi = len(clock_ports) > 1
     lat = [x for x in spec.get("latencies") or [] if isinstance(x, dict)]
     for p in ports:
         n = str(p["name"])
-        d = str(p.get("dir", p.get("direction", ""))).lower()
-        if d not in ("in", "input", "out", "output", "inout") and not d.startswith("internal"):         # "internal" is a signal inside the top with no pin (the host register port)
+        d = spec_read.direction(p)
+        if not d:                                                    # "internal" is a signal inside the top with no pin (the host register port)
             out.append(Problem("interface", "RDY-IF-01", f"port {n} has no direction", f"Is {n} an input, an output or inout?", topic="interface"))
         try:
             int(p.get("width", 1))
         except (TypeError, ValueError):
             out.append(Problem("interface", "RDY-IF-02", f"port {n} has no numeric width ({p.get('width')!r})", f"What is the width of {n} in bits?", topic="interface"))
-        if n in clock_ports or n == rport:
+        if n in clock_ports or n in (rst.port, rst.net):
             continue
         note = str(p.get("note", ""))
         if multi and not norm(p.get("clock")):
             out.append(Problem("interface", "RDY-IF-03", f"port {n} has no clock domain (the design has {len(clock_ports)} clocks)", f"Which clock is {n} synchronous to?", level="strict", topic="clocks and crossings"))
-        if d in ("out", "output"):
+        if d == "out":
             if p.get("reset_value") is None and not re.search(r"\b(combinational|no reset|unreset|wire|constant|static)\b", note, re.I):
                 out.append(Problem("interface", "RDY-IF-04", f"output {n} has no reset value", f"What does {n} drive during and just after reset?", level="strict", topic="reset strategy"))
             if not any(str(x.get("output")) == n for x in lat) and not re.search(r"\b(combinational|static|constant|status led)\b", note, re.I):

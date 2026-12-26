@@ -26,6 +26,7 @@ import yaml
 
 from agent.core import cut
 from flow import readiness as R
+from flow import spec_read
 
 SCHEMA = "fpga-design-agent/spec-return/v1"
 GAP_FILE = "GAP_REPORT.yaml"
@@ -219,9 +220,8 @@ _SAME_CLOCK = re.compile(r"\b(same|simultaneous)\s+(clock|cycle)\b|\bat the same
 def _write_targets(spec: dict[str, Any]) -> dict[str, str]:
     """Token (a writable register name, or a field named in its ``bits`` text in capitals) to the register's offset."""
     out: dict[str, str] = {}
-    regs = ((spec.get("registers") or {}).get("map")) or []
-    for r in regs:
-        if not isinstance(r, dict) or str(r.get("access", "")).upper() in ("RO", "R", ""):
+    for r in spec_read.register_rows(spec):
+        if re.sub(r"[^A-Z]", "", str(r.get("access", "")).upper()) in ("RO", "R", "READONLY", ""):
             continue
         off = str(r.get("offset"))
         out[str(r.get("name"))] = off
@@ -236,7 +236,7 @@ def unobservable_coincidence(gap: Gap, spec: dict[str, Any]) -> str | None:
     (``timing.latency.write_effect``): at most one register is written per clock and every write takes effect the clock after ``h_we``, so two writes
     cannot take effect in the same clock. A role (and a checker that reads only the requirement rows) can still see an ambiguity in such a clause
     (brief 255, arm C); the port facts settle it. Only this exact shape is refused; two bits of one register, or a port with two strobes, are not."""
-    ports = [p for p in spec.get("ports") or [] if isinstance(p, dict) and p.get("direction") in ("input", "internal") and _WE_PORT.search(str(p.get("name", "")))]
+    ports = [p for p in spec.get("ports") or [] if isinstance(p, dict) and spec_read.direction(p) in ("in", "internal") and _WE_PORT.search(str(p.get("name", "")))]
     lat = (((spec.get("timing") or {}).get("latency")) or {}).get("write_effect")
     if len(ports) != 1 or not lat:
         return None

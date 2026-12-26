@@ -83,6 +83,7 @@ from typing import Any
 
 import yaml
 
+from flow import spec_read
 from tools.inventory_check import board_gt_pins, parse_gt_pins, parse_xdc  # noqa: F401  (brief 336)
 
 _CLOCK = re.compile(r"create_clock\b.*?get_ports\s*\{?\s*([^\s}\]]+)", re.I)
@@ -378,7 +379,7 @@ def _base(name: str) -> str:
 def _internal(entry: Any) -> bool:
     """Brief 239: a spec port entry whose direction is ``internal`` is a signal between two blocks (for example the register bus
     between the supplied ``jtag_bus`` and the core), not a pin of the top module, so FDA-CON-8 does not ask the top to have it."""
-    return isinstance(entry, dict) and str(entry.get("direction", "")).strip().lower() == "internal"
+    return spec_read.direction(entry) == "internal"
 
 
 def spec_port_names(spec: Any) -> list[str]:
@@ -402,12 +403,12 @@ def spec_clock_port_names(spec: Any) -> list[str]:
         return []
     ports = spec.get("ports")
     entries = [(k, v) for k, v in ports.items()] if isinstance(ports, dict) else [(p.get("name"), p) for p in ports or [] if isinstance(p, dict)]
-    clocks = {_base(c.get("name")) for c in spec.get("clocks") or [] if isinstance(c, dict) and c.get("name")}
+    clocks = {_base(c[k]) for c in spec_read.clock_entries(spec) for k in ("name", "port")}
     out: list[str] = []
     for name, entry in entries:
         if not name or _internal(entry) or not isinstance(entry, dict):
             continue
-        if str(entry.get("direction", "")).strip().lower() not in ("in", "input"):
+        if spec_read.direction(entry) != "in":
             continue
         if str(entry.get("width", 1)) not in ("1", "None", ""):
             continue

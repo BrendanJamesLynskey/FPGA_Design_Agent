@@ -32,6 +32,8 @@ from typing import Any, Callable
 
 import yaml
 
+from flow import spec_read
+
 ROOT = Path(__file__).resolve().parents[2]
 LLM = Callable[[str, str], str]
 
@@ -239,7 +241,7 @@ def facts_requirements(design: Path) -> dict[str, Any]:
     if isinstance(spec.get("ports"), list):
         for p in spec["ports"]:
             if isinstance(p, dict) and p.get("name"):
-                iface.append({"item": str(p["name"]), "value": f"{p.get('dir', '')} {p.get('width', 1)} bit(s)" + (f"; {p['note']}" if p.get("note") else "")})
+                iface.append({"item": str(p["name"]), "value": f"{p.get('dir') or p.get('direction') or ''} {p.get('width', 1)} bit(s)".strip() + (f"; {p['note']}" if p.get("note") else "")})
     elif isinstance(spec.get("interface"), dict):
         for k, val in spec["interface"].items():
             iface.append({"item": str(k), "value": json.dumps(val, sort_keys=True) if isinstance(val, (dict, list)) else str(val)})
@@ -324,7 +326,7 @@ def facts_design_spec(design: Path) -> dict[str, Any]:
     if isinstance(spec.get("ports"), list):
         for p in spec["ports"]:
             if isinstance(p, dict) and p.get("name"):
-                iface.append({"name": str(p["name"]), "direction": str(p.get("dir", "")), "width": str(p.get("width", 1)), "note": " ".join(str(p.get("note", "")).split())})
+                iface.append({"name": str(p["name"]), "direction": str(p.get("dir") or p.get("direction") or ""), "width": str(p.get("width", 1)), "note": " ".join(str(p.get("note", "")).split())})
     elif isinstance(spec.get("interface"), dict):
         for k, val in spec["interface"].items():
             iface.append({"name": str(k), "direction": "", "width": "", "note": " ".join((json.dumps(val, sort_keys=True) if isinstance(val, (dict, list)) else str(val)).split())})
@@ -346,7 +348,8 @@ def facts_design_spec(design: Path) -> dict[str, Any]:
     clocks = []
     for c in (hand.get("clocks") if isinstance(hand.get("clocks"), list) else spec.get("clocks") if isinstance(spec.get("clocks"), list) else []):
         if isinstance(c, dict) and c.get("name"):
-            clocks.append({"name": str(c["name"]), "mhz": str(c.get("mhz", c.get("freq_mhz", ""))), "note": " ".join(str(c.get("note", c.get("source", ""))).split())})
+            mhz = spec_read.clock_mhz(c)
+            clocks.append({"name": str(c["name"]), "mhz": f"{mhz:g}" if mhz else "", "note": " ".join(str(c.get("note", c.get("source", ""))).split())})
     for c in arch.get("clock_domains") or []:
         if isinstance(c, dict) and c.get("name") and not any(x["name"] == str(c.get("clock", c["name"])) for x in clocks):
             clocks.append({"name": str(c.get("clock", c["name"])), "mhz": str(c.get("freq_mhz", "")), "note": f"architecture.yaml clock domain {c['name']}"})
@@ -355,16 +358,18 @@ def facts_design_spec(design: Path) -> dict[str, Any]:
         for r in hand["resets"]:
             if isinstance(r, dict) and r.get("name"):
                 resets.append({"name": str(r["name"]), "active": str(r.get("active", "")), "note": " ".join(str(r.get("note", "")).split())})
-    elif isinstance(spec.get("reset"), dict):
-        r = spec["reset"]
-        resets.append({"name": str(r.get("port", "reset")), "active": str(r.get("polarity", "")), "note": " ".join(str(r.get("effect", r.get("kind", ""))).split())})
+    elif spec.get("reset"):
+        entry = spec["reset"] if isinstance(spec["reset"], dict) else {}
+        read = spec_read.reset(spec)
+        if read.state != "none":
+            resets.append({"name": read.port or read.net or "reset", "active": "low" if read.active_low else "high" if read.active_low is False else "",
+                           "note": " ".join(str(entry.get("effect") or read.kind).split())})
     elif isinstance(spec.get("interface"), dict) and spec["interface"].get("reset"):
         resets.append({"name": "reset", "active": "", "note": " ".join(str(spec["interface"]["reset"]).split())})
     regs = []
-    rm = spec.get("registers")
-    for r in (rm.get("map") if isinstance(rm, dict) else rm) or []:
-        if isinstance(r, dict) and r.get("name"):
-            regs.append({"offset": str(r.get("offset", r.get("addr", ""))), "name": str(r["name"]), "access": str(r.get("access", "")), "reset": str(r.get("reset", "")),
+    for r in spec_read.register_rows(spec):
+        if r.get("name"):
+            regs.append({"offset": str(r.get("offset", "")), "name": str(r["name"]), "access": str(r.get("access", "")), "reset": str(r.get("reset", "")),
                          "bits": " ".join(str(r.get("bits", r.get("note", ""))).split())})
     blocks = [{"name": str(b.get("name")), "function": " ".join(str(b.get("function", "")).split())} for b in arch.get("blocks") or [] if isinstance(b, dict) and b.get("name")]
     pred = arch.get("predicted_resources") if isinstance(arch.get("predicted_resources"), dict) else {}

@@ -34,6 +34,7 @@ from agent.graph import goals as G
 from agent.graph import pickup
 from agent.graph.document import STAGE_NAMES
 from flow import handover as H
+from flow import spec_read
 
 #: entry stage of a goal class the evidence does not meet (brief 149's table)
 STAGE_OF_GOAL_KIND = {"area": 1, "latency": 1, "fmax": 3, "power": 3, "energy": 3}
@@ -87,8 +88,8 @@ def _clock_mhz(ddir: Path, name: str | None) -> float | None:
         spec = yaml.safe_load(sp.read_text()) if sp.is_file() else {}
     except yaml.YAMLError:
         return None
-    for c in (spec or {}).get("clocks") or []:
-        if c.get("freq_mhz") and name in (None, c.get("name")):
+    for c in spec_read.clock_entries(spec):
+        if c["freq_mhz"] and name in (None, c["name"]):
             return float(c["freq_mhz"])
     return None
 

@@ -34,6 +34,7 @@ from typing import Any, Callable, Protocol
 import yaml
 
 from flow import readiness as R
+from flow import spec_read
 
 LLM = Callable[[str, str], str]
 STOP_PREFIX = "requirements:"
@@ -218,10 +219,10 @@ class Budget:
 # ---- tables for the model ----------------------------------------------------------------------------------------------------------------
 def interface_table(spec: dict[str, Any]) -> str:
     rows = []
-    for p in spec.get("ports") or []:
-        if isinstance(p, dict) and p.get("name"):
-            rows.append(f"- {p['name']} ({p.get('dir', p.get('direction', '?'))}, {p.get('width', 1)} bit, clock {p.get('clock') or '-'})" + (f": {p['note']}" if p.get("note") else ""))
-    clocks = ", ".join(f"{c.get('name') or c.get('port')} ({c.get('freq_mhz') or c.get('frequency') or c.get('mhz') or '?'} MHz)" for c in spec.get("clocks") or [] if isinstance(c, dict))
+    for p in spec_read.port_entries(spec):
+        if p.get("name"):
+            rows.append(f"- {p['name']} ({p.get('dir') or p.get('direction') or '?'}, {p.get('width', 1)} bit, clock {p.get('clock') or '-'})" + (f": {p['note']}" if p.get("note") else ""))
+    clocks = ", ".join(c["name"] + (f" ({c['freq_mhz']:g} MHz)" if c["freq_mhz"] else " (frequency not stated)") for c in spec_read.clock_entries(spec))
     rst = spec.get("reset") or {}
     return "\n".join(rows) + (f"\nClocks: {clocks}" if clocks else "") + (f"\nReset: {rst}" if rst else "")
 

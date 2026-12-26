@@ -26,6 +26,7 @@ import re
 from typing import Any
 
 from agent.graph import closure_playbook as pb
+from flow import spec_read
 
 SCHEMA = "fda.closure_action/1"
 GOALS_ACT = ("G2", "G3", "G4", "CHK")
@@ -177,7 +178,7 @@ def design_tags(spec: dict[str, Any] | None, files: dict[str, str] | None, case:
     spec = spec or {}
     files = {k: v for k, v in (files or {}).items() if not k.endswith(".xdc")}
     text = "\n".join(files.values())
-    clocks = [c.get("freq_mhz") for c in spec.get("clocks") or []]
+    clocks = [c["freq_mhz"] for c in spec_read.clock_entries(spec)]
     return {"case": case, "top": spec.get("top"), "part": spec.get("part", "xc7a100tcsg324-1"),
             "clocks_mhz": clocks, "budget_given": sorted((spec.get("budget") or {}).keys()),
             "rtl_files": len(files or {}), "rtl_lines": text.count("\n"),

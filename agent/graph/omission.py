@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from agent.graph.interview import _offset_int
-from flow import customer_ledger, sources
+from flow import customer_ledger, sources, spec_read
 
 #: ``run(argv) -> (returncode, text)``
 Run = Callable[[list[str]], tuple[int, str]]
@@ -87,8 +87,7 @@ def spec_errors(design: Path, spec: dict) -> list[str]:
     """What the specification alone can be judged on (the clarify exit): a register a must-have statement names is in ``registers.map``, and,
     once any requirement says what it creates, every one does."""
     errs = []
-    regs = spec.get("registers") if isinstance(spec.get("registers"), dict) else {}
-    rows = [r for r in regs.get("map") or [] if isinstance(r, dict)]
+    rows = spec_read.register_rows(spec)
     names = {str(r.get("name", "")).lower() for r in rows}
     offsets = {_offset_int(r.get("offset")) for r in rows}
     for e in statements(design):

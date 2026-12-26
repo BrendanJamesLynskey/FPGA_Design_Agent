@@ -10,7 +10,7 @@ BUSY = {"ok": False, "refused": False, "output": "run_vivado: 1 Vivado job(s) ru
 
 
 def _rt(tmp_path):
-    return SimpleNamespace(session=None, run_dir=tmp_path, last_build_output="")
+    return SimpleNamespace(session=None, run_dir=tmp_path, design=tmp_path, last_build_output="")
 
 
 def _patch(monkeypatch, replies, slept):

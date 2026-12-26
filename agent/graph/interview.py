@@ -25,6 +25,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Protocol, Sequence
 
+from flow import spec_read
+
 NOT_SPECIFIED = "not specified"
 
 
@@ -186,10 +188,9 @@ def request_needs_register_map(request: str) -> bool:
 def proposed_register_default(spec: dict[str, Any]) -> str:
     """The Clarifier's own register map as the default of the question: "NAME: offset 0xNN, ACC, reset R" lines
     (the form ``answer_register_rows`` reads), or a plain sentence when the spec has none."""
-    regs = spec.get("registers") if isinstance(spec.get("registers"), dict) else {}
     rows = []
-    for r in regs.get("map") or []:
-        if isinstance(r, dict) and r.get("name") is not None and r.get("offset") is not None:
+    for r in spec_read.register_rows(spec):
+        if r.get("name") is not None and r.get("offset") is not None:
             off = _offset_int(r["offset"])
             rows.append(f"{r['name']}: offset {('0x%02X' % off) if off is not None else r['offset']}, "
                         f"{str(r.get('access', 'RW')).upper()}, reset {r.get('reset', 0)}")
@@ -323,7 +324,7 @@ DMA_QUESTIONS: tuple[DmaQuestion, ...] = (
         "port", r"(?i)\b(?:HP[0-3]|HPC|ACP|S_AXI_HP|memory port|PS port|DDR controller|MIG|data width|bandwidth|MB/s|GB/s)",
         "Which memory does it reach (PS DDR through which PS port, a MIG-driven DDR or on-chip RAM), and what sustained bandwidth and worst-case latency "
         "must it meet?",
-        "PS DDR through a high-performance (HP) port at the memory bus's full width, with the bandwidth the stream needs plus 25 percent; no latency bound "
+        "The memory the request names, at its bus's full width (PS DDR, on a device that has one: through a high-performance (HP) port), with the bandwidth the stream needs plus 25 percent; no latency bound "
         "beyond finishing before the next transfer starts.",
         "The port fixes the data width, the burst limit (16 beats on a Zynq-7000 PS port, 256 on UltraScale+), whether the caches are snooped and the "
         "ceiling the engine can reach; a bandwidth figure with no port is not a requirement."),
@@ -347,7 +348,7 @@ DMA_QUESTIONS: tuple[DmaQuestion, ...] = (
         "coherency", r"(?i)\b(?:cache|coheren\w*|flush|invalidate|clean\b|snoop\w*|software cache)",
         "If the buffers are in PS memory, who keeps the processors' caches consistent with what the PL reads and writes: software cleans and invalidates "
         "around each transfer, a coherent port does it, or the buffers are uncached?",
-        "Software cleans (flushes) a buffer before the PL reads it and invalidates it after the PL writes it, on a non-coherent HP port; the contract is "
+        "If they are in PS memory: software cleans (flushes) a buffer before the PL reads it and invalidates it after the PL writes it, on a non-coherent HP port; the contract is "
         "written in spec.yaml as dma.cache_contract.",
         "Without a stated contract the PL reads stale data or the processor reads stale cache lines, with no error anywhere; the `dma_coherency` check "
         "flags a non-coherent port with no contract."),
@@ -387,19 +388,23 @@ RESET_MODEL_REASON = ("With no reset input, a register can start only from its i
                       "running needs a reset input and resets its control state; the two models are checked by different rules (STD-INIT-02).")
 
 
-def has_reset_input(spec: dict[str, Any]) -> bool:
-    """The spec names a reset port. ``reset: none`` / ``reset: {port: none}`` / no port at all means no reset input."""
-    r = spec.get("reset")
-    if isinstance(r, dict):
-        port = r.get("port")
-        return bool(port) and str(port).strip().lower() not in ("none", "n/a", "no", "-", "null")
-    return bool(r) and str(r).strip().lower() not in ("none", "n/a", "no", "-", "null")
+#: brief 413: put when the spec does not settle whether there is a reset input; ``{why}`` is a clause that is true of this spec
+RESET_UNCLEAR_QUESTION = ("{why}. Does an input reset the running design (then which port, and is it active low or active high), or is every reset a "
+                          "reconfiguration of the FPGA (the device is reprogrammed, so every register starts from its initial value)?")
+RESET_UNCLEAR_DEFAULT = ("Not settled: this default does not say that the design has no reset input. A reset input the request asks for stays, recorded in spec.yaml as "
+                         "reset: {port: <its port>, polarity: active_low or active_high, model: reset}. Only when the request asks for none is every reset a "
+                         "reconfiguration of the FPGA, recorded as reset: {model: reprogram}.")
+RESET_UNCLEAR_REASON = ("A reset input restarts the running design and resets its control state; without one a register can start only from its initial value, which "
+                        "the FPGA loads at configuration. The two models are checked by different rules (STD-INIT-02), so the spec states which it is.")
 
 
-def ensure_reset_model_question(spec: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+def ensure_reset_model_question(spec: dict[str, Any], request: str = "") -> tuple[dict[str, Any], bool]:
     """Brief 231 (owner, 2026-11-26): a spec with no reset input gets the reset-model question (reset or reprogram), with its default and
-    reason, unless the spec already states the model (``reset.model``) or asked it. Returns (spec, whether it was added)."""
-    if has_reset_input(spec) or (isinstance(spec.get("reset"), dict) and spec["reset"].get("model")):
+    reason, unless the spec already states the model (``reset.model``) or asked it. Returns (spec, whether it was added).
+    Brief 413: "no reset input" is said only when the spec has none and ``request`` names none (:func:`flow.spec_read.reset`). When the two leave it
+    open, the question says what they do say, and its default claims nothing about the design."""
+    r = spec_read.reset(spec, request)
+    if r.state == "input" or r.model:
         return spec, False
     asked = " \n ".join(str(q.get("question", "")) for q in [*(spec.get("open_questions") or []), *(spec.get("resolved_questions") or [])]
                         if isinstance(q, dict))
@@ -407,17 +412,18 @@ def ensure_reset_model_question(spec: dict[str, Any]) -> tuple[dict[str, Any], b
         return spec, False
     spec = dict(spec)
     spec["open_questions"] = [*(spec.get("open_questions") or []),
-                              {"question": RESET_MODEL_QUESTION, "default": RESET_MODEL_DEFAULT, "reason": RESET_MODEL_REASON}]
+                              {"question": RESET_MODEL_QUESTION, "default": RESET_MODEL_DEFAULT, "reason": RESET_MODEL_REASON} if r.state == "none" else
+                              {"question": RESET_UNCLEAR_QUESTION.format(why=r.why), "default": RESET_UNCLEAR_DEFAULT, "reason": RESET_UNCLEAR_REASON}]
     return spec, True
 
 
 REQUEST_ASYNC_RESET = re.compile(r"(?i)\basync(?:hronous)?(?:ly)?[\s-]*(?:(?:active[\s-]*(?:low|high)|negative|positive)[\s-]*)?reset\b|\breset\b[^.\n]{0,30}\basynchronous|\bnegedge\s+rst|\bposedge\s+rst|\barst\w*")
 ASYNC_RESET_SEEN = r"(?i)\basync(hronous)?\b.{0,40}\breset\b|\breset\b.{0,40}\basync(hronous)?\b"
 ASYNC_RESET_CONFIRM = re.compile(r"(?is)\bconfirm(?:ed|s)?\b.{0,60}?\basync(?:hronous)?\b.{0,25}?\breset\b")
-ASYNC_RESET_QUESTION = ("The request asks for an asynchronous reset on the design's own registers. We do not do that by default: AMD recommends synchronous resets "
+ASYNC_RESET_QUESTION = ("The request or the spec speaks of an asynchronous reset (\"{words}\"). If that means the design's own registers, it is not done by default: AMD recommends synchronous resets "
                         "(UG949), an asynchronous reset costs timing closure (a recovery/removal check on every register and a reset tree that must be timed), and it "
                         "overrides our standard (gate STD-RST-01). A reset that arrives asynchronously from the board (a button, a PS reset, an external chip) is "
-                        "fine: we synchronise it at the boundary and every register inside uses a synchronous reset. Do you want asynchronous resets on internal "
+                        "fine: it is synchronised at the boundary and every register inside uses a synchronous reset. Do you want asynchronous resets on internal "
                         "registers anyway? Only an emphatic answer counts: write 'CONFIRM ASYNC RESET: <register names> - <why>'.")
 ASYNC_RESET_DEFAULT = ("No. Every register inside uses a synchronous reset; a reset input that is asynchronous to the clock is taken through a reset "
                        "synchroniser at the top boundary (spec.yaml reset.asynchronous_input: true).")
@@ -425,11 +431,17 @@ ASYNC_RESET_REASON = ("House rule, owner 2026-11-27: a wording in the request al
                       "(reset.async_waivers) as the waiver of STD-RST-01 for the named registers.")
 
 
+def _words(m: re.Match) -> str:
+    """The words a pattern matched, for a question that quotes them instead of stating what they mean (brief 413)."""
+    return " ".join(m.group(0).replace('"', "'").split())
+
+
 def ensure_async_reset_question(request: str, spec: dict[str, Any]) -> tuple[dict[str, Any], bool]:
     """Brief 246 (house rule 2026-11-27): a request (or spec) that wants an asynchronous reset on internal registers gets ONE plain question with the
     cost stated and the synchronous default, unless the spec already asked it or records a waiver. Returns (spec, whether it was added)."""
     text = (request or "") + " \n " + " ".join(str(v) for v in (spec.get("summary"), spec.get("reset")) if v)
-    if not REQUEST_ASYNC_RESET.search(text):
+    said = REQUEST_ASYNC_RESET.search(text)
+    if not said:
         return spec, False
     asked = " \n ".join(str(q.get("question", "")) for q in [*(spec.get("open_questions") or []), *(spec.get("resolved_questions") or [])]
                         if isinstance(q, dict))
@@ -437,7 +449,7 @@ def ensure_async_reset_question(request: str, spec: dict[str, Any]) -> tuple[dic
         return spec, False
     spec = dict(spec)
     spec["open_questions"] = [*(spec.get("open_questions") or []),
-                              {"question": ASYNC_RESET_QUESTION, "default": ASYNC_RESET_DEFAULT, "reason": ASYNC_RESET_REASON}]
+                              {"question": ASYNC_RESET_QUESTION.format(words=_words(said)), "default": ASYNC_RESET_DEFAULT, "reason": ASYNC_RESET_REASON}]
     return spec, True
 
 
@@ -460,7 +472,7 @@ def apply_async_reset_answer(spec: dict[str, Any]) -> dict[str, Any]:
     if not out:
         return spec
     spec = dict(spec)
-    rst = dict(spec["reset"]) if isinstance(spec.get("reset"), dict) else ({"port": str(spec["reset"])} if spec.get("reset") else {})
+    rst = dict(spec["reset"]) if isinstance(spec.get("reset"), dict) else ({"port": spec_read.reset(spec).port or str(spec["reset"])} if spec.get("reset") else {})
     rst["async_waivers"] = out
     spec["reset"] = rst
     return spec
@@ -474,7 +486,7 @@ CLOCK_RELATION_REASON = ("The flow writes set_clock_groups from the declared rel
 
 
 def spec_clock_names(spec: dict[str, Any]) -> list[str]:
-    return [str(c["name"]) for c in spec.get("clocks") or [] if isinstance(c, dict) and c.get("name")]
+    return [c["name"] for c in spec_read.clock_entries(spec)]
 
 
 def ensure_clock_relation_question(spec: dict[str, Any]) -> tuple[dict[str, Any], bool]:
@@ -503,7 +515,7 @@ def ensure_clock_relation_question(spec: dict[str, Any]) -> tuple[dict[str, Any]
 MTBF_DEFAULT_YEARS = 1e9
 REQUEST_ASYNC_CROSSING = re.compile(r"(?i)\bclock[- ]domain[- ]crossing|\bCDC\b|\bsynchroni[sz]\w*|\bmetastab\w*|\basynchronous (?:input|clock|signal|domain|interface)|\basync (?:fifo|clock|input)|\bdual[- ]clock\b|\bcross(?:es|ing)? (?:between )?(?:the )?clock")
 MTBF_SEEN = r"(?i)\bMTBF\b|mean time between failures"
-MTBF_QUESTION = ("This design has signals that cross between unrelated clocks, and every such crossing has a failure rate: a flip-flop that samples a changing signal can "
+MTBF_QUESTION = ("If a signal of this design crosses between unrelated clocks, or arrives from outside its clock, that crossing has a failure rate: a flip-flop that samples a changing signal can "
                  "go metastable and pass a wrong value on. How long must a synchroniser run, on average, between failures (MTBF, in YEARS), for each chain or for the whole design? "
                  "Answer like '1e9 years per chain' or '100 years for the whole design'.")
 MTBF_DEFAULT = "1e9 years per chain (a chain is one synchroniser on one crossing), checked after routing."
@@ -573,7 +585,7 @@ def apply_mtbf_answer(spec: dict[str, Any]) -> dict[str, Any]:
 # a counter or FIFO crossing instead. flow/pulse_spacing.py computes the minimum from the clock periods and flow/standards_check.py STD-CDC-04 checks it.
 REQUEST_PULSE_CROSSING = re.compile(r"(?i)\b(?:pulse|strobe|doorbell|one[- ]shot|single[- ]cycle|trigger|event|toggle)\w*\b")
 PULSE_SEEN = r"(?i)closest spacing|pulse spacing|spacing of (?:two )?(?:source )?pulses|how close together"
-PULSE_QUESTION = ("This design has one-off events (a pulse, strobe, trigger or command) that cross between unrelated clocks. A pulse crossing loses a pulse that follows another too soon, "
+PULSE_QUESTION = ("If this design has one-off events (a pulse, strobe, trigger or command) that cross between unrelated clocks: a pulse crossing loses a pulse that follows another too soon, "
                   "so the design needs the CLOSEST SPACING of two such pulses on each crossing (from the start of one pulse to the start of the next). "
                   "Answer with a time or a count, like '200 ns', '5 us' or '16 source clock cycles', for each crossing, or 'unknown' if pulses can come back to back.")
 PULSE_DEFAULT = "unknown: pulses may come back to back, so each such event crosses by a counter (the source counts events, the destination sees the difference) or an asynchronous FIFO, never a pulse synchroniser."
@@ -676,8 +688,7 @@ def register_map_errors(request: str, spec: dict[str, Any]) -> list[str]:
     mine = [q for q in qs if isinstance(q, dict) and is_register_question(str(q.get("question", "")))]
     if not mine:
         return [_p("graph/interview/register_map_errors_1")]
-    regs = spec.get("registers") or {}
-    have = {_offset_int(r.get("offset")) for r in (regs.get("map") or []) if isinstance(r, dict)} if isinstance(regs, dict) else set()
+    have = {_offset_int(r.get("offset")) for r in spec_read.register_rows(spec)}
     errs = []
     for q in mine:
         if q.get("status") == "answered":
@@ -789,8 +800,8 @@ def apply_register_answer(spec: dict[str, Any]) -> dict[str, Any]:
     if not rows:
         return spec
     spec = dict(spec)
-    regs = dict(spec.get("registers") or {})
-    entries = [dict(e) if isinstance(e, dict) else e for e in regs.get("map") or []]
+    regs = dict(spec["registers"]) if isinstance(spec.get("registers"), dict) else {}
+    entries = spec_read.register_rows(spec)
     if any(whole for _, whole in rows):
         keep = {r["offset"] for r, whole in rows if whole}
         entries = [e for e in entries if isinstance(e, dict) and _offset_int(e.get("offset")) in keep]
@@ -951,7 +962,7 @@ REQUEST_PORTABLE = re.compile(r"(?i)\b(?:asic|standard[\s-]cell|std[\s-]cell|tap
                               r"portable (?:rtl|ip|block|core|design)|vendor[\s-](?:neutral|independent|agnostic))\b")
 TARGET_SEEN = r"(?i)\brtl\.target\b|\bportable rtl\b|\bportable target\b|\btarget\b.{0,40}\b(?:fpga|portable)\b"
 RESET_STYLE_SEEN = r"(?i)\brtl\.reset_style\b|\breset style\b|\bassert\b.{0,30}\brelease\b"
-TARGET_QUESTION = ("The request mentions a system other than an FPGA (an ASIC, a standard-cell flow, another vendor or IP for another system). Should the RTL be written for an "
+TARGET_QUESTION = ("The request or the spec has words that can mean a system other than one vendor's FPGA (\"{words}\"). Should the RTL be written for an "
                    "FPGA (the default behaviour: AMD's design guidance, vendor primitives, XPM macros, synthesis attributes and initial values allowed) or as portable RTL for any system "
                    "(no vendor primitives, macros or attributes; no initial values; a reset on every state register; memories and clock-domain synchronisers behind swappable wrapper "
                    "modules named <name>_mem and <name>_sync; no tri-states or clock gates)? Answer 'portable' or 'fpga'.")
@@ -978,8 +989,9 @@ def ensure_target_question(request: str, spec: dict[str, Any], target: str = "")
     asked = _asked(spec)
     qs: list[dict[str, Any]] = []
     stated = target or rtl.get("target")
-    if not stated and REQUEST_PORTABLE.search(text) and not re.search(TARGET_SEEN, asked):
-        qs.append({"question": TARGET_QUESTION, "default": TARGET_DEFAULT, "reason": TARGET_REASON})
+    said = REQUEST_PORTABLE.search(text)
+    if not stated and said and not re.search(TARGET_SEEN, asked):
+        qs.append({"question": TARGET_QUESTION.format(words=_words(said)), "default": TARGET_DEFAULT, "reason": TARGET_REASON})
     will_be_portable = str(stated or "") == "portable" or (not stated and qs)
     if will_be_portable and not rtl.get("reset_style") and not re.search(RESET_STYLE_SEEN, asked):
         qs.append({"question": RESET_STYLE_QUESTION, "default": RESET_STYLE_DEFAULT, "reason": RESET_STYLE_REASON})

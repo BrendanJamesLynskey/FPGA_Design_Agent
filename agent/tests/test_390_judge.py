@@ -289,5 +289,6 @@ def test_only_an_assertion_that_failed_in_a_simulation_that_ran_is_a_fail(tmp_pa
     rt, _ = make_rt(tmp_path, monkeypatch, flag_all)
     (rt.design / "tests").mkdir()
     (rt.design / "tests" / "test_judge_x_rtl.py").write_text("def test_x():\n    assert False, 'x'\n")
+    rt.session.design = rt.design                               # brief 412: the scan of the design comes first
     rt.session.runner = SimpleNamespace(run=lambda *a, **k: SimpleNamespace(returncode=1, stdout=HEAD + output, stderr=""))
     assert judge.run_test(rt, "tests/test_judge_x_rtl.py")[0] == result

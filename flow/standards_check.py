@@ -50,6 +50,11 @@ except ImportError:
     import srcorder                     # type: ignore[no-redef]
 
 try:
+    from flow import spec_read
+except ImportError:
+    import spec_read                    # type: ignore[no-redef]
+
+try:
     from flow import vhdl
 except ImportError:
     import vhdl                         # type: ignore[no-redef]
@@ -591,8 +596,7 @@ class Check:
         spec_reset = None
         try:
             sp = yaml.safe_load((self.design / "spec.yaml").read_text()) if (self.design / "spec.yaml").is_file() else None
-            if isinstance(sp, dict) and isinstance(sp.get("reset"), dict):
-                spec_reset = sp["reset"].get("model")
+            spec_reset = spec_read.reset(sp).model
         except (OSError, yaml.YAMLError):
             pass
         cands: list[tuple[str, Any]] = [("--set", settings.get(SETTING_RESET_MODEL)), ("architecture.yaml", rtl.get("reset_model")),

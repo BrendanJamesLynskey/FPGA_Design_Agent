@@ -1,0 +1,264 @@
+# The first spec.yaml a kept run of the public task wrote (brief 406), without the questions its interview had answered; the reset and clock entries are verbatim.
+name: t1_sync_fifo_regs
+title: Byte FIFO (16 x 8) behind the test shell
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t1_sync_fifo_regs_top
+clocks:
+- name: CLK100MHZ
+  frequency: 100 MHz
+  role: single system clock, all logic synchronous to it
+reset:
+  name: CPU_RESETN
+  polarity: active low
+  behaviour: empties the FIFO and clears every flag (empty, full, almost-full, both sticky error flags)
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 0
+  BUILD_STAMP: 0
+  DESIGN_ID: FIFO
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: system clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: CPU reset button, active low
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART receive from host (name as in master XDC)
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART transmit to host (name as in master XDC)
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: LEDs, fill-level bar graph from LED[0]
+behaviour:
+  fifo:
+  - Depth 16 entries of 8 bits, first in first out.
+  - A write to the push register appends the byte at the tail when not full.
+  - A read of the pop register returns the head byte and removes it when not empty.
+  - A read of the peek register returns the head byte without removing it.
+  - A read of the count register returns the number of stored bytes, 0 to 16.
+  flags:
+  - empty is 1 when count is 0.
+  - full is 1 when count is 16.
+  - almost_full is 1 when count is greater than or equal to the threshold register.
+  errors:
+  - A push when full drops the byte and sets the sticky overflow flag.
+  - A pop when empty returns 0 and sets the sticky underflow flag.
+  - Each flag stays set until the user clears it, and is cleared independently of the other.
+  leds:
+  - LED[i] is 1 when count > i, for i 0 to 15, so the bar grows from LED[0].
+  reset:
+  - CPU_RESETN low empties the FIFO and clears every flag.
+  shell:
+  - The shell UART runs at 115200 baud, 8N1 assumed.
+  - The DESIGN_ID register reads "FIFO".
+registers:
+  map:
+  - offset: 0
+    name: PUSH
+    access: WO
+    reset: 0
+    bits: a write pushes wdata[7:0]; reads 0
+  - offset: 4
+    name: FLAGS
+    access: RW
+    reset: 1
+    bits: '[0] EMPTY, [1] FULL, [2] ALMOST_FULL (read-only); [8] OVERFLOW, [9] UNDERFLOW (sticky, write 1 to clear); other bits 0'
+  - offset: 1
+    name: POP
+    access: RO
+    reset: 0
+    bits: '[7:0] head byte, removed by the read (0 when empty, sets UNDERFLOW); writes ignored'
+  - offset: 2
+    name: HEAD
+    access: RO
+    reset: 0
+    bits: '[7:0] head byte, not removed (0 when empty)'
+  - offset: 3
+    name: LEVEL
+    access: RO
+    reset: 0
+    bits: '[4:0] bytes stored 0..16'
+  - offset: 5
+    name: AF_THRESH
+    access: RW
+    reset: 12
+    bits: '[4:0] almost-full threshold 0..31 (0 = always set, 17..31 = never); [31:5] read 0'
+timing:
+  latency:
+    push_to_count: count reflects a push by the next shell read
+    led_update: LEDs follow count one clock after count changes
+  clock: 100 MHz CLK100MHZ
+resources_expected:
+  luts: under 400
+  ffs: under 400
+  bram: 0 (16x8 in distributed RAM or registers)
+  dsp: 0
+assumptions:
+- text: Single clock domain CLK100MHZ
+  reason: the request names no other clock
+- text: UART frame is 8N1
+  reason: the request says only 115200 baud
+- text: LEDs are 16 so the bar spans 0 to 16 levels
+  reason: count 16 lights all LEDs
+requirements:
+- id: REQ-01
+  text: The FIFO stores 16 entries of 8 bits and returns them in write order.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-01
+  - CUST-02
+  creates:
+  - register: PUSH
+  - register: POP
+- id: REQ-02
+  text: A read of PEEK returns the head byte and leaves the count unchanged.
+  proof:
+  - simulation
+  from:
+  - CUST-04
+  creates:
+  - register: PEEK
+- id: REQ-03
+  text: A read of COUNT returns the number of stored bytes.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-04
+  creates:
+  - register: COUNT
+- id: REQ-04
+  text: The empty flag is 1 exactly when COUNT is 0.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-05
+  creates:
+  - register: STATUS
+- id: REQ-05
+  text: The full flag is 1 exactly when COUNT is 16.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-05
+  creates:
+  - register: STATUS
+- id: REQ-06
+  text: The almost_full flag is 1 exactly when COUNT is greater than or equal to AF_THRESHOLD.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  creates:
+  - register: AF_THRESHOLD
+- id: REQ-07
+  text: AF_THRESHOLD is writable and reads back the written value.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  creates:
+  - register: AF_THRESHOLD
+- id: REQ-08
+  text: A push when COUNT is 16 discards the byte and leaves COUNT at 16.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-06
+- id: REQ-09
+  text: A pop when COUNT is 0 returns 0 and leaves COUNT at 0.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-06
+- id: REQ-10
+  text: A push when full sets the sticky overflow flag in ERR bit 0.
+  proof:
+  - simulation
+  from:
+  - CUST-06
+  - CUST-07
+  creates:
+  - register: ERR
+- id: REQ-11
+  text: A pop when empty sets the sticky underflow flag in ERR bit 1.
+  proof:
+  - simulation
+  from:
+  - CUST-06
+  - CUST-07
+  creates:
+  - register: ERR
+- id: REQ-12
+  text: Writing 1 to an ERR bit clears only that bit.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+  creates:
+  - register: ERR
+- id: REQ-13
+  text: LED[i] is 1 exactly when COUNT is greater than i, for i 0 to 15.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-08
+  creates:
+  - port: LED
+- id: REQ-14
+  text: CPU_RESETN low sets COUNT to 0 and clears every flag.
+  proof:
+  - simulation
+  - formal
+  - hardware
+  from:
+  - CUST-09
+  creates:
+  - port: CPU_RESETN
+- id: REQ-15
+  text: The shell serial link runs at 115200 baud.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-10
+  creates:
+  - port: UART_TXD_IN
+  - port: UART_RXD_OUT
+- id: REQ-16
+  text: The design ID reads "FIFO".
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-10
+- id: REQ-17
+  text: The top module is named t1_sync_fifo_regs_top with parameters CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP.
+  proof:
+  - analysis
+  from:
+  - CUST-11
+- id: REQ-18
+  text: Top-level port names equal those in the board master XDC.
+  proof:
+  - analysis
+  from:
+  - CUST-11
+open_questions: []
+declined_customer_requirements: []
