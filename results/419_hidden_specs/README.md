@@ -57,6 +57,10 @@ Icarus. `t2_pdm_vu` is not among them: neither round kept a design for it.
 
 The elevator designs failed 5 of 9 tests in both rounds on one clock of delay that the request does not forbid.
 
+With all the corrected tests, run on these kept designs in one simulator, 6 and 5 of 16 development tasks would pass their own checks and every hidden test in
+rounds 1 and 2, not the recorded 7 and 6: the elevator comes in in both, the dice and the sequencer drop out in round 1, the dice and the stepper in round 2.
+No round is rescored.
+
 ## Reproduce
 
 One design, from the repository root (needs Icarus Verilog and cocotb):

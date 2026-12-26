@@ -61,6 +61,21 @@ def test_a_figure_without_the_strict_test_stands_beside_not_rescored():
     assert pair in text("results.html")
 
 
+def test_the_gain_from_one_correction_never_stands_without_the_effect_of_all():
+    """The elevator's correction alone raises both counts; all of them together lower both. Counted from the kept designs and the two rounds."""
+    v, both = stand.build()["check"]["values"], stand.corrected_both()
+    assert (both[1]["was"], both[2]["was"]) == (v["r2_both_was"], v["r2_both"])
+    assert all(b["now"] == b["was"] + len(b["came"]) - len(b["went"]) for b in both.values())
+    assert both[1]["came"] == both[2]["came"] == ["t1_elevator_fsm"]
+    assert (v["a_was"], v["a_now"]) == (both[1]["was"] + 1, both[2]["was"] + 1)
+    whole = f'{both[1]["now"]} and {both[2]["now"]}'
+    alone = f'{v["a_was"]} and {v["a_now"]} of'
+    said = [s for s in re.split(r"(?<=[.!?]) ", text("results.html")) if alone in s]
+    assert said and all(f"it would be {whole}" in s and "not rescored" in s for s in said)
+    assert f"it would be {whole}" in (ROOT / "benchmark/AMENDMENTS.md").read_text()
+    assert f"{whole} of 16" in (ROOT / "results/419_hidden_specs/README.md").read_text()
+
+
 def test_the_audit_and_the_causes_of_round_two_are_on_results():
     t, v = text("results.html"), stand.build()["check"]["values"]
     assert "Was the benchmark itself right?" in t and f'In {v["a_against"]} of {v["a_tasks"]} tasks' in t

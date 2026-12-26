@@ -61,7 +61,7 @@ FLOOR_CYCLES); travel and door times stay exact. Changed: `hidden/acceptance.py`
 Checked under Icarus: the reference passes 9/9; 11/11 mutants killed; a variant with one idle clock passes 9/9.
 
 What it means for the two scored rounds: in each, the one run of this task passed its own gates and failed the hidden tests (4 of 9) on this clock alone; its kept design passes 9 of 9 now.
-Without this fault of the test the count of runs that pass their own gates and every hidden test would read 8 and 7 of 16, not 7 and 6. The recorded counts stand.
+Without this fault of the test the count of runs that pass their own gates and every hidden test would read 8 and 7 of 16, not 7 and 6. That counts this mend alone: with all the corrected tests of 2026-12-26, run on the kept designs in one simulator, it would be 6 and 5 ([record](../results/419_hidden_specs/README.md)). The recorded counts stand.
 
 What no earlier score includes: any result on this task recorded before this date was graded on the old files. No published figure is rescored and no record is changed. The private manifest is not reachable from this session: the owner should run `freeze.py refreeze t1_elevator_fsm --private-manifest <private>/benchmark_private/MANIFEST_full.json` (dry run first). Digest re-recorded with `freeze.py refreeze t1_elevator_fsm`.
 

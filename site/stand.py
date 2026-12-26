@@ -29,6 +29,7 @@ DIR = HERE / "stand"
 RECORDS = ROOT / "results" / "333_rate_baseline" / "records"
 RECORDS2 = ROOT / "results" / "361_rate_round2" / "records"
 RESCORE = ROOT / "results" / "361_rate_round2" / "rescore.json"
+KEPT = ROOT / "results" / "419_hidden_specs" / "kept_designs.json"        # brief 423
 KINDS2 = ROOT / "results" / "394_failure_kinds" / "round2.json"        # brief 423
 LEVEL = 95
 
@@ -151,7 +152,12 @@ def two_by_two(rows: list[dict]) -> list[dict]:
 
 
 def dev_rows() -> dict:
-    """The development-task runs of round 1 as scored again (rescore.json) and of round 2, as (own, hidden passed, hidden tests)."""
+    """`dev_runs` without the task names."""
+    return {n: [r[1:] for r in rows] for n, rows in dev_runs().items()}
+
+
+def dev_runs() -> dict:
+    """The development-task runs of round 1 as scored again (rescore.json) and of round 2, as (task, own, hidden passed, hidden tests)."""
     changed = json.loads(RESCORE.read_text())["rows_that_differ"]
     out = {}
     for n, folder, diff in ((1, RECORDS, changed), (2, RECORDS2, {})):
@@ -163,8 +169,20 @@ def dev_rows() -> dict:
             d = diff.get(f.parent.name, {})
             own = d.get("primary_success", {}).get("rescored", r.get("primary_success"))
             g = d.get("grader", {}).get("rescored") or r.get("grader") or {}
-            rows.append((bool(own), g.get("tests_passed") or 0, g.get("tests") or 0))
+            rows.append((f.parent.name.rsplit("_r", 1)[0], bool(own), g.get("tests_passed") or 0, g.get("tests") or 0))
         out[n] = rows
+    return out
+
+
+def corrected_both() -> dict:
+    """Brief 423: how many development tasks of each round pass their own checks and every hidden test, as counted (`was`) and with the kept designs
+    of the tasks whose tests were corrected put through those tests (`now`); `came` and `went` name the tasks that change. No round is rescored."""
+    kept = {(r["round"], r["task"]): not r["failed"] for r in json.loads(KEPT.read_text())["rows"]}
+    out = {}
+    for n, rows in dev_runs().items():
+        was = {t for t, own, ok, tests in rows if own and tests and ok == tests}
+        now = {t for t, own, ok, tests in rows if own and kept.get((n, t), t in was)}
+        out[n] = {"was": len(was), "now": len(now), "came": sorted(now - was), "went": sorted(was - now)}
     return out
 
 
@@ -206,6 +224,8 @@ def computed(y, recs, shape) -> dict:
     v["p6b_made"], v["p6b_ok"] = len(p6b), sum(r["success"] for r in p6b)
     kinds = [r for r in json.loads(KINDS2.read_text())["rows"] if r["kind"]]          # brief 423: what went wrong in round two, one label a run
     failed = [r for r in kinds if not r["own_gates"]]
+    both = corrected_both()
+    v["a_all_was"], v["a_all_now"] = both[1]["now"], both[2]["now"]
     v["f_own"], v["f_hidden"] = len(failed), sum(r["hidden_tests_failed"] and r["own_gates"] for r in kinds)
     v["f_flow"] = sum(r["kind"] == "our_flow" for r in failed)
     v["f_open"] = sum(r["kind"] == "unknown" for r in failed)
