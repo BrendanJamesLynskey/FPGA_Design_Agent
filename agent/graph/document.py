@@ -359,13 +359,20 @@ def _vv(v) -> str:
     return str(v)
 
 
-COVERAGE_CHECKS = ("line_pct", "toggle_pct", "functional_bins_pct", "functional_bins_unhit", "cover_properties_pct", "cover_properties_unhit")
+CODE_CHECKS = ("line_pct", "toggle_pct", "cover_properties_pct", "cover_properties_unhit")      # read from a Verilator coverage run
+BIN_CHECKS = ("functional_bins_pct", "functional_bins_unhit")                                        # counted by the bench itself, in any simulator
 
 
 def coverage_collected(vg: dict) -> bool:
     """Brief 416: a Verilator coverage run was made: it measures the line coverage, which nothing else does."""
     line = ((((vg.get("stages") or {}).get("V3") or {}).get("checks") or {}).get("line_pct") or {}).get("value")
     return line is not None and not str(line).startswith("not ")
+
+
+def bins_collected(vg: dict) -> str:
+    """Brief 420: the functional bins as they were read, "100.0 (29/29)"; "" when no bin was collected."""
+    got = str(((((vg.get("stages") or {}).get("V3") or {}).get("checks") or {}).get("functional_bins_pct") or {}).get("value"))
+    return got if (m := re.search(r"\(\d+/(\d+)\)", got)) and int(m[1]) else ""
 
 
 #: brief 416: what a handover says of coverage and formal jobs changed here; the handover of an earlier run is re-derived in the words it was written in
@@ -390,9 +397,11 @@ def verif_text(vg: dict, level: str, as_run: bool = True) -> str:
             continue
         shown = [(n, c) for n, c in ((st.get(k) or {}).get("checks") or {}).items()
                  if not c.get("pass") and (c.get("threshold") not in ([], None) or (isinstance(c.get("value"), list) and c["value"]))]
-        if k == "V3" and as_run and not coverage_collected(vg) and any(n in COVERAGE_CHECKS for n, _ in shown):     # brief 416: 0 % of nothing is not a reading
-            shown = [(n, c) for n, c in shown if n not in COVERAGE_CHECKS]
-            out.append("no coverage was collected (line, toggle, functional bins, cover properties)")
+        if k == "V3" and as_run and not coverage_collected(vg) and any(n in CODE_CHECKS + BIN_CHECKS for n, _ in shown):     # brief 416: 0 % of nothing is not a reading
+            bins = bins_collected(vg)                                                    # brief 420: the bench counts these without a coverage run
+            shown = [(n, c) for n, c in shown if n not in (CODE_CHECKS if bins else CODE_CHECKS + BIN_CHECKS)]
+            out.append(f"no code coverage was collected (line, toggle, cover properties); functional bins hit: {bins}" if bins else
+                       "no coverage was collected (line, toggle, functional bins, cover properties)")
         if shown:
             out.append(f"{k} ({means[k]}) did not pass: " + "; ".join(
                 f"{n.replace('_', ' ')} {_vv(c.get('value'))}" + (f" (needs {_vv(c.get('threshold'))})" if c.get("threshold") not in ([], None) else "")
@@ -687,11 +696,13 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
             for what, k, unit in (("simulation seeds run", "seeds_run", ""), ("line coverage", "line_pct", "%"),
                                   ("toggle coverage", "toggle_pct", "%"), ("functional coverage bins hit", "functional_bins_pct", ""),
                                   ("cover properties hit", "cover_properties_pct", "%")):
-                if v3.get(k, {}).get("value") is not None and (k == "seeds_run" or covered):     # brief 416
+                bins = bins_collected(vg)
+                if v3.get(k, {}).get("value") is not None and (k == "seeds_run" or covered or (k == "functional_bins_pct" and bins)):     # briefs 416, 420
                     m(what, "verification", unit, vg_p, f"stages.V3.checks.{k}.value",
                       "Verilator coverage simulation of the RTL against the Modeller's model, every seed the bench ran" if covered else
-                      "simulation of the RTL against the Modeller's model, every seed that has a result; no coverage was collected")
-        diag = cover_diagnosis(design, vg)
+                      "simulation of the RTL against the Modeller's model, every seed that has a result; "
+                      + ("no code coverage was collected" if bins else "no coverage was collected"))
+        diag = cover_diagnosis(design, vg) if covered else ""            # brief 420: nothing was read, so nothing disagrees
         if diag:
             gap("cover_properties", diag)
     mu_p = design / "build" / "verif" / "mutation.json"

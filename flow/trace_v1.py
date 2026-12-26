@@ -363,7 +363,7 @@ def _gates(item: dict, ev: dict, g: dict, res: dict) -> dict:
     elif kind == "v0_cover":
         c = chk("V3", "cover_properties_unhit")
         ok = name not in (c.get("value") or []) and bool(c.get("pass"))
-        d = "hit" if ok else "unhit"
+        d = "hit" if ok else "not measured" if str(c.get("why")).startswith("not measured") else "unhit"
     elif kind == "v0_bin":
         c = chk("V3", "functional_bins_unhit")
         ok = not any(str(u).startswith(name) for u in (c.get("value") or [])) and bool(c.get("pass"))

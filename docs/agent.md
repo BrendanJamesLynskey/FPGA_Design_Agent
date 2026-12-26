@@ -757,7 +757,9 @@ used once) and the bring-up tool is then offered the board.
 - **Re-planned checks.** A proof replaced by another method reads "formal: not run, checked by simulation instead (reason)", never "pass". Gate verdicts
   are decided by the replacement's result, as before.
 - **Coverage.** Where no Verilator coverage run was made, the handover says that no coverage was collected and gives no percentage for it
-  (handovers of runs from 26 December 2026; an earlier one is re-derived in the words it was written in).
+  (handovers of runs from 26 December 2026; an earlier one is re-derived in the words it was written in). The functional bins are
+  counted by the bench itself: where they were collected they are given, and only line, toggle and cover properties are said to be missing. A cover property
+  that nobody measured is not diagnosed and is no hole for the coverage round (brief 420).
 
 ## Review and rewind (`agent/graph/review.py`, `snapshot.py`)
 
