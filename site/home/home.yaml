@@ -1,0 +1,77 @@
+# The home page's words (brief 417), for the person who leads how an FPGA team uses agents. site/home.py lays them out and checks them against the
+# records. No figure is typed here. `state` says how far a gain is shown; a gain that is "Shown", "Shown once" or "Partly shown" names public records.
+author:                       # the one place for who made this and the one contact route
+  by: "Designed by Brendan Lynskey."
+  label: "Contact the author on LinkedIn"
+  url: "https://www.linkedin.com/in/brendan-lynskey-a891705"
+next:
+  label: "Read one complete run"
+  href: "run.html"
+  text: "Request, questions, design, checks, board log, and what was not checked."
+compare:                      # first screen: the comparison not yet run, and what can be judged without it
+  - "It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet."
+  - "What can be judged today is the way it checks: tests written by an agent that never sees the design, and a record of what ran."
+status:
+  answer: "Plausible, but not shown yet."
+  lines:
+    - label: "Has worked"
+      text: "Request to bitstream on small designs. One small design it built has passed its checks on a real board."
+    - label: "Has not worked"
+      text: "It is not reliable. On benchmark tasks (set problems), fewer than half of the runs pass both the agents' own checks and hidden tests, which the agents never see."
+    - label: "Not known"
+      text: "In every measured run a model stood in for the engineer. No saving of time or money has been measured."
+team:
+  heading: "What a team of FPGA engineers would get"
+  know: "How would you know it is right? Read each requirement against its check. A design that misreads the request can still pass every check."
+  gains:
+    - id: time
+      title: "Time spent on judgement"
+      text: "Engineers specify and judge. The agents write design, tests and constraints."
+      state: "Design aim"
+      how: "the time has not been measured."
+      catch: "No engineer has done that part in a measured run."
+      records: []
+    - id: evidence
+      title: "Evidence with each design"
+      text: "The record, reports and requirement table shown above."
+      state: "Shown"
+      how: "on recorded runs."
+      catch: "Nobody has approved those tables, and a run that stops early leaves less."
+      records: [results/333_rate_baseline/records/p2_bram_rom_r1/trace__trace.md, results/333_rate_baseline/README.md]
+    - id: sign
+      title: "Sign-off stays with an engineer"
+      text: "The requirements, whether the evidence is enough, and anything that touches a board."
+      state: "Partly shown"
+      how: "a run stops for a person before a board is loaded."
+      catch: "In the recorded runs no person reviewed the requirements or the evidence."
+      records: [results/341_board_bringup/README.md]
+    - id: checks
+      title: "Checks worth reading"
+      text: "The designer's mistake is not copied into the tests: another agent writes them, without seeing the design."
+      state: "Built in"
+      how: "enforced by file permissions."
+      catch: "Both agents can still misread a request the same way."
+      records: [agent/graph/roles.py]
+    - id: tools
+      title: "The tools already in use"
+      text: "Vivado and open simulators, driven and read through their own reports."
+      state: "Shown once"
+      how: "Vivado ignored a timing rule an agent wrote, and the check stopped the run before a bitstream."
+      catch: "A check refuses only what it looks for."
+      records: [results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json]
+      more: "Measured on AMD FPGAs with Vivado. The checks are not tied to one vendor: the public repository documents a second vendor's flow behind the same build step, with fewer checks. No result is claimed for it."
+  cannot:
+    title: "What it cannot do yet"
+    items:
+      - "Larger designs with several dependent blocks are unmeasured."
+      - "No design with its own software has passed."
+job:
+  heading: "You specify, verify and validate. The agent implements. The board closes the loop."     # the owner's line, word for word
+  intro: "Solid boxes are the engineer's."
+  marker: "The ring follows the run that reached the board. A model answered for the engineer; nobody judged the evidence."
+checking:
+  heading: "How the checking is built"
+  points:
+    - "The test writer never sees the design. The design writer cannot edit the specification or the tests."
+    - "Code reads the tool reports and test results and decides each pass. A model's opinion is never a check."
+    - "What code does not settle: models write the tests, and the check against the request only matches words."

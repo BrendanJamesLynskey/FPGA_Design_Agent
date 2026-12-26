@@ -224,7 +224,7 @@ def test_home_runs_chart_has_every_outcome():
     lanes = js.split("var LANES = [")[1].split("];")[0]
     for o in {r["outcome"] for r in d["runs_list"]}:
         assert f'"{o}"' in lanes, o
-    assert 'id="home-runs"' in (SITE / "public" / "index.html").read_text()
+    assert 'id="home-runs"' in (SITE / "public" / "story.html").read_text()        # moved from the home page (brief 417)
 
 
 # The correctness review's probe (PR #133 review, 38 cases): every case but the baseline and the number words must be refused.

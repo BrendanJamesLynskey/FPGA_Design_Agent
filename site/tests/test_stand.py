@@ -109,7 +109,7 @@ def test_fixture_records_render_as_a_partial_set():
     assert "Not a rate yet" in rows["rate"]["now"] and "3 reached" in rows["rate"]["now"] and rows["rate"]["as_of"] == "31 December 2026"
     assert "1 of 2 recorded runs" in rows["hard"]["now"] and "highest stage visited in the first round was 8" in rows["hard"]["more"]
     pages = [build_page(d, "index.html"), build_page(d, "results.html")]
-    assert "Requirement by requirement" in pages[0] and "Success rate on the fixed set, December" in pages[1]
+    assert "Requirement by requirement" in pages[1] and "Success rate on the fixed set, December" in pages[1]      # the rows moved to Results (brief 417)
     assert "t1_fixture_task" in pages[1] and "Benchmark hidden tests" in pages[1]
     # the November section stays, under its own dated heading
     assert re.search(r"Development tasks, [^<]+ to [^<]+</h2>", pages[1]) and "A score on tasks the agent has never seen" in pages[1]
@@ -121,15 +121,15 @@ def test_complete_set_gives_a_rate_with_an_interval(monkeypatch):
     d = stand.build(FIX)
     assert d["content"]["set333"]["state"] == "done"
     now = d["content"]["rows"][0]["now"]
-    assert now.startswith("3 of 5 runs passed") and "Wilson interval" in d["content"]["rows"][0]["more"]
+    assert now.startswith("3 of 5 runs passed")
 
 
 def test_home_and_results_on_main_state_what_is_recorded():
     home = (SITE / "public" / "index.html").read_text()
     res = (SITE / "public" / "results.html").read_text()
-    assert 'id="stand"' in home and home.index('id="stand"') < home.index('id="premise"')     # at the top, before the premise
+    assert home.index('id="judgement"') < home.index('id="gains"') < home.index('id="premise"')      # where it stands comes first (brief 417)
     for t in ("A request becomes a verified bitstream, reliably", "Scored on tasks the agent has never seen", "Hard designs"):
-        assert t in home
+        assert t in res and t not in home
     assert 'id="set333"' in res and 'id="dev-nov"' in res
 
 
@@ -149,12 +149,14 @@ def test_the_stricter_measure_and_the_scoring_faults_are_shown_with_the_rate():
     c = stand.build()["content"]
     s = c["set333"]["summary"]
     now, more = c["rows"][0]["now"], c["rows"][0]["more"]
-    for need in (f'{s["r_ok"]} of {s["r_total"]} runs', f'only {s["dev_both"]} of {s["dev_made"]}', "not held-out"):
+    v = stand.build()["check"]["values"]                                # the counts in use are those scored again (brief 417)
+    for need in (f'{v["r2_was"]} of {s["r_total"]} runs', f'only {v["r2_both_was"]} of {s["dev_made"]}', "not held-out"):
         assert need in now                                    # brief 409: the first line is short; the interval and caveats open under it
-    for need in ("Wilson interval", "scoring faults"):
-        assert need in more
+    assert "scoring faults" in more
     assert len(now.split()) <= 45
     res = (SITE / "public" / "results.html").read_text()
+    # the first-published counts are said once on the whole page, with their ranges (brief 417)
+    assert res.count("first published as") == 1 and not re.search(r"\bas first published", res) and "Wilson intervals on those counts" in res
     assert 'id="set333-both"' in res and "t2_qspi_sfdp" in res and "Two scoring faults" in res
     assert "in progress" not in res.split('<h2 id="set333">')[0]
 
@@ -164,7 +166,7 @@ def test_the_judgement_is_dated_first_on_the_page_and_reads_its_figures():
     J = d["content"]["judgement"]
     v = d["check"]["values"]
     assert J["reviewed"] == stand.long_date(_y()["judgement"]["reviewed"])
-    assert f'{v["r_ok"]} of {v["r_total"]}' in J["for_it"][0] and f'only {v["dev_both"]} passed' in J["against_it"][0]
+    assert f'{v["r2_was"]} of {v["r_total"]}' in J["for_it"][0] and f'only {v["r2_both_was"]} passed' in J["against_it"][0]
     h = stand_html(d)
     assert h.index('id="judgement"') < h.index('id="stand"') and "not a measurement" in h and J["reviewed"] in h
 

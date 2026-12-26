@@ -388,7 +388,7 @@ def _loop():
 
 
 def _hero_svgs():
-    page = (SITE / "public" / "index.html").read_text()
+    page = (SITE / "public" / "how.html").read_text()
     figs = re.findall(r'<svg class="ag loop".*?</svg>', page, re.S)
     assert len(figs) == 2
     return figs
@@ -430,9 +430,9 @@ def test_loop_legs_evidence_resolves_and_counts():
             assert (SITE.parent / p).is_file(), (x["id"], p)
     c = L["counts"]
     assert c["automated"] == sum(x["status"] == "automated" for x in L["legs"]) and c["total"] == len(L["legs"])
-    page = (SITE / "public" / "index.html").read_text()
+    page = (SITE / "public" / "how.html").read_text()
     assert f'{c["automated"]} of {c["total"]}' in page
-    src = (SITE / "src" / "index.html").read_text()
+    src = (SITE / "src" / "how.html").read_text()
     assert "{{loop.counts.automated}} of {{loop.counts.total}}" in src, "the count is filled from data, never typed"
 
 
