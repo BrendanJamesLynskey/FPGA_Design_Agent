@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 from typing import Any, Callable
 
-from agent.graph import judge, switches
+from agent.graph import judge, switches, visit_cost
 from flow import failure_kind
 
 #: visits the Verifier gets alone when it keeps the check without citing a statement; after that ordinary routing takes it
@@ -35,7 +35,7 @@ def reasons(rt: Any, state: dict, sim: dict, fails: list[str]) -> list[dict]:
     """The typed reason of a failed stage-2 visit whose failing simulation is a disagreement these rules know: a judge test that still fails after
     its repair (``missing_evidence``: the run does not say whether the test or the design is wrong), or a check the bench read found no statement
     for (``agent_bench``, on that read's word). ``[]`` when anything else failed too: a typed reason replaces the reading of the visit's wording."""
-    if not judge.on(rt.cfg) or sim.get("ok") or any(not (x.startswith("simulate") or failure_kind._CONSEQUENCE.search(x)) for x in fails):
+    if not judge.on(rt.cfg) or sim.get("ok") or sim.get("not_run") or any(not (x.startswith("simulate") or failure_kind._CONSEQUENCE.search(x)) for x in fails):
         return []
     if sim.get("invented_check"):
         return [typed("agent_bench", f"bench_check:{sim['invented_check']}", "no statement asks for the failing check")]
@@ -70,10 +70,27 @@ def settle(rt: Any, state: dict, sim: dict, rerun: Callable[[], dict]) -> dict:
         return sim
 
 
+def _refused_tests(rt: Any, st: dict) -> list[tuple[dict, str]]:
+    """The findings whose test in the bench the source scan refuses, with its lines."""
+    from agent.core.tools import scan_sources
+    bad = scan_sources(rt.session, python=True, hdl=True)
+    out = [(f, "\n".join(x for x in bad if x.startswith(f"{f['test']}:"))) for f in st["findings"] if f.get("test") and (rt.design / f["test"]).is_file()]
+    return [(f, why) for f, why in out if why]
+
+
 def _settle(rt: Any, state: dict, sim: dict, rerun: Callable[[], dict]) -> dict:
     if sim.get("sim") in (None, "none") or sim.get("kind") in ("import_error", "firmware", "blocks", "reuse"):
         return sim
     st = judge.load_state(rt)
+    if sim.get("not_run") and (refused := _refused_tests(rt, st)):          # brief 412: the scan refuses a judge's test: it leaves the bench, and the rest runs
+        for f, why in refused:
+            judge.reject(rt, f["test"])
+            f.update(status=judge.REFUSED, failure=why[:600], moved_to=str(Path("rejected") / Path(f["test"]).name))
+        judge.save_state(rt, st)
+        judge._log(rt, "judge_test_refused", findings=[f["id"] for f, _ in refused])
+        sim = rerun()
+        if sim.get("ok"):
+            return sim
     visit, left = _visit(state), judge._visits_left(rt, state)
     todo = [f for f in st["findings"] if f.get("test") and f["status"] == judge.FAILS and (rt.design / f["test"]).is_file()
             and (repaired_since(state, f) or not left)]
@@ -84,6 +101,8 @@ def _settle(rt: Any, state: dict, sim: dict, rerun: Callable[[], dict]) -> dict:
     results = {}
     for f in todo:                                            # each alone first: a failure that is not the judge's test sets nothing aside
         result, at, text = judge.run_test(rt, f["test"])
+        if result == "refused":                               # another file of the design is refused: that is the bench's writer's, and nothing was run
+            continue
         if result != "pass" or re.search(rf"\b{re.escape(Path(f['test']).stem)}\b", said_by_sim):
             results[f["id"], f["round"]] = (result, at, text)
     todo = [f for f in todo if (f["id"], f["round"]) in results]
@@ -174,10 +193,17 @@ def _match(design: Path, finding: dict, sim: dict) -> tuple[Path, str] | None:
     return None
 
 
+def ran_and_failed(sim: dict) -> bool:
+    """Brief 412: a check of the bench ran and failed. Not when the simulation was refused or stopped before it started, when the bench does not fit the
+    top, or when it was cut at a time limit with nothing failed."""
+    return not (sim.get("ok") or sim.get("not_run") or sim.get("no_parameter") or sim.get("kind") in ("time_limit", "firmware", "blocks", "reuse")
+                or visit_cost.too_slow(sim))
+
+
 def route(rt: Any, owners: dict[str, list[str]], sim: dict) -> dict[str, list[str]]:
     """The routing of a failed stage-2 visit under ``--judge on``: brief 390's bench note to the Verifier, then the invented-check rule."""
     owners = judge.deliver_bench(rt, owners)
-    if not switches.on(rt.cfg, "bench_first") or sim.get("ok") or not owners or "verif" not in rt.cfg.services:
+    if not switches.on(rt.cfg, "bench_first") or not ran_and_failed(sim) or not owners or "verif" not in rt.cfg.services:
         return owners
     try:
         st = judge.load_state(rt)

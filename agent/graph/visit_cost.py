@@ -88,6 +88,8 @@ def sim_reason(sim: dict[str, Any] | None) -> dict[str, Any] | None:
         return reason("missing_evidence", "the second simulator finished no seed in its time limit", "simulate: cross-check time limit")
     if _CRASH.search(str(sim.get("text") or "")) and not failed_in(sim):
         return reason("tool_infrastructure", "the simulator itself failed", "simulate: tool crash")
+    if sim.get("not_run"):                        # brief 412
+        return reason("unknown", "the simulation did not run", "simulate: did not run")
     ff = sim.get("first_failure") or {}
     return reason("unknown", "a simulation failed; the design, the model or the bench may be wrong", "simulate", test=ff.get("test"))
 

@@ -154,7 +154,12 @@ def mutation_why(mut: dict | None, reason: str | None = None, enough: int | None
 
 def no_seeds_hint(runs: Path) -> str:
     """The one actionable line when the gate found no ``seed*/results.xml`` (05h): where it looked, what it expects
-    there, and how the tests role produces it."""
+    there, and how the tests role produces it. When the flow's simulation was stopped before it started (brief 412), that and the reason instead."""
+    try:
+        why = json.loads((runs.parent / "sim_not_run.json").read_text())["why"]
+        return "the simulation did not run: " + " ".join(str(why).split())
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     try:
         shown = runs.resolve().relative_to(ROOT).as_posix()
     except ValueError:

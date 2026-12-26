@@ -10,6 +10,7 @@ import pytest
 pytest.importorskip("langgraph")
 pytest.importorskip("deepagents")
 
+from agent.core import tools  # noqa: E402
 from agent.core.session import ROOT  # noqa: E402
 from agent.graph import run as gr  # noqa: E402
 from agent.graph.roles import RoleJail, role_session  # noqa: E402
@@ -65,7 +66,11 @@ def test_approval_pause_waits_for_the_artefacts(tmp_path, monkeypatch):
     try:
         cfg = gr.Config(spec_md=T1 / "spec.md", name="t1_dimmer_counter", review="off")
         rt = gr.new_runtime(cfg, lambda *a, **k: None, run_id="bu", runner=FakeRunner())
-        (rt.design / "build.yaml").write_text((T1 / "build.yaml").read_text())
+        # brief 412: the files a build needs: before, a refused build passed here on the canned gates
+        shutil.copytree(T1 / "rtl", rt.design / "rtl", dirs_exist_ok=True)
+        shutil.copy(T1 / "design.xdc", rt.design / "design.xdc")
+        (rt.design / "build.yaml").write_text((T1 / "build.yaml").read_text().replace("designs/t1_dimmer_counter/", f"{rt.design.relative_to(ROOT)}/"))
+        monkeypatch.setattr(tools, "complete_findings", lambda *a: ([], []))
         state = {"run_id": "bu", "stage": 9, "visits": {}, "history": [], "evidence": {}}
         out = gr.node_gate(state)
         assert any("bring-up artefacts" in f for f in out["fails"])
