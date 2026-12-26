@@ -44,6 +44,7 @@ class Question:
     risk_reason: str = ""
     waiver: dict[str, Any] | None = None    # brief 210: the recorded user decision that let a default stand (who, when, why)
     clarifier_risk: str | None = None   # brief 210: the class the Clarifier set on the open question, if any
+    unsettled: str | None = None        # brief 407 (--customer partial): what the customer said its file does not settle; the default stands for it
 
 
 class Answerer(Protocol):
@@ -89,6 +90,7 @@ class Interview:
                 q.answer, q.status, q.by, q.evidence = q.default, "defaulted", who.name, None
             else:
                 q.answer, q.status, q.by, q.evidence = a, "answered", who.name, ev
+                q.unsettled = getattr(who, "unsettled", None)
         R.apply_policy(q, self.level, self.waivers)     # brief 210: at standard and strict a default may not stand for a question that must be resolved
         self.questions.append(q)
         return q
@@ -104,7 +106,7 @@ class Interview:
                 "waived": sum(q.status == "waived" for q in self.questions),
                 "unresolved": sum(q.status == "unresolved" for q in self.questions),
                 "level": self.level,
-                "questions": [asdict(q) for q in self.questions]}
+                "questions": [{k: v for k, v in asdict(q).items() if k != "unsettled" or v} for q in self.questions]}   # brief 407: only when set, so a run without the switch is unchanged
 
     def resolve_into(self, spec: dict[str, Any]) -> dict[str, Any]:
         """Write the answers into spec.yaml: each question goes to ``resolved_questions`` with its answer and
@@ -115,6 +117,7 @@ class Interview:
         spec["resolved_questions"] = [*(spec.get("resolved_questions") or []),
                                       *({"question": q.text, "answer": q.answer, "status": q.status, "by": q.by,
                                          "default_reason": q.reason, "risk": q.risk,
+                                         **({"unsettled": q.unsettled, "default": q.default} if q.unsettled else {}),
                                          **({"waiver": q.waiver} if q.waiver else {})}
                                         for q in self.questions if q.status != "unresolved")]
         return spec
@@ -824,17 +827,25 @@ def _tokens(t: str) -> str:
 _QUOTE_JOINS = (r"\n+", r"\s\|\s", r"(?<=[.;])\s+")
 
 
-def quote_found(quote: str, texts: Sequence[str]) -> bool:
+def quote_found(quote: str, texts: Sequence[str], whole_lines: frozenset[str] = frozenset()) -> bool:
     """The quote stands word for word in one of the (normalised) ``texts``; or, brief 352, every part of it does, wherever each stands. A part is a line, a stretch
     between bars or a sentence, tried whole before it is cut further, and needs four words to count. One part that is not there refuses the whole quote.
-    Brief 376: a difference in white space only does not refuse (:func:`_tokens`, compared at token boundaries)."""
+    Brief 376: a difference in white space only does not refuse (:func:`_tokens`, compared at token boundaries).
+
+    Brief 407, only when ``whole_lines`` is given (``--customer quote_mend``, :func:`file_lines`): places may also be joined by a slash with a space
+    each side, and a part under four words counts if it is a whole line of the file, provided another part of the quote has four words or more."""
     tokens = [f" {_tokens(t)} " for t in texts]
 
     def there(p: str) -> bool:
         return any(p in t for t in texts) or bool(_tokens(p)) and any(f" {_tokens(p)} " in t for t in tokens)
 
+    long_part = []
+
     def part(p: str, joins: tuple[str, ...]) -> bool:
         if len(_norm(p).split()) >= 4 and there(_norm(p)):
+            long_part.append(p)
+            return True
+        if whole_lines and len(_norm(p).split()) < 4 and _tokens(_norm(p)) in whole_lines:
             return True
         for k, j in enumerate(joins):
             cut = [x for x in re.split(j, p) if _norm(x)]
@@ -842,7 +853,22 @@ def quote_found(quote: str, texts: Sequence[str]) -> bool:
                 return all(part(x, joins[k + 1:]) for x in cut)
         return False
 
-    return bool(_norm(quote)) and (there(_norm(quote)) or part(quote.strip(), _QUOTE_JOINS))
+    if not _norm(quote):
+        return False
+    if there(_norm(quote)):
+        return True
+    joins = _QUOTE_JOINS + (r"\s/\s",) if whole_lines else _QUOTE_JOINS
+    return part(quote.strip(), joins) and bool(long_part)
+
+
+def file_lines(text: str) -> frozenset[str]:
+    """Brief 407: every line of the file as a short quoted part may give it: as it stands, or without its list dash or its trailing comment."""
+    out = set()
+    for line in text.splitlines():
+        for v in (line, re.sub(r"^\s*-\s+", "", line), re.sub(r"\s+#.*$", "", line), re.sub(r"\s+#.*$", "", re.sub(r"^\s*-\s+", "", line))):
+            if _tokens(_norm(v)):
+                out.add(_tokens(_norm(v)))
+    return frozenset(out)
 
 
 def _yaml_strings(text: str) -> str:
@@ -878,8 +904,12 @@ class SpecOracle:
 
     name = "oracle"
     SYSTEM = _prompts.Lazy("graph/interview/oracle_system")
+    PARTIAL = _prompts.Lazy("graph/interview/oracle_partial")     # brief 407: added to SYSTEM with --customer partial only
 
-    def __init__(self, hidden_spec: Path, llm: Callable[[str, str], dict[str, Any]], text: str | None = None):
+    def __init__(self, hidden_spec: Path, llm: Callable[[str, str], dict[str, Any]], text: str | None = None,
+                 quote_mend: bool = False, partial: bool = False):
+        self._quote_mend, self._partial = quote_mend, partial
+        self.unsettled: str | None = None
         self._file = hidden_spec.read_text() if text is None else text
         rendered = render_register_map(self._file)                # 07a2-prep: register-map questions
         self._rendered = rendered
@@ -887,20 +917,32 @@ class SpecOracle:
         self._flat = _norm(self._text)
         self._decoded = _norm(_yaml_strings(self._file))     # 07a2 fix 5 B: quotes are checked against parsed values too
         self._llm = llm
+        self._lines = file_lines(self._text) if quote_mend else frozenset()
         self.log: list[dict[str, Any]] = []
 
     def answer(self, q: Question) -> tuple[str, str | None]:
+        self.unsettled = None
         if self._rendered and is_register_question(q.text):          # 07a2 fix 1: the whole map, no model call
             ans, quote = register_map_answer(self._rendered)
             self.log.append({"question": q.text, "answer": ans, "by": "register map"})
             return ans, quote
-        out = self._llm(self.SYSTEM + "\n\n--- specification ---\n" + self._text,
+        system = self.SYSTEM + ("\n" + self.PARTIAL if self._partial else "")
+        out = self._llm(system + "\n\n--- specification ---\n" + self._text,
                         json.dumps({"question": q.text, "proposed_default": q.default}))
         a, quote = str(out.get("answer", NOT_SPECIFIED)), out.get("quote")
-        if a.strip().lower() != NOT_SPECIFIED and (not quote or str(quote).strip() not in self._text and not quote_found(str(quote), (self._flat, self._decoded))):
+        if self._quote_mend and isinstance(quote, list) and quote and all(isinstance(x, str) for x in quote):
+            quote = "\n".join(quote)                              # brief 407: several places given as a list; each is still checked
+        if self._quote_mend and quote is not None and not str(quote).strip():
+            quote = None                                           # brief 407: blank text is "in" every file; it is no quote
+        if a.strip().lower() != NOT_SPECIFIED and (not quote or str(quote).strip() not in self._text
+                                                   and not quote_found(str(quote), (self._flat, self._decoded), self._lines)):
             self.log.append({"question": q.text, "refused": "quote not in the hidden spec", "raw": a})
             a, quote = NOT_SPECIFIED, None
-        self.log.append({"question": q.text, "answer": a})
+        rest = out.get("unsettled") if self._partial else None
+        if a.strip().lower() != NOT_SPECIFIED and isinstance(rest, str) and rest.strip().lower() not in ("", "none", "null", "nothing", "n/a"):
+            self.unsettled = " ".join(rest.split())[:300]
+            a = f"{a.rstrip()} Not settled by the specification: {self.unsettled.rstrip('.')}. The specification gives no answer for that part: it is still an assumption."
+        self.log.append({"question": q.text, "answer": a, **({"unsettled": self.unsettled} if self.unsettled else {})})
         return a, quote
 
 # ---- brief 268: the portable target (rtl.target) and its reset style (rtl.reset_style) ------------------------------------------

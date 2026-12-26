@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     from agent.core.bank import SkillStop
     try:
         from agent.core.bank import DEFAULT_BANK, LocalBank
-        bank = LocalBank(a.knowledge or DEFAULT_BANK, checked=os.environ.get("FDA_SKILL_COMPILER") != "off")
+        bank = LocalBank(a.knowledge or DEFAULT_BANK)
     except SkillStop:                            # brief 393: the server does not start
         raise
     except Exception as e:                       # no bank: the docs tools say so
@@ -119,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.role:
         from agent.graph.roles import role_session
         session = role_session(session, a.role)
-    if bank is not None and os.environ.get("FDA_SKILL_COMPILER") != "off":       # brief 393: the same admission and digests in this process
+    if bank is not None:                        # brief 393: the same admission and digests in this process, whatever the switches (408)
         from agent.core.skill_admission import Guard
         bank.guard = Guard.load(bank.root)                                        # SkillStop: the server does not start
         if bank.guard is not None and a.tools:
