@@ -5,12 +5,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 from agent.graph import feedback as fb
 from agent.graph import repair
@@ -156,6 +158,20 @@ def test_regrade_passes_a_good_design_and_catches_the_seeded_corner_case(make):
     assert rg_bad["divergence"]["signals"][0]["signal"] == "q"
     # the same seed gives the same result
     assert regrade.run_regrade(bad, run_local, seed=5, fresh_cycles=2500)["divergence"] == rg_bad["divergence"]
+
+
+@needs_sim
+@pytest.mark.parametrize("reset", ["{name: rst_n, polarity: active low}", "{port: rst_n, polarity: active_low}", "{name: rst_n}"])
+def test_the_bench_drives_an_active_low_reset_however_the_spec_spells_it(make, reset):
+    """Brief 413: only the spelling active-low was read as low, and only ``name`` as the port: the bench held any other design in reset."""
+    d = make("good")
+    f = d / "rtl" / "rg_counter.sv"
+    f.write_text(re.sub(r"\brst\b", "rst_n", f.read_text()).replace("if (rst_n)", "if (!rst_n)"))
+    spec = yaml.safe_load((d / "spec.yaml").read_text())
+    spec.update(reset=yaml.safe_load(reset), ports=[{**p, "name": "rst_n"} if p["name"] == "rst" else p for p in spec.get("ports") or []])
+    (d / "spec.yaml").write_text(yaml.safe_dump(spec))
+    rg = regrade.run_regrade(d, run_local, seed=5, fresh_cycles=1500, rtl_files=[f])
+    assert rg["status"] == "pass" and rg["fresh"]["resets"] >= 3, rg
 
 
 @needs_sim
