@@ -8,36 +8,43 @@
 #              person      - needs a person today
 #   evidence:  repository paths that show it (a run record, a result file, or the code that does it). A site test
 #              checks that every path exists. Required for every automated leg.
+#   shown_on:  for an automated leg: own (FPGA Force's own designs), other (only designs or rigs a general coding agent built) or project (its own upkeep)
 #   note:      one short sentence shown beside the leg (no numbers; numbers come from the run records)
 legs:
 - id: interview
   leg: Interview to a signed-off spec
   status: automated
+  shown_on: own
   note: In development runs a model playing the customer answers the questions; for a real request the person who asked answers them.
   evidence: [results/course/c14_int8_dot_requant/run_5.json, agent/graph/interview.py]
 - id: write
   leg: Role agents write the model, the tests, the RTL and the constraints
   status: automated
+  shown_on: own
   note: Each role writes only the files it owns; code refuses any other.
   evidence: [results/f2/agent_luna_05c2_run7.json, agent/graph/roles.py]
 - id: simulate
   leg: Lint, simulation and formal checks
   status: automated
+  shown_on: own
   note: Verilator lint, cocotb tests on Icarus or Verilator, SymbiYosys proofs, coverage and mutation testing.
   evidence: [results/course/c14_int8_dot_requant/run_5.json, flow/verif_gates.py]
 - id: build
   leg: Vivado synthesis, place and route, and the bitstream
   status: automated
+  shown_on: own
   note: The tools build fixed commands; the model never writes Tcl or shell.
   evidence: [results/f2/agent_luna_05c2_run7.json, flow/build.tcl]
 - id: gates
   leg: Gates that read the reports
   status: automated
+  shown_on: own
   note: Code parses timing, design-rule, clock-crossing, methodology and exception reports into pass or fail.
   evidence: [flow/gates.py, flow/exceptions_check.py]
 - id: repair
   leg: The repair loop
   status: automated
+  shown_on: own
   note: A failed gate sends the work back to the stage and role that own the failure, within a visit budget.
   evidence: [results/f2/agent_luna_05c2_run7.json, agent/graph/stages.py]
 - id: approve
@@ -48,31 +55,37 @@ legs:
 - id: program
   leg: Programming the board over JTAG into SRAM
   status: automated
+  shown_on: own
   note: Selected by the cable's serial number; volatile memory only.
   evidence: [results/f2/agent_luna_05c2_run7_bringup.json, flow/program.tcl]
 - id: uart
   leg: Tests over the board's UART shell
   status: automated
+  shown_on: own
   note: Register reads and writes through a small shell built into every design.
   evidence: [results/f2/agent_luna_05c2_run7_bringup.json, shell/README.md]
 - id: ila
   leg: Captures of internal signals with the ILA, in batch
   status: automated
+  shown_on: other
   note: Vivado's logic analyser, armed and read by script; the reference design, which a general coding agent built, passes all its captures.
   evidence: [results/f0b_2026_1/t1_dimmer_counter_bringup.json, flow/bringup.py]
 - id: xadc
   leg: XADC readout of die temperature and core voltage
   status: automated
+  shown_on: other
   note: Read over the UART every epoch of a soak; a temperature limit stops the design. The rig was built by a general coding agent.
   evidence: [hil/cdc_soak/host/read_counters.py]
 - id: soak
   leg: The clock-crossing soak rig
   status: automated
+  shown_on: other
   note: Hours of checked crossings with no one at the board, counted in hardware and read over the UART; a person says yes before a new bitstream is left to soak. The rig was built by a general coding agent.
   evidence: [hil/cdc_soak/README.md, hil/cdc_soak/RUNBOOK.md]
 - id: audio_capture
   leg: Audio measured at the board's jack
   status: automated
+  shown_on: other
   note: A USB audio interface records the output and a program reads frequency, level, distortion and noise; a seeded pin fault that passed simulation and every in-chip check was caught only here. The design was built by a general coding agent.
   evidence: [results/b30/hil_runs/b30_hil_audio.hil.json, results/b30/hil_runs/b30_hil_audio_pinfault.hil.json, flow/hil.py]
 - id: instruments
@@ -94,8 +107,10 @@ legs:
   evidence: [flow/program.tcl]
 - id: merge
   leg: Merging changes and deploying the site
-  status: person
-  note: The owner merges every change and runs every deploy.
+  status: automated
+  shown_on: project
+  note: AI planner sessions merge after the automatic checks pass, and deploy the site, with the owner's standing permission; the owner sets the goals and decides on boards, money and what is published.
+  evidence: [.github/workflows/ci.yml]
 - id: buy
   leg: Buying parts and boards
   status: person

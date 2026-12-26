@@ -233,8 +233,10 @@ def build(records_dir: Path | None = None) -> dict:
     published = json.loads(RESCORE.read_text())["published"]
     vals["pub_own"], vals["pub_both"] = published["own_gates"], published["dev_both"]
     vals.update(share_difference())
+    # the counts in use (brief 417): the real first round as scored again; a folder of fixtures keeps its own
+    vals["now_ok"], vals["now_both"] = (vals["r2_was"], vals["r2_both_was"]) if records_dir is None else (vals["r_ok"], vals["dev_both"])
     vals["held"] = _fill("text held", y["text"]["held"], vals)
-    vals["rescored"] = _fill("text rescored", y["text"]["rescored"], {**vals, "r_ok": vals["pub_own"], "dev_both": vals["pub_both"]}) if "pub_own" in vals else ""
+    vals["rescored"] = _fill("text rescored", y["text"]["rescored"], {**vals, "r_ok": vals["pub_own"], "dev_both": vals["pub_both"]}) if "r_lo" in vals and "pub_own" in vals else ""
     vals["bu_date"] = long_date(vals["bu_date_iso"])                      # brief 349: the board row's date is the newest bring-up record's own date
     for c in y["claims"]:
         f = ROOT / c["source"]
@@ -287,9 +289,9 @@ def build(records_dir: Path | None = None) -> dict:
         two = dev_rows()
         second = read_records(RECORDS2)
         set333["round2"] = {
-            "rows": [["Passed the agent's own checks", f'{vals["pub_own"]} of {vals["r_total"]}', f'{vals["r2_was"]} of {vals["r_total"]}', f'{vals["r2_own"]} of {len(second)}'],
-                     ["Passed both (development tasks)", f'{vals["pub_both"]} of {vals["dev_made"]}', f'{vals["r2_both_was"]} of {vals["dev_made"]}', f'{vals["r2_both"]} of {vals["dev_made"]}'],
-                     ["Mean share of hidden tests passed (development tasks)", "not comparable", f'{vals["share1"]} percent', f'{vals["share2"]} percent']],
+            "rows": [["Passed the agent's own checks", f'{vals["r2_was"]} of {vals["r_total"]}', f'{vals["r2_own"]} of {len(second)}'],
+                     ["Passed both (development tasks)", f'{vals["r2_both_was"]} of {vals["dev_made"]}', f'{vals["r2_both"]} of {vals["dev_made"]}'],
+                     ["Mean share of hidden tests passed (development tasks)", f'{vals["share1"]} percent', f'{vals["share2"]} percent']],
             "share": {k: vals[k] for k in ("share_diff", "share_lo", "share_hi", "det_share")},
             "two_by_two": [["First, scored again", two_by_two(two[1])], ["Second", two_by_two(two[2])]],
             "evidence": _links(["results/361_rate_round2/README.md", "results/361_rate_round2/comparison.json", "results/361_rate_round2/rescore.json", "results/394_detectable/README.md"]),

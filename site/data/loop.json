@@ -1,8 +1,10 @@
 {
  "counts": {
-  "automated": 12,
+  "automated": 13,
   "building": 2,
-  "person": 5,
+  "person": 4,
+  "shown_other": 4,
+  "shown_own": 8,
   "total": 19
  },
  "legs": [
@@ -14,6 +16,7 @@
    "id": "interview",
    "leg": "Interview to a signed-off spec",
    "note": "In development runs a model playing the customer answers the questions; for a real request the person who asked answers them.",
+   "shown_on": "own",
    "status": "automated"
   },
   {
@@ -24,6 +27,7 @@
    "id": "write",
    "leg": "Role agents write the model, the tests, the RTL and the constraints",
    "note": "Each role writes only the files it owns; code refuses any other.",
+   "shown_on": "own",
    "status": "automated"
   },
   {
@@ -34,6 +38,7 @@
    "id": "simulate",
    "leg": "Lint, simulation and formal checks",
    "note": "Verilator lint, cocotb tests on Icarus or Verilator, SymbiYosys proofs, coverage and mutation testing.",
+   "shown_on": "own",
    "status": "automated"
   },
   {
@@ -44,6 +49,7 @@
    "id": "build",
    "leg": "Vivado synthesis, place and route, and the bitstream",
    "note": "The tools build fixed commands; the model never writes Tcl or shell.",
+   "shown_on": "own",
    "status": "automated"
   },
   {
@@ -54,6 +60,7 @@
    "id": "gates",
    "leg": "Gates that read the reports",
    "note": "Code parses timing, design-rule, clock-crossing, methodology and exception reports into pass or fail.",
+   "shown_on": "own",
    "status": "automated"
   },
   {
@@ -64,6 +71,7 @@
    "id": "repair",
    "leg": "The repair loop",
    "note": "A failed gate sends the work back to the stage and role that own the failure, within a visit budget.",
+   "shown_on": "own",
    "status": "automated"
   },
   {
@@ -83,6 +91,7 @@
    "id": "program",
    "leg": "Programming the board over JTAG into SRAM",
    "note": "Selected by the cable's serial number; volatile memory only.",
+   "shown_on": "own",
    "status": "automated"
   },
   {
@@ -93,6 +102,7 @@
    "id": "uart",
    "leg": "Tests over the board's UART shell",
    "note": "Register reads and writes through a small shell built into every design.",
+   "shown_on": "own",
    "status": "automated"
   },
   {
@@ -103,6 +113,7 @@
    "id": "ila",
    "leg": "Captures of internal signals with the ILA, in batch",
    "note": "Vivado's logic analyser, armed and read by script; the reference design, which a general coding agent built, passes all its captures.",
+   "shown_on": "other",
    "status": "automated"
   },
   {
@@ -112,6 +123,7 @@
    "id": "xadc",
    "leg": "XADC readout of die temperature and core voltage",
    "note": "Read over the UART every epoch of a soak; a temperature limit stops the design. The rig was built by a general coding agent.",
+   "shown_on": "other",
    "status": "automated"
   },
   {
@@ -122,6 +134,7 @@
    "id": "soak",
    "leg": "The clock-crossing soak rig",
    "note": "Hours of checked crossings with no one at the board, counted in hardware and read over the UART; a person says yes before a new bitstream is left to soak. The rig was built by a general coding agent.",
+   "shown_on": "other",
    "status": "automated"
   },
   {
@@ -133,6 +146,7 @@
    "id": "audio_capture",
    "leg": "Audio measured at the board's jack",
    "note": "A USB audio interface records the output and a program reads frequency, level, distortion and noise; a seeded pin fault that passed simulation and every in-chip check was caught only here. The design was built by a general coding agent.",
+   "shown_on": "other",
    "status": "automated"
   },
   {
@@ -166,11 +180,14 @@
    "status": "person"
   },
   {
-   "evidence": [],
+   "evidence": [
+    ".github/workflows/ci.yml"
+   ],
    "id": "merge",
    "leg": "Merging changes and deploying the site",
-   "note": "The owner merges every change and runs every deploy.",
-   "status": "person"
+   "note": "AI planner sessions merge after the automatic checks pass, and deploy the site, with the owner's standing permission; the owner sets the goals and decides on boards, money and what is published.",
+   "shown_on": "project",
+   "status": "automated"
   },
   {
    "evidence": [],

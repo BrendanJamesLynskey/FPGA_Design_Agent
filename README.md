@@ -2,11 +2,12 @@
 
 **A force multiplier: a whole team's work, from your spec to a checked bitstream.**
 
-An agentic FPGA design environment: from a plain-English request to a bitstream proven on the board. It was developed as the
+An agentic FPGA design environment: from a plain-English request to a checked bitstream. It was developed as the
 FPGA Design Agent; the repository and the Python package keep that name. Site: **[fpgaforce.vercel.app](https://fpgaforce.vercel.app)** (built from [site/](site)).
 
 Describe a block in plain English. FPGA Force interviews you about what you left out, writes the spec, a model, the tests and
-the SystemVerilog, and drives the simulators and Vivado to a bitstream for an AMD FPGA board, checking every stage with gates run by code.
+the SystemVerilog, and drives the simulators and Vivado to a bitstream for an AMD FPGA board, checking every stage with gates run by code. The models write the tests that several of those gates run, and a model has played
+the customer in every measured run.
 
 <details>
 <summary>More on what it does and how runs are checked</summary>

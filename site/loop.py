@@ -54,7 +54,9 @@ def legs():
         assert ev or x["status"] != "automated", ("an automated leg needs evidence", x["id"])
         for p in ev:
             assert (ROOT / p).exists(), ("evidence path missing", x["id"], p)
-        out.append({"id": x["id"], "leg": x["leg"], "status": x["status"], "note": x["note"], "evidence": ev})
+        shown = x.get("shown_on")                 # brief 417: whose designs an automated leg has been shown on
+        assert (shown in ("own", "other", "project")) == (x["status"] == "automated"), ("shown_on is for automated legs", x["id"])
+        out.append({"id": x["id"], "leg": x["leg"], "status": x["status"], "note": x["note"], "evidence": ev, **({"shown_on": shown} if shown else {})})
     ids = [x["id"] for x in out]
     assert len(ids) == len(set(ids))
     return out
@@ -181,4 +183,5 @@ def build(A):
     L = legs()
     c = {s: sum(1 for x in L if x["status"] == s) for s in STATUS}
     frames, info = tour(A)
+    c.update({f"shown_{k}": sum(x.get("shown_on") == k for x in L) for k in ("own", "other")})
     return {"stations": stations(A), "legs": L, "counts": {**c, "total": len(L)}, "tour": frames, "tour_info": info}

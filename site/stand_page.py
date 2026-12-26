@@ -1,4 +1,4 @@
-"""HTML for the "Where we stand" block (home page) and the fixed-set section of /results (brief 347), from site/data/stand.json.
+"""HTML for the "Where we stand" block and the fixed-set section, both on /results (brief 347; the block left the home page in brief 417), from site/data/stand.json.
 
 Native <details> drawers, closed. Every cell is escaped text from stand.json; there is no number typed here."""
 from __future__ import annotations
@@ -19,7 +19,7 @@ def judgement(C: dict, picture: str = "") -> str:
     ul = lambda xs: "<ul>" + "".join(f"<li>{e(x)}</li>" for x in xs) + "</ul>"       # noqa: E731
     return (f'<h2 id="judgement">{e(J["question"])}</h2><p class="answer"><strong>{e(J["answer"])}</strong></p>'
             f'<p class="small muted">{e(J["nature"])} Last reviewed {e(J["reviewed"])}.</p>'
-            f'<p>{e(J["picture"])}</p>{picture}'
+            + (f'<p>{e(J["picture"])}</p>{picture}' if picture else "") +
             f'<ul class="limits3">' + "".join(f"<li><b>{e(x['head'])}</b> {e(x['text'])}</li>" for x in J["limits"]) + "</ul>"
             + _more("What supports this view, with the figures", ul(J["for_it"])) + _more("What stands in the way, with the figures", ul(J["against_it"]))
             + _more("What would change it", f'<p>{e(J["would_change_it"])}</p>'))
@@ -69,8 +69,7 @@ def round2(C: dict, shares: str = "") -> str:
     return ('<h3 id="round2">Did the later version do better?</h3>'
             '<p><strong>No gain was shown.</strong> The same runs on a later version of the agent cannot be told apart from the first round. Most benchmark tasks came out the same, '
             'and of those that moved, more went down than up.</p>' + shares
-            + _more("Both rounds in figures", _grid(["Measure", "First, as published", "First, scored again", "Second"], R["rows"])
-            + f'<p>{e(C["set333"]["text"]["rescored"])}</p>'
+            + _more("Both rounds in figures", _grid(["Measure", "First", "Second"], R["rows"])
             + f'<p>Share of hidden tests, second round less first: {e(str(S["share_diff"]))} points, 95 percent interval {e(str(S["share_lo"]))} to '
               f'{e(str(S["share_hi"]))} (resampled over tasks). The smallest change this set would see four times in five is {e(str(S["det_share"]))} points.</p>')
             + '<h3 id="own-checks">Do the agent\'s own checks tell a right design from a wrong one?</h3>'
@@ -94,11 +93,14 @@ def results(C: dict, picture: str = "", shares: str = "") -> str:
     else:
         done = S["state"] == "done"
         tag = "Complete" if done else "In progress"
-        head = (f'<p><span class="tag">{tag}</span> {s["r_made"]} of the {s["r_total"]} runs are recorded: <strong>{s["r_ok"]} passed every one of the agent\'s own checks</strong> '
-                f'and {s["r_fail"]} did not. Pilots: {s["pilots_ok"]} of {s["pilots_made"]} passed. Benchmark development tasks: {s["dev_ok"]} of {s["dev_made"]} passed.'
-                + ("" if done else " This is not a rate until the whole set is in.")
-                + (f' Interval ({s["r_level"]} percent Wilson): {s["r_lo"]} to {s["r_hi"]} percent.' if done else "") + "</p>"
-                + (f'<p>These are the counts as first published. Two scoring faults were then mended; the squares show the counts as scored again: {S["round2"]["rows"][0][2]} runs and {S["round2"]["rows"][1][2]} tasks passing both.</p>' if S.get("round2") else ""))
+        two = S.get("round2")
+        ok = two["rows"][0][1] if two else f'{s["r_ok"]} of {s["r_made"]}'
+        head = (f'<p><span class="tag">{tag}</span> {s["r_made"]} of the {s["r_total"]} runs are recorded: <strong>{ok} passed every one of the agent\'s own checks</strong>.'
+                + (f' Of the benchmark development tasks, {two["rows"][1][1]} passed both those checks and the hidden tests.' if two else "")
+                + ("" if done else " This is not a rate until the whole set is in.") + "</p>"
+                + (f'<p>{e(T["rescored"])}</p>' if two else
+                   f'<p>Pilots: {s["pilots_ok"]} of {s["pilots_made"]} passed. Benchmark development tasks: {s["dev_ok"]} of {s["dev_made"]} passed.'
+                   + (f' Interval ({s["r_level"]} percent Wilson): {s["r_lo"]} to {s["r_hi"]} percent.' if done else "") + "</p>"))
     shape = (f'<p class="small muted">The set: {s["n_pilots"]} designs, each run {s["r_repeats"]} times (the pilots, small designs written for this measurement), and {s["n_dev"]} benchmark development tasks, each run once: '
              f'{s["r_total"]} runs, on pinned versions of the agent (a flow fault found part-way was fixed and the affected runs were repeated; the report names both versions and lists the superseded runs).</p>')
     if S["state"] == "done":

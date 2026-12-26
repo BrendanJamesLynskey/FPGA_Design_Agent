@@ -1003,6 +1003,23 @@
     fig.classList.add("js"); tabs.hidden = false;
   }
   var jf = document.getElementById("journey-fig"); if (jf) mountJourney(jf);
+  /* brief 417: the job picture plays the recorded run that reached the board. A step whose check did not pass draws the ring hollow and a little
+     way back towards the box before it; the next step is the other try. Everything is drawn and labelled before it starts. */
+  function mountJob(root) {
+    var steps = JSON.parse(root.getAttribute("data-steps")), marks = Array.prototype.slice.call(root.querySelectorAll(".marker"));
+    var pl = Player(root, steps.length, function (i) {
+      var row = steps[i][0], ok = steps[i][1];
+      marks.forEach(function (m) {
+        var at = JSON.parse(m.getAttribute("data-at")), p = at[row], was = at[Math.max(0, row - 1)], x = p[0], y = p[1];
+        if (!ok) { x += row ? (was[0] - x) * 0.35 : -24; y += row ? (was[1] - y) * 0.35 : 0; }
+        m.style.transform = "translate(" + x + "px," + y + "px)";
+        m.classList.toggle("fail", !ok);
+      });
+      return steps[i][2];
+    }, { autoplay: true, interval: 1600 });
+    if (reduce) pl.goto(steps.length - 1);
+  }
+  var jp = document.getElementById("job-play"); if (jp) mountJob(jp);
   var hr = document.getElementById("home-runs"); if (hr) mountRuns(hr);
   var lpr = document.getElementById("loop-player"); if (lpr) mountLoop(lpr);
   var agr = document.getElementById("agent-replay"); if (agr) mountAgent(agr);
@@ -1143,6 +1160,14 @@
     document.getElementById("expand-all").addEventListener("click", function () { all().forEach(function (d) { d.open = true; }); });
     document.getElementById("collapse-all").addEventListener("click", function () { all().forEach(function (d) { d.open = false; }); });
   }
+  /* brief 417: sections that left the home page keep their old addresses */
+  var MOVED = { loop: "how.html#loop", evidence: "worked-example.html#evidence", hardware: "worked-example.html#hardware", today: "story.html#today", stand: "results.html#stand" };
+  function moved() {
+    var id = (location.hash || "").slice(1), to = MOVED[id] || (/^stand-/.test(id) ? "results.html#" + id : "");
+    if (to && /(\/|\/index(\.html)?)$/.test(location.pathname) && !document.getElementById(id)) location.replace(to);
+  }
+  moved();
+  window.addEventListener("hashchange", moved);
   function openHash() {
     var id = decodeURIComponent((location.hash || "").slice(1)), t = id && document.getElementById(id);
     if (!t) return;
