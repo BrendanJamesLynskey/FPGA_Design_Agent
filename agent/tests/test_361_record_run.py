@@ -161,6 +161,6 @@ def test_pairs_leave_out_what_has_no_value():
                                        ("until 24 Dec", None), ("0%", None), ("850%", None), ("", None)])
 def test_the_usage_stop_is_the_first_percentage_in_the_cell(tmp_path, cell, want):
     f = tmp_path / "usage_stops.md"
-    f.write_text(f"| Session | Stop | Its executors stop at | Set by |\n| APL planner (x) | **90%** | **70%** | a |\n| FPGA Force (session 11) | **90%** | {cell} | b 22 Dec 17:21 |\n")
+    f.write_text(f"| Session | Stop | Its executors stop at | Set by |\n| Partner planner (x) | **90%** | **70%** | a |\n| FPGA Force (session 11) | **90%** | {cell} | b 22 Dec 17:21 |\n")
     r = subprocess.run(["bash", str(HERE / "stop_pct.sh"), str(f)], capture_output=True, text=True)
     assert (r.returncode, r.stdout.strip()) == ((0, want) if want else (1, ""))

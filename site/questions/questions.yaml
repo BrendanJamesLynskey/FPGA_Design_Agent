@@ -37,7 +37,7 @@ groups:
       - id: bestof
         q: "Why not run it several times and keep the best?"
         state: part
-        a: "The existing records give a first answer. The two rounds passed {r1_both} and {r2_both} of {dev_n} development tasks on both the agent's own checks and the hidden tests; a perfect choice between the two would have passed {either}. The agent's own checks cannot make that choice yet: in the second round they passed {r2_own} designs, and {r2_wrong} of those failed the hidden tests. The two rounds used different versions of the agent, so this is a guide only."
+        a: "The existing records give a first answer. The two rounds passed {r1_both} and {r2_both} of {dev_n} development tasks on both the agent's own checks and the hidden tests (tests written beforehand that the agent never sees); a perfect choice between the two would have passed {either}. {rescored} The agent's own checks cannot make that choice yet: in the second round they passed {r2_own} designs, and {r2_wrong} of those failed the hidden tests. The two rounds used different versions of the agent, so this is a guide only."
         ev: {results/361_rate_round2/comparison.json: "the two rounds compared", results/361_rate_round2/totals.json: "round two in total"}
       - id: checker
         q: "Does something independent check the design?"
@@ -75,7 +75,7 @@ groups:
       - id: unseen
         q: "Does it work on tasks it has never seen?"
         state: not_tried
-        a: "Not known. Held-out tasks are set aside for a later version, and none has been scored. This project's own figures on this page come from development tasks."
+        a: "Not known. {held} This project's own figures on this page come from development tasks, the ones used to find and fix faults."
         ev: {benchmark/FROZEN.md: "the held-out tasks"}
       - id: luck
         q: "How do you tell an improvement from luck?"

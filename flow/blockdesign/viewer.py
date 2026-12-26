@@ -529,15 +529,15 @@ def body(g: dict, key: str = "bd_graph", repo_links: bool = True) -> str:
         facts.append(f'<div class="fact"><div class="n">{chk["matched"]} of {chk["expected"]}</div><p>{e(short)} '
                      '(<a href="#build">what was checked</a>)</p></div>')
     head.append(s + '<div class="facts">' + "".join(facts) + "</div>" + terms())
-    kk = lambda c, d: f'<svg viewBox="0 0 30 10" class="bdkey"><path class="{c}" d="{d}"/></svg>'
+    kk = lambda c, d: f'<svg viewBox="0 0 30 10" class="bdkey" aria-hidden="true"><path class="{c}" d="{d}"/></svg>'
     legend = ('<div class="legend bdlegend">'
               f'<span>{kk("bdl-bus", "M0 5 H30")} AXI4-Lite bus, arrow from master to slave, labelled with its data width</span>'
               f'<span>{kk("bdl-win", "M0 5 H30")} register window</span>'
               f'<span>{kk("bdl-sig", "M0 5 H30")} signals, labelled with their width in bits</span>'
               f'<span>{kk("bdl-clk", "M0 5 H30")} clock rail</span><span>{kk("bdl-rst", "M0 5 H30")} reset rail</span>'
-              '<span><svg viewBox="0 0 30 12" class="bdkey"><rect class="bdb bdgen" x="1" y="1" width="28" height="10"/></svg> added by automation</span>'
-              '<span><svg viewBox="0 0 30 12" class="bdkey"><rect class="bdb bdh" x="1" y="1" width="28" height="10"/></svg> hierarchy</span>'
-              '<span><svg viewBox="0 0 30 12" class="bdkey"><rect class="bdb bdpin" x="1" y="1" width="28" height="10"/></svg> board pin</span></div>')
+              '<span><svg viewBox="0 0 30 12" class="bdkey" aria-hidden="true"><rect class="bdb bdgen" x="1" y="1" width="28" height="10"/></svg> added by automation</span>'
+              '<span><svg viewBox="0 0 30 12" class="bdkey" aria-hidden="true"><rect class="bdb bdh" x="1" y="1" width="28" height="10"/></svg> hierarchy</span>'
+              '<span><svg viewBox="0 0 30 12" class="bdkey" aria-hidden="true"><rect class="bdb bdpin" x="1" y="1" width="28" height="10"/></svg> board pin</span></div>')
     out = ['<div class="bdpage">', "".join(head),
            '<section class="bd" data-key="' + e(key) + '">',
            '<h2 id="diagram">The diagram</h2>',

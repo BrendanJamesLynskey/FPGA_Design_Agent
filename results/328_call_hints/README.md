@@ -5,11 +5,11 @@ monitor's samples file after the fact, from the runs before each one, not writte
 
 ## Headline
 
-- The hint rule (APL's: 0.9 nearest rank with 3 or more earlier runs of the key, 1.2 times the largest with 1 or 2, the pooled 0.9 rank otherwise) gave
+- The hint rule (the partner project's: 0.9 nearest rank with 3 or more earlier runs of the key, 1.2 times the largest with 1 or 2, the pooled 0.9 rank otherwise) gave
   **memory hints that were over-run by about 1 run in 6 (16 %), typically by 4 %**, and **time hints over-run by 17 %, typically by 1.3 times**.
 - Memory hints made from the key's own history (3 or more earlier runs) were the closest (median ratio 0.97) but also went over most often (20 %).
 - The pooled time hint (a design with no earlier run) is wide: the median run took 0.20 of it, and the 9 % that went over did so by 1.7 times typically.
-- The rule works on this machine's own history, with the same shape as the APL lane's RH1 figures (its table: memory over 21 %, time over 23 to 26 %).
+- The rule works on this machine's own history, with the same shape as the partner project's RH1 figures (its table: memory over 21 %, time over 23 to 26 %).
   Differences: our key has no stop step (the samples do not record it) and the table uses 1,505 runs, not 1,528.
 
 ## How the numbers were made

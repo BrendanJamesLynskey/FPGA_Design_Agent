@@ -18,7 +18,7 @@ Two runs, one at a time, in this order: **p5_async_fifo r4, then p6_glitchfree_m
 - Prompts: private knowledge repository checked out at `a9871e5` (`_worktrees/kb-prompts-pin`, read only, never moved; `FDA_PROMPTS_DIR`/`FDA_KNOWLEDGE` set to it). `prompts/MANIFEST.json` there has SHA-256 `539ca09c5d42f6c76b3eda4fc6584e88eea316760a0697f0b76d4a88730fe530`, equal to `manifest_sha256` in `agent/core/prompts_pin.json` at the agent commit. 324 used `4ae9ed6`.
 - Claude Code CLI: the pinned copy of 2.1.321 at `_worktrees/307-evalbin/bin/claude` (a real file), SHA-256 `426c33815ca6645a772f722fbff10dbf2cbdb124a8aeab733c1365dbf8bbf61f`, first on PATH; the version is checked before every launch (mismatch = PREFLIGHT_FAIL, no record, stop flag). `~/.claude/settings.json` is not edited by the executor; the pinned copy and the arm's per-turn `DISABLE_AUTOUPDATER=1` cover auto-update. No `apt`, `pip` or Docker pulls during the runs.
 - Other tools: Vivado 2026.1 (flow default), Verilator 5.048 (`~/.local/opt/verilator-5048`), venv `_worktrees/88-venv`.
-- Pace: one run at a time, each inside a heavy slot (`take_heavy_slot.sh`, prefix `326`, `peak 6G` declared as in 324 because `vivado_peak.py` has only a 4G default for these designs, `Vivado impl`, `FDA_HEAVY_SLOT` exported, scope `MemoryMax=7G`, `nice -n 15`). If the script refuses (APL jobs have priority) the run waits and retries; it never queues ahead. Posts in `_handoff/confer_2026-12-07.md` before and after each run. Scoring needs no lock.
+- Pace: one run at a time, each inside a heavy slot (`take_heavy_slot.sh`, prefix `326`, `peak 6G` declared as in 324 because `vivado_peak.py` has only a 4G default for these designs, `Vivado impl`, `FDA_HEAVY_SLOT` exported, scope `MemoryMax=7G`, `nice -n 15`). If the script refuses (partner-project jobs have priority) the run waits and retries; it never queues ahead. Posts in `_handoff/confer_2026-12-07.md` before and after each run. Scoring needs no lock.
 
 ## Subscription only
 
@@ -42,7 +42,7 @@ Usage (owner via the coordinating session, 18 Dec: this lane stops at 70 %, exec
 
 ## Also in this brief (no extra runs)
 
-A per-stage outcome file for the APL lane (`stage_outcomes.json`) read from the committed records of 310, 324 and 326; and a read-only check of every place where an approval resumes a paused run or lets a held action go ahead (fingerprint, re-check before the action, single use). Both are described in the report.
+A per-stage outcome file for the partner project (`stage_outcomes.json`) read from the committed records of 310, 324 and 326; and a read-only check of every place where an approval resumes a paused run or lets a held action go ahead (fingerprint, re-check before the action, single use). Both are described in the report.
 
 ## What is not claimed
 

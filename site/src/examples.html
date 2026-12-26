@@ -1,5 +1,5 @@
 <h1>Examples</h1>
-<p class="lede">Four stories from the development work: a clean first run, an interview that decided the outcome, a task that took five runs, and a hand-built design on the board. Each development task here was used to find and fix faults in the agent, so these runs show how it works and fails, not how it will do on new tasks.</p>
+<p class="lede">Stories from the development work: a clean first run, an interview that decided the outcome, a task that took five runs, and a hand-built design on the board. Each development task here was used to find and fix faults in the agent, so these runs show how it works and fails, not how it will do on new tasks.</p>
 
 <h2>1. A median filter, first time through</h2>
 <p>The task asks for a 3&times;3 median filter on a pixel stream. Its full text, as the agent received it:</p>
@@ -8,13 +8,13 @@
 {{!c9_gates}}
 <p>It passed {{examples.0.runs.0.tests_passed}} of {{examples.0.runs.0.tests_total}} hidden tests, with every post-route gate passing at 100 MHz, in {{examples.0.runs.0.agent_turns}} agent turns and {{examples.0.runs.0.wall_h}} h. It stopped at the board stage as designed, with no board attached. It was not flawless: one <a href="how.html#term-mutation">mutant</a>, a changed offset in the window address, survived, so the mutation score was below 100%.</p>
 
-<h2>2. The same task twice: the interview decides</h2>
+<h2>2. The same task again: the interview decides</h2>
 <p>A sine-wave generator task ran twice with the same agent. The part of its text that mattered:</p>
 {{!spec_c10}}
 {{!c10_runs}}
 <p>Run 1 passed every check the agent ran and still scored {{examples.1.runs.0.tests_passed}} of {{examples.1.runs.0.tests_total}} on the hidden tests, because it never settled how a sample is packed into the data register. Run 2 asked, got an answer and passed. That escape is why the agent now asks about register layout whenever a task names registers without giving offsets.</p>
 
-<h2>3. Five runs of one task, each exposing the next problem</h2>
+<h2>3. Repeated runs of one task, each exposing the next problem</h2>
 <p>An int8 dot product with requantisation ran five times. After each failure the agent was fixed, never the task, and the task was run again. This is how development tasks are used, and why their results are not a score.</p>
 {{!spec_c14}}
 {{!c14_table}}
@@ -44,4 +44,4 @@
 <p>One piece of the design, the push-button debouncer, as written:</p>
 {{!t1_rtl}}
 <p>{{board.board_v2_designs}} more small designs, reading the temperature sensor, accelerometer, flash ID and microphone, were also checked on the board: {{board.board_v2_passed}} of {{board.board_v2_runs}} runs passed (<code>results/board_v2</code>).</p>
-<p class="next">Next: <a href="showcase.html">Showcase</a> lists the projects being built with the agent and measured on the board.</p>
+<p class="next">Next: <a href="showcase.html">Showcase</a> lists larger projects built by a general coding agent and measured on the board.</p>

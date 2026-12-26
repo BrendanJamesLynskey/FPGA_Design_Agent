@@ -59,7 +59,7 @@ Class: new (not 310 groups A to D, not 324's "rtl: did not run").
 
 Reading: a standards rule that cannot be satisfied with the only legal clock input, a stage-2 pass bought by an unsafe RTL change, and a visit budget spent on the rule are three parts of one cause. Evidence: `summary.json` (`stop_detail`, `turn_trace`, `routing_events`), the agents' last messages (`claude_code/` in the run directory, not committed), the trace calls `write_file rtl/p6_clkmux_top.sv`, seq 45 and 54 of stage 3, `flow/standards_check.py` line 150. n = 1.
 
-## Stage outcomes for the APL lane
+## Stage outcomes for the partner project
 
 [stage_outcomes.json](stage_outcomes.json), written by `stage_outcomes.py` from the committed records of 310, 324 and 326 (`run_record.json`, `summary.json`, and `stage_visits.json` where it exists, which is 326 only). Plain counts. Fields:
 

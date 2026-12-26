@@ -11,7 +11,7 @@ Executor: Sonnet 5.5, 2026-12-18 (stamps from `date`). Branch `b326-rerun` from 
 
 - Pre-registered, then ran p5 r4 and p6 r4 one at a time through the Claude Code arm (pinned CLI 2.1.321, subscription login, 310's flags, prompts at the private commit `a9871e5`, manifest hash equal to the agent's pin), each in slot 1 (`peak 6G` declared, posts in `confer_2026-12-07.md` before and after).
 - Diagnosed p6's stop from the run summary, the agents' last messages, the trace and `flow/standards_check.py`.
-- Wrote the per-stage outcome file for the APL lane (`stage_outcomes.json`, fields in the results README) and the approval check below.
+- Wrote the per-stage outcome file for the partner project (`stage_outcomes.json`, fields in the results README) and the approval check below.
 
 | Design | Run | 326 outcome | First failing gate | Refusals | Wall min | Weekly usage | 310 outcome | 324 outcome |
 |---|---|---|---|---|---|---|---|---|

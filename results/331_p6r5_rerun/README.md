@@ -60,9 +60,9 @@ Reading: the run turn cap, sized by blocks, was met by a design stage and a cons
 3. Decide, for p6, how a mux's generated clocks are declared when `design.xdc` may not contain `create_generated_clock`: the agent could not clear HDL-CLK-04 and would have met it at stage 9 next. The Architect can declare a created `clk_b` clock (the agent's own suggestion) or the build's allow-list can accept the command.
 4. `STALE-EVID-01` after an xdc-only change in stage 8 asks for a stage 2 re-run the stage cannot trigger; either the check should not count xdc-only changes or the router should be allowed to send the run to stage 2.
 
-## Stage outcomes for the APL lane
+## Stage outcomes for the partner project
 
-[stage_outcomes.json](stage_outcomes.json), written by `stage_outcomes.py` from the committed records of 310, 324, 326 and 331 (same fields as [326's README](../326_p5r4_p6r4_rerun/README.md#stage-outcomes-for-the-apl-lane)). The script now counts stage 9 visits for a run that reached stage 9 without pausing (326's version counted 0 for it; no earlier run was in that case, so no earlier figure changes). Across the six p6 runs: stage 2 passed in 3, stage 3 in 1 of 4 reached, stages 4 to 8 reached in 1 and passed in 1, stage 9 reached in 1 and not passed. For p5 (five runs) nothing changed.
+[stage_outcomes.json](stage_outcomes.json), written by `stage_outcomes.py` from the committed records of 310, 324, 326 and 331 (same fields as [326's README](../326_p5r4_p6r4_rerun/README.md#stage-outcomes-for-the-partner-project)). The script now counts stage 9 visits for a run that reached stage 9 without pausing (326's version counted 0 for it; no earlier run was in that case, so no earlier figure changes). Across the six p6 runs: stage 2 passed in 3, stage 3 in 1 of 4 reached, stages 4 to 8 reached in 1 and passed in 1, stage 9 reached in 1 and not passed. For p5 (five runs) nothing changed.
 
 ## Known gaps and limits
 
