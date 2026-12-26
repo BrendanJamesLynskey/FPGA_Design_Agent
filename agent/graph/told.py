@@ -57,12 +57,17 @@ ROUTES: dict[str, tuple[str, str]] = {
 _NOT_A_ROLES = re.compile(r"^(?:reviewer asked for changes$|hardware: awaiting approval)", re.I)
 _RECHECK = re.compile(r"^snapshot verification: .*? fail: ", re.S)
 _SIM = ("[simulate", "[model contract]", "[block ", "[interface contract]", "[reuse]")      # what stands for a simulation that failed or never started
+#: brief 412: what stands for "the simulation did not run": those words, or the failure of the step that kept it from starting
+_NOT_RUN = ("the simulation did not run", "[model contract]", "[block ", "[interface contract]", "[reuse]")
+#: a gate line that names tests: only a message that names each of them holds it
+_NAMES_TESTS = re.compile(r"^V\d (?:failing_tests|planned_tests_missing): \[\d+\] (.*?)(?: \(need [^()]*\))?$")
 #: a gate line that says only that something failed -> what holds the finding itself
 _STANDS_FOR: tuple[tuple[re.Pattern, tuple[str, ...]], ...] = (
     (re.compile(r"^lint not passing"), ("[lint]",)),
-    (re.compile(r"^simulate(?: not passing|: )"), _SIM),
+    (re.compile(r"^(?:simulate: did not run|V\d seeds_run: the simulation did not run)"), _NOT_RUN),
+    (re.compile(r"^simulate(?: not passing|: (?!did not run))"), _SIM),
     (re.compile(r"^model contract: "), ("[model contract]",)),
-    (re.compile(r"^V\d (?:failing_tests|planned_tests_missing|constrained_random_test_ran|assertions_bound_zero_failures):"), _SIM),
+    (re.compile(r"^V\d (?:constrained_random_test_ran|assertions_bound_zero_failures):"), _SIM),
     (re.compile(r"^V[23] "), ("[block ", "[interface contract]")),      # a block fails: the whole design was not simulated
     (re.compile(r"^customer requirement .* did not pass \("), _SIM),
     (re.compile(r"^rtl: did not run: lint does not pass"), ("[lint]",)),
@@ -89,6 +94,9 @@ def holds(message: str, line: str) -> bool:
         return re.search(rf"\b{m[1]} \(", flat) is not None
     if m := _CREATES.match(line):
         return "do not say what they create" in flat and re.search(rf"\b{re.escape(m[1])}(?!\w)", flat) is not None
+    if m := _NAMES_TESTS.match(line):
+        names = [x.rsplit(":", 1)[-1].rsplit(".", 1)[-1] for x in m[1].split(", ")]
+        return all(re.search(rf"(?<!\w){re.escape(x)}(?!\w)", flat) for x in names)
     return any(p.match(line) and any(w in flat for w in ways) for p, ways in _STANDS_FOR)
 
 
@@ -221,6 +229,8 @@ def check(rt: Any, state: dict, n: int) -> list[str]:
 
 
 def summary(events: Sequence[dict]) -> dict:
-    """For the run's summary: failing lines that no message held, and messages that lost something to a limit."""
+    """For the run's summary: failing lines that no message held, messages that lost something to a limit, and faults of the count itself (with one, a
+    ``not_told`` of 0 is not known to be complete: brief 412)."""
     return {"not_told": sum(int(e.get("count") or 0) for e in events if e.get("event") == "not_told"),
-            "messages_cut": sum(1 for e in events if e.get("event") == "told_cut")}
+            "messages_cut": sum(1 for e in events if e.get("event") == "told_cut"),
+            "told_errors": sum(1 for e in events if e.get("event") == "told_error")}
