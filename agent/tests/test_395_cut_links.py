@@ -145,7 +145,7 @@ def test_interview_answer_to_spec(cut, rt, monkeypatch):
 # 5. skill load to the audit ----------------------------------------------------------------------------------------------------------
 
 class _Skill:
-    path, section, text = "skills/planted/SKILL.md", "planted", "planted skill text"
+    path, section, text = "skills/planted/SKILL.md", "fsm", "planted skill text"      # a section the bank has: the tool refuses others
 
 
 class _Bank:
@@ -156,12 +156,12 @@ class _Bank:
 def test_skill_load_to_audit(wd):
     log = wd / "audit.jsonl"
     s = Session(design=wd, root=wd.parent.parent, board="nexys_a7_100t", stage="rtl", bank=_Bank(), audit=AuditLog(log))
-    r = dispatch(s, "load_skill", {"sections": ["planted"]})
+    r = dispatch(s, "load_skill", {"sections": ["fsm"]})
     assert r["ok"] and json.loads(log.read_text().splitlines()[-1])["skills"] == r["skills"] != []
     log.unlink()
     log.mkdir()                                            # the cut: the record cannot be written
     with pytest.raises(OSError):                           # loud: no skill text reaches the model without its record
-        dispatch(s, "load_skill", {"sections": ["planted"]})
+        dispatch(s, "load_skill", {"sections": ["fsm"]})
 
 
 # 6. grader to record -----------------------------------------------------------------------------------------------------------------

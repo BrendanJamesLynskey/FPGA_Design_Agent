@@ -187,7 +187,14 @@ def _episode(tmp_path, runs, tape_spec=None, live=True):
         model_prompt = next(x["user"] for x in seen if x["role"] == "model")
         assert "--- spec.yaml ---" in model_prompt and "--- model.py ---" not in model_prompt
         tests_prompt = next(x["user"] for x in seen if x["role"] == "tests")
-        assert "--- ARCHITECTURE.md ---" not in tests_prompt and "--- rtl/" not in tests_prompt and "endmodule" not in tests_prompt
+        assert "--- ARCHITECTURE.md ---" not in tests_prompt and "--- rtl/" not in tests_prompt
+        # no three lines in a row of the design's RTL. (A board skill may show example code, so one shared line, or the word "endmodule",
+        # says nothing: brief 406.)
+        squash = lambda t: [" ".join(ln.split()) for ln in t.splitlines() if ln.strip()]        # noqa: E731
+        prompt_text = "\n".join(squash(tests_prompt))
+        runs3 = ["\n".join(ls[i:i + 3]) for f in (T1 / "rtl").glob("*.sv") for ls in [squash(f.read_text())] for i in range(len(ls) - 2)]
+        assert len(runs3) > 50 and not [r for r in runs3 if r in prompt_text]
+        assert [r for r in runs3 if r in "\n".join(squash(tests_prompt + (T1 / "rtl" / "debounce.sv").read_text()))]      # it can fail
     idx = (rt.design / "build" / "review" / "review_index.html").read_text()
     assert "planner" in idx and "rewind" in idx
     rt.summary_ = s                                              # brief 107: the proof scores the run's stage path

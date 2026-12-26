@@ -136,7 +136,8 @@ def test_memory_text_goes_to_the_owning_role_only():
 
 # --- the check suite over MCP -------------------------------------------------------------------------------------------------------------------
 
-def test_the_mcp_checks_server_lists_only_read_only_tools_and_answers_a_call(session, tmp_path):
+def test_the_mcp_checks_server_lists_only_read_only_tools_and_answers_a_call(session, tmp_path, monkeypatch):
+    monkeypatch.setattr("agent.core.bank.PIN_FILE", tmp_path / "no_pin.json")       # this planted bank has no registry; test_393 covers the refusal
     bank = tmp_path / "bank"
     (bank / "family" / "artix7" / "io" / "demo-skill").mkdir(parents=True)
     (bank / "family" / "artix7" / "io" / "demo-skill" / "SKILL.md").write_text('---\nname: demo-skill\ndescription: "when to load it"\naxis: family\nsection: io\n---\nbody text\n')

@@ -329,15 +329,17 @@ def _run_stage2(monkeypatch, concurrency: str):
 
 
 def test_node_work_with_concurrency_makes_the_same_calls_in_two_lanes(monkeypatch):
-    seq, seq_spans, seq_wall, _, _ = _run_stage2(monkeypatch, "off")
-    con, con_spans, con_wall, kinds, rt = _run_stage2(monkeypatch, "on")
+    seq, seq_spans, _, _, _ = _run_stage2(monkeypatch, "off")
+    con, con_spans, _, kinds, rt = _run_stage2(monkeypatch, "on")
     # the same roles, the same prompts (no prompt text changes), the only difference is the bus tool on the tests and the other roles' tool lists
     import re
     norm = lambda p: re.sub(r"runs/_pytest_[0-9a-f]+/[0-9a-z-]+/", "runs/X/", p)       # noqa: E731  (the two runs have their own folders)
     assert sorted((r, rep, norm(p)) for r, rep, p, _ in seq) == sorted((r, rep, norm(p)) for r, rep, p, _ in con)
     assert all("bus" not in a for *_, a in seq) and all("bus" in a for *_, a in con)
     assert [r for r, *_ in seq] == ["model", "tests", "rtl"]
-    assert con_wall < seq_wall - 0.25                                      # the Designer's call overlapped the Modeller's and the Verifier's
+    # the Designer's call overlapped the Modeller's and the Verifier's, and nothing overlapped with the switch off. The spans show it, not the
+    # wall time: with the pinned bank its checks before each call take longer than the planted calls (brief 406)
+    assert seq_spans["model"][1] <= seq_spans["tests"][0] and seq_spans["tests"][1] <= seq_spans["rtl"][0]
     assert con_spans["rtl"][0] < con_spans["tests"][1] and con_spans["model"][0] < con_spans["rtl"][1]
     assert kinds >= {"spec_frozen", "model_ready", "tests_ready", "rtl_snapshot"}
 
@@ -356,7 +358,7 @@ def test_bus_tool_over_the_real_mcp_server_process(wd) -> None:
     if access.load_entries(None) is not None and not key:
         _pytest.skip("access gate armed and no FDA_ACCESS_KEY here")
     env = {**get_default_environment(), **({"FDA_ACCESS_KEY": key} if key else {}),
-           **{k: v for k, v in os.environ.items() if k == "FDA_ALLOW_HOST_SANDBOX"}}      # brief 374: without the image the server stops
+           **{k: v for k, v in os.environ.items() if k in ("FDA_ALLOW_HOST_SANDBOX", "FDA_KNOWLEDGE")}}      # brief 374: without the image the server stops
     (wd / "rtl").mkdir(exist_ok=True)
     (wd / "rtl" / "top.sv").write_text(RTL)
 

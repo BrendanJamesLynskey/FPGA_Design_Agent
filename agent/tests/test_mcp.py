@@ -68,7 +68,7 @@ def test_mcp_over_stdio_subprocess(wd) -> None:
     key = os.environ.get("FDA_ACCESS_KEY") or access.read_dotenv(access.ENV_FILE)
     if access.load_entries(None) is not None and not key:
         pytest.skip("access gate armed and no FDA_ACCESS_KEY here (a fork PR, or no .env): the server would refuse")
-    env = {**get_default_environment(), **({"FDA_ACCESS_KEY": key} if key else {}),
+    env = {**get_default_environment(), **({"FDA_ACCESS_KEY": key} if key else {}), **({"FDA_KNOWLEDGE": os.environ["FDA_KNOWLEDGE"]} if os.environ.get("FDA_KNOWLEDGE") else {}),
            **{k: v for k, v in os.environ.items() if k == "FDA_ALLOW_HOST_SANDBOX"}}      # brief 374: without the image the server stops
 
     async def go():
