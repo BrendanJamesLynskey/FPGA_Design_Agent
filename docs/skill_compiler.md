@@ -13,7 +13,7 @@ No effect on success rate or cost is claimed: neither has been measured.
 1. **At the start, before any model call:** the knowledge checkout is at the pinned commit; the skill registry has the pinned digest;
    every file it pins and every admitted skill matches. A resumed run also checks that the registry and what the skills and roles are
    granted are what they were. Any difference stops the run.
-2. **Before each role call:** the pinned content is verified again; facts are read; the table's lines are applied; only admitted,
+2. **Before each role call:** the pinned content is verified again. Then, unless `--skill-compiler off`: facts are read; the table's lines are applied; only admitted,
    unretired skills whose needs the role has here are compiled, up to a character budget; the text goes at the end of the **user**
    message as reference data, never into the system prompt.
 3. **Recorded:** `skill_compiler.jsonl` (facts, lines, each skill's version, status, digest and the digest of the text sent, what was
@@ -66,20 +66,28 @@ where the specification puts a test-shell link parameter in sight, what that par
 
 | Switch | Default | Off |
 |---|---|---|
-| `--skill-compiler` | on | loading as before; **no check at all**: the bank's scripts run unchecked, and there is no commit, digest or scan |
+| `--skill-compiler` | on | skills are not chosen by code: nothing is compiled, and roles load them with `load_skill`. **Admission stays on** |
 | `--required-facts` | on | no check |
 
-With `--skill-compiler off` the agent trusts the knowledge checkout as it did before this: whatever is in its scripts runs. The tool
-server does the same (`FDA_SKILL_COMPILER=off`, set by the run).
+No switch removes admission. With `--skill-compiler off`, as with it on, the run and the tool server check the knowledge commit, the
+registry, every admitted skill's digest (at the start and before each role call), the bank's scripts before they run, and each skill's
+declared needs, and scan each skill at load. A changed byte stops the run before a model call.
 
-A knowledge checkout with no registry leaves loading as before, scripts included (the record says so), until the pin says it is required
-([agent/core/skills_pin.json](../agent/core/skills_pin.json)). `FDA_SKILLS_UNPINNED=1` waives the commit and registry pins for
-development and is recorded. A run made before this brief resumes with both switches off.
+A knowledge checkout with no registry has nothing to check against and leaves loading as before, scripts included (the record says so),
+unless the pin says one is required ([agent/core/skills_pin.json](../agent/core/skills_pin.json)). `FDA_SKILLS_UNPINNED=1` waives the
+commit and registry pins for development and is recorded; the sealed runner refuses to start with it set. A run made before brief 393
+resumes with both switches off, and is now checked by admission like any other.
 
 ## Turning it on
 
 One step, with the prompts pin: move the knowledge pin to a commit that holds the table and registry, `check` (and `build` if stale), then
 `pin --required`. From then on CI compiles the fixed cases against the pinned commit and a skip of that test is a failure.
+
+**Done on 2026-12-25 (brief 406).** The pin requires the registry, so a run with no knowledge bank, or with a checkout that holds no
+registry, stops before the first model call and says why. Before, such a run went on without its knowledge. The bank is read from
+`FDA_KNOWLEDGE`, else from `FPGA_Design_Agent_Knowledge` beside this checkout; it must be at the pinned commit. CI sets `FDA_KNOWLEDGE`
+to the pinned commit in each job that builds a run. The tests need the same: a worktree elsewhere has no bank beside it. On a pull
+request from a fork, which cannot fetch the bank, tests that need it skip.
 
 ## Not covered
 

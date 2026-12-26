@@ -9,7 +9,9 @@ reference data. ``load_skill`` and ``search_docs`` stay, as a logged exception: 
 Recorded per call in ``<run>/skill_compiler.jsonl``: the facts, the lines matched, each skill's version, status and digest and the digest
 of the text actually sent, what was refused or left out, and each fact no line answers. No skill text goes into a record.
 
-``--skill-compiler off``, or a knowledge bank with no registry, leaves the loading as it was.
+``--skill-compiler off`` turns off the choosing only: nothing is compiled, and roles load their skills with ``load_skill``. Admission (the
+commit, the registry, every digest, the scan, the declared needs, the bank's scripts) stays on (brief 408). A knowledge bank with no
+registry has nothing to admit against and loads as it did before, unless the pin requires one.
 """
 
 from __future__ import annotations
@@ -49,7 +51,7 @@ def family_of(part: str | None) -> str | None:
 
 def _yaml(p: Path) -> dict:
     try:
-        d = yaml.safe_load(p.read_text())
+        d = yaml.load(p.read_text(), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))      # the same safe loader in C: a board file is large
     except (OSError, ValueError, yaml.YAMLError):
         return {}
     return d if isinstance(d, dict) else {}
@@ -98,8 +100,9 @@ def facts(design: Path, part: str | None, stage_n: int) -> list[str]:
 class Compiler:
     """One run's compiler: the guard, the table (read once, pinned by the registry) and what each role was last given."""
 
-    def __init__(self, guard: SA.Guard, table: dict, run_dir: Path, commit: str):
+    def __init__(self, guard: SA.Guard, table: dict, run_dir: Path, commit: str, choose: bool = True):
         self.guard, self.table, self.run_dir, self.commit = guard, table, Path(run_dir), commit
+        self.choose = choose                  # False (--skill-compiler off): admission only, nothing is compiled
         self.blocks: dict[str, str] = {}
 
     def record(self, row: dict) -> None:
@@ -175,10 +178,10 @@ def grants_of(rt, guard: SA.Guard) -> str:
 
 def start(rt) -> "Compiler | None":
     """At the start of a run, before any model call: the knowledge commit, the registry's digest and every admitted skill's digest.
-    Raises ``SkillStop``. ``None``: switched off, no bank, or a bank with no registry (today's loading, and the record says so)."""
+    Raises ``SkillStop``. ``--skill-compiler off`` changes only ``choose``. ``None``: no bank, or a bank with no registry (today's
+    loading, and the record says so)."""
     bank = getattr(rt.session, "bank", None)
-    if getattr(rt.cfg, "skill_compiler", "off") != "on":
-        return None
+    choose = getattr(rt.cfg, "skill_compiler", "off") == "on"
     used = rt.run_dir / USED
     if bank is None or not getattr(bank, "root", None):
         if used.is_file() and json.loads(used.read_text()).get("registry_sha256"):
@@ -198,9 +201,9 @@ def start(rt) -> "Compiler | None":
         used.write_text(json.dumps(info) + "\n")
     if guard is None:
         return None
-    table = yaml.safe_load((Path(bank.root) / SA.TABLE).read_text()) if (Path(bank.root) / SA.TABLE).is_file() else {}
+    table = yaml.safe_load((Path(bank.root) / SA.TABLE).read_text()) if choose and (Path(bank.root) / SA.TABLE).is_file() else {}
     bank.guard = guard
-    return Compiler(guard, table or {}, rt.run_dir, commit)
+    return Compiler(guard, table or {}, rt.run_dir, commit, choose)
 
 
 def prepare(rt, role: str, stage_n: int, allowed: tuple[str, ...]) -> None:
@@ -211,6 +214,8 @@ def prepare(rt, role: str, stage_n: int, allowed: tuple[str, ...]) -> None:
     c.guard.verify()
     c.guard.role_tools[role] = frozenset(allowed)
     c.blocks.pop(role, None)
+    if not c.choose:
+        return
     s = rt.session
     kw = {"part": s.part} if getattr(s, "part", None) else {}
     no_board = None
@@ -256,6 +261,6 @@ def summary(rt) -> dict | None:
             continue
         if r.get("tool") in ("load_skill", "search_docs", "skill_excerpt", "skill_index") and not r.get("refused"):
             browse.append({"role": r.get("role"), "stage": r.get("stage"), "tool": r["tool"], "asked": r.get("arguments"), "skills": r.get("skills")})
-    return {"registry_sha256": c.guard.registry_sha, "commit": c.commit, "calls": len(rows),
+    return {**({} if c.choose else {"choice": "off"}), "registry_sha256": c.guard.registry_sha, "commit": c.commit, "calls": len(rows),
             "skills": sorted({(s["skill"], s["version"], s["status"], s["digest"]) for r in rows for s in r["skills"]}),
             "gaps": sorted({g for r in rows for g in r["gaps"]}), "browsed": browse, "refused": c.guard.refused}

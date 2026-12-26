@@ -68,8 +68,8 @@ def pytest_runtest_call(item):
     try:
         return (yield)
     except Exception as e:
-        if type(e).__name__ == "PromptUnavailable" and os.environ.get("FDA_PROMPTS_SKIP_NOTICE") == "1":
-            pytest.skip("private prompts are not available here (fork pull request)")
+        if type(e).__name__ in ("PromptUnavailable", "SkillStop") and os.environ.get("FDA_PROMPTS_SKIP_NOTICE") == "1":
+            pytest.skip("the private prompts and knowledge bank are not available here (fork pull request)")
         raise
 
 

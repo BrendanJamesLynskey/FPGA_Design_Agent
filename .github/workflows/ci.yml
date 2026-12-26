@@ -78,6 +78,7 @@ jobs:
         run: |
           mv _kb_skills "$RUNNER_TEMP/kb_skills"
           echo "FDA_SKILLS_BANK=$RUNNER_TEMP/kb_skills" >> "$GITHUB_ENV"
+          echo "FDA_KNOWLEDGE=$RUNNER_TEMP/kb_skills" >> "$GITHUB_ENV"     # brief 406: the pin requires the bank, so a run without it stops
       - name: Fetch the pull request base (for the task selection)
         if: github.event_name == 'pull_request'
         run: git fetch --depth=1 origin ${{ github.event.pull_request.base.sha }}
@@ -161,8 +162,7 @@ jobs:
           ref: ${{ steps.prompts.outputs.kb }}
           token: ${{ secrets.FDA_KB_READ_TOKEN }}
           path: _kb
-          persist-credentials: false
-          sparse-checkout: prompts
+          persist-credentials: false     # brief 406: the whole bank, since the pin requires its skill registry
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -172,7 +172,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends iverilog
           pip install pyyaml pyserial pytest cocotb==2.0.1 langgraph==1.2.19 langgraph-checkpoint-sqlite==3.1.3 deepagents==0.7.32 langchain-openai==1.7.3 jsonschema
-          FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_382_hier_rtl.py agent/tests/test_390_judge_rtl.py agent/tests/test_396_judge_rtl.py agent/tests/test_396_independent.py
+          FDA_KNOWLEDGE="$GITHUB_WORKSPACE/_kb" FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_382_hier_rtl.py agent/tests/test_390_judge_rtl.py agent/tests/test_396_judge_rtl.py agent/tests/test_396_independent.py
 
   # brief 386: its own job too; Icarus for the scripted run and the re-tests, Verilator for the lint of the reused blocks
   reuse-blocks:
@@ -202,8 +202,7 @@ jobs:
           ref: ${{ steps.prompts.outputs.kb }}
           token: ${{ secrets.FDA_KB_READ_TOKEN }}
           path: _kb
-          persist-credentials: false
-          sparse-checkout: prompts
+          persist-credentials: false     # brief 406: the whole bank, since the pin requires its skill registry
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -213,7 +212,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends iverilog verilator
           pip install pyyaml pyserial pytest cocotb==2.0.1 langgraph==1.2.19 langgraph-checkpoint-sqlite==3.1.3 deepagents==0.7.32 langchain-openai==1.7.3 jsonschema
-          FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_386_reuse_rtl.py
+          FDA_KNOWLEDGE="$GITHUB_WORKSPACE/_kb" FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_386_reuse_rtl.py
 
   newcomer-cli:
     name: Newcomer CLI on a fresh clone (brief 157) - no access key, no private prompts
