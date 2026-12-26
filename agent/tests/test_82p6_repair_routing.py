@@ -59,7 +59,7 @@ def test_p1_a_real_plan_gap_still_goes_to_the_verifier_while_the_simulation_fail
 def test_p1_when_the_simulation_passes_the_random_test_check_is_the_verifiers():
     e = ev(simulate={"ok": True})
     o, _ = repair.stage2_owners(e, repeat=0)
-    assert list(o) == ["tests"] and "constrained_random_test_ran" in o["tests"][0]
+    assert list(o) == ["tests"] and "constrained_random_test_ran" in "\n".join(o["tests"])
 
 
 def _first_failure(text: str) -> dict:

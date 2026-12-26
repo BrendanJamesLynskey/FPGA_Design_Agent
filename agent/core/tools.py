@@ -31,6 +31,7 @@ from typing import Any
 import yaml
 
 from agent.core import constraints as con
+from agent.core import cut
 from agent.core.artefacts import check_artefact
 from agent.core.registry import MAX_OUTPUT, clip, tool
 from agent.core.security import FLASH_WORDS, SecurityError
@@ -70,7 +71,7 @@ def first_failure(text: str) -> dict[str, Any] | None:
             if re.match(r"^_{3,} .+ _{3,}$", l2) or l2.startswith("====="):
                 break
             if l2.startswith("E "):
-                msg.append(l2[1:].strip()[:600])
+                msg.append(cut.clip(l2[1:].strip(), cut.FIELD_CHARS))
             elif where is None and re.match(r"^\S+\.(py|sv|v):\d+:( |$)", l2):
                 where = l2.strip()[:300]
             if re.match(r"^-{3,} Captured (stdout|stderr|log)", l2):
@@ -451,7 +452,7 @@ def lint(s: Session) -> dict:
     ic = _icarus_elaborate(s, cfg["top"], [*srcs, *soc_stub])     # 07a2 fix 5 D: the simulator the tests run on must accept it too
     if ic is not None and ic.returncode != 0:
         ok = False
-        out += ("\n" if out else "") + "[icarus elaboration, iverilog -g2012] " + _text_out(ic)[-1500:] \
+        out += ("\n" if out else "") + "[icarus elaboration, iverilog -g2012] " + cut.log(_text_out(ic)) \
             + "\n(Icarus 12 is stricter than Verilator here: for example a constant function that returns an unpacked " \
               "array, or a parameter built from one, does not elaborate. Load the free-simulators skill for the list.)"
     found = top_port_findings(s, cfg, xdc_check=False)   # 08a: the spec's ports and the USB-UART pair exist on the top
@@ -491,7 +492,7 @@ def _lint_vhdl(s: Session, cfg: dict) -> dict:
                 text = ("GHDL crashed (an internal error, not a message about the VHDL): check that each generic value "
                         "suits its type.\n" + text)
         if text.strip():
-            out.append(f"[ghdl {argv[1]}] " + text.strip()[:4000])   # the first errors are the cause
+            out.append(f"[ghdl {argv[1]}] " + cut.log(text.strip()))
         out += [f"[vhdl unbound] {m}" for m in missing]
         if r.returncode != 0 or missing:
             ok, rc = False, r.returncode or 1
@@ -794,7 +795,7 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
     hang = _parse_hang(out)
     if hang:                                # brief 42 H2: a structured result instead of a silent timeout
         res.update({"kind": "sim_hang", "hang": hang})
-        out = hang_text(hang) + "\n" + out[-3000:]
+        out = hang_text(hang) + "\n" + cut.log(out)
     if r.returncode != 0 and not hang:
         # structured and raw: the first failing assertion as the log prints it, and the log's tail (never the clipped middle)
         ff = first_failure(out)

@@ -24,6 +24,7 @@ Pure functions over tool results: CI tests them with recorded evidence.
 from __future__ import annotations
 
 from agent.graph import history as hist_mod
+from agent.core import cut
 from agent.core.prompts import load as _p
 from agent.graph import visit_cost
 
@@ -46,7 +47,7 @@ _BENCH_FILE = re.compile(r"(?:.*/)?((?:tests|verif)(?:/(?!rtl/)[^/]+)+)$")
 _EXC = re.compile(r"\b([A-Za-z_]*(?:Error|Exception|Exit|Interrupt))\b")
 
 
-def verif_failures(v: dict[str, Any] | None, need: str = "V3", limit: int = 80) -> list[str]:
+def verif_failures(v: dict[str, Any] | None, need: str = "V3") -> list[str]:
     """The failed checks of the first failed verification stage, with their values (untraced spec ids included).
     Empty when the stage ``need`` is reached."""
     if not v or not v.get("stages"):
@@ -64,11 +65,11 @@ def verif_failures(v: dict[str, Any] | None, need: str = "V3", limit: int = 80) 
         if isinstance(val, str) and val.startswith("not evaluated"):
             continue          # a consequence of another failed check (05h): the line that names the cause is enough
         if isinstance(val, list):
-            val = f"[{len(val)}] " + ", ".join(str(x) for x in val[:limit]) + (" ..." if len(val) > limit else "")
+            val = cut.value(val)
         if c.get("why"):          # 05j: the reason in plain words (the hidden precondition when the value looks fine)
-            out.append(f"{st} {name}: {c['why']} [value {str(val)[:300]}, need {c.get('threshold')}]")
+            out.append(f"{st} {name}: {c['why']} [value {cut.clip(str(val), cut.VALUE_CHARS)}, need {c.get('threshold')}]")
             continue
-        out.append(f"{st} {name}: {str(val)[:1500]} (need {c.get('threshold')})")
+        out.append(f"{st} {name}: {str(val) if isinstance(c.get('value'), list) else cut.clip(str(val), cut.VALUE_CHARS)} (need {c.get('threshold')})")
     return out or [f"verification stopped at {st}"]
 
 
@@ -166,17 +167,20 @@ def constants_holder_texts(c: dict | None) -> dict[str, str]:
     return out
 
 
-def report_advisory_text(r: dict | None, limit: int = 5) -> str:
+def report_advisory_text(r: dict | None) -> str:
     """The advisories of the report checks, one line each, for a repair visit's feedback (they never block)."""
     adv = (r or {}).get("advisories") or []
     if not adv:
         return ""
-    return "\n[advisories, not blocking] " + "; ".join(f"{a['code']} {a.get('where', '')}: {a.get('message', '')[:160]}" for a in adv[:limit])
+    return "\n[advisories, not blocking] " + cut.listed([f"{a['code']} {a.get('where', '')}: {a.get('message', '')}" for a in adv], cut.LOG_CHARS, "; ")
 
 
 def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, Any]] | None = None) -> tuple[dict[str, list[str]], str]:
     """Which roles must act on a failed stage-2 visit, with the failure text each one is given, and a signature of
     the failure (equal signatures on consecutive visits mean the last repair did not change it).
+
+    One finding is one reason, whole (brief 411): the limit on the message is applied to whole reasons where the message is written (agent/graph/told.py).
+    ``ev["other_fails"]`` holds the gate's lines that no evidence below names (:func:`agent.graph.told.stage2_rest`).
 
     ``repeat`` is how many consecutive earlier visits had this same signature. ``events`` (82P6), when given, receives one dict per
     routing decision of the P1 and constants-routing paths, for the run record."""
@@ -187,16 +191,21 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
         owners.setdefault(role, []).append(text)
         sig.append(f"{role}:{tag}")
 
+    def add_each(role: str, head: str, findings: list[str], tag: str, after: str = "") -> None:
+        owners.setdefault(role, []).extend([f"{head} {f}" for f in findings])
+        owners[role][-1] += after
+        sig.append(f"{role}:{tag}")
+
     lint = ev.get("lint") or {}
     if not lint.get("ok"):
-        add("rtl", "[lint] " + str(lint.get("text") or "lint not passing")[-1500:], "lint")
+        add("rtl", "[lint] " + str(lint.get("log") or cut.log(str(lint.get("text") or "lint not passing"))), "lint")
     std = ev.get("standards_fails") or []
     if std:
-        add("rtl", "[design standards] " + "\n".join(std)[:1800], "standards")
+        add_each("rtl", "[design standards]", std, "standards")
     from agent.graph.stages import constants_stage
     k_ok, k_why = constants_stage(ev.get("constants"))
     if not k_ok:
-        add("rtl", "[derived constants] " + "\n".join(k_why)[:1800], "constants")
+        add_each("rtl", "[derived constants]", k_why, "constants")
         for role, text in constants_holder_texts(ev.get("constants")).items():     # 82P6: a persisting CONST-ID-01
             add(role, text, "constants")
             if events is not None:
@@ -204,16 +213,16 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
     from agent.graph.stages import report_gates_stage
     g_ok, g_why = report_gates_stage(ev.get("report_gates"))
     if not g_ok:                                       # brief 209a: the synthesis report says the design cannot close
-        add("rtl", "[report gates] " + "\n".join(g_why)[:1800] + report_advisory_text(ev.get("report_gates")), "report_gates")
+        add_each("rtl", "[report gates]", g_why, "report_gates", report_advisory_text(ev.get("report_gates")))
     om = (ev.get("omission") or {}).get("problems")          # brief 396: a port or signal the request names is not in the elaborated design
     if om:
-        add("rtl", "[omission] " + "\n".join(om)[:1800], "omission")
+        add_each("rtl", "[omission]", om, "omission")
     if ev.get("vacuous_bench"):                               # brief 396: a bench that cannot fail is the Verifier's
         add("tests", "[bench cannot fail] No test of " + ", ".join(ev["vacuous_bench"]) + " can fail, whatever the design does: every test "
             "needs a check that fails when the behaviour it names is wrong.", "vacuous_bench")
     c = ev.get("contract") or {}
     if not c.get("ok"):
-        add("model", "[model contract] " + str(c.get("error") or "not checked")[-1200:], "contract")
+        add("model", "[model contract] " + cut.log(str(c.get("error") or "not checked")), "contract")
     sim = ev.get("simulate") or {}
     mismatch_test, sim_text = None, ""
     if c.get("ok") and not sim.get("ok"):
@@ -223,10 +232,10 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
                 + "".join("\n  cause: " + x for x in ff.get("cause", [])[:8])) if ff else ""
         fc = (sim.get("first_check") or {}).get("text")           # brief 213 (R1): the first failing check replaces the raw log tail
         note = bench_assertion_note(ff, str(sim.get("text") or "")) if kind == "mismatch" else ""      # brief 359: both roles are told
-        text = "[simulate] " + note + head + "\n" + (fc if fc else str(sim.get("text") or "")[-1500:])
+        text = "[simulate] " + note + head + "\n" + (fc if fc else str(sim.get("log") or cut.log(str(sim.get("text") or ""))))
         if names := sim.get("no_parameter"):                              # brief 395
             text = (f"[simulate] the bench passes parameters the top module does not have: {', '.join(names)}. Pass only parameters of the top; "
-                    "the top's interface is not the bench's to change.\n" + str(sim.get("text") or "")[-900:])
+                    "the top's interface is not the bench's to change.\n" + str(sim.get("log") or cut.log(str(sim.get("text") or ""))))
         add(role, text, f"sim:{(ff or {}).get('test')}:{'|'.join((ff or {}).get('message', [])[:1])[:120]}")
         if cut_said := visit_cost.cut_note(sim):                          # brief 395: whoever else owns it, the bench's writer is told of the cut
             if "tests" in owners:
@@ -249,23 +258,33 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
             add("model", "[verification] " + "; ".join(f for f in plan if "model_present" in f), "model_present")
             plan = [f for f in plan if "model_present" not in f]
         if plan:
-            add("tests", "[verification] " + "\n".join(plan), "verif:" + (v.get("first_failed") or "none"))
+            add_each("tests", "[verification]", plan, "verif:" + (v.get("first_failed") or "none"))
     if mismatch_test and repeat >= 1:
         # P1 (82P6): the bench's owner always gets the repeat hint with the failing assertion, whatever else it owns
         if events is not None:
             events.append({"event": "p1_hint_sent", "test": mismatch_test, "bench_owner_for_other_reasons": "tests" in owners})
-        owners.setdefault("tests", []).append(_p("graph/repair/stage2_owners_1").format(mismatch_test) + sim_text[:900])
+        owners.setdefault("tests", []).append(_p("graph/repair/stage2_owners_1").format(mismatch_test) + cut.clip(sim_text, cut.LOG_CHARS))
     if mismatch_test and repeat >= 2 and "model" not in owners:
         owners["model"] = [_p("graph/repair/stage2_owners_2").format(mismatch_test)]
     rg = ev.get("regrade") or {}
     if rg.get("blocking") and rg.get("digest"):             # brief 213 (R3): a calibrated fresh-stimulus divergence on a design every gate accepted
-        add("rtl", str(rg["digest"])[:2600], "regrade")
+        add("rtl", "[fresh-stimulus regrade] " + str(rg["digest"]), "regrade")
     stt = ev.get("spec_test") or {}
     if stt.get("blocks") and not owners:             # 08f: the independent spec-only bench failed and triage blamed the design
-        add("rtl", str(stt.get("evidence") or _p("graph/repair/stage2_owners_3"))[:1800], str(stt.get("sig") or "spectest"))
-    if not owners:
-        owners["rtl"] = ["[gates] " + " ".join(ev.get("other_fails") or ["a gate failed"])[:1500]
-                         + (("\n[build output]\n" + ev["build_output"][-1800:]) if ev.get("build_output") else "")]
+        add("rtl", "[spec test] " + str(stt.get("evidence") or _p("graph/repair/stage2_owners_3")), str(stt.get("sig") or "spectest"))
+    told_by_tools = bool(owners)
+    for role, tag, line, consequence in ev.get("other_fails") or []:        # brief 411: gate lines with no evidence above; each used to be "a gate failed", or nothing
+        if consequence and sim.get("ok") is False:
+            continue                                         # the failing simulation says it, and it is not a fault of the bench (82P6)
+        owners.setdefault(role, []).append(f"[{tag}] {line}")
+        if role == "tests" and not told_by_tools and "tests:customer" not in sig:
+            sig.append("tests:customer")
+    if not told_by_tools and (set(owners) - {"tests"} or not owners):
+        built = ("\n[build output]\n" + cut.log(ev["build_output"])) if ev.get("build_output") else ""
+        if owners.get("rtl"):
+            owners["rtl"][-1] += built
+        else:
+            owners["rtl"] = ["[gates] a gate failed" + built]
         sig.append("rtl:other")
     owners = {r: owners[r] for r in ROLE_ORDER if r in owners}
     return owners, "|".join(sorted(sig))
@@ -273,7 +292,7 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
 
 _GATE_OF_TAG = {"lint": "lint", "standards": "design standards", "constants": "derived constants", "contract": "model contract",
                 "model_present": "verification (model present)", "spectest": "spec test", "other": "other gates",
-                "sim": "simulate", "omission": "omission", "vacuous_bench": "bench cannot fail", "report_gates": "report gates", "regrade": "fresh-stimulus regrade"}
+                "sim": "simulate", "omission": "omission", "vacuous_bench": "bench cannot fail", "report_gates": "report gates", "regrade": "fresh-stimulus regrade", "customer": "customer requirements"}
 
 
 def last_failure(state: dict[str, Any]) -> dict[str, Any] | None:
@@ -345,7 +364,7 @@ def stop_diagnosis(n: int, limit: int, state: dict[str, Any]) -> tuple[str, dict
         msgs = [m for m in ff.get("message", []) if "cocotb run failed" not in m] or ff.get("message", [])    # skip the wrapper's line
         assertion = f"{ff.get('test')}: " + " | ".join(msgs[:2]) + (f" ({ff['where']})" if ff.get("where") else "")
     elif own2 and (ev.get("verif") or {}).get("first_failed"):
-        vf = verif_failures(ev.get("verif"), ev.get("verif_level") or "V3", limit=3)
+        vf = verif_failures(ev.get("verif"), ev.get("verif_level") or "V3")
         assertion = vf[0] if vf else ""
     assertion = assertion[:240]
     if not gates and lf:                                 # the entry was refused before any gate ran: name the failure that led here

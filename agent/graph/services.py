@@ -25,6 +25,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from agent.core import cut
+
 SERVICES = ("req", "design", "verif")
 DEFAULT = SERVICES
 DIR = ("build", "services")
@@ -578,7 +580,7 @@ def failing_tests(design: Path, sub: tuple[str, ...] = ("build", "verif", "sim")
             name = f"{tc.get('classname') or ''}.{tc.get('name', '?')}".strip(".")
             if f is None or name in seen:
                 continue
-            msg = (f.get("message") or f.get("error_msg") or f.text or "").strip()[:700]
+            msg = (f.get("message") or f.get("error_msg") or f.text or "").strip()
             if genuine_only and msg.startswith(PREMATURE):
                 continue
             seen.add(name)
@@ -663,7 +665,7 @@ def write_findings(design: Path, findings: list[Finding], note: str = "") -> dic
     for f in findings:
         md += [f"## {f.id}: {f.verdict}" + (f" ({f.requirement})" if f.requirement else ""), "",
                f"- Failing check: {f.failing_test or 'none (a gate, not a test)'}", f"- Replay (simulation only): `{f.replay}`" if f.replay else "- Replay: not available",
-               "- Verdict readings: " + ("; ".join(f"reading {r.get('reading')}: {r.get('verdict')}" for r in f.readings) or "none"), "", "```", f.evidence[:1500], "```", ""]
+               "- Verdict readings: " + ("; ".join(f"reading {r.get('reading')}: {r.get('verdict')}" for r in f.readings) or "none"), "", "```", f.evidence, "```", ""]
     (d / "FINDINGS.md").write_text("\n".join(md))
     return doc
 
@@ -689,7 +691,7 @@ def parse_verdict(text: str) -> dict[str, str]:
             d = None
     if not isinstance(d, dict) or d.get("verdict") not in VERDICTS:
         return {"verdict": "spec_gap", "reason": "the reply was not understood; recorded as a specification question, never as an RTL bug"}
-    return {"verdict": d["verdict"], "reason": str(d.get("reason", ""))[:600]}
+    return {"verdict": d["verdict"], "reason": cut.clip(str(d.get("reason", "")), cut.FIELD_CHARS)}
 
 
 def combine(first: dict[str, str], second: dict[str, str] | None) -> str:
@@ -706,7 +708,7 @@ def combine(first: dict[str, str], second: dict[str, str] | None) -> str:
 
 def _read(p: Path, limit: int) -> str:
     try:
-        return Path(p).read_text(errors="replace")[:limit]
+        return cut.head(Path(p).read_text(errors="replace"), limit)
     except OSError:
         return ""
 
@@ -721,7 +723,7 @@ def triage_inputs(design: Path, failing: list[dict[str, str]], limit: int = 14_0
             continue
         tests += f"--- tests/{p.name} ---\n{_read(p, limit)}\n"
     return {"spec": _read(design / "spec.md", limit) + ("\n" + _read(design / "spec.yaml", limit) if (design / "spec.yaml").is_file() else ""),
-            "tests": tests[:limit], "failing": "\n".join(f"- {f['test']}: {f['message']}" for f in failing)[:4000]}
+            "tests": cut.head(tests, limit), "failing": cut.listed([f"- {f['test']}: {cut.clip(f['message'])}" for f in failing])}
 
 
 def triage(design: Path, failing: list[dict[str, str]], llm: LLM, prompt: Callable[[str], str]) -> list[dict[str, Any]]:
@@ -750,7 +752,7 @@ def make_findings(design: Path, repo: Path, results: list[dict[str, Any]], exist
 
 def gate_finding(design: Path, repo: Path, n: int, what: str, evidence: str, verdict: str = "rtl_error", kind: str = "lint") -> Finding:
     """A gate that is not a single test (the given RTL does not lint or compile, the spec's top is missing): reported as it is, never repaired."""
-    return Finding(id=f"F-{n:02d}", verdict=verdict, failing_test=None, requirement=None, evidence=f"{what}\n{evidence}"[:1800],
+    return Finding(id=f"F-{n:02d}", verdict=verdict, failing_test=None, requirement=None, evidence=cut.clip(f"{what}\n{evidence}"),
                    replay=replay_command(design, repo), kind=kind)
 
 

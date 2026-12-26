@@ -24,6 +24,7 @@ from typing import Any, Callable
 
 import yaml
 
+from agent.core import cut
 from flow import readiness as R
 
 SCHEMA = "fpga-design-agent/spec-return/v1"
@@ -172,10 +173,10 @@ def gap_from_failure(stage: int, fails: list[str], gid: str = "G1") -> Gap | Non
         return None
     kind = "conflict" if ("held by spec.yaml" in text or "disagree" in text or "mismatch" in text) else "not_covered"
     return Gap(id=gid, stage=stage, raised_by="tools", kind=kind, ids=ids, origin="tool",
-               situation="a gate found a cause in the specification: " + "; ".join(f[:300] for f in fails[:4]),
+               situation="a gate found a cause in the specification: " + cut.listed(fails, cut.LOG_CHARS, "; "),
                why_blocks="the gate that failed reads the specification as written and the design cannot satisfy both it and the gate",
                proposed="keep the design as built and correct the specification to the value the gate shows",
-               evidence="; ".join(f[:200] for f in fails[:4]))
+               evidence=cut.listed(fails, cut.LOG_CHARS, "; "))
 
 
 # ---- the checker ---------------------------------------------------------------------------------------------------------------------

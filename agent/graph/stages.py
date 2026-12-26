@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from agent.core import cut
 from agent.core.session import STAGES
 from agent.graph.repair import verif_failures
 
@@ -162,28 +163,26 @@ def _with_exceptions(gates: dict | None, flow_stage: str, only: set[str]) -> set
     return only | {n for n in (_EXC_GATES[flow_stage], _IO_GATES[flow_stage]) if n in have}
 
 
-def io_text(st: dict, limit: int = 6) -> str:
+def io_text(st: dict) -> str:
     """The failing findings of a stage's I/O check, one clause each (rule, XDC file:line, the finding)."""
     fails = ((st.get("io_timing") or {}).get("failures") or [])
     out = []
-    for f in fails[:limit]:
+    for f in fails:
         where = f"{f['file']}:{f['line']}" if f.get("file") else ""
-        out.append(" ".join(x for x in (f["rule"], where, (f.get("text") or ""), (f.get("message") or "")[:240]) if x))
-    more = f"; ... {len(fails) - limit} more" if len(fails) > limit else ""
-    return "; ".join(out) + more
+        out.append(" ".join(x for x in (f["rule"], where, (f.get("text") or ""), cut.clip(f.get("message") or "", cut.FIELD_CHARS)) if x))
+    return cut.listed(out, cut.INNER_CHARS, "; ")
 
 
-def exceptions_text(st: dict, limit: int = 6) -> str:
+def exceptions_text(st: dict) -> str:
     """The failing exceptions of a stage's exception check, one clause each (rule, XDC file:line, Vivado's text)."""
     fails = ((st.get("exceptions") or {}).get("failures") or [])
     out = []
-    for f in fails[:limit]:
+    for f in fails:
         where = f"{f['file']}:{f['line']}" if f.get("file") else (f"position {f['position']}" if f.get("position") else "")
         viv = f.get("vivado") or {}
         msg = viv.get("message") or viv.get("detail") or " ".join(f"{k}={v}" for k, v in viv.items() if v)
-        out.append(" ".join(x for x in (f["rule"], where, (f.get("text") or ""), msg[:240]) if x))
-    more = f"; ... {len(fails) - limit} more" if len(fails) > limit else ""
-    return "; ".join(out) + more
+        out.append(" ".join(x for x in (f["rule"], where, (f.get("text") or ""), cut.clip(msg, cut.FIELD_CHARS)) if x))
+    return cut.listed(out, cut.INNER_CHARS, "; ")
 _POWER_RULES = {"power_junction_ok"}
 _DRC_RULES = {"drc_clean", "cdc_no_critical", "methodology_no_critical"}
 
@@ -219,7 +218,7 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
         bad = [b + (f" ({exceptions_text(st)})" if b.endswith("exceptions_clean") else "") for b in bad]
     if st.get("resets"):                       # brief 71: which reset rule, where, and the one-line fix
         rs_ = st["resets"]
-        txt = "; ".join(f"{f['rule']} {f['code']} {f['where']}: {f['message'][:160]}" for f in (rs_.get("findings") or [])[:6]) \
+        txt = cut.listed([f"{f['rule']} {f['code']} {f['where']}: {f['message']}" for f in rs_.get("findings") or []], cut.INNER_CHARS, "; ") \
             or str(rs_.get("why", ""))[:200]
         bad = [b + (f" ({txt})" if b.endswith("resets_clean") else "") for b in bad]
     if st.get("io_timing"):                    # brief 20 part B: which delay, where in the XDC, and why
@@ -263,15 +262,15 @@ def _quartus_why(gates: dict, st: dict, gate: str) -> str:
     if gate == _CURRENT:
         found = st.get("not_current")
     if found:
-        return " (" + "; ".join(str(x)[:600] for x in found[:4]) + ")"
+        return " (" + cut.listed([cut.clip(str(x), cut.FIELD_CHARS) for x in found], cut.INNER_CHARS, "; ") + ")"
     pins = st.get("pins") or {}
     text = {"post_synth_analysis_ok": [f"{e.get('id')}: {e.get('text')}" for e in gates.get("errors") or []],
             "no_critical_warnings": [f"{c.get('id')}: {c.get('text')}" for c in st.get("critical_warnings") or []],
-            "pins_assigned": ["not in the board's pin list: " + ", ".join(pins["unassigned_ports"][:8])] if pins.get("unassigned_ports") else list(pins.get("unplaced") or [])[:8],
+            "pins_assigned": ["not in the board's pin list: " + cut.listed(pins["unassigned_ports"], cut.FIELD_CHARS, ", ")] if pins.get("unassigned_ports") else list(pins.get("unplaced") or []),
             "post_route_clocks_defined": [m.get("text") for m in (st.get("clocks") or {}).get("messages") or []]}.get(gate)
     if text is None and "unconstrained" in gate:
         text = [f"{k} {v[0]}" for k, v in (st.get("unconstrained_paths") or {}).items() if any(v)]
-    return " (" + "; ".join(str(x)[:240] for x in text[:4]) + ")" if text else ""
+    return " (" + cut.listed([cut.clip(str(x), cut.FIELD_CHARS) for x in text], cut.INNER_CHARS, "; ") + ")" if text else ""
 
 
 def not_judged_lines(ev: dict[str, Any]) -> list[dict[str, str]]:
@@ -311,7 +310,8 @@ def standards_stage(res: dict | None, stage: str) -> tuple[bool, list[str]]:
         if r.get("stage") != stage:
             continue
         if r["status"] == "fail":
-            why += [f"standards {r['id']}: {f['file']}:{f['line']}: {f['message']}" for f in r["findings"][:12]]
+            why += [x if x.startswith("standards ") else f"standards {r['id']}: {x}" for x in
+                    cut.capped([f"standards {r['id']}: {f['file']}:{f['line']}: {f['message']}" for f in r["findings"]])]
         elif r["status"] == "not_run":
             why.append(f"standards {r['id']}: not checked ({r.get('why_not_run')})")
     return not why, why
@@ -325,7 +325,7 @@ def signoff_failures(v: dict | None) -> tuple[bool, list[str]]:
     if so.get("pass"):
         return True, []
     rows = [r for r in (v.get("traceability") or []) if r["result"] != "pass"]
-    return False, [f"sign-off: {r['requirement']} {r['method']} {r['artefact']}: {r['result']} ({r['detail']})" for r in rows[:30]]
+    return False, cut.capped([f"sign-off: {r['requirement']} {r['method']} {r['artefact']}: {r['result']} ({r['detail']})" for r in rows])
 
 
 def constants_stage(c: dict | None) -> tuple[bool, list[str]]:
@@ -429,7 +429,7 @@ def exit_check(stage: Stage, ev: dict[str, Any]) -> tuple[bool, list[str]]:
             ok, why = bool(r.get("ok")), ["check_constraints failed"]
         elif g == "model_contract":
             c = ev.get("contract") or {}
-            ok, why = bool(c.get("ok")), ["model contract: " + str(c.get("error") or "not checked")[-600:]]
+            ok, why = bool(c.get("ok")), ["model contract: " + cut.log(str(c.get("error") or "not checked"), cut.FIELD_CHARS)]
         elif g in ("lint", "simulate"):
             ok, why = bool((ev.get(g) or {}).get("ok")), [f"{g} not passing"]
             if g == "simulate" and (ev.get(g) or {}).get("kind") == "time_limit":     # brief 355: say what it was; nothing disagreed

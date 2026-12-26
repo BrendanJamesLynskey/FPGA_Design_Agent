@@ -25,6 +25,7 @@ the evidence entry is ``partial``, the timing, resource and power numbers are wi
 
 from __future__ import annotations
 
+from agent.core import cut
 from agent.core.prompts import load as _p
 from agent.core import prompts as _prompts
 
@@ -841,15 +842,15 @@ def _first_visited(gates_last: dict | None) -> int:
 # --- the Designer's prose -----------------------------------------------------------------------------------------
 
 def user_prompt(design: Path, h: dict, problems: list[str]) -> str:
-    spec = (design / "spec.yaml").read_text(errors="replace")[:12000] if (design / "spec.yaml").is_file() else "(none)"
-    arch = (design / "ARCHITECTURE.md").read_text(errors="replace")[:4000] if (design / "ARCHITECTURE.md").is_file() else ""
+    spec = cut.head((design / "spec.yaml").read_text(errors="replace"), 12000) if (design / "spec.yaml").is_file() else "(none)"
+    arch = cut.head((design / "ARCHITECTURE.md").read_text(errors="replace"), 4000) if (design / "ARCHITECTURE.md").is_file() else ""
     out = _p("graph/document/user_prompt_1").format(H.dump(h), spec)
     if arch:
         out += f"\nARCHITECTURE.md (first part):\n{arch}\n"
     src, budget = "", 30000
     for p in [design / "design.xdc", design / "design.sdc", *sorted((design / "rtl").glob("*"))]:
         if p.is_file() and budget > 0:
-            body = p.read_text(errors="replace")[:budget]
+            body = cut.head(p.read_text(errors="replace"), budget)
             budget -= len(body)
             src += f"\n--- {p.relative_to(design)} ---\n{body}\n"
     if src:
@@ -866,7 +867,7 @@ def user_prompt(design: Path, h: dict, problems: list[str]) -> str:
         if shown:
             out += "\nSHARED SOURCES (as far as they fit):" + shown
     if problems:
-        out += (_p("graph/document/user_prompt_4") + "\n".join(f"- {p[:400]}" for p in problems[:40]) + "\n")
+        out += (_p("graph/document/user_prompt_4") + cut.listed([f"- {cut.clip(p, cut.FIELD_CHARS)}" for p in problems]) + "\n")
     return out
 
 

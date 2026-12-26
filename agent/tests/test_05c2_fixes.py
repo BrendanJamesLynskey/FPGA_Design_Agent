@@ -66,7 +66,7 @@ def test_each_failure_goes_to_the_role_that_owns_it():
         "spec_items_traced": {"value": "5/32", "threshold": "all", "pass": False},
         "untraced_items": {"value": ["behaviour.a[0]", "reset"], "threshold": [], "pass": False}}}}}
     o, _ = repair.stage2_owners(_ev(verif=v))
-    assert list(o) == ["tests"] and "behaviour.a[0]" in o["tests"][0] and "5/32" in o["tests"][0]
+    assert list(o) == ["tests"] and "behaviour.a[0]" in "\n".join(o["tests"]) and any("5/32" in x for x in o["tests"])          # one failed check, one entry (brief 411)
 
 
 def test_code_errors_are_traced_to_the_file_they_name():
