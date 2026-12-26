@@ -38,10 +38,10 @@ def picture() -> str:
     def draw(wide: bool) -> str:
         n, out = len(PATH), []
         if wide:
-            w, bw, gap, y0 = 760, 112, 17.6, 4
-            X = lambda i: i * (bw + gap)                                                # noqa: E731
+            w, bw, gap, y0 = 760, 110, 19.6, 4
+            X = lambda i: i * (bw + gap) - (2 if i == n - 1 else 0)                                                # noqa: E731
             for i, t in enumerate(PATH):
-                out.append(f'<rect class="box" x="{X(i) + .5:.1f}" y="{y0}" width="{bw}" height="38"/><text x="{X(i) + bw / 2:.1f}" y="{y0 + 23}" text-anchor="middle">{e(t)}</text>')
+                out.append(f'<rect class="box" x="{X(i) + 1:.1f}" y="{y0}" width="{bw}" height="38"/><text x="{X(i) + bw / 2:.1f}" y="{y0 + 23}" text-anchor="middle">{e(t)}</text>')
                 if i:
                     out.append(f'<line class="ink" x1="{X(i) - gap + 2:.1f}" y1="{y0 + 19}" x2="{X(i) - 2:.1f}" y2="{y0 + 19}"/>')
             for r, (k, name) in enumerate((("team", "product team"), ("device", "device or board maker"), ("tools", "tool company"))):

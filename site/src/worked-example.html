@@ -1,7 +1,7 @@
 <p class="eyebrow">Worked example</p>
 <h1>A 10G link and a trading path on the KR260, seen as who did what</h1>
-<p class="lede">One design from request to board: a 10-gigabit network link and a small trading path. The person said what it must do and judged the evidence. The agent wrote the implementation, the tests and the builds. Some questions only the board could settle.</p>
-<details class="more"><summary>What the agent built, and how to read the latencies</summary><p>One design from request to board, with the work divided the way the project divides it. The person said what the design must do and judged whether the evidence was enough. The agent held the implementation: the PCS, the MAC, the decision path, the tests, the builds. Hardware verification, with instruments attached, was the layer that could settle what simulation could not.</p><p>Every number here is read from a committed record, linked from the line that uses it. Latencies are the project's own stamps inside the FPGA and are not comparable with any published figure unless the definitions match: no parity with published results is claimed.</p></details>
+<p class="lede">One design from request to board: a 10-gigabit network link and a small trading path. The person said what it must do and judged the evidence. A general coding agent, not FPGA Force&#39;s own staged agent, wrote the implementation, the tests and the builds. Some questions only the board could settle.</p>
+<details class="more"><summary>What the coding agent built, and how to read the latencies</summary><p>One design from request to board, with the work divided the way the project divides it. The person said what the design must do and judged whether the evidence was enough. The coding agent held the implementation: the PCS, the MAC, the decision path, the tests, the builds. Hardware verification, with instruments attached, was the layer that could settle what simulation could not.</p><p>Every number here is read from a committed record, linked from the line that uses it. Latencies are the project's own stamps inside the FPGA and are not comparable with any published figure unless the definitions match: no parity with published results is claimed.</p></details>
 
 <h2 id="roles">Who did what</h2>
 <div class="who">
@@ -11,7 +11,7 @@
 <li>that latency is always given with its definition (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/latency_definitions.md">definitions</a>)</li>
 <li>decisions along the way: the elastic buffer is an option and the default build stays as it was; no waiver for a clock-crossing finding, decided case by case</li>
 </ul></div>
-<div><h3>The agent implemented</h3><ul>
+<div><h3>The coding agent implemented</h3><ul>
 <li>the 64B/66B PCS (scrambler, gearbox, block lock) and a 64-bit MAC, with a Python twin as the independent reference</li>
 <li>the decision path, the register block and its generated documentation</li>
 <li>latency variants, two elastic buffers, an on-chip eye-scan sequencer and its host tool</li>

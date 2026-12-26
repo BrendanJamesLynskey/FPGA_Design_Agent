@@ -183,7 +183,7 @@ def body(S: dict) -> str:
     out.append('<h2 id="lessons">What the measurements say about building agents</h2><p>The agent&#39;s own checks are not a pass, a single run is not a rate, and the rest of the lessons, each with its evidence.</p><ul class="lessons">' + "".join(
         f'<li><b>{E(l["claim"])}</b> {E(l["evidence"])} <span class="evl">{link_chips(l["links"])}</span></li>' for l in C["lessons"]) + "</ul>"
         f'<p>The full list, with what each claim does not show, is in <a href="{REPO}/blob/main/docs/agent_lessons.md">docs/agent_lessons.md</a>.</p>')
-    out.append('<h2 id="experiments">Experiments, nulls included</h2><p>Each card says what was tried and why, what came out, and what the result does not show.</p>')
+    out.append('<h2 id="experiments">Experiments, nulls included</h2><p>Each card says what was tried and why, what came out, what the result does not show, and where the record is.</p>')
     out.append('<div class="vstrip" aria-label="Experiments by outcome">' + "".join(
         f'<a class="tag vt v-{k}" href="#{e["id"]}">{E(vs[k])}: {E(e["title"])}</a>' for e in sorted(C["experiments"], key=lambda e: (e["date"], e["order"])) for k in [e["verdict"]]) + "</div>")
     out.append('<div class="xcards">' + "".join(card(e, C) for e in sorted(C["experiments"], key=lambda e: (e["date"], e["order"]))) + "</div>")

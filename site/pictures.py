@@ -11,15 +11,15 @@ e = html.escape
 REPO = "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/"
 
 ABOUT = {
-    "reached": ("Reached a real board", "Drawn from the run's own record. A hollow mark is a try whose checks did not pass."),
-    "stopped": ("Stopped without a bitstream", "The same request, a later version of the agent. It goes back to its plan twice, then runs out of tries."),
+    "reached": ("Reached a board", "Drawn from the run's own record. A hollow mark is a try whose checks did not pass."),
+    "stopped": ("Stopped, no bitstream", "The same request, a later version of the agent. It goes back to its plan twice, then runs out of tries."),
 }
 
 
 def _path(J: dict, R: dict, wide: bool) -> str:
     rows, steps = J["rows"], R["steps"]
     n = max(len(r["steps"]) for r in J["runs"])
-    x0, x1, rh, top, rad, w = (190, 744, 30, 12, 7, 760) if wide else (132, 350, 28, 10, 4.6, 360)
+    x0, x1, rh, top, rad, w = (190, 744, 25, 8, 7, 760) if wide else (132, 350, 23, 8, 4.6, 360)
     h = top + rh * len(rows) + 6
     pitch = (x1 - x0) / (n - 1)
     X = lambda k: x0 + pitch * k                                            # noqa: E731
