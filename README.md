@@ -6,14 +6,14 @@ An agentic FPGA design environment: from a plain-English request to a checked bi
 FPGA Design Agent; the repository and the Python package keep that name. Site: **[fpgaforce.vercel.app](https://fpgaforce.vercel.app)** (built from [site/](site)).
 
 Describe a block in plain English. FPGA Force interviews you about what you left out, writes the spec, a model, the tests and
-the SystemVerilog, and drives the simulators and Vivado to a bitstream for an AMD FPGA board, checking every stage with gates run by code. The models write the tests that several of those gates run, and a model has played
+the SystemVerilog, and drives the simulators and the vendor tools to a bitstream for an AMD FPGA board, checking every stage with gates run by code. The models write the tests that several of those gates run, and a model has played
 the customer in every measured run.
 
 <details>
 <summary>More on what it does and how runs are checked</summary>
 
 **What it does.** Describe a block in plain English. Language-model agents interview you about what you left out, write
-the spec, a model of it, the tests and the SystemVerilog, then drive the simulators and Vivado 2026.1 through synthesis
+the spec, a model of it, the tests and the SystemVerilog, then drive the simulators and the vendor tools through synthesis
 and place and route to a bitstream, stage by stage in the order of AMD's UltraFast design methodology, and the flow can test it on a
 board (a Digilent Nexys A7-100T, Artix-7, or an AMD KR260; the December agent-built design that passed its checks ran on the KR260). Every stage ends in a gate run by code, not by a model; inside the loop the gates run
 the agent's own tests. On benchmark tasks a run is scored only by hidden tests written against an independent model of
@@ -28,7 +28,7 @@ off in every recorded run), and otherwise the spec counts as signed off once no 
 1. **Interview.** The agents ask what the request left out and write the spec; a person signs it off.
 2. **Design.** An architecture, then a golden model (from the spec alone) and the SystemVerilog, written by separate agents.
 3. **Check.** Simulation against the model, lint, deliberate bugs that the tests must catch.
-4. **Build.** Vivado 2026.1 in the stages of AMD's UltraFast methodology, each stage ending in a gate run by code.
+4. **Build.** The vendor tools, in the stages of AMD's UltraFast methodology, each stage ending in a gate run by code.
 5. **Board.** A bitstream, a test script for someone who did not design it, then the run stops for a person before anything is programmed.
 
 The stage list with its gates is in the [methodology](docs/methodology.md); the picture is the site's [How it works](https://fpgaforce.vercel.app/how.html) page.
