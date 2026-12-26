@@ -66,13 +66,15 @@ def test_one_bench_passes_and_its_fault_is_caught(tmp_path):
     assert bad["work_xml"]["fail"] == 1
 
 
-def test_the_labelled_sv_twin_is_the_reference_file_with_labels_and_covers_added():
+def test_the_labelled_sv_twin_is_the_156_reference_with_labels_and_covers_added():
     """results/156_vhdl_tools/psl/sv/gray_stepper.sv is what the SymbiYosys job reads (brief 202: the assertions need labels and antecedent covers for the
-    143c rigour check); nothing else may differ from the benchmark reference file it twins."""
+    143c rigour check); nothing else may differ from the benchmark reference file it twins,
+    as that file stood then. Brief 418 changed the reference (a press on an automatic step is held); the twin is a record and stays, so it is
+    compared by the SHA-256 of the file it copied."""
+    import hashlib
     import re
-    ref = (ROOT / "benchmark/tasks/t1_gray_stepper/ref/rtl/gray_stepper.sv").read_text()
     mine = (D / "psl/sv/gray_stepper.sv").read_text()
     mine = re.sub(r"    // brief 202:.*?\n    end\n", "", mine, flags=re.S)
     for label in ("req01_one_bit", "inv_gray_of_bin"):
         mine = mine.replace(f" {label}: assert", " assert")
-    assert mine == ref
+    assert hashlib.sha256(mine.encode()).hexdigest() == "0b458a805833978450b5be3b6593d607f1e309f515f0e0008be162625a0a74d1"

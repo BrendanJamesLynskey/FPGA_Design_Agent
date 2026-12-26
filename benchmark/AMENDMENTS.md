@@ -5,6 +5,31 @@ finding), the change and the new hash. Only **development** tasks are amended; n
 v1 and course units are re-recorded with `freeze.py refreeze`; v2 development tasks through a hash-chained `amend` entry in `v2/ledger.jsonl`.
 Reviews: `reports/12_quality_review_area2.md` (planner repository), items R2, R5-R9, B2, Q2.
 
+## 2026-12-26: t1_gray_stepper, a press and an automatic step on one clock (brief 418)
+
+**Amended 2026-12-26 (planner brief 418, under "Benchmarks do not block improvements").** Why: the request says that exactly one LED changes on
+every step, that a press during automatic mode gives one step of its own, and that the automatic steps carry on exactly the set rate apart. When a
+press and an automatic step fall on one clock only two separate steps meet all three. No hidden test made the two coincide, so a design that
+changed two LEDs at once, or lost the press, passed every test; the reference itself lost the press (`step = press || astep`) and the hidden
+`spec.yaml` said one step only. Changed:
+
+- `hidden/acceptance.py`: test `test_press_on_automatic_step` added (9 tests to 10). It uses only the pins and the shell and accepts either order.
+- `ref/rtl/gray_stepper.sv`: the press is held until the next clock without an automatic step or a BIN write.
+- `hidden/mutants.yaml`: `coincident_press_lost` and `coincident_double_step` (9 mutants to 11).
+- `hidden/spec.yaml` (which answers the agent's questions): two steps on that clock, not one; BIN write against a press's step left unsaid and untested.
+- `hidden/NOTES.md`. `spec.md` is not changed: agents get the same request as before.
+
+Checked under Icarus: the reference passes 10/10; 11/11 mutants killed (the two new ones by the new test alone);
+`benchmark/results/reference/t1_gray_stepper__icarus.json` re-written. What no earlier score includes: any result on this task recorded before
+this date was graded on 9 tests, none of which put a press on an automatic step, so a pass does not show the behaviour, and an agent that asked
+about that clock was told one step only. No published figure is rescored and no record is changed. Digest re-recorded with `freeze.py refreeze
+t1_gray_stepper`. The private manifest is not reachable from this session: the owner should run `freeze.py refreeze t1_gray_stepper
+--private-manifest <private>/benchmark_private/MANIFEST_full.json` (dry run first).
+
+| Unit | Old digest | New digest |
+|---|---|---|
+| `t1_gray_stepper` | `195a637fc30b76a940d830234ef860c380dc37c881c6087ae22da7578cf36038` | `8c1dfb6f36366f9776122e1a40195687b5ca8325488b0a3645f46050cecad50c` |
+
 ## 2026-12-19: SW0 remapped in three development tasks (brief 333 restart)
 
 **Amended 2026-12-19 (owner decision "Remap to another switch", brief 333, before the success-rate set; no scored run of these tasks exists
