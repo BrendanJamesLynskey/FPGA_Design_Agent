@@ -35,6 +35,7 @@ runs the new file alone:
 | passes | "its test passes; the case named was not shown to be covered": the test stays as the record, and you check that it drives the case (below) |
 | fails on an assertion | the simulation gate fails in the ordinary way and the Designer repairs; the test stays in the gate unless it is set aside (below) |
 | does not run (build or Python error, no assertion, unbounded wait) | one repair of the test; then it is moved to `<run>/judge/rejected/` and the statement goes to you |
+| is refused by the source scan (it reaches outside the simulator) | it is not run; the same one repair, then `<run>/judge/rejected/` and the statement goes to you, marked refused. A test already in the bench that becomes refused leaves it the same way |
 | no test possible | goes to you with file and line |
 
 **A judge's test never loses a run** (brief 396, switch `set_aside`, on by default). When the only failures left in the simulation are tests written for judge

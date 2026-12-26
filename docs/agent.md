@@ -56,13 +56,23 @@ What fails a gate has to be in the message of the role that mends it. Two rules,
 | `<run>/role_messages.jsonl` | the run's own part of each message: failing lines, repair note, gate output, customer statements owed; never the prompt text around it |
 | `told_cut` in `routing_events.jsonl` | a cut lost something: the role, the stage, which part, and what the text said about it |
 | `not_told` in `routing_events.jsonl` | a failing line routed to this stage was in no message of the visit |
-| `told` in `summary.json` | `not_told` (lines) and `messages_cut` |
+| `told` in `summary.json` | `not_told` (lines), `messages_cut`, and `told_errors`: faults of the count itself, with which a `not_told` of 0 proves nothing |
 
 The events change nothing in the run. A finding counts as sent (`delivered`) when it was in the message a role was given, not when the gate queued it.
 
 What it does not do: it says that the text was in the request, not that the model acted on it. It compares words: a line such as "lint not passing" counts as told when
-the message has the `[lint]` entry. Files that a tool writes and a role opens itself are outside it. The closure controller (`--closure on`) writes its own stage 6
+the message has the `[lint]` entry; a line that names failing tests counts only when the message names each of them, so the repair message lists
+every failing test before the log. Files that a tool writes and a role opens itself are outside it. The closure controller (`--closure on`) writes its own stage 6
 requests, which are not in the record.
+
+### A check that did not run (brief 412)
+
+A simulation can be stopped before it starts: the source scan refuses the bench, `build.yaml` is refused, the bench does not import, the model does not load. The earlier
+results (`build/verif/sim/`) are then removed and `build/verif/sim_not_run.json` holds the reason until a simulation starts. The stage fails with
+`simulate: did not run: <reason>`, and the verification gate says the same in place of an earlier visit's tests. A build that is stopped before it starts keeps its
+reports on disk (a build of the same sources reuses them), but its gates record says `not_built` and has no stages, so no stage gate passes on them. `mutate`, `formal`,
+the standards check and the bring-up also remove their earlier record before anything can refuse them. A `simulate` call that is only wrong in its arguments
+leaves the results alone: the design's files did not change.
 
 ### Documentation and resume (brief 68 parts C and D)
 
