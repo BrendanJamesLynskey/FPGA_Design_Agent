@@ -435,6 +435,8 @@ def exit_check(stage: Stage, ev: dict[str, Any]) -> tuple[bool, list[str]]:
             if g == "simulate" and (ev.get(g) or {}).get("kind") == "time_limit":     # brief 355: say what it was; nothing disagreed
                 from agent.core.cross_check import line
                 why = ["simulate: " + line(ev[g].get("cross_check"))]
+            elif g == "simulate" and (ev.get(g) or {}).get("not_run"):       # brief 412
+                why = [f"simulate: did not run: {ev[g]['not_run']}"]
         elif g == "verif_v3":
             v = ev.get("verif") or {}
             need = ev.get("verif_level") or "V3"
@@ -523,6 +525,8 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
         return "rtl"                     # brief 382: the owner is already decided (agent/graph/hier.py); the stage is stage 2's
     if stage.n == 2 and text.startswith(("omission: ", "bench cannot fail: ")):
         return "rtl"                     # brief 396: stage 2's; agent/graph/repair.py names the role
+    if stage.n == 2 and text.startswith(("simulate: did not run: ", "V2 seeds_run: ")):
+        return None                      # brief 412: stage 2's, whatever words the reason holds (a refusal quotes the design's own files)
     if "portable PORT-" in text:
         return "rtl"                     # brief 268: the portable target's rules are the RTL's
     if ":" + _CURRENT in text:

@@ -1731,7 +1731,7 @@ def reverify_built(rt: Runtime, state: State, n: int) -> dict | None:
         lr = d("lint", dispatch(rt.session, "lint", {}))
         ev2["lint"] = {"ok": lr.get("ok"), "text": str(lr.get("output", ""))[-1500:], "log": cut.log(str(lr.get("output", "")))}
         ev2["contract"] = _contract(rt, detail) if "verif" in rt.cfg.services else {"ok": True}
-        ev2["simulate"] = simulate_gate(rt.session, d) if ev2["contract"]["ok"] else {"ok": False}
+        ev2["simulate"] = simulate_gate(rt.session, d) if ev2["contract"]["ok"] else no_simulation(rt.design, "the model contract fails")
         note_cross_check(rt, ev2, detail)
         ev2["verif"] = d("verif_gates", dispatch(rt.session, "gates", {"kind": "verif"})).get("gates") or {}
         ev2["verif_level"] = rt.cfg.verif_level
@@ -2372,6 +2372,25 @@ def vivado_wait_s() -> float:
         return 2700.0
 
 
+def _build_mark(design: Path, variant: str) -> tuple | None:
+    """What tells one build from the next: the run record that every build writes anew. None: there is no build."""
+    try:
+        st = (design / "build" / variant / "run.json").stat()
+        return st.st_mtime_ns, st.st_ino, st.st_size
+    except OSError:
+        return None
+
+
+def _not_built(design: Path, variant: str, why: str) -> dict:
+    """Brief 412: the gates record of a build that was stopped before it started. The reports in ``build/<variant>`` are of earlier files, so no stage has run;
+    the record takes the place of the earlier one, which the verification gate, the traceability record and the bring-up also read."""
+    g = {"stages": {}, "gates": {}, "pass": False, "first_failed_stage": None, "not_built": cut.clip(why, cut.FIELD_CHARS)}
+    f = design / "build" / variant / "gates.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(g, indent=1) + "\n")
+    return g
+
+
 def _build(rt: Runtime, until: str, variant: str = "base") -> dict:
     """Run the Vivado flow to ``until`` unless a build of the same sources already went at least that far (the
     later stages re-read the same reports; a rebuild would only cost time). Gates always re-parsed."""
@@ -2382,6 +2401,7 @@ def _build(rt: Runtime, until: str, variant: str = "base") -> dict:
     else:
         _run_event(rt, "build_step", getattr(rt.session, "stage", None), state="start", until=until, variant=variant)
         _t_build = time.time()
+        earlier = _build_mark(rt.design, variant)
         b = dispatch(rt.session, "build", {"until": until, "variant": variant})
         waited = 0.0
         while not b.get("ok") and VIVADO_BUSY in str(b.get("output", "")) and waited < vivado_wait_s():
@@ -2395,7 +2415,10 @@ def _build(rt: Runtime, until: str, variant: str = "base") -> dict:
         if not b.get("ok"):
             rt.last_build_output = cut.log(str(b.get("output", "")))
         cache.write_text(json.dumps({"sources": key, "until": until, "ok": bool(b.get("ok"))}))
+        built = b.get("ok") or not (b.get("refused") or b.get("not_run") or (earlier is not None and earlier == _build_mark(rt.design, variant)))
         _run_event(rt, "build_step", getattr(rt.session, "stage", None), state="end", until=until, variant=variant, ok=bool(b.get("ok")), seconds=round(time.time() - _t_build, 1))
+        if not built and board_vendor(rt.cfg.board) != "quartus":       # (Quartus's own gate already fails a build that is not of the current files, brief 352)
+            return {"build": {k: b.get(k) for k in ("ok", "refused", "returncode", "cached")}, "gates": _not_built(rt.design, variant, str(b.get("output", "")))}
     g = dispatch(rt.session, "gates", {"kind": "stages", "variant": variant})
     return {"build": {k: b.get(k) for k in ("ok", "refused", "returncode", "cached")}, "gates": g.get("gates")}
 
@@ -2535,6 +2558,17 @@ def _sim_log(res: dict) -> str:
     return cut.log(str(res.get("output", "")).split("[end first failure]\n", 1)[-1])
 
 
+def _said_if_not_run(design: Path, r: dict) -> dict:
+    """Brief 412: the result of a ``simulate`` call that a refusal or a missing piece stopped before it started says so, and the design has no simulation
+    result until one runs. Any other result is returned as it is."""
+    if r.get("ok") or not (r.get("refused") or r.get("not_run")):
+        return r
+    from agent.core.tools import set_sim_aside
+    why = str(r.get("output", ""))
+    set_sim_aside(design, why)
+    return {**r, "not_run": why.strip().split("\n")[0] or "no reason given", "output": "the simulation did not run: " + why}
+
+
 def simulate_gate(session, d=lambda name, r: r) -> dict:
     """07a2 fix 5 E: the stage-2 simulation gate. The bench runs on Verilator first (``simulate(sim="auto")``: a few times
     faster, and a failure comes back in a minute instead of ten); only when that passes does Icarus run the same bench as
@@ -2545,12 +2579,14 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     finished (``agent/core/cross_check.py``): partial when at least one seed passed and nothing failed (the gate passes and says which seeds ran), a time limit for the
     tests role when no seed finished, and a failure when a seed or a test failed or the simulation had stopped advancing."""
     from agent.core import cross_check as xc
-    from agent.core.tools import sim_journal
-    sr = d("simulate", dispatch(session, "simulate", {"sim": "auto"}))
+    from agent.core.tools import set_sim_aside, sim_journal
+    set_sim_aside(session.design, "the flow did not start it")         # brief 412: from here on no gate can read an earlier visit's simulation
+    sr = d("simulate", _said_if_not_run(session.design, dispatch(session, "simulate", {"sim": "auto"})))
     used = sr.get("sim") or "icarus"
     if not (sr.get("ok") and used != "icarus"):
         return {"ok": sr.get("ok"), "first_failure": sr.get("first_failure"), "sim": used,
                 "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:], "log": _sim_log(sr),
+                **({"not_run": sr["not_run"]} if sr.get("not_run") else {}),            # brief 412
                 **({"kind": "firmware"} if sr.get("kind") == "firmware" else {}),        # brief 337B2: the program did not compile: its writer's
                 **({"kind": "bench_build", "no_parameter": sr["no_parameter"]} if sr.get("no_parameter") else {}),      # brief 395
                 **({"cut": sr["hang"]} if sr.get("hang") else {}),                       # brief 395: what the watchdog saw: the bench's writer is told
@@ -2560,9 +2596,9 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     shutil.rmtree(kept, ignore_errors=True)
     if sim_dir.is_dir():                                   # the cross-check clears it; a cut one leaves only the seeds it finished
         shutil.copytree(sim_dir, kept)
-    sr = dispatch(session, "simulate", {"sim": "icarus"})
+    sr = _said_if_not_run(session.design, dispatch(session, "simulate", {"sim": "icarus"}))
     ff, text, cut = sr.get("first_failure"), str(sr.get("log_tail") or sr.get("output", ""))[-3000:], sr.get("hang")
-    out: dict[str, Any] = {"log": _sim_log(sr)}
+    out: dict[str, Any] = {"log": _sim_log(sr), **({"not_run": sr["not_run"]} if sr.get("not_run") else {})}
     if sr.get("no_parameter"):                                     # brief 395
         out.update(kind="bench_build", no_parameter=sr["no_parameter"])
     if sr.get("ok"):
@@ -2571,7 +2607,7 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     elif cut:
         cc = xc.judge(first, xc.read_journal(sim_journal(session.design)), cut)
     else:
-        cc = {"status": "failed", "sim": "icarus", "why": "the bench failed"}
+        cc = {"status": "failed", "sim": "icarus", "why": "the simulation did not run" if sr.get("not_run") else "the bench failed"}
     if cc["status"] in ("partial", "time_limit"):
         if kept.is_dir():                                  # the verification gate reads every seed's results: the first simulator's, which are complete
             shutil.rmtree(sim_dir, ignore_errors=True)
@@ -2597,6 +2633,13 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
         out.pop("log")
     used = {"full": "verilator+icarus", "partial": "verilator+icarus (partial)"}.get(cc["status"], "icarus (cross-check)")
     return {"ok": sr.get("ok"), "first_failure": ff, "sim": used, "text": text, "cross_check": cc, **out}
+
+
+def no_simulation(design: Path, why: str) -> dict:
+    """The evidence of a stage-2 simulation that the gate does not start because an earlier step failed (brief 412: nor is an earlier one read)."""
+    from agent.core.tools import set_sim_aside
+    set_sim_aside(design, why)
+    return {"ok": False, "not_run": why}
 
 
 def note_cross_check(rt: Runtime, ev: dict, detail: list) -> None:
@@ -2729,8 +2772,11 @@ def report_gates_eval(rt: Runtime) -> dict | None:
     the gate never fails a design by being unavailable. Blocking findings are routed to the Designer by ``stages.report_gates_stage``."""
     from flow import checks
     try:
-        if not (rt.design / "build" / "base" / "timing_summary_synth.rpt").is_file():
+        base = rt.design / "build" / "base"
+        if not (base / "timing_summary_synth.rpt").is_file():
             return None
+        if (base / "gates.json").is_file() and json.loads((base / "gates.json").read_text()).get("not_built"):
+            return None                                          # brief 412: the reports are an earlier build's
         rep = checks.run(rt.design, list(REPORT_GATE_CHECKS), scope="synth", level="standard")
     except Exception as e:                                       # noqa: BLE001
         return {"findings": [], "advisories": [], "error": f"{type(e).__name__}: {str(e)[:200]}"}
@@ -3264,7 +3310,9 @@ def _node_gate(state: State) -> dict:
                     log_routing_event(rt, "first_failing_check", **{k: v for k, v in ev["simulate"]["first_check"].items() if k != "text"},
                                       digest_chars=len(ev["simulate"]["first_check"]["text"]))
         else:
-            ev["simulate"] = {"ok": False, **({} if blocks_ok and reuse_ok else {"kind": "blocks" if not blocks_ok else "reuse", "sim": "none"})}
+            ev["simulate"] = {**no_simulation(rt.design, "the model contract fails" if not ev["contract"]["ok"] else "a block does not pass alone" if not blocks_ok
+                                              else "the use of a library block does not pass"),
+                              **({} if blocks_ok and reuse_ok else {"kind": "blocks" if not blocks_ok else "reuse", "sim": "none"})}
         ev["verif"] = {} if given_tests_mode else d("verif_gates", dispatch(rt.session, "gates", {"kind": "verif"})).get("gates") or {}
         ev["verif_level"] = rt.cfg.verif_level
         if (not given_tests_mode and rt.cfg.verif_level == "V3" and ev["lint"]["ok"] and ev["simulate"]["ok"]
@@ -3340,7 +3388,7 @@ def _node_gate(state: State) -> dict:
             ev["plan_fails"] = _tp.post_synth_failures(rt.design, ev["gates_base"])
         if n == 4:
             std = dispatch(rt.session, "gates", {"kind": "standards"})
-            ev["standards"] = std.get("gates")
+            ev["standards"] = None if (ev["gates_base"] or {}).get("not_built") else std.get("gates")      # brief 412: its rows here read the build's reports
     elif n == 5:
         ev["gates_base"] = _build(rt, "route")["gates"]
     elif n in (6, 7, 8):
@@ -3363,6 +3411,7 @@ def _node_gate(state: State) -> dict:
         hw_ok = hw_authorised(rt, state)                               # brief 222: the approval a person gave, or a mode that allows it
         if hw_ok:
             rt.session.stage = st.name
+            (rt.design / "build" / "bringup" / f"{rt.design.name}_bringup.json").unlink(missing_ok=True)       # brief 412: a refused bring-up leaves no earlier record
             br = dispatch(rt.session, "bringup", {}) or {}
             ev["bringup"] = br.get("bringup") or {"pass": False, "failed_step": br.get("rule") or "bringup",
                                                   "why": str(br.get("output", ""))[:300]}

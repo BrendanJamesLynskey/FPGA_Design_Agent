@@ -727,10 +727,42 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
     if coverage and sim != "verilator":
         return {"ok": False, "output": "coverage=true needs sim=verilator (Icarus records no code coverage); "
                                        f"available: {', '.join(available_sims())}"}
+    # brief 412: whatever stops the call before the simulator starts leaves no earlier result. (The two refusals above are about the call's arguments,
+    # not the design's files: they leave the results of files that did not change. The stage's gate sets the results aside itself.)
+    set_sim_aside(s.design, "it was stopped before it started")
+    try:
+        stopped = _stopped_before_start(s, sim)
+    except SecurityError as e:
+        set_sim_aside(s.design, str(e))
+        raise
+    except Exception as e:                             # noqa: BLE001 (a fault of the check itself: said, as the dispatcher says it)
+        stopped = {"ok": False, "output": f"internal error: {type(e).__name__}: {e}"}
+    if stopped is not None:
+        set_sim_aside(s.design, str(stopped.get("output", "")))
+        return {**stopped, "not_run": True}
+    return _simulate_started(s, sim, coverage)
+
+
+#: brief 412: written while the design has no simulation result, with the reason; flow/verif_gates.py reads it
+SIM_NOT_RUN = ("build", "verif", "sim_not_run.json")
+
+
+def set_sim_aside(design: Path, why: str) -> None:
+    """Brief 412: no gate reads an earlier simulation as this one's: the results the verification gate, the traceability record and the findings read are
+    removed, and the reason takes their place until a simulation starts."""
+    verif = design / "build" / "verif"
+    shutil.rmtree(verif / "sim", ignore_errors=True)
+    sim_journal(design).unlink(missing_ok=True)
+    verif.mkdir(parents=True, exist_ok=True)
+    design.joinpath(*SIM_NOT_RUN).write_text(json.dumps({"why": cut.clip(why, cut.FIELD_CHARS)}) + "\n")
+
+
+def _stopped_before_start(s: Session, sim: str) -> dict | None:
+    """What stops a simulation before it starts: a refusal (raised), no bench, a bench that does not import, a program that does not compile, an unbounded
+    wait. None when nothing does."""
     load_build_cfg(s)
     _refuse_on_scan(s, python=True, hdl=True)
-    tests = sorted((s.design / "tests").glob("test_*_rtl.py"))
-    if not tests:
+    if not list((s.design / "tests").glob("test_*_rtl.py")):
         return {"ok": False, "output": "the design has no tests/test_*_rtl.py"}
     bad = _import_check_tests(s)
     if bad:
@@ -741,13 +773,19 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
         if not fw["ok"]:
             return {"ok": False, "kind": "firmware", "sim": sim, "returncode": 2,
                     "output": f"the program for the processor cannot be used ({fw['kind']}); it must compile before the design can be simulated:\n{fw['errors']}"}
-    h2 = "H2" in s.harness_arms
-    if h2:                                  # brief 42 H2: refuse a bench with an unbounded wait before it can hang the simulator
+    if "H2" in s.harness_arms:              # brief 42 H2: refuse a bench with an unbounded wait before it can hang the simulator
         from agent.core.cocotb_lint import refusal_text, unbounded_waits
         found = [f for t in sorted((s.design / "tests").rglob("*.py")) for f in unbounded_waits(t)]
         if found:
             return {"ok": False, "kind": "unbounded_wait", "output": refusal_text(found, s.design), "unbounded_waits": found,
                     "returncode": 2}
+    return None
+
+
+def _simulate_started(s: Session, sim: str, coverage: bool) -> dict:
+    from flow.softcpu import agent as soc_agent
+    tests = sorted((s.design / "tests").glob("test_*_rtl.py"))
+    h2 = "H2" in s.harness_arms
     argv = [PY, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *[_rel(s, t) for t in tests]]
     # brief 340: every simulate call runs under the named wall-clock cap, below the tool server's 1800 s idle limit (338: two calls sat idle for 1800 s, about
     # two fifths of the run), with the heartbeat file and the stall stop; the harness arm H2 may only make the limit shorter.
@@ -766,6 +804,7 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
     shutil.rmtree(results, ignore_errors=True)
     journal = sim_journal(s.design)          # brief 355: which seeds a run finished, readable when the cap cuts it
     journal.unlink(missing_ok=True)
+    s.design.joinpath(*SIM_NOT_RUN).unlink(missing_ok=True)
     rec_env: dict[str, str] = {}
     if "R3" in s.harness_arms and not coverage:        # brief 213 (R3): record what the bench feeds model.Model, for the fresh-stimulus regrade
         from flow.divergence import record_env
@@ -918,7 +957,7 @@ def _simulate_auto(s: Session) -> dict:
 
 
 def _verilator_could_not_build(r: dict) -> bool:
-    if r.get("kind") == "import_error" or r.get("refused"):
+    if r.get("kind") == "import_error" or r.get("refused") or r.get("not_run"):
         return False
     return bool(_VERILATOR_BUILD_FAIL.search(str(r.get("log_tail") or r.get("output", ""))))
 
@@ -932,13 +971,13 @@ def _verilator_could_not_build(r: dict) -> bool:
        "seed": {"type": "integer", "minimum": 0, "maximum": 1000000},
        "lock_wait_s": {"type": "integer", "minimum": 0, "maximum": 600}})
 def mutate(s: Session, max_mutants: int = 20, seed: int = 1, lock_wait_s: int = 60) -> dict:
+    out = s.design / "build" / "verif" / "mutation.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.unlink(missing_ok=True)          # never read an old result as the new one (brief 412: nor after a refusal)
     load_build_cfg(s)
     _refuse_on_scan(s, python=True, hdl=True)
     if not list((s.design / "tests").glob("test_*_rtl.py")) or not vhdl.rtl_files(s.design):
         return {"ok": False, "output": "the design needs rtl/*.sv (or rtl/*.vhd) and tests/test_*_rtl.py to be mutated"}
-    out = s.design / "build" / "verif" / "mutation.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.unlink(missing_ok=True)          # never read an old result as the new one
     from flow.mutate import MAX_WALL_S as wall          # 05n: the wall cap scales with the baseline, up to this (2 h)
     from agent.core.runner import ContainerRunner
     # 05m: the per-mutant test runs execute model-written tests, so they go through the same sandbox as `simulate`
@@ -968,6 +1007,7 @@ def formal(s: Session) -> dict:
         return {"ok": False, "output": "formal is not supported in a run with the supplied soft processor (--soc on)"}
     if not list((s.design / "verif" / "formal").glob("*.sby")):
         return {"ok": False, "output": "the design has no verif/formal/*.sby"}
+    shutil.rmtree(s.root / "build" / "verif" / "formal", ignore_errors=True)      # brief 412: a refused proof leaves no earlier PASS (flow/formal.sh clears it too)
     _refuse_on_scan(s, python=False, hdl=True)
     r = s.runner.run("formal", [str(s.root / "flow" / "formal.sh"), _rel(s, s.design)], s.root, timeout=1800)
     out = _text_out(r)
@@ -1097,12 +1137,12 @@ def con_files(s: Session, cfg: dict) -> list[Path]:
       {"kind": {"type": "string", "enum": ["stages", "verif", "bringup_ready", "standards", "architecture"]},
        "variant": {"type": "string", "enum": ["base", "ila"]}})
 def gates(s: Session, kind: str = "stages", variant: str = "base") -> dict:
-    if kind == "standards":
-        _refuse_on_scan(s, python=False, hdl=True)       # brief 374
     if kind in ("standards", "architecture"):
         out = s.design / "build" / f"{kind}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.unlink(missing_ok=True)
+        if kind == "standards":
+            _refuse_on_scan(s, python=False, hdl=True)       # brief 374
         script = "standards_check.py" if kind == "standards" else "architecture.py"
         argv = [PY, str(s.root / "flow" / script)] + (["check"] if kind == "architecture" else []) + [
             str(s.design), "--json", str(out)] + (["--variant", variant] if kind == "standards" else [])

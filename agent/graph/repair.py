@@ -267,7 +267,8 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
         # the sim failure already covers `failing_tests`; everything the plan or bench lacks is the Verifier's
         # (a missing model is the Modeller's)
         covered = sim.get("ok") is False
-        plan = [f for f in fails if not (covered and any(k in f for k in SIM_CONSEQUENCES))]
+        # brief 412: "the simulation did not run" is said by what stopped it (its refusal, the model contract, a block), to the owner of that
+        plan = [f for f in fails if not (covered and (any(k in f for k in SIM_CONSEQUENCES) or "seeds_run: the simulation did not run" in f))]
         if events is not None and covered and len(plan) < len(fails):
             events.append({"event": "p1_consequences_covered", "checks": [k for k in SIM_CONSEQUENCES if any(k in f for f in fails)]})
         if any("model_present" in f for f in plan):
