@@ -79,6 +79,11 @@ WEAKER = [
     ("from helper import shutil\nshutil.rmtree('/x')\n", "from helper import shutil\nshutil.which('x')\n"),
     ("S = '''from requests import get\n%s'''\n", "S = '''from .requests import get\n%s'''\n"),
     ("import serial\nserial.os.system('id')\n", "import serial\nserial.system('id')\n"),
+    # a banned module taken from an installed package that holds it; the same word from the design's own module is not one
+    ("from serial import socket\nsocket.create_connection(('h', 1))\n", "from model import socket\nsocket.connect(1)\n"),
+    ("import serial\nserial.subprocess.run(['id'])\n", "import model\nmodel.subprocess.count\n"),
+    ("from setuptools import subprocess as s\ns.run(['id'])\n", "from helper import requests as s\ns.append(1)\n"),
+    ("import scapy.all as sc\nsc.subprocess.Popen('id')\n", "import scapy.all as sc\nsc.Ether()\n"),
     ("def f(os):\n    os.system('id')\n", "def f(bus):\n    bus.system('id')\n"),
     ("import pytest\n@pytest.fixture\ndef os():\n    return 1\ndef test(os):\n    os.popen('id')\n", "import pytest\n@pytest.fixture\ndef os():\n    return 1\ndef test(os):\n    assert os\n"),
     ("for os in [1]:\n    os.execvp('id', [])\n", "for os in [1]:\n    os.sep\n"),

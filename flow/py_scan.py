@@ -40,7 +40,11 @@ BY_NAME = {"importorskip", "patch", "import_module", "find_spec", "resolve_name"
 NAMESPACES = {*MEMBERS, "sys"}
 #: modules that are not the design's own: a module of MODULES reached through one of them counts. A design's own module cannot import one, because it is scanned
 #: too, so there the name is something else (``model.requests``, a count). It may import ``os`` and ``shutil``: their members count through any module (MEMBERS)
-OUTER = {*sys.stdlib_module_names, "cocotb", "cocotb_test", "pytest", "_pytest", "numpy", "yaml", "flow", "shell", "agent", "hil"}
+OUTER = {*sys.stdlib_module_names, "cocotb", "cocotb_test", "pytest", "_pytest", "numpy", "yaml", "flow", "shell", "agent", "hil",
+         # packages a test may name, installed here or commonly: many hold ``socket`` or ``subprocess`` as a member (``from serial import socket``)
+         "cocotb_bus", "cocotb_tools", "cocotb_coverage", "cocotbext", "serial", "usb", "pyftdi", "scapy", "pyuvm", "vsc", "hypothesis", "pexpect", "ptyprocess", "psutil",
+         "pip", "setuptools", "_distutils_hack", "pkg_resources", "wheel", "packaging", "pluggy", "six", "certifi", "idna", "urllib3", "httpx", "httpcore", "anyio", "websockets",
+         "scipy", "matplotlib", "pandas", "PIL", "jinja2", "click", "regex", "cffi", "pycparser", "find_libpython", "constraint", "attr", "attrs", "tqdm", "rich", "joblib"}
 
 MODEL_IMPORT = ("load the design's model with a plain import: `sys.path.insert(0, str(Path(__file__).resolve().parents[1]))` in a file under tests/ "
                 "(`.parent` in hw_checks.py), then `from model import Model`")
