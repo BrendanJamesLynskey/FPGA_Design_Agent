@@ -226,6 +226,7 @@ def test_doctor_agrees_with_the_agents_own_rules(monkeypatch, tmp_path):
     """The doctor is stdlib-only, so it repeats three rules; these compare them with the code that really decides."""
     from agent.core import prompts, runner
     from flow import version_pin
+    monkeypatch.setattr(prompts, "DEFAULT_BANK", newcomer.prompts_location({})[0].parent)     # fixed at import: as with FDA_KNOWLEDGE unset (CI sets it)
     for env in ({}, {"FDA_PROMPTS_DIR": str(tmp_path / "p")}, {"FDA_KNOWLEDGE": str(tmp_path / "kb")}):
         for k in ("FDA_PROMPTS_DIR", "FDA_KNOWLEDGE"):
             monkeypatch.delenv(k, raising=False)

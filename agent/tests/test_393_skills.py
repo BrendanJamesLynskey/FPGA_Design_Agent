@@ -488,10 +488,15 @@ def test_with_the_choice_off_a_byte_changed_during_the_run_stops_the_next_call(b
     SC.prepare(rt, "rtl", 2, ("load_skill",))                                        # twin
     assert SC.block(rt, "rtl") == "" and rt.compiler.guard.role_tools["rtl"] == {"load_skill"}
     assert not (rt.run_dir / SC.RECORD).exists() and SC.summary(rt)["choice"] == "off"
+    b = rt.session.bank
+    assert b.catalogue("nexys_a7_100t", "artix7") and b._catalogues                    # the choice of skills is kept for the run (406) ...
     p = bank / "techniques/cdc/crossing-basics/SKILL.md"
     p.write_text(p.read_text() + "\n")
-    with pytest.raises(SA.SkillStop, match="crossing-basics"):
-        SC.prepare(rt, "rtl", 2, ("load_skill",))
+    for _ in range(2):                                                                # ... and every call still reads and checks the bytes
+        with pytest.raises(SA.SkillStop, match="crossing-basics"):
+            SC.prepare(rt, "rtl", 2, ("load_skill",))
+        with pytest.raises(SA.SkillStop, match="crossing-basics"):
+            b.catalogue("nexys_a7_100t", "artix7")
     assert not calls
 
 
