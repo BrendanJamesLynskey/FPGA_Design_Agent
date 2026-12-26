@@ -16,7 +16,7 @@ reset:
   port: CPU_RESETN
   polarity: active_low
   kind: asynchronous button, synchronised (asserts at once, releases on the clock)
-  effect: stopped (RUN = 0, PAUSED = 0, DONE = 0), ONESHOT = 0, LENGTH = 4, INDEX = 0, LOOPS = 0, LED = 0; the entries are not changed by reset (they power up 0)
+  effect: stopped (RUN = 0, PAUSED = 0, DONE = 0), ONESHOT = 0, LENGTH = 4, INDEX = 0, LOOPS = 0, LED = 0; all sixteen entries cleared to 0 (they also power up 0)
 
 parameters:                     # board values; the bench shrinks the time constants
   CLKS_PER_BIT: 868
@@ -74,15 +74,15 @@ requirements:
   - {id: REQ-06, text: "The design closes timing at 100 MHz with no unconstrained path", proof: [analysis]}
   - {id: REQ-07, text: "On the board a programmed one-shot show ends DONE on the last entry after the expected time", proof: [hardware]}
 
-resources_expected: "about 150 LUTs (16 x 24 distributed RAM) and 60 FFs; no BRAM, no DSP"
+resources_expected: "about 200 LUTs and 450 FFs (the entries are cleared by reset); no BRAM, no DSP"
 
 assumptions:
   - assumption: a duration of 0 means 256 ticks.
     reason: an 8-bit field with no useless zero-length step.
   - assumption: the LEDs go dark when stopped but hold the last step after a one-shot finishes.
     reason: the request says a one-shot stops on the last step.
-  - assumption: reset keeps the sixteen pattern entries (they power up 0) and stops playback; everything else returns to its reset value.
-    reason: the entries are configuration the user loaded; the request does not say that a reset erases them.
+  - assumption: reset clears the sixteen pattern entries and stops playback; everything else returns to its reset value.
+    reason: the request says CPU_RESETN resets everything.
   - assumption: LENGTH is read at the end of each entry, so a change while running takes effect at the next entry end.
     reason: the request does not say when a changed length applies; the end of an entry never cuts one short.
 

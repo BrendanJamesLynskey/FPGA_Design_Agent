@@ -20,7 +20,9 @@ class Env:
         self.dut = dut
         self.half = self.b.param("CLK_HALF")
         self.w = self.b.param("WINDOW")
-        self.m = Model(self.w)
+        # both readings of an equally loud block; a design must follow one of them in every check
+        self.models = [Model(self.w), Model(self.w, equal_restarts=True)]
+        self.m = self.models[0]
         self.block_clocks = self.w * 2 * self.half
 
     async def start(self, bit=None) -> None:
@@ -29,9 +31,14 @@ class Env:
         await self.b.start()
 
     def advance_model(self, upto: int) -> None:
-        while len(self.m.history) - 1 < upto:
-            k = len(self.m.history) - 1
-            self.m.block(sum(self.bits(j) for j in range(k * self.w, (k + 1) * self.w)))
+        for m in self.models:
+            while len(m.history) - 1 < upto:
+                k = len(m.history) - 1
+                m.block(sum(self.bits(j) for j in range(k * self.w, (k + 1) * self.w)))
+
+    def write_ctrl(self, v: int) -> None:
+        for m in self.models:
+            m.write_ctrl(v)
 
     async def check_reg(self, off: int, name: str) -> None:
         """BLOCKS, the register, BLOCKS: the register must match the model at one block count in between."""
@@ -40,8 +47,9 @@ class Env:
         k1 = await self.b.read(BLOCKS)
         assert k0 <= k1 <= k0 + 3, f"BLOCKS went from {k0} to {k1}"
         self.advance_model(k1)
-        ok = [k for k in range(k0, k1 + 1) if self.m.regs(k)[off] == v]
-        assert ok, f"{name} = {v}, model {[self.m.regs(k)[off] for k in range(k0, k1 + 1)]} for blocks {k0}..{k1}"
+        keep = [m for m in self.models if any(m.regs(k)[off] == v for k in range(k0, k1 + 1))]
+        assert keep, f"{name} = {v}, model {[[m.regs(k)[off] for k in range(k0, k1 + 1)] for m in self.models]} for blocks {k0}..{k1}"
+        self.models, self.m = keep, keep[0]
 
     async def wait_blocks(self, n: int) -> None:
         await self.b.cycles(n * self.block_clocks)
@@ -103,19 +111,21 @@ async def test_peak_hold_and_decay(dut):
     e = Env(dut)
     await e.start()
     await e.b.write(CTRL, 0x302)                            # HOLD 2 blocks, DECAY 3
-    e.m.write_ctrl(0x302)
+    e.write_ctrl(0x302)
     await e.b.expect(CTRL, 0x302, "CTRL")
     k = await e.b.read(BLOCKS) + 2
-    loud = [1] * 18 + [0] * 14                              # LEVEL = WINDOW/16 (two LEDs), blocks k and k+1 only
+    loud = [1] * 18 + [0] * 14                              # LEVEL = WINDOW/16 (two LEDs), blocks k and k+1
     quiet = periodic([0, 1])
-    e.bits = (lambda j: loud[j % 32] if k * e.w <= j < (k + 2) * e.w else quiet(j))
+    # 8 spare samples each side: blocks k and k+1 are equally loud even when a design's blocks start a sample or two
+    # off, so the case of a block exactly as loud as the peak is always reached
+    e.bits = (lambda j: loud[j % 32] if k * e.w - 8 <= j < (k + 2) * e.w + 8 else quiet(j))
     await e.b.cycles((k + 2 - await e.b.read(BLOCKS)) * e.block_clocks)
     for _ in range(10):                                     # hold, then decay to 0
         await e.check_reg(PEAK, "PEAK")
     # a write clears PEAK: with a long hold the peak would otherwise stay
     e.advance_model(await e.b.read(BLOCKS) + 1)             # blocks so far use the old settings
     await e.b.write(CTRL, 0x1C8)                            # HOLD 200 blocks, DECAY 1
-    e.m.write_ctrl(0x1C8)
+    e.write_ctrl(0x1C8)
     k = await e.b.read(BLOCKS) + 2
     e.bits = (lambda j: loud[j % 32] if k * e.w - 8 <= j < (k + 1) * e.w + 8 else quiet(j))   # 8 spare samples
     await e.b.cycles((k + 2 - await e.b.read(BLOCKS)) * e.block_clocks)
@@ -142,7 +152,7 @@ async def test_random_stream(dut):
     v = rng.randrange(1 << 12)
     e.advance_model(await e.b.read(BLOCKS) + 1)
     await e.b.write(CTRL, v)
-    e.m.write_ctrl(v)
+    e.write_ctrl(v)
     for _ in range(4):
         await e.wait_blocks(1)
         await e.check_reg(rng.choice((LEVEL, ONES, PEAK)), "register")

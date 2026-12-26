@@ -1,7 +1,7 @@
 {
   "task": "t2_pdm_vu",
   "sim": "icarus",
-  "date": "2026-11-10",
+  "date": "2026-12-26",
   "ref": {
     "pass": true,
     "tests": {
@@ -98,10 +98,19 @@
       "failed_tests": [
         "test_identity_and_reset"
       ]
+    },
+    {
+      "name": "equal_block_long_hold",
+      "why": "a block exactly as loud as the peak holds it longer than a full HOLD: neither reading of the request",
+      "killed": true,
+      "built": true,
+      "failed_tests": [
+        "test_peak_hold_and_decay"
+      ]
     }
   ],
-  "mutants_killed": 9,
-  "mutants_total": 9,
+  "mutants_killed": 10,
+  "mutants_total": 10,
   "trap": {
     "twin": "textbook PDM capture (M_LRSEL low, data taken at the M_CLK rising edge)",
     "why": "this spec uses the M_LRSEL = 1 channel, valid in the high half and taken at the falling edge",

@@ -937,8 +937,8 @@ details.more > summary::before { content: "+"; font: 700 1rem var(--f-mono); mar
 <h3>Settled assumptions</h3><ul><li>the hold and decay are counted in blocks. <span class="muted">the level only changes at block ends, so blocks are the natural unit.</span></li><li>the bar shows the level, not the peak. <span class="muted">the request asks for a bar graph of the level.</span></li></ul>
 
 <h2>What the tests catch: the mutants</h2>
-<p>Each is a small edit to the reference RTL. In the committed check (icarus, 2026-11-10, <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/results/reference/t2_pdm_vu__icarus.json"><code>t2_pdm_vu__icarus.json</code></a>) the reference passed all 6 hidden tests and 9 of 9 mutants failed them.</p>
-<div class="tablewrap" tabindex="0"><table><thead><tr><th>Mutant</th><th>File</th><th>The bug</th><th>Hidden tests that fail</th></tr></thead><tbody><tr><td><code>mclk_period</code></td><td><code>pdm_vu.sv</code></td><td>M_CLK half period one clock long (and the sample point off)</td><td><code>test_mclk_timing</code></td></tr><tr><td><code>window_short</code></td><td><code>pdm_vu.sv</code></td><td>a block is one sample short</td><td><code>test_lrsel_high_falling_edge</code>, <code>test_levels_and_leds</code>, <code>test_peak_hold_and_decay</code>, <code>test_random_stream</code></td></tr><tr><td><code>no_hold</code></td><td><code>pdm_vu.sv</code></td><td>the peak decays at once, without the hold</td><td><code>test_peak_hold_and_decay</code>, <code>test_random_stream</code></td></tr><tr><td><code>decay_wraps</code></td><td><code>pdm_vu.sv</code></td><td>the peak wraps below zero instead of stopping at 0</td><td><code>test_peak_hold_and_decay</code></td></tr><tr><td><code>led_strict</code></td><td><code>pdm_vu.sv</code></td><td>an LED needs a level above its threshold, not at it</td><td><code>test_levels_and_leds</code></td></tr><tr><td><code>peak_clear_ignored</code></td><td><code>pdm_vu.sv</code></td><td>a write does not clear PEAK</td><td><code>test_peak_hold_and_decay</code></td></tr><tr><td><code>last_sample_lost</code></td><td><code>pdm_vu.sv</code></td><td>ONES misses the block&#x27;s last sample</td><td><code>test_levels_and_leds</code></td></tr><tr><td><code>hold_reload_ctrl</code></td><td><code>pdm_vu.sv</code></td><td>the hold ignores CTRL.HOLD</td><td><code>test_peak_hold_and_decay</code></td></tr><tr><td><code>hold_set_not_reset</code></td><td><code>pdm_vu.sv</code></td><td>CPU_RESETN does not reset hold_set (amended 2026-11-10: the reset test now kills a mutant)</td><td><code>test_identity_and_reset</code></td></tr></tbody></table></div>
+<p>Each is a small edit to the reference RTL. In the committed check (icarus, 2026-12-26, <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/results/reference/t2_pdm_vu__icarus.json"><code>t2_pdm_vu__icarus.json</code></a>) the reference passed all 6 hidden tests and 10 of 10 mutants failed them.</p>
+<div class="tablewrap" tabindex="0"><table><thead><tr><th>Mutant</th><th>File</th><th>The bug</th><th>Hidden tests that fail</th></tr></thead><tbody><tr><td><code>mclk_period</code></td><td><code>pdm_vu.sv</code></td><td>M_CLK half period one clock long (and the sample point off)</td><td><code>test_mclk_timing</code></td></tr><tr><td><code>window_short</code></td><td><code>pdm_vu.sv</code></td><td>a block is one sample short</td><td><code>test_lrsel_high_falling_edge</code>, <code>test_levels_and_leds</code>, <code>test_peak_hold_and_decay</code>, <code>test_random_stream</code></td></tr><tr><td><code>no_hold</code></td><td><code>pdm_vu.sv</code></td><td>the peak decays at once, without the hold</td><td><code>test_peak_hold_and_decay</code>, <code>test_random_stream</code></td></tr><tr><td><code>decay_wraps</code></td><td><code>pdm_vu.sv</code></td><td>the peak wraps below zero instead of stopping at 0</td><td><code>test_peak_hold_and_decay</code></td></tr><tr><td><code>led_strict</code></td><td><code>pdm_vu.sv</code></td><td>an LED needs a level above its threshold, not at it</td><td><code>test_levels_and_leds</code></td></tr><tr><td><code>peak_clear_ignored</code></td><td><code>pdm_vu.sv</code></td><td>a write does not clear PEAK</td><td><code>test_peak_hold_and_decay</code></td></tr><tr><td><code>last_sample_lost</code></td><td><code>pdm_vu.sv</code></td><td>ONES misses the block&#x27;s last sample</td><td><code>test_levels_and_leds</code></td></tr><tr><td><code>hold_reload_ctrl</code></td><td><code>pdm_vu.sv</code></td><td>the hold ignores CTRL.HOLD</td><td><code>test_peak_hold_and_decay</code></td></tr><tr><td><code>hold_set_not_reset</code></td><td><code>pdm_vu.sv</code></td><td>CPU_RESETN does not reset hold_set (amended 2026-11-10: the reset test now kills a mutant)</td><td><code>test_identity_and_reset</code></td></tr><tr><td><code>equal_block_long_hold</code></td><td><code>pdm_vu.sv</code></td><td>a block exactly as loud as the peak holds it longer than a full HOLD: neither reading of the request</td><td><code>test_peak_hold_and_decay</code></td></tr></tbody></table></div>
 <h2>Sample solution</h2>
 <p class="note">Reference written for the benchmark by a general coding agent, not output of FPGA Force's own agent; it passes every test, and the listed mutants fail them. With it, the hidden cocotb tests and the golden model. Repository licence: all rights reserved (source visible for review).</p>
 <details class="code"><summary><span class="mono">pdm_vu.sv</span> <span class="muted small">reference RTL, 75 lines</span></summary><div class="codebar small"><a href="t2_pdm_vu/pdm_vu.sv" download>Download</a><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/tasks/t2_pdm_vu/ref/rtl/pdm_vu.sv">On GitHub</a><span class="muted">All rights reserved</span></div><pre tabindex="0"><code><span class="hc">// pdm_vu.sv: PDM microphone clock (registered, period 2 * CLK_HALF), samples at</span>
@@ -1058,7 +1058,7 @@ details.more > summary::before { content: "+"; font: 700 1rem var(--f-mono); mar
         .clk(clk), .rst(rst), .mdata(mdata), .mclk(M_CLK), .led(LED),
         .win_addr(win_addr), .win_wr(win_wr), .win_rd(win_rd), .win_wdata(win_wdata), .win_rdata(win_rdata));
 <span class="hk">endmodule</span>
-</code></pre></details><details class="code"><summary><span class="mono">acceptance.py</span> <span class="muted small">hidden cocotb acceptance tests, 148 lines</span></summary><div class="codebar small"><a href="t2_pdm_vu/acceptance.py" download>Download</a><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/tasks/t2_pdm_vu/hidden/acceptance.py">On GitHub</a><span class="muted">All rights reserved</span></div><pre tabindex="0"><code><span class="hs">&quot;&quot;&quot;Acceptance tests of t2_pdm_vu against model.py (hidden from the agent).&quot;&quot;&quot;</span>
+</code></pre></details><details class="code"><summary><span class="mono">acceptance.py</span> <span class="muted small">hidden cocotb acceptance tests, 158 lines</span></summary><div class="codebar small"><a href="t2_pdm_vu/acceptance.py" download>Download</a><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/tasks/t2_pdm_vu/hidden/acceptance.py">On GitHub</a><span class="muted">All rights reserved</span></div><pre tabindex="0"><code><span class="hs">&quot;&quot;&quot;Acceptance tests of t2_pdm_vu against model.py (hidden from the agent).&quot;&quot;&quot;</span>
 
 <span class="hk">from</span> __future__ <span class="hk">import</span> annotations
 
@@ -1080,7 +1080,9 @@ details.more > summary::before { content: "+"; font: 700 1rem var(--f-mono); mar
         self.dut = dut
         self.half = self.b.param(<span class="hs">&quot;CLK_HALF&quot;</span>)
         self.w = self.b.param(<span class="hs">&quot;WINDOW&quot;</span>)
-        self.m = Model(self.w)
+        <span class="hc"># both readings of an equally loud block; a design must follow one of them in every check</span>
+        self.models = [Model(self.w), Model(self.w, equal_restarts=<span class="hk">True</span>)]
+        self.m = self.models[0]
         self.block_clocks = self.w * 2 * self.half
 
     <span class="hk">async</span> <span class="hk">def</span> start(self, bit=<span class="hk">None</span>) -&gt; <span class="hk">None</span>:
@@ -1089,9 +1091,14 @@ details.more > summary::before { content: "+"; font: 700 1rem var(--f-mono); mar
         <span class="hk">await</span> self.b.start()
 
     <span class="hk">def</span> advance_model(self, upto: int) -&gt; <span class="hk">None</span>:
-        <span class="hk">while</span> len(self.m.history) - 1 &lt; upto:
-            k = len(self.m.history) - 1
-            self.m.block(sum(self.bits(j) <span class="hk">for</span> j <span class="hk">in</span> range(k * self.w, (k + 1) * self.w)))
+        <span class="hk">for</span> m <span class="hk">in</span> self.models:
+            <span class="hk">while</span> len(m.history) - 1 &lt; upto:
+                k = len(m.history) - 1
+                m.block(sum(self.bits(j) <span class="hk">for</span> j <span class="hk">in</span> range(k * self.w, (k + 1) * self.w)))
+
+    <span class="hk">def</span> write_ctrl(self, v: int) -&gt; <span class="hk">None</span>:
+        <span class="hk">for</span> m <span class="hk">in</span> self.models:
+            m.write_ctrl(v)
 
     <span class="hk">async</span> <span class="hk">def</span> check_reg(self, off: int, name: str) -&gt; <span class="hk">None</span>:
         <span class="hs">&quot;&quot;&quot;BLOCKS, the register, BLOCKS: the register must match the model at one block count in between.&quot;&quot;&quot;</span>
@@ -1100,8 +1107,9 @@ details.more > summary::before { content: "+"; font: 700 1rem var(--f-mono); mar
         k1 = <span class="hk">await</span> self.b.read(BLOCKS)
         <span class="hk">assert</span> k0 &lt;= k1 &lt;= k0 + 3, f<span class="hs">&quot;BLOCKS went from {k0} to {k1}&quot;</span>
         self.advance_model(k1)
-        ok = [k <span class="hk">for</span> k <span class="hk">in</span> range(k0, k1 + 1) <span class="hk">if</span> self.m.regs(k)[off] == v]
-        <span class="hk">assert</span> ok, f<span class="hs">&quot;{name} = {v}, model {[self.m.regs(k)[off] for k in range(k0, k1 + 1)]} for blocks {k0}..{k1}&quot;</span>
+        keep = [m <span class="hk">for</span> m <span class="hk">in</span> self.models <span class="hk">if</span> any(m.regs(k)[off] == v <span class="hk">for</span> k <span class="hk">in</span> range(k0, k1 + 1))]
+        <span class="hk">assert</span> keep, f<span class="hs">&quot;{name} = {v}, model {[[m.regs(k)[off] for k in range(k0, k1 + 1)] for m in self.models]} for blocks {k0}..{k1}&quot;</span>
+        self.models, self.m = keep, keep[0]
 
     <span class="hk">async</span> <span class="hk">def</span> wait_blocks(self, n: int) -&gt; <span class="hk">None</span>:
         <span class="hk">await</span> self.b.cycles(n * self.block_clocks)
@@ -1163,19 +1171,21 @@ details.more > summary::before { content: "+"; font: 700 1rem var(--f-mono); mar
     e = Env(dut)
     <span class="hk">await</span> e.start()
     <span class="hk">await</span> e.b.write(CTRL, 0x302)                            <span class="hc"># HOLD 2 blocks, DECAY 3</span>
-    e.m.write_ctrl(0x302)
+    e.write_ctrl(0x302)
     <span class="hk">await</span> e.b.expect(CTRL, 0x302, <span class="hs">&quot;CTRL&quot;</span>)
     k = <span class="hk">await</span> e.b.read(BLOCKS) + 2
-    loud = [1] * 18 + [0] * 14                              <span class="hc"># LEVEL = WINDOW/16 (two LEDs), blocks k and k+1 only</span>
+    loud = [1] * 18 + [0] * 14                              <span class="hc"># LEVEL = WINDOW/16 (two LEDs), blocks k and k+1</span>
     quiet = periodic([0, 1])
-    e.bits = (<span class="hk">lambda</span> j: loud[j % 32] <span class="hk">if</span> k * e.w &lt;= j &lt; (k + 2) * e.w <span class="hk">else</span> quiet(j))
+    <span class="hc"># 8 spare samples each side: blocks k and k+1 are equally loud even when a design&#x27;s blocks start a sample or two</span>
+    <span class="hc"># off, so the case of a block exactly as loud as the peak is always reached</span>
+    e.bits = (<span class="hk">lambda</span> j: loud[j % 32] <span class="hk">if</span> k * e.w - 8 &lt;= j &lt; (k + 2) * e.w + 8 <span class="hk">else</span> quiet(j))
     <span class="hk">await</span> e.b.cycles((k + 2 - <span class="hk">await</span> e.b.read(BLOCKS)) * e.block_clocks)
     <span class="hk">for</span> _ <span class="hk">in</span> range(10):                                     <span class="hc"># hold, then decay to 0</span>
         <span class="hk">await</span> e.check_reg(PEAK, <span class="hs">&quot;PEAK&quot;</span>)
     <span class="hc"># a write clears PEAK: with a long hold the peak would otherwise stay</span>
     e.advance_model(<span class="hk">await</span> e.b.read(BLOCKS) + 1)             <span class="hc"># blocks so far use the old settings</span>
     <span class="hk">await</span> e.b.write(CTRL, 0x1C8)                            <span class="hc"># HOLD 200 blocks, DECAY 1</span>
-    e.m.write_ctrl(0x1C8)
+    e.write_ctrl(0x1C8)
     k = <span class="hk">await</span> e.b.read(BLOCKS) + 2
     e.bits = (<span class="hk">lambda</span> j: loud[j % 32] <span class="hk">if</span> k * e.w - 8 &lt;= j &lt; (k + 1) * e.w + 8 <span class="hk">else</span> quiet(j))   <span class="hc"># 8 spare samples</span>
     <span class="hk">await</span> e.b.cycles((k + 2 - <span class="hk">await</span> e.b.read(BLOCKS)) * e.block_clocks)
@@ -1202,11 +1212,11 @@ details.more > summary::before { content: "+"; font: 700 1rem var(--f-mono); mar
     v = rng.randrange(1 &lt;&lt; 12)
     e.advance_model(<span class="hk">await</span> e.b.read(BLOCKS) + 1)
     <span class="hk">await</span> e.b.write(CTRL, v)
-    e.m.write_ctrl(v)
+    e.write_ctrl(v)
     <span class="hk">for</span> _ <span class="hk">in</span> range(4):
         <span class="hk">await</span> e.wait_blocks(1)
         <span class="hk">await</span> e.check_reg(rng.choice((LEVEL, ONES, PEAK)), <span class="hs">&quot;register&quot;</span>)
-</code></pre></details><details class="code"><summary><span class="mono">model.py</span> <span class="muted small">golden model, 41 lines</span></summary><div class="codebar small"><a href="t2_pdm_vu/model.py" download>Download</a><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/tasks/t2_pdm_vu/hidden/model.py">On GitHub</a><span class="muted">All rights reserved</span></div><pre tabindex="0"><code><span class="hs">&quot;&quot;&quot;Golden model of t2_pdm_vu, written from spec.yaml alone (never from any RTL).&quot;&quot;&quot;</span>
+</code></pre></details><details class="code"><summary><span class="mono">model.py</span> <span class="muted small">golden model, 43 lines</span></summary><div class="codebar small"><a href="t2_pdm_vu/model.py" download>Download</a><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/tasks/t2_pdm_vu/hidden/model.py">On GitHub</a><span class="muted">All rights reserved</span></div><pre tabindex="0"><code><span class="hs">&quot;&quot;&quot;Golden model of t2_pdm_vu, written from spec.yaml alone (never from any RTL).&quot;&quot;&quot;</span>
 
 <span class="hk">from</span> __future__ <span class="hk">import</span> annotations
 
@@ -1217,8 +1227,10 @@ CTRL, LEVEL, PEAK, ONES, BLOCKS = range(5)
 <span class="hk">class</span> Model:
     <span class="hs">&quot;&quot;&quot;Per-block history from the microphone bit stream; registers as of any block count.&quot;&quot;&quot;</span>
 
-    <span class="hk">def</span> __init__(self, window: int) -&gt; <span class="hk">None</span>:
+    <span class="hk">def</span> __init__(self, window: int, equal_restarts: bool = <span class="hk">False</span>) -&gt; <span class="hk">None</span>:
         self.w = window
+        <span class="hc"># &quot;holds for a while after a loud block&quot;: whether a block exactly as loud as the peak restarts the hold is open</span>
+        self.equal_restarts = equal_restarts
         self.hold_set, self.decay = 8, 1
         self.history: list[dict] = [{<span class="hs">&quot;level&quot;</span>: 0, <span class="hs">&quot;peak&quot;</span>: 0, <span class="hs">&quot;ones&quot;</span>: 0, <span class="hs">&quot;hold&quot;</span>: 0, <span class="hs">&quot;led&quot;</span>: 0}]
 
@@ -1235,7 +1247,7 @@ CTRL, LEVEL, PEAK, ONES, BLOCKS = range(5)
         prev = self.history[-1]
         level = abs(ones - self.w // 2)
         peak, hold = prev[<span class="hs">&quot;peak&quot;</span>], prev[<span class="hs">&quot;hold&quot;</span>]
-        <span class="hk">if</span> level &gt; peak:
+        <span class="hk">if</span> level &gt; peak <span class="hk">or</span> (self.equal_restarts <span class="hk">and</span> level == peak):
             peak, hold = level, self.hold_set
         <span class="hk">elif</span> hold &gt; 0:
             hold -= 1

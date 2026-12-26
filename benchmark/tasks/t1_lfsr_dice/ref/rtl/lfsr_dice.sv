@@ -35,6 +35,12 @@ module lfsr_dice #(
     wire wr_step = win_wr && win_addr == R_STEP;
     wire busy    = left != 16'd0;
 
+    // a press inside a burst, or on the clock of a SEED write, is held and rolls on the first clock free of both
+    logic pend;
+    always_ff @(posedge clk)
+        if (rst) pend <= 1'b0;
+        else     pend <= (press || pend) && (wr_seed || busy);
+
     always_ff @(posedge clk) begin
         if (rst) begin
             s <= 16'hACE1; seed <= 16'hACE1; taps <= 16'hB400; roll <= '0; hist <= '0; left <= '0; rolls <= '0;
@@ -49,7 +55,7 @@ module lfsr_dice #(
                 left <= wr_step ? win_wdata[15:0] : left - 16'd1;
             end else begin
                 if (wr_step) left <= win_wdata[15:0];
-                if (press) begin
+                if (press || pend) begin
                     s     <= ns;
                     roll  <= 3'(ns % 16'd6) + 3'd1;
                     hist  <= {hist[11:0], 1'b0, 3'(ns % 16'd6) + 3'd1};

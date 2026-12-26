@@ -10,3 +10,7 @@
   the model's schedule, so all durations are exact and no absolute start time is needed. Patterns in a test are
   distinct so every entry change is visible.
 - **Review:** pause timing is exact: the paused time is the clock difference between the two pause presses' pin rises.
+- **Amended 2026-12-26 (brief 419, benchmark/AMENDMENTS.md):** CPU_RESETN clears the sixteen entries (the request says it resets
+  everything; "entries survive reset" above is the old rule). `test_reset_while_playing`; mutant `entries_kept_by_reset`.
+  `test_pause_button` now allows the paused entry to be off by up to one tick: a millisecond tick that runs on while paused is
+  not something a user can see. Mutant `pause_adds_two_ticks` keeps that window honest. "Pause timing is exact" above is the old rule.

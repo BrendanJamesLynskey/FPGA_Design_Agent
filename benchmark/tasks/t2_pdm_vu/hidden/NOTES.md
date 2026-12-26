@@ -15,3 +15,10 @@
   the spec's "first sample after reset" still passes in the padded tests; WINDOW, the sample edge and the counts are
   exact. (v1.2: the first part of `test_peak_hold_and_decay` gives the loud pattern no padding, so there an offset of
   a sample changes the PEAK values; deferred to v2.)
+- **Amended 2026-12-26 (brief 419, benchmark/AMENDMENTS.md):** a block exactly as loud as the peak may restart the hold or not
+  ("holds for a while after a loud block" reads either way). The bench runs `Model` both ways and keeps the readings that explain
+  every value read, so a design must follow one of them. The first part of `test_peak_hold_and_decay` now pads the loud blocks
+  by 8 samples: without it, a full run started the design's blocks one sample off the microphone's count, the two loud blocks
+  differed and the equal case was never reached (the v1.2 limit above). Mutant `equal_block_long_hold` follows neither reading.
+  Still so: a check accepts the model at any block count in the read's window, so a hold one block short or long can pass.
+  spec.yaml is unchanged (the customer's answer stays "strictly louder").

@@ -15,3 +15,10 @@
   anode is low; the burst rate and the lost press during a burst are listed under `assumptions`. Mutant
   `dark_digit_shows_zero` changed: its v1 form (digit 0 lit with a blank glyph) is dark, so equivalent to the reference;
   it now shows a 0 glyph. A STEP write during a burst is still untested (deferred to v2).
+- **Amended 2026-12-26 (brief 419, benchmark/AMENDMENTS.md):** a press during a burst used to be "lost", against "each press of
+  BTNC ... rolls". `test_press_held_during_burst` replaces `test_press_lost_during_burst` and accepts both a design that holds the
+  press and rolls when the burst ends (the reference, and what spec.yaml answers) and one that rolls at once in mid-burst: the
+  request does not say when, and the burst lasts under 0.7 ms. It requires 20001 steps in all, one roll, and HISTORY and the
+  display agreeing with ROLL; the face itself is not pinned in mid-burst (every face occurs inside a burst). Mutants
+  `press_in_burst_lost` and `held_press_no_step`. The entry above that says "lost" is the old rule. Untested: a second press
+  inside one burst (the reference holds one), and a press on the clock of a SEED write (the reference rolls on the next clock).

@@ -1,7 +1,7 @@
 {
   "task": "t1_lfsr_dice",
   "sim": "icarus",
-  "date": "2026-11-04",
+  "date": "2026-12-26",
   "ref": {
     "pass": true,
     "tests": {
@@ -10,7 +10,7 @@
       "test_seed_and_zero_seed": true,
       "test_never_stuck_at_zero": true,
       "test_step_burst_and_period": true,
-      "test_press_lost_during_burst": true,
+      "test_press_held_during_burst": true,
       "test_taps_register": true,
       "test_debounce_rejects_bounce": true,
       "test_register_rules": true,
@@ -46,7 +46,7 @@
         "test_press_rolls",
         "test_seed_and_zero_seed",
         "test_never_stuck_at_zero",
-        "test_press_lost_during_burst",
+        "test_press_held_during_burst",
         "test_taps_register",
         "test_debounce_rejects_bounce",
         "test_random_sequence",
@@ -62,7 +62,7 @@
         "test_press_rolls",
         "test_seed_and_zero_seed",
         "test_never_stuck_at_zero",
-        "test_press_lost_during_burst",
+        "test_press_held_during_burst",
         "test_taps_register",
         "test_debounce_rejects_bounce",
         "test_random_sequence",
@@ -79,7 +79,7 @@
         "test_seed_and_zero_seed",
         "test_never_stuck_at_zero",
         "test_step_burst_and_period",
-        "test_press_lost_during_burst",
+        "test_press_held_during_burst",
         "test_taps_register",
         "test_debounce_rejects_bounce",
         "test_all_glyphs"
@@ -92,7 +92,7 @@
       "built": true,
       "failed_tests": [
         "test_step_burst_and_period",
-        "test_press_lost_during_burst"
+        "test_press_held_during_burst"
       ]
     },
     {
@@ -122,8 +122,26 @@
       "failed_tests": [
         "test_debounce_rejects_bounce"
       ]
+    },
+    {
+      "name": "press_in_burst_lost",
+      "why": "a press during a burst is thrown away",
+      "killed": true,
+      "built": true,
+      "failed_tests": [
+        "test_press_held_during_burst"
+      ]
+    },
+    {
+      "name": "held_press_no_step",
+      "why": "a held press rolls without its own step",
+      "killed": true,
+      "built": true,
+      "failed_tests": [
+        "test_press_held_during_burst"
+      ]
     }
   ],
-  "mutants_killed": 9,
-  "mutants_total": 9
+  "mutants_killed": 11,
+  "mutants_total": 11
 }
