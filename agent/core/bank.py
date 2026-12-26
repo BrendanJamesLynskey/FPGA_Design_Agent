@@ -171,6 +171,7 @@ class LocalBank:
         """``checked``: a bank with a skill registry runs only the scripts the pinned registry names (``False``: ``--skill-compiler
         off``, loading as before)."""
         self.root = Path(root)
+        self._catalogues: dict[tuple, list[Any]] = {}
         found = read_registry(self.root) if checked else None
         if found:
             mods = _run_checked(self.root, found[0]["files"])
@@ -218,7 +219,19 @@ class LocalBank:
 
     def catalogue(self, board: str | None, family: str | None, part: str | None = None) -> list[dict[str, Any]]:
         """Every skill the board and part may use, any section (brief 36's skill index): the generic, family, board and
-        procedures axes from ``select`` without sections, then every sectioned vendor unit. Same rows as ``skills``."""
+        procedures axes from ``select`` without sections, then every sectioned vendor unit. Same rows as ``skills``.
+
+        Brief 406: with the registry in use, WHICH skills apply is worked out once a run for each board and part (seconds of work, before
+        every role call). The bank is verified against its digests before each call, so the answer cannot change; every skill is still read
+        and checked each time."""
+        key = (self.guard.registry_sha, board, family, part) if self.guard is not None else None
+        if key is None:
+            return self._rows(self._catalogue_items(board, family, part))
+        if key not in self._catalogues:
+            self._catalogues[key] = self._catalogue_items(board, family, part)
+        return self._rows(self._catalogues[key])
+
+    def _catalogue_items(self, board: str | None, family: str | None, part: str | None) -> list[Any]:
         if part and "part" in inspect.signature(self._select.select).parameters:
             items = list(self._select.select(board=board, part=part, procedures=True, root=self.root))
         else:
@@ -231,4 +244,4 @@ class LocalBank:
                 continue
             items += [x for x in more if x.path not in known]
             known |= {x.path for x in more}
-        return self._rows(items)
+        return items

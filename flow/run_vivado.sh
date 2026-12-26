@@ -48,6 +48,8 @@ remove_dir() {
   if [ -e "$1" ] || [ -L "$1" ]; then die "$1 is still there after rm: $2. Remove it by hand and build again."; fi
 }
 move_dir() { mv -- "$1" "$2" || die "cannot move $1 to $2: nothing was built over it. Clear the way and build again."; }
+# Brief 399: the same for a step of the flow that fails inside run_variant. $1 is the step; the step's own message is above ours.
+step_failed() { die "$1 failed for $REL ($variant), so the build stopped: ${2:-Vivado was not run}. See the message above."; }
 
 [ $# -ge 1 ] || die "usage: flow/run_vivado.sh designs/<name> [base|ila|both|program|program-ila]"
 DESIGN="$(cd "$1" && pwd)" || die "no design directory $1"
@@ -93,7 +95,9 @@ preflight() {
   # brief 314: exit 75 (EX_TEMPFAIL) says "refused for the Vivado limit, nothing ran": the agent's build tool waits and retries on it
   [ "${n:-0}" -lt "$max" ] || { echo "run_vivado: $n Vivado job(s) running (PIDs $running), limit FDA_VIVADO_MAX=$max on this PC" >&2; exit 75; }
   local avail_kb need_kb
-  avail_kb="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)"
+  avail_kb="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" || avail_kb=""
+  # brief 399: an unreadable figure must not pass the test below (`[ "" -lt N ]` is an error, so the refusal would be skipped)
+  case "$avail_kb" in ''|*[!0-9]*) echo "run_vivado: cannot read MemAvailable from /proc/meminfo, so nothing was built" >&2; exit 1 ;; esac
   need_kb=$((MIN_AVAIL_GB * 1024 * 1024))
   if [ "$avail_kb" -lt "$need_kb" ]; then
     # brief 317: exit 69 (EX_UNAVAILABLE) says "refused for too little free memory, nothing ran": the agent's build tool waits and retries on it, like 75
@@ -112,17 +116,18 @@ run_variant() {
   if [ -d "$out" ]; then move_dir "$out" "$prev"; fi
   mkdir -p "$out" || die "cannot make $out"
   local prep
-  prep="$("$PY" "$ROOT/flow/prepare.py" "$DESIGN" --variant "$variant" --out "$out")"
-  echo "$prep" >"$out/prepare.json"
+  prep="$("$PY" "$ROOT/flow/prepare.py" "$DESIGN" --variant "$variant" --out "$out")" || step_failed "preparing the build (flow/prepare.py)"
+  echo "$prep" >"$out/prepare.json" || step_failed "writing $out/prepare.json"
   # brief 337B1: build.yaml firmware: is compiled and checked before anything else, so a bad image costs no Vivado run
   if [ -f "$out/soc.json" ]; then (cd "$ROOT" && "$PY" -m flow.softcpu.firmware "$out" --vivado "$VIVADO") || die "$REL: the firmware was refused"; fi
   # the build manifest (flow/manifest.py) and the build ID, appended to inputs.tcl before the cache decision so that the
   # flow key covers it; flow/build.tcl writes it into the bitstream's USR_ACCESS register
-  "$PY" "$ROOT/flow/manifest.py" pre "$out" --vivado "$VIVADO" --threads "$THREADS" >/dev/null
+  "$PY" "$ROOT/flow/manifest.py" pre "$out" --vivado "$VIVADO" --threads "$THREADS" >/dev/null || step_failed "the build manifest (flow/manifest.py pre)"
   local decision action
   decision="$("$PY" "$ROOT/flow/build_cache.py" "$out" --prev "$prev" --base "$DESIGN/build/base" \
-      --variant "$variant" --vivado "$VIVADO" --threads "$THREADS")"
-  action="$("$PY" -c 'import json, sys; print(json.loads(sys.argv[1])["action"])' "$decision")"
+      --variant "$variant" --vivado "$VIVADO" --threads "$THREADS")" || step_failed "the build cache decision (flow/build_cache.py)"
+  action="$("$PY" -c 'import json, sys; print(json.loads(sys.argv[1])["action"])' "$decision")" \
+      || step_failed "reading the build cache decision"
   echo "run_vivado: build cache: $action"
   if [ "$action" = "hit" ]; then
     # the same inputs already reached the requested stage: put that build back and re-run its gates
@@ -134,7 +139,7 @@ rj = Path(sys.argv[1]) / "run.json"
 run = json.loads(rj.read_text()) if rj.is_file() else {}
 run.setdefault("cache_hits", []).append({"at": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                          "requested_rank": json.loads(sys.argv[2])["requested"]})
-rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision"
+rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision" || step_failed "recording the cache hit in $out/run.json" "the earlier build is back in $out and its gates were not run"
     echo "run_vivado: $REL $variant: cache hit, Vivado not run (the build in $out has the same inputs)"
     "$PY" "$ROOT/flow/gates.py" "$out" --json "$out/gates.json"
     return
@@ -147,7 +152,7 @@ rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision"
     if [ -d "$prev" ]; then move_dir "$prev" "$out"; fi
     exit "$pf"
   fi
-  echo "$decision" >"$out/cache.json"
+  echo "$decision" >"$out/cache.json" || step_failed "writing $out/cache.json"
   # brief 337B1: the supplied processor system, synthesised out of context once per set of parameters
   if [ -f "$out/soc.json" ]; then (cd "$ROOT" && MEM_MAX="$MEM_MAX" "$PY" -m flow.softcpu.synth "$out" --vivado "$VIVADO") || die "$REL: the processor system failed to synthesise"; fi
 
@@ -212,7 +217,7 @@ rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision"
   "$PY" "$ROOT/flow/placement_id.py" record "$out" >/dev/null || true
 
   "$PY" - "$out" "$rc" "$t_start" "$t_end" "$peak" "$MEM_MAX" "$REL" "$variant" "$VIVADO" \
-      "$anon" "$swap" "$hits" "$ooms" "$THREADS" "$unit" <<'EOF'
+      "$anon" "$swap" "$hits" "$ooms" "$THREADS" "$unit" <<'EOF' || step_failed "writing the run record $out/run.json" "Vivado exited with $rc and the gates were not run"
 import json, re, subprocess, sys
 from pathlib import Path
 out, rc, t0, t1, peak, cap, rel, variant, vivado, anon, swap, hits, ooms, threads, unit = sys.argv[1:]

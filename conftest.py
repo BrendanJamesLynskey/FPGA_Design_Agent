@@ -17,6 +17,7 @@ os.environ.setdefault("FDA_CALL_HINTS", os.devnull)           # brief 328: no te
 os.environ.setdefault("FDA_LAB_FILE", "none")                  # brief 221: no test reads the owner's lab profile (a private bench file in the user's config folder)
 sys.path.insert(0, str(Path(__file__).resolve().parent))      # importlib import mode does not add the root
 from tools.git_guard import describe_change, repo_state
+from tools.ci_shard import parse_shard, shard_files
 
 _GIT_BEFORE = {}
 
@@ -33,7 +34,25 @@ def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line("markers", "hw: needs the programmed board on --hw-port (skipped otherwise)")
 
 
+def _keep_shard(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """CI runs the suite in parts, each on its own runner: ``FDA_TEST_SHARD=2/3`` keeps the second of three. Every part collects the whole
+    suite and then drops the other parts' files, so a new test file is always in exactly one part. Unset: everything runs.
+    The setting is taken out of the environment once read: a pytest that a test starts itself must run all it is given."""
+    value = os.environ.pop("FDA_TEST_SHARD", "")
+    if not value:
+        return
+    try:
+        index, count = parse_shard(value)
+    except ValueError as e:
+        raise pytest.UsageError(str(e)) from None
+    mine = shard_files({str(item.path) for item in items}, index, count)
+    kept = [item for item in items if str(item.path) in mine]
+    config.hook.pytest_deselected(items=[item for item in items if str(item.path) not in mine])
+    items[:] = kept
+
+
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    _keep_shard(config, items)
     if config.getoption("--hw-port"):
         return
     skip = pytest.mark.skip(reason="hw test: needs the board (--hw-port)")
@@ -49,8 +68,8 @@ def pytest_runtest_call(item):
     try:
         return (yield)
     except Exception as e:
-        if type(e).__name__ == "PromptUnavailable" and os.environ.get("FDA_PROMPTS_SKIP_NOTICE") == "1":
-            pytest.skip("private prompts are not available here (fork pull request)")
+        if type(e).__name__ in ("PromptUnavailable", "SkillStop") and os.environ.get("FDA_PROMPTS_SKIP_NOTICE") == "1":
+            pytest.skip("the private prompts and knowledge bank are not available here (fork pull request)")
         raise
 
 

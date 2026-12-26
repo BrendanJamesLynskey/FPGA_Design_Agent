@@ -173,6 +173,7 @@ def thread_config(cfg_lg: dict) -> dict:
 def _drive(graph, rt, cfg_lg, first_input, replies: list) -> dict:
     from langgraph.types import Command
 
+    from agent.graph import role_start
     from agent.graph.run import summary
     inp = first_input
     answered: dict | None = None                   # brief 348: the last question a reply was given to, and the reply
@@ -186,7 +187,13 @@ def _drive(graph, rt, cfg_lg, first_input, replies: list) -> dict:
             return {"status": REPLY_NOT_APPLIED}
         answered = {"question": waiting[0], "reply": first_input.resume}
     while True:
-        graph.invoke(inp, cfg_lg)
+        try:
+            graph.invoke(inp, cfg_lg)
+        except Exception as e:                     # brief 400: a role that could not be started still ends the run with a record
+            if not role_start.marked(e):
+                raise
+            (rt.run_dir / "pending.json").unlink(missing_ok=True)
+            return _write_summary(rt, role_start.end_run(graph, rt, thread_config(cfg_lg), e))
         cfg_lg = thread_config(cfg_lg)             # brief 253: read the state the run ended in, not the checkpoint it was forked from
         snap = graph.get_state(cfg_lg)
         pending = [i.value for t in snap.tasks for i in (t.interrupts or [])]
@@ -222,6 +229,10 @@ def _drive(graph, rt, cfg_lg, first_input, replies: list) -> dict:
         s = {**json.loads((rt.run_dir / "summary.json").read_text()), "doc": snap.values["doc"]}
     else:
         s = summary(rt, snap.values)
+    return _write_summary(rt, s)
+
+
+def _write_summary(rt, s: dict) -> dict:
     s = with_scope(s, Path(rt.design))
     (rt.run_dir / "summary.json").write_text(json.dumps(s, indent=1))
     print(json.dumps(s, indent=1))

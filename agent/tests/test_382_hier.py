@@ -190,7 +190,7 @@ def test_the_real_tool_server_starts_for_the_block_author(tmp_path):
     (wd / "build" / "hier").mkdir(parents=True, exist_ok=True)
     (wd / "build" / "hier" / "block_packet.yaml").write_text("block: doubler\n")
     (wd / "build" / "hier" / "current_block").write_text("doubler")
-    env = {**get_default_environment(), "FDA_ALLOW_HOST_SANDBOX": "1", **({"FDA_ACCESS_KEY": key} if key else {})}
+    env = {**get_default_environment(), "FDA_ALLOW_HOST_SANDBOX": "1", **({"FDA_ACCESS_KEY": key} if key else {}), **({"FDA_KNOWLEDGE": os.environ["FDA_KNOWLEDGE"]} if os.environ.get("FDA_KNOWLEDGE") else {})}
 
     async def go():
         params = StdioServerParameters(command=sys.executable, cwd=str(ROOT), env=env,

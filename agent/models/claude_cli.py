@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
 EXE = "claude"
+#: Linux refuses one argument of 131,072 bytes or more: a message over this many UTF-8 bytes goes on standard input instead (briefs 390, 400)
 ARGV_PROMPT_BYTES = 100_000
 
 
@@ -45,6 +47,24 @@ def redacted(argv: list[str], user_ref: str, system_ref: str) -> list[str]:
     return shown
 
 
+def _route(argv: list[str]) -> tuple[list[str], bytes | None]:
+    """Brief 400: ``(argv, stdin bytes)`` of a call. A long user message (``build_argv(prompt=...)``) is taken off the command line, so that the
+    CLI reads it on standard input; a short one leaves the call as it was. The system prompt stays an argument."""
+    if len(argv) > 2 and argv[1] == "-p" and argv[2] != "--output-format":
+        raw = argv[2].encode()
+        if len(raw) > ARGV_PROMPT_BYTES:
+            return [*argv[:2], *argv[3:]], raw
+    return argv, None
+
+
+def _stdin_file(data: bytes):
+    """``data`` in an unnamed temporary file, rewound: a child reads it without the parent writing to a pipe."""
+    f = tempfile.TemporaryFile()
+    f.write(data)
+    f.seek(0)
+    return f
+
+
 def available(exe: str = EXE) -> bool:
     return shutil.which(exe) is not None
 
@@ -54,7 +74,7 @@ def version(exe: str = EXE) -> str:
 
 
 def _run_watched(argv: list[str], *, cwd: Path, env: dict[str, str], timeout: float, stdout_file: Path,
-                 abort_check: Callable[[str], str | None], poll_s: float = 0.2) -> subprocess.CompletedProcess:
+                 abort_check: Callable[[str], str | None], poll_s: float = 0.2, stdin_data: bytes | None = None) -> subprocess.CompletedProcess:
     """Brief 280: as :func:`run` with a stream file, but the stream is read while the call runs; when ``abort_check(text so far)`` returns a
     reason the process is terminated at once (killed after 5 s if it does not stop) and the result's ``aborted`` attribute is that reason."""
     import time
@@ -62,7 +82,12 @@ def _run_watched(argv: list[str], *, cwd: Path, env: dict[str, str], timeout: fl
     err_path = Path(str(stdout_file) + ".stderr")
     t0, reason = time.monotonic(), None
     with open(stdout_file, "w") as fo, open(err_path, "w") as fe:
-        proc = subprocess.Popen(argv, cwd=cwd, env=env, text=True, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe)
+        fi = _stdin_file(stdin_data) if stdin_data is not None else None
+        try:
+            proc = subprocess.Popen(argv, cwd=cwd, env=env, text=True, stdin=fi or subprocess.DEVNULL, stdout=fo, stderr=fe)
+        finally:
+            if fi is not None:
+                fi.close()                                  # the child holds its own handle
         try:
             while proc.poll() is None:
                 if time.monotonic() - t0 > timeout:
@@ -99,9 +124,14 @@ def run(argv: list[str], *, cwd: Path, env: dict[str, str], timeout: float, inpu
     ``stdout_file`` (brief 182): the stream is written to this file as the call runs, so the navigator's live console can follow it; the
     returned ``stdout`` is the file's text, as without it. ``abort_check`` (brief 280, needs ``stdout_file``): called with the stream so far
     while the call runs; a reason it returns stops the call at once (see :func:`_run_watched`)."""
+    argv, long_prompt = _route(argv) if input is None else (argv, None)
     if abort_check is not None and stdout_file is not None and input is None:
-        return _run_watched(argv, cwd=cwd, env=env, timeout=timeout, stdout_file=stdout_file, abort_check=abort_check)
+        return _run_watched(argv, cwd=cwd, env=env, timeout=timeout, stdout_file=stdout_file, abort_check=abort_check, stdin_data=long_prompt)
     kw: dict = {"input": input} if input is not None else {"stdin": subprocess.DEVNULL}
+    fi = None
+    if long_prompt is not None:
+        fi = _stdin_file(long_prompt)
+        kw = {"stdin": fi}
     f = None
     try:
         if stdout_file is not None:
@@ -125,6 +155,8 @@ def run(argv: list[str], *, cwd: Path, env: dict[str, str], timeout: float, inpu
     finally:
         if f is not None:
             f.close()
+        if fi is not None:
+            fi.close()
 
 
 #: brief 309: ``claude auth status --json`` answers per (CLI path, token present); the answer does not change inside a process, so it is asked once.

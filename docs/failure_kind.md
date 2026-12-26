@@ -55,8 +55,8 @@ FK.KINDS                              # the eight kinds
 
 A typed reason `{"kind": <one of KINDS>, "message": str, "place": str, "details": dict}`, set where a stop happens (a list `reasons` on the history row
 of a visit, or `stop_detail["reason"]`), is read before any wording; a reason with no valid kind is `unknown`. Only `kind` and `place` reach the
-record. The stage-2 simulation sets them (brief 395); under `--judge on` two cases are named more closely (brief 396, below). Every other gate is
-read from its lines.
+record. The stage-2 simulation sets them (brief 395); under `--judge on` two cases are named more closely (brief 396, below). A role that cannot be
+started sets `stop_detail["reason"]` (brief 400, below). Every other gate is read from its lines.
 
 ## What a failed visit costs (brief 395)
 
@@ -98,6 +98,20 @@ the finding is tested at the next stage-2 gate.
 
 A stage-0 visit is freed by one rule only. One that waits on answers (brief 396) is not refunded again, and it neither counts towards nor breaks
 the two uncharged visits in a row.
+
+## A role that cannot be started (brief 400)
+
+An exception raised in a role call before the model call is launched (building the request, or starting the CLI) ends the run with a
+`summary.json`: `stop` begins `harness fault:` (so the exit status is that of a harness fault), `stop_detail.cause` is `role_start`, and the kind is
+`our_flow` (`agent/graph/role_start.py`). Only the exception's type is recorded, with the system's wording for an `OSError`; the traceback goes to
+standard error. If the full summary cannot be built, a short one is written and names that in `summary_incomplete`. No documents are generated.
+
+**Not covered:** an exception raised after the call was launched, or outside a role call (a gate, a tool, run set-up), still ends the process
+without a summary. Stops made on purpose (the Claude Code arm blocked, a budget, a pause) are as before.
+
+**Long requests.** A user message over 100,000 bytes goes to the CLI on standard input. The system prompt stays a command-line argument, which the
+kernel limits to under 131,072 bytes. The dry-check failures of the stage 9 hardware-tests call are cut at 20,000 characters there: the first
+ones whole, then the number left out and the run folder's `hwtests_fails_visit<N>.txt`, which holds them all. A role cannot read the run folder.
 
 ## Kept runs, labelled afterwards
 

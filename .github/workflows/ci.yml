@@ -22,8 +22,12 @@ concurrency:
 
 jobs:
   python:
-    name: Python (models, gates parser, host driver)
+    name: Python (models, gates parser, host driver) - part ${{ matrix.shard }} of 3
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false             # every part reports, so one failure never hides another
+      matrix:
+        shard: [1, 2, 3]           # the suite reached the 45 minute limit in one job (25 Dec); each part runs whole test files (tools/ci_shard.py)
     timeout-minutes: 45          # brief 340: 13 min on a normal runner, 22 min on a slow one; 30 was too close once the job took 27 min 20 s (24 Dec)
     env:
       PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -74,6 +78,7 @@ jobs:
         run: |
           mv _kb_skills "$RUNNER_TEMP/kb_skills"
           echo "FDA_SKILLS_BANK=$RUNNER_TEMP/kb_skills" >> "$GITHUB_ENV"
+          echo "FDA_KNOWLEDGE=$RUNNER_TEMP/kb_skills" >> "$GITHUB_ENV"     # brief 406: the pin requires the bank, so a run without it stops
       - name: Fetch the pull request base (for the task selection)
         if: github.event_name == 'pull_request'
         run: git fetch --depth=1 origin ${{ github.event.pull_request.base.sha }}
@@ -90,17 +95,23 @@ jobs:
             langgraph==1.2.19 langgraph-checkpoint-sqlite==3.1.3 deepagents==0.7.32 langchain-openai==1.7.3 scipy \
             boto3==1.44.0 moto==5.2.5
       - name: pytest (no simulator; agent core + the 05b agent graph - isolation, interview, review, rewind, T1 episode)
-        run: python -m pytest -q --ignore-glob='*_rtl.py'
+        env:
+          FDA_TEST_SHARD: ${{ matrix.shard }}/3
+        run: python -m pytest -q --durations=15 --ignore-glob='*_rtl.py'
       - name: Documentation standard (brief 68) - every design, ip_lib entry and results folder; renderings current, numbers from records
+        if: matrix.shard == 1
         run: python flow/doccheck.py --check --strict
       - name: Generated documents (brief 267) - every committed REQUIREMENTS.md, VERIFICATION_PLAN.md and DESIGN_SPEC.md equals what the records give (the doc gate)
+        if: matrix.shard == 1
         run: |
           for f in $(ls designs/*/docs/REQUIREMENTS.md arith/*/docs/REQUIREMENTS.md 2>/dev/null); do
             python -m flow.gendocs "$(dirname "$(dirname "$f")")" --check
           done
       - name: Verification records current (brief 144) - VERIFIED.md and verified.json of every design and ip_lib entry equal the generator's output
+        if: matrix.shard == 1
         run: python -m flow.verified --check
       - name: Check build manifests and the sample release bundle (no Vivado)
+        if: matrix.shard == 1
         run: |
           for y in designs/*/build.yaml; do
             d=$(dirname "$y")
@@ -109,8 +120,10 @@ jobs:
           done
           for b in results/54_reproducible/sample_bundle/*/; do python flow/release.py check "$b"; done
       - name: Board inventory against the master XDC (brief 04c)
+        if: matrix.shard == 1
         run: python tools/inventory_check.py boards/nexys_a7_100t
       - name: Benchmark v1 training pool, model unit tests (brief 06a)
+        if: matrix.shard == 1
         run: |
           rc=0
           sel=$(python tools/ci_select.py pool)
@@ -149,8 +162,7 @@ jobs:
           ref: ${{ steps.prompts.outputs.kb }}
           token: ${{ secrets.FDA_KB_READ_TOKEN }}
           path: _kb
-          persist-credentials: false
-          sparse-checkout: prompts
+          persist-credentials: false     # brief 406: the whole bank, since the pin requires its skill registry
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -160,7 +172,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends iverilog
           pip install pyyaml pyserial pytest cocotb==2.0.1 langgraph==1.2.19 langgraph-checkpoint-sqlite==3.1.3 deepagents==0.7.32 langchain-openai==1.7.3 jsonschema
-          FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_382_hier_rtl.py agent/tests/test_390_judge_rtl.py agent/tests/test_396_judge_rtl.py agent/tests/test_396_independent.py
+          FDA_KNOWLEDGE="$GITHUB_WORKSPACE/_kb" FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_382_hier_rtl.py agent/tests/test_390_judge_rtl.py agent/tests/test_396_judge_rtl.py agent/tests/test_396_independent.py
 
   # brief 386: its own job too; Icarus for the scripted run and the re-tests, Verilator for the lint of the reused blocks
   reuse-blocks:
@@ -190,8 +202,7 @@ jobs:
           ref: ${{ steps.prompts.outputs.kb }}
           token: ${{ secrets.FDA_KB_READ_TOKEN }}
           path: _kb
-          persist-credentials: false
-          sparse-checkout: prompts
+          persist-credentials: false     # brief 406: the whole bank, since the pin requires its skill registry
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -201,7 +212,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends iverilog verilator
           pip install pyyaml pyserial pytest cocotb==2.0.1 langgraph==1.2.19 langgraph-checkpoint-sqlite==3.1.3 deepagents==0.7.32 langchain-openai==1.7.3 jsonschema
-          FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_386_reuse_rtl.py
+          FDA_KNOWLEDGE="$GITHUB_WORKSPACE/_kb" FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_386_reuse_rtl.py
 
   newcomer-cli:
     name: Newcomer CLI on a fresh clone (brief 157) - no access key, no private prompts
