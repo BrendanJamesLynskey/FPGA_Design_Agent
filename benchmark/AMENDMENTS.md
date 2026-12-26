@@ -5,6 +5,85 @@ finding), the change and the new hash. Only **development** tasks are amended; n
 v1 and course units are re-recorded with `freeze.py refreeze`; v2 development tasks through a hash-chained `amend` entry in `v2/ledger.jsonl`.
 Reviews: `reports/12_quality_review_area2.md` (planner repository), items R2, R5-R9, B2, Q2.
 
+## 2026-12-26: p2_bram_rom (pilot), the order of the two backgrounds (brief 419)
+
+**Amended 2026-12-26 (planner brief 419, under "Benchmarks do not block improvements").** Why: the request says the RAM must hold all zeros after the March test. The hidden spec (`results/227_requirements_readiness/pilot_hidden_specs/p2_bram_rom.md`,
+which answers the agent's questions) ran the all-zero background and then the all-one background, which leaves the RAM all ones, while its own line before
+says the RAM ends all zero. **The simulated customer's answer changes:** all-one background first, then all-zero. Both lines of the file are now true
+together. The request and the board host check are unchanged. In one round-1 run the customer's answer led to a design that ends all ones.
+
+What no earlier score includes: earlier pilot runs were answered from the old line. No published figure is rescored and no record is changed. This file is in no manifest, so there is no digest.
+
+## 2026-12-26: t1_lfsr_dice, a press during a step burst (brief 419)
+
+**Amended 2026-12-26 (planner brief 419, under "Benchmarks do not block improvements").** Why: the request says that each press of BTNC steps the LFSR and rolls. The hidden spec, reference and test threw away a press made during a STEP burst.
+**The simulated customer's answer changes:** the press is held and rolls once, on the first clock after the burst. The hidden test accepts that and also a
+design that rolls at once in mid-burst: the request says each press steps once and rolls, not when, and a burst lasts under 0.7 ms. It requires all
+20,001 steps, one roll, and HISTORY, ROLLS and the display agreeing with ROLL. Changed: `ref/rtl/lfsr_dice.sv`; `hidden/acceptance.py`
+(`test_press_lost_during_burst` is now `test_press_held_during_burst`, 11 tests as before); `hidden/mutants.yaml` (`press_in_burst_lost`,
+`held_press_no_step`, 9 mutants to 11); `hidden/spec.yaml` (the roll rule and its assumption); `hidden/NOTES.md`. `spec.md` and `model.py` are unchanged.
+Untested: a second press inside one burst (the reference holds one roll), a press on the clock of a SEED write (rolls on the next clock), and which state
+a mid-burst roll is taken from (every face occurs inside a burst).
+
+Checked under Icarus: the new test fails on the old reference; the reference passes 11/11; 11/11 mutants killed; a variant that rolls at once passes 11/11.
+
+What no earlier score includes: any result on this task recorded before this date was graded on the old files. No published figure is rescored and no record is changed. The private manifest is not reachable from this session: the owner should run `freeze.py refreeze t1_lfsr_dice --private-manifest <private>/benchmark_private/MANIFEST_full.json` (dry run first). Digest re-recorded with `freeze.py refreeze t1_lfsr_dice`.
+
+| Unit | Old digest | New digest |
+|---|---|---|
+| `t1_lfsr_dice` | `3092ca0935fdde6074f9a70f633d7fa8b1c058a1c6b6d2c2232219125dc680a9` | `d2f3f8d6ebaf16bc0c49ac13194fe32efd3c87c949a13d4d2a0f01098233807d` |
+
+## 2026-12-26: t1_pattern_sequencer, reset of the entries and a pause's tick (brief 419)
+
+**Amended 2026-12-26 (planner brief 419, under "Benchmarks do not block improvements").** Why: the request says CPU_RESETN resets everything; the hidden spec and reference kept the sixteen entries through reset. **The simulated customer's answer
+changes:** reset clears them. And `test_pause_button` held the paused entry to the exact clock, which fails a design whose millisecond tick runs on while
+paused, a difference no user can see; the request leaves it open. Changed: `ref/rtl/pattern_sequencer.sv`; `hidden/acceptance.py` (test
+`test_reset_while_playing`, 11 tests to 12; the pause check allows one tick); `hidden/mutants.yaml` (`entries_kept_by_reset`, `pause_adds_two_ticks`,
+10 mutants to 12); `hidden/spec.yaml` (reset effect, its assumption, expected resources); `hidden/NOTES.md`. `spec.md` and `model.py` are unchanged. The
+customer's answer about the pause is unchanged.
+
+Checked under Icarus: the reset test fails on the old reference; the reference passes 12/12; 12/12 mutants killed; a variant whose tick runs on while
+paused passes 12/12.
+
+What no earlier score includes: any result on this task recorded before this date was graded on the old files. No published figure is rescored and no record is changed. The private manifest is not reachable from this session: the owner should run `freeze.py refreeze t1_pattern_sequencer --private-manifest <private>/benchmark_private/MANIFEST_full.json` (dry run first). Digest re-recorded with `freeze.py refreeze t1_pattern_sequencer`.
+
+| Unit | Old digest | New digest |
+|---|---|---|
+| `t1_pattern_sequencer` | `b3429f905b7c4d3c866766738be48ded8542980304288615a1015db9f7aa62ea` | `1fe1bd59b11e17aa0cb6282fd61c221d36efb52686a88ec0d76938c5e98025d4` |
+
+## 2026-12-26: t1_elevator_fsm, a departure a few clocks after the door closes (brief 419)
+
+**Amended 2026-12-26 (planner brief 419, under "Benchmarks do not block improvements").** Why: the hidden test required the car to leave on the very clock the door closes. The request does not say so and nobody at the board can see a few clocks,
+so a state machine that passes through IDLE first failed 5 of 9 tests. Now a departure may follow the close by up to 4 clocks (40 ns; 1 % of the bench's
+FLOOR_CYCLES); travel and door times stay exact. Changed: `hidden/acceptance.py`; `hidden/mutants.yaml` (`departs_late`, 16 clocks, 10 mutants to 11);
+`hidden/NOTES.md`. Reference, `model.py`, `spec.yaml` and `spec.md` are unchanged, and so is the customer's answer.
+
+Checked under Icarus: the reference passes 9/9; 11/11 mutants killed; a variant with one idle clock passes 9/9.
+
+What no earlier score includes: any result on this task recorded before this date was graded on the old files. No published figure is rescored and no record is changed. The private manifest is not reachable from this session: the owner should run `freeze.py refreeze t1_elevator_fsm --private-manifest <private>/benchmark_private/MANIFEST_full.json` (dry run first). Digest re-recorded with `freeze.py refreeze t1_elevator_fsm`.
+
+| Unit | Old digest | New digest |
+|---|---|---|
+| `t1_elevator_fsm` | `8fd5552b40749003d0fd7b4812ca19c371f4b4f8b2cd92c7c72c291802806868` | `7614de52e832c5d4f65fd9233df2f8d5aaa1462a97695a0689d86fb7b7ed61eb` |
+
+## 2026-12-26: t2_pdm_vu, a block exactly as loud as the peak (brief 419)
+
+**Amended 2026-12-26 (planner brief 419, under "Benchmarks do not block improvements").** Why: "a peak value that holds for a while after a loud block" can be read as restarting the hold on an equally loud block or not. The hidden bench held
+a design to the second, when it reached the case at all: in a full run the two loud blocks of its peak test differed by one sample and the case did not
+arise (it did when the test ran alone). Both readings are now accepted, and the case is always reached. Changed: `hidden/model.py` (the reading is a
+parameter); `hidden/acceptance.py` (a design must follow one reading in every check; the loud blocks are padded by 8 samples);
+`hidden/mutants.yaml` (`equal_block_long_hold`, 9 mutants to 10); `hidden/NOTES.md`. Reference, `spec.yaml` and `spec.md` are unchanged, and so is the
+customer's answer.
+
+Checked under Icarus: the reference passes 6/6; 10/10 mutants and the trap killed; a variant that restarts the hold on an equal block passes 6/6. A limit
+the bench had before and keeps: a register read may match the model one block either way, so a hold one block short can pass.
+
+What no earlier score includes: any result on this task recorded before this date was graded on the old files. No published figure is rescored and no record is changed. The private manifest is not reachable from this session: the owner should run `freeze.py refreeze t2_pdm_vu --private-manifest <private>/benchmark_private/MANIFEST_full.json` (dry run first). Digest re-recorded with `freeze.py refreeze t2_pdm_vu`.
+
+| Unit | Old digest | New digest |
+|---|---|---|
+| `t2_pdm_vu` | `66177476f88de6c6b0c44b7e89d50003b1a373c4f427f7a1bf907a87705c41ca` | `5f577c53eeb4c58074720d3201c4be1ce3633f03f3f85337e27e0849c6e2e3d8` |
+
 ## 2026-12-26: t1_gray_stepper, a press and an automatic step on one clock (brief 418)
 
 **Amended 2026-12-26 (planner brief 418, under "Benchmarks do not block improvements").** Why: the request says that exactly one LED changes on
