@@ -84,7 +84,7 @@ power-up state is good practice and the observation that a reset costs a control
 and no running reset exists. The owner's reason: initial values are particularly useful for such designs. Where it is set, strongest
 first: the run (`--set rtl.reset_model=reprogram`), `architecture.yaml` (`rtl: {reset_model: reprogram}`), `spec.yaml` (`reset: {model:
 reprogram}`), `flow/gates.yaml`, then `reset`. The interview asks for it when the spec has no reset input (a default of `reprogram` is
-offered then). Control state is recognised by name, a register declared on one line with several names (`logic a = 0, b = 1;`) is read
+offered then) and, in other words, when the spec does not settle whether it has one ([how it is read](agent.md#how-specyaml-is-read-flowspec_readpy-brief-413)). Control state is recognised by name, a register declared on one line with several names (`logic a = 0, b = 1;`) is read
 for its first name only, and a value that is not a literal (a parameter) is not compared; a waiver (`// std-waive: STD-INIT-02 <reason>`)
 excuses a finding. `rtl.initial_values: deny` already flags every initial value, so `STD-INIT-02` stays silent then.
 

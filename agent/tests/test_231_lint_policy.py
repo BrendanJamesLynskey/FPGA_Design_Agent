@@ -37,7 +37,7 @@ def test_hints_only_for_the_codes_present() -> None:
 
 
 def test_a_spec_with_no_reset_input_is_asked_the_reset_model() -> None:
-    from agent.graph.interview import ensure_reset_model_question, has_reset_input
+    from agent.graph.interview import ensure_reset_model_question
     spec = {"reset": {"port": "none", "kind": "none"}, "open_questions": []}
     out, added = ensure_reset_model_question(spec)
     assert added and "reprogram" in out["open_questions"][0]["default"] and "STD-INIT-02" in out["open_questions"][0]["reason"]
@@ -48,8 +48,9 @@ def test_a_spec_with_no_reset_input_is_asked_the_reset_model() -> None:
 
 
 def test_a_spec_with_a_reset_or_a_stated_model_is_not_asked() -> None:
-    from agent.graph.interview import ensure_reset_model_question, has_reset_input
-    assert has_reset_input({"reset": {"port": "rst_n"}}) and not has_reset_input({"reset": {"port": "none"}})
+    from agent.graph.interview import ensure_reset_model_question
+    from flow import spec_read
+    assert spec_read.reset({"reset": {"port": "rst_n"}}).state == "input" and spec_read.reset({"reset": {"port": "none"}}).state == "none"
     assert ensure_reset_model_question({"reset": {"port": "rst_n", "polarity": "active_low"}})[1] is False
     assert ensure_reset_model_question({"reset": {"port": "none", "model": "reprogram"}})[1] is False
     assert ensure_reset_model_question({"reset": {"port": "none"}, "resolved_questions": [{"question": "Is the reset model reprogram?"}]})[1] is False

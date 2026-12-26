@@ -109,7 +109,7 @@ def test_fixture_records_render_as_a_partial_set():
     assert "Not a rate yet" in rows["rate"]["now"] and "3 reached" in rows["rate"]["now"] and rows["rate"]["as_of"] == "31 December 2026"
     assert "1 of 2 recorded runs" in rows["hard"]["now"] and "highest stage visited in the first round was 8" in rows["hard"]["more"]
     pages = [build_page(d, "index.html"), build_page(d, "results.html")]
-    assert "Where we stand" in pages[0] and "Success rate on the fixed set, December" in pages[1]
+    assert "Requirement by requirement" in pages[0] and "Success rate on the fixed set, December" in pages[1]
     assert "t1_fixture_task" in pages[1] and "Benchmark hidden tests" in pages[1]
     # the November section stays, under its own dated heading
     assert re.search(r"Development tasks, [^<]+ to [^<]+</h2>", pages[1]) and "A score on tasks the agent has never seen" in pages[1]

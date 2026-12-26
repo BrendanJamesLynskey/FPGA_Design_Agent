@@ -18,6 +18,8 @@ from typing import Any
 
 import yaml
 
+from flow import spec_read
+
 _ROOT = Path(__file__).resolve().parents[2]
 
 CSS = """
@@ -344,8 +346,7 @@ def write_page(design: Path, n: int, stage: str, info: dict[str, Any]) -> Path:
     ports = spec.get("ports") or []
     sec.append("<h2>Spec summary</h2>" + _table(
         [["title", spec.get("title", "-")], ["top", spec.get("top", "-")],
-         ["clocks", "; ".join(f"{c.get('name')} {c.get('freq_mhz', c.get('frequency', ''))}" for c in
-                              (spec.get("clocks") or []) if isinstance(c, dict)) or "-"],
+         ["clocks", "; ".join(c["name"] + (f" {c['freq_mhz']:g} MHz" if c["freq_mhz"] else "") for c in spec_read.clock_entries(spec)) or "-"],
          ["ports", len(ports)], ["open questions", len(spec.get("open_questions") or [])],
          ["resolved questions", len(spec.get("resolved_questions") or [])]]))
     sec.append("<h2>Block diagram</h2>" + block_diagram(_read(design / "ARCHITECTURE.md")))

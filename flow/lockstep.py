@@ -32,6 +32,8 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, ReadOnly, RisingEdge
 
+from flow import spec_read
+
 SCHEMA = "fda/lockstep/v1"
 CONTEXT = 6                       # cycles of inputs and outputs kept before the first divergence
 RESET_CYCLES = 3
@@ -159,10 +161,12 @@ async def lockstep(dut: Any) -> None:
         res.update(ok=False, error=f"model.py did not import: {e!r}")
         return finish()
     spec = _load_spec(design)
-    clk_name = ((spec.get("clocks") or [{}])[0] or {}).get("name") or "clk"
-    rst = spec.get("reset") or {}
-    rst_name, rst_high = rst.get("name") or "rst", (rst.get("polarity") or "active-high") != "active-low"
+    names = spec_read.clock_ports(spec)
+    clk_name = next((n for n in names if _sig(dut, n) is not None), names[0])
+    rst = spec_read.reset(spec)
+    rst_name, rst_high = rst.port or rst.net or "rst", not rst.low
     clk, rsth = _sig(dut, clk_name), _sig(dut, rst_name)
+    no_reset = f"the reset {rst_name} is one bit of a port, which this bench does not drive as a reset" if "[" in rst_name else f"no reset port {rst_name} on the top"
     if clk is None:
         res.update(ok=False, error=f"no clock port {clk_name!r} on {os.environ.get('FDA_LOCKSTEP_TOP')}")
         return finish()
@@ -224,7 +228,7 @@ async def lockstep(dut: Any) -> None:
             res["resets"] += 1
         # the first segment starts from the simulator's power-up state; every segment ends the previous one's state with a reset
         if rsth is None and not first:
-            res["notes"].append("no reset port: segments after the first were not replayed")
+            res["notes"].append(no_reset + ": segments after the first were not replayed")
             break
         if rsth is not None:
             await do_reset()

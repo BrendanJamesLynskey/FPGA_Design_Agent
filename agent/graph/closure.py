@@ -55,6 +55,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from agent.graph import closure_playbook as pb
+from flow import spec_read
 
 GOALS = ("G1", "G2", "G3", "G4", "G5", "CHK")
 JUDGED = ("G1", "G2", "G3", "G4", "CHK")
@@ -87,7 +88,7 @@ def goals_from_spec(spec: dict[str, Any], board: str = "nexys_a7_100t") -> dict[
             g3[k], why[k] = float(v), "spec.yaml budget"
     clocks = [{"name": c.get("name"), "freq_mhz": c.get("freq_mhz"), "period_ns": round(1000 / float(c["freq_mhz"]), 3),
                **({"min_freq_mhz": c["min_freq_mhz"]} if c.get("min_freq_mhz") else {})}
-              for c in spec.get("clocks") or [] if c.get("freq_mhz")]
+              for c in spec_read.clock_entries(spec) if c["freq_mhz"]]
     pw = b.get("power_w")
     typed = _typed_goals(spec, g3, why, clocks)
     if typed.get("power_w") is not None:

@@ -36,7 +36,7 @@ def home(C: dict, picture: str = "") -> str:
         rows.append(f'<details class="area standrow" id="stand-{e(r["id"])}"><summary><span class="an">{e(r["requirement"])}</span>{short}</summary><div class="abody"><p>{e(r["now"])}{link} {when}</p>'
                     + (f'<h4>In detail</h4><p>{e(r["more"])}</p>' if r.get("more") else "") + f'<h4>What this counts</h4><p>{e(r["counts"])}</p>'
                     + (f'<p class="evl">Records: {ev}</p>' if ev else "") + "</div></details>")
-    return (judgement(C, picture) + f'<h2 id="stand">Where we stand</h2><p>{e(T["intro"])}</p>' + '<div class="stand">' + "".join(rows) + "</div>")
+    return (judgement(C, picture) + f'<h2 id="stand">Requirement by requirement</h2><p>{e(T["intro"])}</p>' + '<div class="stand">' + "".join(rows) + "</div>")
 
 
 def _table(runs):

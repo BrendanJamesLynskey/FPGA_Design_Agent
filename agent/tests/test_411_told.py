@@ -120,7 +120,7 @@ def test_a_line_that_nobody_sends_is_an_event_and_is_counted(rt, monkeypatch) ->
     line = "customer requirement REQ-7 has no test, proof or analysis for simulation"
     visit(rt, monkeypatch, 2, fails=["lint not passing", line], owners={"rtl": ["[lint] a"]})
     assert [e["lines"] for e in events(rt, "not_told")] == [[line]]
-    assert told.summary(gr.routing_events(rt)) == {"not_told": 1, "messages_cut": 0}
+    assert told.summary(gr.routing_events(rt)) == {"not_told": 1, "messages_cut": 0, "told_errors": 0}
     assert gr.summary(rt, {"history": []})["told"]["not_told"] == 1
 
 
@@ -136,10 +136,10 @@ def test_the_failing_line_at_the_start_of_a_long_log_survives_and_the_cut_is_sai
     assert len(seen["rtl"]) < 60_000 and events(rt, "told_cut")[0]["role"] == "rtl" and not events(rt, "not_told")
 
 
-def test_the_simulation_gate_keeps_the_failing_line_and_the_text_the_routing_reads(monkeypatch) -> None:
+def test_the_simulation_gate_keeps_the_failing_line_and_the_text_the_routing_reads(rt, monkeypatch) -> None:
     out = "%Error: rtl/told.sv:7: Assertion failed in told.p\n" + "note\n" * 3000 + "end\n"
     monkeypatch.setattr(gr, "dispatch", lambda *a, **k: {"ok": False, "sim": "icarus", "output": out, "log_tail": out[-4000:]})
-    got = gr.simulate_gate(None)
+    got = gr.simulate_gate(rt.session)
     assert got["text"] == out[-3000:] and "told.sv:7: Assertion" in got["log"] and "characters cut" in got["log"]
 
 

@@ -1,0 +1,280 @@
+# The first spec.yaml a kept run of the public task wrote (brief 406), without the questions its interview had answered; the reset and clock entries are verbatim.
+name: t1_gray_stepper
+title: Gray-code stepper on the LEDs
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t1_gray_stepper_top
+clocks:
+- name: CLK100MHZ
+  frequency_mhz: 100
+  role: system clock, every register runs on it
+reset:
+  name: CPU_RESETN
+  polarity: active-low
+  type: synchronous assert, resets every register to its reset value
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 0
+  BUILD_STAMP: 0
+  DEBOUNCE_CYCLES: 2000000
+  TICK_CYCLES: 100000
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: system clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset button, active low
+- name: BTNU
+  direction: input
+  width: 1
+  board_pin_role: up push button, step
+- name: SW
+  direction: input
+  width: 16
+  board_pin_role: slide switches, only SW[15] used as direction
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: LED[9:0] Gray code, LED[15] automatic mode, LED[14:10] off
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART receive of the test shell
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART transmit of the test shell
+behaviour:
+  counter:
+  - A 10-bit binary count is kept; LED[9:0] shows its Gray code, count ^ (count >> 1).
+  - A step with direction up adds 1 modulo 1024 and a step with direction down subtracts 1 modulo 1024.
+  - Exactly one bit of LED[9:0] changes on every step including the wrap 1023 to 0 and 0 to 1023.
+  - Direction is down when SW[15] is 1 and up when SW[15] is 0, sampled at the moment of the step.
+  button:
+  - BTNU is synchronised and debounced for DEBOUNCE_CYCLES clocks; each debounced press gives exactly one step.
+  - A press in automatic mode gives one extra step and does not move the automatic step timing.
+  automatic:
+  - When automatic mode is on and the rate is N greater than 0, a step happens every N*TICK_CYCLES clocks.
+  - A rate of 0 means no automatic step.
+  - The automatic timer is free-running and independent of button steps.
+  leds:
+  - LED[15] is 1 while automatic mode is on.
+  - LED[14:10] are always 0.
+  shell:
+  - The shell reads the Gray code, reads and writes the binary count, switches automatic mode on and off, sets the rate and reads the step count.
+  - A shell write of the count does not count as a step and does not change the step count.
+  - Design ID reads GRAY.
+registers:
+  map:
+  - offset: 0
+    name: GRAY
+    access: RO
+    reset: 0
+    bits: '[9:0] Gray code of BIN; [31:10] 0'
+  - offset: 4
+    name: STEPS
+    access: RO
+    reset: 0
+    bits: '[15:0] steps taken (press or automatic), wrapping; [31:16] 0'
+  - offset: 1
+    name: BIN
+    access: RW
+    reset: 0
+    bits: '[9:0] binary count; a write sets it to wdata[9:0]; [31:10] read 0'
+  - offset: 2
+    name: CTRL
+    access: RW
+    reset: 0
+    bits: '[0] AUTO; [8] DIR (read-only, SW[15] synchronised); other bits read 0'
+  - offset: 3
+    name: RATE
+    access: RW
+    reset: 250
+    bits: '[15:0] ticks per automatic step, 0 = stopped; [31:16] read 0'
+timing:
+  latency:
+    button_to_step: DEBOUNCE_CYCLES clocks of stable input plus synchroniser delay, then one step
+    auto_period: RATE * TICK_CYCLES clocks between automatic steps
+    led_update: LED[9:0] changes on the clock after the count changes
+  clock_period_ns: 10
+resources_expected:
+  luts: under 600
+  ffs: under 600
+  bram: 0
+  dsp: 0
+assumptions:
+- assumption: Steps taken counts button steps and automatic steps, not shell writes of COUNT.
+  reason: The request says "steps taken" and a write is not a step.
+- assumption: The 16-bit RATE register is wide enough.
+  reason: The request gives no range.
+- assumption: UART pins are UART_TXD_IN and UART_RXD_OUT of the master XDC.
+  reason: The request says ports are named as in the board's master XDC.
+requirements:
+- id: REQ-01
+  text: Each debounced press of BTNU gives exactly one step of the count.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-02
+  - CUST-04
+  creates:
+  - port: BTNU
+- id: REQ-02
+  text: With SW[15] at 1 a step subtracts 1 from the count modulo 1024.
+  proof:
+  - simulation
+  from:
+  - CUST-02
+  creates:
+  - port: SW
+- id: REQ-03
+  text: With SW[15] at 0 a step adds 1 to the count modulo 1024.
+  proof:
+  - simulation
+  from:
+  - CUST-02
+  creates:
+  - port: SW
+- id: REQ-04
+  text: A BTNU bounce shorter than DEBOUNCE_CYCLES clocks gives no step.
+  proof:
+  - simulation
+  from:
+  - CUST-04
+- id: REQ-05
+  text: With automatic mode on and RATE N above 0 a step happens every N*TICK_CYCLES clocks.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  creates:
+  - register: AUTO
+  - register: RATE
+- id: REQ-06
+  text: With RATE 0 automatic mode gives no step.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  creates:
+  - register: RATE
+- id: REQ-07
+  text: A BTNU step in automatic mode adds one step and leaves the automatic step times unchanged.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+- id: REQ-08
+  text: Exactly one bit of LED[9:0] changes on every step.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-08
+  creates:
+  - port: LED
+- id: REQ-09
+  text: The one-bit-change property holds on all 1024 steps in each direction including both wraps.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-08
+  - CUST-10
+  creates:
+  - port: LED
+- id: REQ-10
+  text: LED[15] is 1 while automatic mode is on and 0 otherwise.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-11
+  creates:
+  - port: LED
+- id: REQ-11
+  text: LED[14:10] are always 0.
+  proof:
+  - simulation
+  from:
+  - CUST-11
+  creates:
+  - port: LED
+- id: REQ-12
+  text: CPU_RESETN low sets the count to 0, automatic mode off, RATE to 0 and the step count to 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-12
+  creates:
+  - port: CPU_RESETN
+- id: REQ-13
+  text: The shell reads the Gray code of the count.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-13
+  creates:
+  - register: GRAY
+- id: REQ-14
+  text: The shell reads and writes the binary count.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-13
+  creates:
+  - register: COUNT
+- id: REQ-15
+  text: The shell turns automatic mode on and off.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+  creates:
+  - register: AUTO
+- id: REQ-16
+  text: The shell sets the rate in milliseconds per step.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+  creates:
+  - register: RATE
+- id: REQ-17
+  text: The shell reads the number of steps taken.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+  creates:
+  - register: STEPS
+- id: REQ-18
+  text: The design ID reads GRAY.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-15
+- id: REQ-19
+  text: The top module is t1_gray_stepper_top with top-level parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES and TICK_CYCLES.
+  proof:
+  - analysis
+  from:
+  - CUST-16
+- id: REQ-20
+  text: Top-level ports are named as in the board master XDC.
+  proof:
+  - analysis
+  from:
+  - CUST-16
+open_questions: []

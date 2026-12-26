@@ -41,6 +41,11 @@ from typing import Any
 
 import yaml
 
+try:
+    from flow import spec_read
+except ImportError:                       # run as a script: flow/ itself is on sys.path
+    import spec_read                      # type: ignore[no-redef]
+
 ROOT = Path(__file__).resolve().parents[1]
 
 _DESIGN_ID = re.compile(r"design\s+id\s*(?:is|=|:)\s*[\"“'‘]([\x20-\x7e]{4})[\"”'’]", re.I)
@@ -308,24 +313,15 @@ def spec_yaml_findings(design: Path, root: Path = ROOT, board: str | None = None
         b = board or str(y.get("board") or "")
     clk = board_clock({"board": b} if b else {}, root) if b else None
     if clk is not None:
-        for c in y.get("clocks") or []:
-            if not isinstance(c, dict) or str(c.get("port")) != clk["port"]:
+        for c in spec_read.clock_entries(y):
+            if c["port"] != clk["port"]:
                 continue
-            per = c.get("period_ns")
-            if per is None and c.get("freq_mhz"):
-                try:
-                    per = 1000.0 / float(c["freq_mhz"])
-                except (TypeError, ValueError, ZeroDivisionError):
-                    per = None
-            try:
-                per = float(per) if per is not None else None
-            except (TypeError, ValueError):
-                per = None
+            per = spec_read.clock_period_ns(c)
             if per is not None and abs(per - clk["period_ns"]) > max(0.01, 1e-4 * clk["period_ns"]):
                 findings.append({"code": "CONST-CLK-02", "severity": "error", "blocking": True, "where": "spec.yaml",
                                  "message": f"spec.yaml clock {c.get('name') or clk['port']} has a {per:g} ns period but the board file "
                                             f"({clk['board']}) says {clk['freq_mhz']:g} MHz = {clk['period_ns']:.3f} ns on {clk['port']}; "
-                                            f"set period_ns to {clk['period_ns']:g}"})
+                                            + (f"set period_ns to {clk['period_ns']:g}" if c.get("period_ns") is not None else f"set its frequency to {clk['freq_mhz']:g} MHz")})
     return findings
 
 
