@@ -30,7 +30,7 @@ FAMILY_LABEL = {"7series": "7-series (Artix-7, Zynq-7000 PL)", "ultrascale_plus"
                 "zynq7000_ps": "Zynq-7000 PS", "zynqmp_ps": "Zynq UltraScale+ PS", "common": "All families (tool guides)"}
 
 
-KIND_LEAD = {"measured": "Measured.", "agent": "In agent runs.", "example": "Hand-built examples.",
+KIND_LEAD = {"measured": "Measured.", "agent": "In agent runs.", "example": "Examples built by a general coding agent.",
              "model": "Modelled, not measured (the model on AMD's IBIS data and the vendor's board file; no scope, no Vivado run)."}
 
 
@@ -60,7 +60,7 @@ def drawer(a: dict) -> str:
     what is not yet shown, related cards; skills, checks and family differences in a nested Details drawer, closed."""
     c = a["counts"]
     head = (f'<summary><span class="an">{e(a["name"])}</span><span class="as">{e(a["summary"])}</span>'
-            f'<span class="ac">{c["skills"]} skills, {c["checks"]} flow check{"" if c["checks"] == 1 else "s"}</span>'
+            ''
             f'<span class="tag lvl">{_seg(a["level_n"])} {e(a["level_label"])}</span></summary>')
     shown = ""
     for kind in ("measured", "agent", "model", "example"):
@@ -71,6 +71,8 @@ def drawer(a: dict) -> str:
     if not shown:
         shown = "<p><strong>Measured.</strong> Nothing yet for this area.</p>"
     shown += figures(a)
+    import credits as who
+    shown += who.note([s["path"] for x in a["evidence"] for s in x["sources"]] + [s["path"] for fg in a.get("figures") or [] for s in fg["sources"]])
     gaps = " ".join(e(g) for g in a["gaps"])
     cap = f' {e(a["cap_reason"])}' if a["cap_reason"] else ""
     notyet = f"<p><strong>Not yet shown.</strong> {gaps}{cap}</p>"

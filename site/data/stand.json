@@ -454,7 +454,7 @@
    "r_repeats": 3,
    "r_total": 34,
    "rate_sets": 2,
-   "rescored": "The first round was scored again after two scoring faults were mended, which gives 25 of 34 and 7 of 16 there; its published 24 and 5 stand.",
+   "rescored": "The first round was first published as 24 of 34 runs and 5 of 16 tasks; two scoring faults were then mended, and scored again it gives 25 and 7, which are the counts the squares show.",
    "share1": 78.5,
    "share2": 65.8,
    "share_diff": -12.7,
@@ -473,22 +473,33 @@
  "content": {
   "judgement": {
    "against_it": [
-    "Building the right thing is the main problem. Of 16 development tasks, 11 passed the agent's own checks, but only 5 passed both: those checks, and hidden tests written beforehand that the agent never sees.",
-    "Our fixes have not yet shown a gain. A second round of the same 34 runs, on a later version, passed the agent's own checks 25 times against 25, and both sets of checks on 6 development tasks against 7. That is too close to tell apart. The first round is counted here as scored again after two scoring faults were mended; its published 24 and 5 stand.",
+    "Building the right thing is the main problem. Of 16 development tasks, 11 passed the agent's own checks, but only 5 passed both those and the hidden tests, as first published; two scoring faults were then mended, and the squares show 7.",
+    "The fixes have not yet shown a gain. A second round of the same 34 runs, on a later version, passed the agent's own checks 25 times against 25, and both sets of checks on 6 development tasks against 7. That is too close to tell apart. The first round is counted here as scored again after two scoring faults were mended, as in the squares; the figures first published were 24 and 5.",
     "Requests can be misread. In the November runs, whenever the agent's checks passed and the hidden tests failed, the agent had read the request differently from the test's author.",
-    "The way of working we have in mind has not been measured: in the runs of the fixed set a model played the customer, and no engineer agreed the requirements or signed off the result.",
+    "The intended way of working has not been measured: in the runs of the fixed set a model played the customer, and no engineer agreed the requirements or signed off the result.",
     "Larger designs, with several blocks that depend on each other, have not been measured.",
-    "The agent has not yet finished a design that needs its own software. Faults in our own tools stopped the first two of its 3 attempts. In the third it wrote the program, but its own checks did not accept the design, so the attempt counts as not passed."
+    "The agent has not yet finished a design that needs its own software. Faults in the project's own tools stopped the first two of its 3 attempts. In the third it wrote the program, but its own checks did not accept the design, so the attempt counts as not passed."
    ],
-   "answer": "Plausible, but not shown yet. For small designs on the boards the agent supports, with an engineer who agrees the requirements and signs off the result, we think it is within reach. For any request with no engineer, the evidence does not support it.",
+   "answer": "Plausible, but not shown yet. For small designs on the boards the agent supports, with an engineer who agrees the requirements and signs off the result, it looks within reach. For any request with no engineer, the evidence does not support it.",
    "for_it": [
-    "The whole chain works, from a written request to a bitstream: 24 of 34 runs of the fixed set (a list of tasks chosen and written down before the first run) passed every one of the agent's own checks.",
+    "The whole chain works, from a written request to a bitstream: 24 of 34 runs of the fixed set (a list of tasks chosen and written down before the first run) passed every one of the agent's own checks, as first published; two scoring faults were then mended, and the squares show 25.",
     "It has reached hardware: in December an agent-built design passed 34 of 34 of the agent's own checks on a real board. One design shows that the path works, not how often."
    ],
+   "limits": [
+    {
+     "head": "The fixes have shown no gain.",
+     "text": "The rounds are too close to tell apart."
+    },
+    {
+     "head": "There is no score on unseen tasks.",
+     "text": "Every result so far is on tasks used while building the agent."
+    }
+   ],
    "nature": "This is a judgement from the evidence so far, not a measurement.",
+   "picture": "Each square is one full run from a written request.",
    "question": "Is an end-to-end FPGA service practical?",
    "reviewed": "25 December 2026",
-   "would_change_it": "What would change this view: the first score on held-out tasks (ones the agent has never seen), runs with an engineer in the loop, a trial on larger designs, and a finished design with its own software."
+   "would_change_it": "What would change this view: the first score on tasks the agent has never seen, runs with an engineer in the loop, a trial on larger designs, and a finished design with its own software."
   },
   "rows": [
    {
@@ -513,13 +524,14 @@
      "href": "results.html#set333",
      "label": "The fixed set, run by run"
     },
-    "more": "The runs are on 6 pilots (small designs written for this measurement) run 3 times each and 16 benchmark development tasks run once; these are development tasks, not held-out ones. A run passes its own checks when it reaches the stage-9 pause, where it waits for a person to approve programming a board, with every stage gate passing; 10 did not. A task passes both when the benchmark's hidden tests pass too, with timing met and a bitstream. The 95 percent Wilson intervals (the range in which the true rate plausibly lies, given so few runs) are 53.8 to 83.2 percent for own checks and 14.2 to 55.6 percent for both. A second round of the same 34 runs in December, on a later version, was not separable from this one: 25 runs against 25 passed the agent's own checks, and 6 tasks against 7 passed both. The first round was scored again after two scoring faults were mended, which gives 25 of 34 and 7 of 16 there; its published 24 and 5 stand. The two scoring faults are disclosed on the Results page. A set this small can only confirm a large change.",
-    "now": "24 of 34 runs passed every one of the agent's own checks, but only 5 of 16 development tasks (not held-out ones) passed both those and the hidden tests. A second round showed no gain.",
-    "requirement": "A request becomes a verified bitstream, reliably"
+    "more": "The runs are on 6 pilots (small designs written for this measurement) run 3 times each and 16 benchmark development tasks run once; these are development tasks, not held-out ones. A run passes its own checks when it reaches the stage-9 pause, where it waits for a person to approve programming a board, with every stage gate passing; 10 did not. A task passes both when the benchmark's hidden tests pass too, with timing met and a bitstream. The 95 percent Wilson intervals (the range in which the true rate plausibly lies, given so few runs) are 53.8 to 83.2 percent for own checks and 14.2 to 55.6 percent for both. A second round of the same 34 runs in December, on a later version, was not separable from this one: 25 runs against 25 passed the agent's own checks, and 6 tasks against 7 passed both. The first round was first published as 24 of 34 runs and 5 of 16 tasks; two scoring faults were then mended, and scored again it gives 25 and 7, which are the counts the squares show. The two scoring faults are disclosed on the Results page. A set this small can only confirm a large change.",
+    "now": "24 of 34 runs passed the agent's own checks, but only 5 of 16 tasks (not held-out) also passed the hidden tests, as first published; two scoring faults were then mended, and the squares show 25 and 7. A second round showed no gain.",
+    "requirement": "A request becomes a verified bitstream, reliably",
+    "short": "Often by its own checks; less than half the time when hidden tests judge it too."
    },
    {
     "as_of": "21 December 2026",
-    "counts": "The matcher compares the customer's statements with the requirements the design carries and counts each statement as carried, changed or lost. The judge is a model asked to read the statement and the evidence, so it is a check on the matcher, never a score. The planted mistakes are ten edits made to finished designs, with the expected result written down before each was run.",
+    "counts": "The check matches words: it compares the customer's statements with the requirements the design carries and counts each statement as carried, changed or lost. The judge is a model asked to read the statement and the evidence, so it is a check on the word matching, never a score. The planted mistakes are ten edits made to finished designs, with the expected result written down before each was run.",
     "evidence": [
      {
       "path": "results/343_customer_gate_letthrough/README.md",
@@ -532,9 +544,10 @@
     ],
     "id": "customer",
     "link": null,
-    "more": "On the 6 runs whose gate passed, a judge model found 0 of the 40 statements the matcher counted as lost to be really lost. Planted mistakes were caught 6 of 10 times before the latest fix. A tag on a test that does not check the requirement, and a test that can never fail, still get through.",
+    "more": "On the 6 runs whose gate passed, a judge model found 0 of the 40 statements the check had counted as lost to be really lost. Planted mistakes were caught 6 of 10 times before the latest fix. A tag on a test that does not check the requirement, and a test that can never fail, still get through.",
     "now": "A gate now stops a run whose customer requirements are lost or changed. Mistakes planted on purpose were caught 8 of 10 times after the latest fix, so some still get through.",
-    "requirement": "The design is checked against what the customer asked for"
+    "requirement": "The design is checked against what the customer asked for",
+    "short": "Partly. A check caught most planted mistakes; some still get through."
    },
    {
     "as_of": "23 December 2026",
@@ -556,7 +569,8 @@
     },
     "more": "The first attempt was stopped before any result was analysed.",
     "now": "No held-out result yet. 14 held-out tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version.",
-    "requirement": "Scored on tasks the agent has never seen"
+    "requirement": "Scored on tasks the agent has never seen",
+    "short": "Not yet."
    },
    {
     "as_of": "21 December 2026",
@@ -579,7 +593,8 @@
     "link": null,
     "more": "Of the December agent-built designs brought up on the KR260 so far (1), 1 passed, on 21 December 2026. Its bitstream was loaded into the board's volatile memory only, and the checks took 124 seconds, with die temperature and supply voltages inside the device's limits. The clean memory-test run did 1 pass where the customer asked for 200. An earlier design (November) passed 3 of 3 serial-link tests and failed its logic-analyser captures.",
     "now": "One December design built by the agent, p2_bram_rom_r1, has been brought up on the KR260 and passed 34 of 34 of the agent's own register-bus checks (reads and writes of its registers). One design, one run.",
-    "requirement": "Agent-built bitstreams brought up on a real board"
+    "requirement": "Agent-built bitstreams brought up on a real board",
+    "short": "Once. One December design passed the agent's own checks on a real board."
    },
    {
     "as_of": "25 December 2026",
@@ -601,11 +616,12 @@
     },
     "more": "A run that passes them has reached the stage-9 pause, the wait for a person's approval before a board is programmed. The highest stage visited in the first round was 8.",
     "now": "On the glitch-free clock multiplexer (p6), 1 of 3 recorded runs in the first round and 2 of 3 in the second passed every one of the agent's own checks.",
-    "requirement": "Hard designs"
+    "requirement": "Hard designs",
+    "short": "Sometimes. A clock switch that must never glitch passed its own checks in some runs only."
    },
    {
     "as_of": "25 December 2026",
-    "counts": "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output. The first attempt stopped while the requirements were being settled; in the second, the part that gives the firmware writer its tools could not start. The third is counted as not passed because the rule was fixed before the run: the agent's own checks must pass. The first cause was the agent's own test bench: it did not fit the design at first, and later it set two limits that the customer had not asked for. Our tools made it worse by sending the failures to the wrong part of the agent. The hidden tests do not change that verdict, and one run says nothing about a rate.",
+    "counts": "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output. The first attempt stopped while the requirements were being settled; in the second, the part that gives the firmware writer its tools could not start. The third is counted as not passed because the rule was fixed before the run: the agent's own checks must pass. The first cause was the agent's own test bench: it did not fit the design at first, and later it set two limits that the customer had not asked for. The project's tools made it worse by sending the failures to the wrong part of the agent. The hidden tests do not change that verdict, and one run says nothing about a rate.",
     "evidence": [
      {
       "path": "results/337b3_first_attempt/README.md",
@@ -623,8 +639,9 @@
     "id": "software",
     "link": null,
     "more": "The first software task is a UART console on a MicroBlaze V soft processor; a reference design built from source passes 15 of 15 tests in simulation. The first two attempts stopped before any program was written. In the third the agent wrote the program, but its own checks did not accept the design and it ran out of attempts at that stage. Graded afterwards, the same files passed 15 of 15 independent hidden tests in simulation. No bitstream was made and no board was used.",
-    "now": "The agent has written a program, but no attempt has passed yet: faults in our own tools stopped the first two of its 3 attempts, and its own checks rejected the third.",
-    "requirement": "Software the agent writes: firmware, drivers, host code"
+    "now": "The agent has written a program, but no attempt has passed yet: faults in the project's own tools stopped the first two of its 3 attempts, and its own checks rejected the third.",
+    "requirement": "Software the agent writes: firmware, drivers, host code",
+    "short": "Not yet. The agent has written a program, but no attempt has passed."
    }
   ],
   "set333": {
@@ -1125,12 +1142,11 @@
    },
    "text": {
     "held": "14 held-out tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version.",
-    "how_to_read": "The first line of each row is the answer. Open the drawer to see what is counted, how it was measured, and the records.",
-    "intro": "The project's own requirements, one row each, with the figure today and where it comes from. Every figure is read from a committed file when the site is built, so a rebuild moves it. Nulls and failures are shown as they are.",
-    "rescored": "The first round was scored again after two scoring faults were mended, which gives 25 of 34 and 7 of 16 there; its published 24 and 5 stand.",
-    "set333_both": "A stricter measure, passing both, was also fixed before the first run: the run's own checks passed, the benchmark's hidden tests (tests written beforehand that the agent never sees) passed, timing was met and a bitstream was made. 5 of 16 development tasks passed both (14.2 to 55.6 percent, 95 percent Wilson interval: the range in which the true rate plausibly lies). These are development tasks, not held-out ones; the pilots, small designs written for this measurement, are run 3 times each and each benchmark task once.",
+    "intro": "Open a row for the figures and records.",
+    "rescored": "The first round was first published as 24 of 34 runs and 5 of 16 tasks; two scoring faults were then mended, and scored again it gives 25 and 7, which are the counts the squares show.",
+    "set333_both": "A stricter measure, passing both, was also fixed before the first run: the run's own checks passed, the benchmark's hidden tests (tests written beforehand that the agent never sees) passed, timing was met and a bitstream was made. As first published, 5 of 16 development tasks passed both, and 7 did once two scoring faults were mended, which is the count the squares show (14.2 to 55.6 percent, 95 percent Wilson interval on the published count: the range in which the true rate plausibly lies). These are development tasks, not held-out ones; the pilots, small designs written for this measurement, are run 3 times each and each benchmark task once.",
     "set333_faults": "Two scoring faults are disclosed, and the counts above are left as they were recorded. One run (t2_qspi_sfdp) was not graded, because the grader and the design each supplied a module of the same name; with the duplicate removed on a copy, its hidden tests pass. One run (t1_bcd_updown) reached the stage-9 pause with its hidden tests passing and is still counted as not successful, because a gate was recorded as failed on its last visit.",
-    "set333_intro": "A fixed set of tasks, run the same way each time, so that a later change to the agent can be compared with this one. Every run is a full run: the agent gets a plain-English request, an oracle model plays the customer in the interview, and the run goes as far as it can with no person in the loop.",
+    "set333_intro": "A fixed set of tasks, run the same way each time, so that a later change to the agent can be compared with this one. Every run is a full run: the agent gets a plain-English request, a second model plays the customer in the interview, and the run goes as far as it can with no person in the loop.",
     "set333_limit": "The set is small, so a success rate from it has a wide interval, and a change to the agent can only be confirmed if it moves the figures a long way. With one run per development task, the smallest change the 16-task set would see four times in five is about 24.4 points of hidden-test share and 37.5 points of the count passing both.",
     "set333_none": "No run of the fixed set is recorded on the main branch yet. The runs are being made; their records appear here when they are merged.",
     "set333_what": "What counts as a success here is narrow and was fixed before the first run: a run passes the agent's own checks when it reaches the stage-9 pause (the point where it waits for a person to approve programming a board) with every stage gate, a check run by code, passing. These are the agent's own gates, with the independent specification tests switched off for this set. A benchmark development task is also graded by the benchmark's own hidden tests; that result is shown beside the outcome and is not part of the success count."
@@ -1138,12 +1154,11 @@
   },
   "text": {
    "held": "14 held-out tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version.",
-   "how_to_read": "The first line of each row is the answer. Open the drawer to see what is counted, how it was measured, and the records.",
-   "intro": "The project's own requirements, one row each, with the figure today and where it comes from. Every figure is read from a committed file when the site is built, so a rebuild moves it. Nulls and failures are shown as they are.",
-   "rescored": "The first round was scored again after two scoring faults were mended, which gives 25 of 34 and 7 of 16 there; its published 24 and 5 stand.",
-   "set333_both": "A stricter measure, passing both, was also fixed before the first run: the run's own checks passed, the benchmark's hidden tests (tests written beforehand that the agent never sees) passed, timing was met and a bitstream was made. 5 of 16 development tasks passed both (14.2 to 55.6 percent, 95 percent Wilson interval: the range in which the true rate plausibly lies). These are development tasks, not held-out ones; the pilots, small designs written for this measurement, are run 3 times each and each benchmark task once.",
+   "intro": "Open a row for the figures and records.",
+   "rescored": "The first round was first published as 24 of 34 runs and 5 of 16 tasks; two scoring faults were then mended, and scored again it gives 25 and 7, which are the counts the squares show.",
+   "set333_both": "A stricter measure, passing both, was also fixed before the first run: the run's own checks passed, the benchmark's hidden tests (tests written beforehand that the agent never sees) passed, timing was met and a bitstream was made. As first published, 5 of 16 development tasks passed both, and 7 did once two scoring faults were mended, which is the count the squares show (14.2 to 55.6 percent, 95 percent Wilson interval on the published count: the range in which the true rate plausibly lies). These are development tasks, not held-out ones; the pilots, small designs written for this measurement, are run 3 times each and each benchmark task once.",
    "set333_faults": "Two scoring faults are disclosed, and the counts above are left as they were recorded. One run (t2_qspi_sfdp) was not graded, because the grader and the design each supplied a module of the same name; with the duplicate removed on a copy, its hidden tests pass. One run (t1_bcd_updown) reached the stage-9 pause with its hidden tests passing and is still counted as not successful, because a gate was recorded as failed on its last visit.",
-   "set333_intro": "A fixed set of tasks, run the same way each time, so that a later change to the agent can be compared with this one. Every run is a full run: the agent gets a plain-English request, an oracle model plays the customer in the interview, and the run goes as far as it can with no person in the loop.",
+   "set333_intro": "A fixed set of tasks, run the same way each time, so that a later change to the agent can be compared with this one. Every run is a full run: the agent gets a plain-English request, a second model plays the customer in the interview, and the run goes as far as it can with no person in the loop.",
    "set333_limit": "The set is small, so a success rate from it has a wide interval, and a change to the agent can only be confirmed if it moves the figures a long way. With one run per development task, the smallest change the 16-task set would see four times in five is about 24.4 points of hidden-test share and 37.5 points of the count passing both.",
    "set333_none": "No run of the fixed set is recorded on the main branch yet. The runs are being made; their records appear here when they are merged.",
    "set333_what": "What counts as a success here is narrow and was fixed before the first run: a run passes the agent's own checks when it reaches the stage-9 pause (the point where it waits for a person to approve programming a board) with every stage gate, a check run by code, passing. These are the agent's own gates, with the independent specification tests switched off for this set. A benchmark development task is also graded by the benchmark's own hidden tests; that result is shown beside the outcome and is not part of the success count."

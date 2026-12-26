@@ -1,13 +1,17 @@
 <h1>Results</h1>
-<p class="lede">There is no held-out score yet. This page has the success rate on a fixed set of tasks (December) and, below it, an earlier, separate set kept as history: the November development runs used to find and fix the agent's faults. They show how it works and fails, not how it will do on tasks it has never seen.</p>
+<p class="lede">Most runs pass the agent's own checks. On benchmark tasks (set problems used to test the agent), fewer than half pass both those checks and hidden tests, which it never sees. A later version of the agent showed no gain. Nothing here says how it will do on tasks it has never met.</p>
 
 {{!stand_results}}
 
-<h2>Held-out evaluation</h2>
-<p>The agent at tag <code>eval-1</code> was to run {{eval.runs_per_task}} times on each of {{eval.tasks}} tasks it had never seen. That evaluation was <strong>stopped before any result was analysed</strong>. It could not finish in time, and the owner chose to grow the benchmark (more tasks, boards and application areas) and improve the agent first. An automatic update of Claude Code partway through had also blocked nine runs, since the agent refuses to run on an untested version. Nothing from it is reported; the stop is recorded in <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/eval/eval1_preregistration.md">the pre-registration</a>. {{stand.content.set333.text.held}} The method is on the <a href="evaluation.html">evaluation page</a>.</p>
+<h2>A score on tasks the agent has never seen</h2>
+<p>Not measured yet. The first attempt, on tasks the agent had never seen, was stopped before any result was looked at.</p>
+<details class="more"><summary>Why it was stopped, and what is kept aside for next time</summary><p>The agent at tag <code>eval-1</code> was to run {{eval.runs_per_task}} times on each of {{eval.tasks}} tasks it had never seen. That evaluation was <strong>stopped before any result was analysed</strong>. It could not finish in time, and the owner chose to grow the benchmark (more tasks, boards and application areas) and improve the agent first. An automatic update of Claude Code partway through had also blocked nine runs, since the agent refuses to run on an untested version.</p><p>Nothing from it is reported; the stop is recorded in <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/eval/eval1_preregistration.md">the pre-registration</a>.</p><p>{{stand.content.set333.text.held}} The method is on the <a href="evaluation.html">evaluation page</a>.</p></details>
 <div id="eval1"></div>
 
 <h2 id="dev-nov">Development tasks, {{dev.dates.0}} to {{dev.dates.1}}</h2>
+<p>An older, separate set, kept as history. The agent was changed between these runs to fix what they exposed, so they record the work and are not a score. More than half passed every hidden test; the rest show how it fails.</p>
+<details class="area" id="dev-detail"><summary><span class="an">The November runs in full</span><span class="as">Every run, how each one ended, and which check should have caught the failures.</span></summary><div class="abody">
+<p>The first set on this page is the December fixed set. This one uses different tasks and measures, so the two cannot be compared.</p>
 <p><span class="tag">Development tasks, not the held-out score</span> {{dev.runs}} runs on {{dev.tasks}} tasks with <code>{{dev.model.0}}</code>, from {{dev.dates.0}} to {{dev.dates.1}}. The agent was changed between runs to fix what they exposed. This is an older set than the December fixed set above, on different tasks and measures.</p>
 
 <div class="facts">
@@ -33,4 +37,5 @@
 <h3>Every run</h3>
 {{!dev_table}}
 <p class="small muted">Outcomes and hidden tests come from the run records (<code>results/course/*/run_*.json</code>). Worst slack and LUT are the run's saved design rebuilt on Vivado {{dev.rebuild_vivado}} (slack after routing, at 100 MHz; <code>results/vivado_2026_1_remeasure/dev_rebuilds.json</code>). A blank means the run stopped before place and route, or its design files were not kept, so there is no 2026.1 rebuild to report (<a href="how.html">how it works</a> explains the rebuilds).</p>
-<p class="next">Back to the start: <a href="index.html">the home page</a>, or <a href="agent.html">the agent</a> for how it is built.</p>
+</div></details>
+<p class="next">Next: <a href="evaluation.html">Evaluation</a> explains how a fair score will be made. <a href="index.html">The home page</a> has the whole picture, and <a href="agent.html">the agent</a> how it is built.</p>

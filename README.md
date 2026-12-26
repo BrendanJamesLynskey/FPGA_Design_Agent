@@ -46,7 +46,7 @@ checks against 25, and 6 of the 16 development tasks passed both against 7. The 
 faults were mended, which gives 25 of 34 and 7 of 16 there; its published 24 and 5 stand
 ([record](results/361_rate_round2/README.md)).
 
-On the board, a hand-written reference design passes all its tests ([bring-up on hardware](docs/project_details.md#bring-up-on-hardware)).
+On the board, a reference design built by a general coding agent (not by FPGA Force) passes all its tests ([bring-up on hardware](docs/project_details.md#bring-up-on-hardware)).
 One agent-built design passed its board checks on the KR260 on 21 December 2026: 34 of 34 register-bus checks. That is
 one design and one run, the checks are the agent's own and shallow, and it was started with the agent's bring-up command
 directly, not through its resume ([record and caveats](results/341_board_bringup/README.md)).

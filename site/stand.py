@@ -219,7 +219,8 @@ def judgement(j, vals) -> dict:
                             "where the evidence now says something else, then set `reviewed` and `basis`")
     f = lambda k: _fill("judgement " + k, j[k], vals)                      # noqa: E731
     lst = lambda k: [_fill("judgement " + k, x, vals) for x in j[k]]       # noqa: E731
-    return {"question": f("question"), "answer": f("answer"), "nature": f("nature"), "for_it": lst("for_it"), "against_it": lst("against_it"),
+    return {"question": f("question"), "answer": f("answer"), "nature": f("nature"), "picture": f("picture"),
+            "limits": [{k: _fill("judgement limits", x[k], vals) for k in ("head", "text")} for x in j["limits"]], "for_it": lst("for_it"), "against_it": lst("against_it"),
             "would_change_it": f("would_change_it"), "reviewed": long_date(j["reviewed"])}
 
 
@@ -265,7 +266,9 @@ def build(records_dir: Path | None = None) -> dict:
             date.fromisoformat(as_of)
             dates.add(as_of)
         more = r.get("more") if state == "done" or r["id"] != "rate" else None
-        rows.append({"id": r["id"], "requirement": r["requirement"], "now": _fill(w + " now", tmpl, vals), "more": more and _fill(w + " more", more, vals),
+        # the plain line of a row says how the figures came out in words, so it is shown only for the real records; `basis` guards it
+        short = _fill(w + " short", r["short"], vals) if records_dir is None else None
+        rows.append({"id": r["id"], "requirement": r["requirement"], "short": short, "now": _fill(w + " now", tmpl, vals), "more": more and _fill(w + " more", more, vals),
                      "counts": _fill(w + " counts", r["counts"], vals), "as_of": as_of and long_date(as_of),
                      "evidence": _links(r["evidence"]), "link": r.get("link")})
     text = {k: vals[k] if k in ("held", "rescored") else _fill("text " + k, v, vals) for k, v in y["text"].items()}

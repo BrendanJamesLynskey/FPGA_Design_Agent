@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 
+import credits as who
 from story_page import REPO, link_chips
 
 E = html.escape
@@ -137,20 +138,31 @@ def card(t: dict) -> str:
             f'<dt>Cannot find</dt><dd>{E(t["cannot"])}</dd>'
             f'<dt>Where it runs</dt><dd>{E(t["how"])}</dd>'
             f'<dt>Evidence</dt><dd>{E(t["evidence"])}</dd></dl>'
-            f'<details class="more"><summary>Engineering detail and records</summary>{det}<p class="evl">Records: {ev}</p></details></article>')
+            f'<details class="more"><summary>Engineering detail and records</summary>{det}<p class="evl">Records: {ev}</p></details>{who.note(l["path"] for l in t["links"])}</article>')
 
 
 def body(S: dict) -> str:
     C = S["content"]
     T, V = C["text"], C["values"]
     out = ['<p class="eyebrow">Verification</p><h1>How the designs are verified</h1>',
-           f'<p class="lede">{E(T["lede"])}</p><p>{E(T["best"])}</p><p>{E(T["nulls"])}</p>'
-           f'<details class="more"><summary>How to read this page</summary><p>{E(T["how_to_read"])}</p></details>']
-    out.append(f'<div class="facts"><div class="fact"><div class="n">{V["c_gate"]} of {V["c_mut"]}</div><p>faulty clock-crossing designs flagged by the gate; the tool&#39;s own report flagged {V["c_tool"]}.</p></div>'
-               f'<div class="fact"><div class="n">{V["d_esc"]} of {V["d_runs"]}</div><p>development runs where the agent&#39;s own checks passed and the hidden tests failed.</p></div>'
-               f'<div class="fact"><div class="n">{fm(V["m_first"])} %</div><p>first-run mutation score on the reference design; {V["m_surv"]} survivors were reset-state faults the tests had never looked at.</p></div></div>')
-    out.append('<nav class="jump" aria-label="On this page"><a href="#map">Where it runs</a><a href="#catches">What each catches</a><a href="#techniques">Techniques</a>'
-               '<a href="#formal">Formal</a><a href="#limits">Limits</a></nav>')
+           f'<p class="lede">{E(T["lede"])} The check on clock crossings flagged planted faults that Vivado&#39;s own crossing report missed; it was written after those faults were known. The checks have also let some wrong designs through.</p>']
+    import pictures
+    tool = C["cdc"]["totals"][C["cdc"]["cols"].index("AMD report_cdc")]
+    gate = C["cdc"]["totals"][C["cdc"]["cols"].index("The gate")]
+    assert (tool, gate, len(C["cdc"]["rows"])) == (V["c_tool"], V["c_gate"], V["c_mut"]) and tool < gate and V["d_esc"] > 0
+    out.append('<h2 id="caught">What the checks caught, and what they missed</h2>'
+               + pictures.tally([("Unsafe clock crossings planted on purpose: Vivado's own crossing report", [("both", tool), ("no", V["c_mut"] - tool)]),
+                                 ("The same planted faults: the agent's crossing check", [("both", gate), ("no", V["c_mut"] - gate)]),
+                                 ("Faults planted in the reference design: its tests, first time run", [("both", V["m_n"] - V["m_surv"]), ("no", V["m_surv"])]),
+                                 ],
+                                [("both", "caught"), ("no", "missed")],
+                                "One square is one planted fault. The crossing check was written after those faults were known, so this is not a test on unseen ones. A general coding agent built the reference design.")
+               + pictures.tally([("The agent's November runs: did a wrong design get past its own checks?", [("both", V["d_runs"] - V["d_esc"]), ("no", V["d_esc"])])],
+                                [("both", "no"), ("no", "yes: its own checks passed and the hidden tests failed")], "One square is one run.")
+               + f'<details class="more"><summary>The figures, and what they do not show</summary><p>{E(T["best"])}</p><p>{E(T["nulls"])}</p>'
+               f'<p>Clock crossings: the gate flagged {V["c_gate"]} of {V["c_mut"]}, the tool&#39;s own report {V["c_tool"]}. November runs: in {V["d_esc"]} of {V["d_runs"]} the agent&#39;s own checks passed and the hidden tests failed. '
+               f'Reference design: the first-run mutation score was {fm(V["m_first"])} %; the {V["m_surv"]} survivors were reset-state faults the tests had never looked at.</p></details>'
+               f'<details class="more"><summary>Terms used on this page</summary><p>{E(T["how_to_read"])}</p></details>')
     out.append(f'<h2 id="map">Which technique runs where</h2><p>{E(T["map_intro"])}</p>')
     out.append(stage_map(C))
     out.append(f'<h2 id="catches">What each technique catches</h2><p>{E(T["catch_intro"])}</p>')
@@ -164,7 +176,7 @@ def body(S: dict) -> str:
     out.append(f'<h3>How close the reference design is to the floors</h3><p>{E(T["closure_intro"])}</p>')
     out.append(closure_fig(C["closure"]))
     out.append(f'<p>{E(T["closure_note"])}</p>')
-    out.append('<h2 id="techniques">The techniques, one by one</h2><div class="xcards">' + "".join(card(t) for t in C["techniques"]) + "</div>")
+    out.append('<h2 id="techniques">The techniques, one by one</h2><p>What each technique is, what it can and cannot find, where it is used, and what has been measured.</p><div class="xcards">' + "".join(card(t) for t in C["techniques"]) + "</div>")
     out.append(f'<h2 id="formal-depth">Formal proofs: what bounded means</h2><p>{E(T["depth_intro"])}</p>')
     out.append(depth_fig(V))
     out.append(f'<p>{E(T["formal_note"])}</p>')
@@ -174,6 +186,6 @@ def body(S: dict) -> str:
     out.append(f'<h3>Equivalence checking</h3><p>{E(T["eq_intro"])}</p>{et}<p>{E(T["eq_note"])}</p>')
     out.append(f'<details class="more"><summary>Every formal job in the records, with its method</summary>{formal_tbl(C["formal"])}</details>')
     out.append(f'<h2 id="limits">Limits</h2><p>{E(T["limits"])}</p>')
-    out.append(f'<p>How each check was found and corrected is on the <a href="story.html#loop">how-it-was-built page</a>; the documents are '
+    out.append(f'<h2 id="next">Where to go next</h2><p><a href="verified.html">Verified by construction</a> says what the label on a finished design means. How each check was found and corrected is on the <a href="story.html#loop">how-it-was-built page</a>; the documents are '
                f'<a href="{REPO}/blob/main/docs/verification.md">docs/verification.md</a> and <a href="{REPO}/blob/main/docs/traceability.md">docs/traceability.md</a>.</p>')
     return "".join(out)

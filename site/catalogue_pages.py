@@ -126,8 +126,8 @@ def index_body(C):
         bars.append(f'<li>{head}'
                     f'<span class="db" aria-hidden="true"><span style="width:{w:.1f}%"></span></span><span class="mono">{k}</span></li>')
     hero = ('<figure class="domfig"><ul class="dombars" aria-label="Development tasks per domain">' + "".join(bars) + "</ul>"
-            '<figcaption>Development tasks with a page, per domain of the coverage survey. Empty rows are domains with no task yet; '
-            "benchmark v2 adds tasks to every domain. Select a domain to filter the list.</figcaption></figure>")
+            '<figcaption>How the development tasks spread over the kinds of FPGA work. An empty row is a kind with no task yet, a gap the next version of the benchmark is meant to fill. '
+            "Select a row to see its tasks.</figcaption></figure>")
     tiers = sorted({r["tier"] for r in rows}, key=lambda t: (t[0] != "T", int(t[1:])))
     boards = sorted({r["board"] for r in rows})
     sel = lambda nm, lab, opts: (f'<label>{lab} <select id="f-{nm}" data-f="{nm}"><option value="">all</option>' +
@@ -151,7 +151,7 @@ def index_body(C):
                          f'<span class="pm mono">{E(r["id"])}</span>'
                          f'<span class="pm">{E(SET_LABEL[r["set"]])}, {E(tier_label(r["tier"]))}, {E(C["boards"].get(r["board"], r["board"]))}. '
                          f'{r["mutants"]} mutants; {res}.' + (' <span class="tag">Animated</span>' if r["showcase"] else "") + "</span></li>")
-        lists.append(f'<section class="dom" id="dom-{d}" data-domain="{d}"><h3>{d}. {E(name)}</h3><ul class="plist">{"".join(cards)}</ul></section>')
+        lists.append(f'<details class="area dom" id="dom-{d}" data-domain="{d}"><summary><span class="an">{E(name)}</span></summary><div class="abody"><ul class="plist">{"".join(cards)}</ul></div></details>')
     # held-out
     ho = {}
     for h in C["held_out"]:
@@ -170,17 +170,14 @@ def index_body(C):
         v2 = ('<p>No benchmark v2 block has been drawn yet, so there is no v2 held-out task to count. When one is, this table gives '
               "the number of held-out tasks per domain and tier, and nothing else about them.</p>")
     return f"""<h1>Problems</h1>
-<p class="lede">Every task in the benchmark. Each development task has its own page with the request the agent is given, the hidden spec and tests, a hand-written solution, the planted bugs the tests must catch, its golden model running, and the agent's runs. Held-out tasks are kept private and listed here by id and tier only.</p>
-<div class="facts">
-<div class="fact"><div class="n">{n["dev_pages"]}</div><p>development tasks with a page: {n["v1_dev"]} from benchmark v1, {n["course_dev"]} from the course tier. The agent has been run on {n["with_runs"]} of them in the November development runs and on {n["december_runs"]} in the December fixed set.</p></div>
-<div class="fact"><div class="n">{n["held_listed"]}</div><p>held-out tasks, listed by id and tier only. The first held-out evaluation drew {n["held_listed"] + n["moved"]}: these and the {n["moved"]} moved to development after it.</p></div>
-<div class="fact"><div class="n">{n["mutants"]}</div><p>deliberate bugs (mutants) across the development tasks, each one failing the hidden tests.</p></div>
-</div>
+<p class="lede">These are the tasks the agent is tried on. Each has a page with the request the agent is given, the hidden tests that judge the result, and a reference solution that a general coding agent wrote, with its reference model running. Some tasks are kept aside and listed by name only, so that a later score on them means something.</p>
 {hero}
-<h2>Development tasks</h2>
+<details class="more"><summary>What the benchmark holds, in figures</summary><ul><li><b>{n["dev_pages"]}</b> development tasks with a page: {n["v1_dev"]} from benchmark v1, {n["course_dev"]} from the course tier. The agent has been run on {n["with_runs"]} of them in the November development runs and on {n["december_runs"]} in the December fixed set.</li><li><b>{n["held_listed"]}</b> held-out tasks, listed by id and tier only. The first held-out evaluation drew {n["held_listed"] + n["moved"]}: these and the {n["moved"]} moved to development after it.</li><li><b>{n["mutants"]}</b> deliberate bugs (mutants) across the development tasks, each one failing the hidden tests.</li></ul></details>
+<h2 id="tasks">Development tasks</h2>
+<p>Pick a kind of design, or filter the list.</p>
 {filt}
 {"".join(lists)}
-<h2 id="held-out">Held-out tasks</h2>
+<h2 id="held-out">Tasks kept aside for scoring (held-out)</h2>
 <p>These are kept for scoring. Their specs, tests, models and reference designs are in a private repository and never appear on this site.</p>
 {table(["Set", "Tier", "Tasks", "Ids"], ho_rows, num=(2,))}
 {moved}
@@ -191,7 +188,7 @@ def index_body(C):
 <li><strong>The request.</strong> A short request in plain English, written as a user would ask. It leaves things out on purpose, so the agent has to ask. Every answer is settled in a hidden full spec (ports, clocks, reset, register map, behaviour, requirements), and a stand-in user answers only from that. <span class="small muted"><code>spec.md</code>, <code>hidden/spec.yaml</code></span></li>
 <li><strong>The hidden tests.</strong> A cocotb bench drives the design through the board's pins, or through the test shell over the serial link, and compares it with the model. The agent never sees it. <span class="small muted"><code>hidden/acceptance.py</code></span></li>
 <li><strong>The independent model.</strong> A golden model written from the hidden spec alone, never from RTL. The animation on each page runs it. <span class="small muted"><code>hidden/model.py</code></span></li>
-<li><strong>The reference design.</strong> Hand-written RTL that passes every test and every flow gate. It proves the task can be done on the board; it is not agent output. <span class="small muted"><code>ref/rtl/</code></span></li>
+<li><strong>The reference design.</strong> RTL written by a general coding agent that passes every test and every flow gate. It proves the task can be done on the board; it is not agent output. <span class="small muted"><code>ref/rtl/</code></span></li>
 <li><strong>The mutants.</strong> Deliberate bugs, each a small edit to the reference. Every one must fail the hidden tests, which shows the tests can tell a right design from a nearly right one. <span class="small muted"><code>hidden/mutants.yaml</code></span></li>
 <li><strong>The held-out draw.</strong> A seeded draw holds out about a third of each tier. Benchmark v2 holds out one task in every block of three per domain and tier, drawn from the frozen files, so nobody chooses which. <a href="{BLOB}benchmark/v2/README.md">More on benchmark v2</a>.</li>
 </ol>
@@ -318,7 +315,7 @@ def task_body(T, C, prev, nxt):
 {mut_note}
 {muts}
 <h2>Sample solution</h2>
-<p class="note">Hand-written reference for the benchmark, not agent output; it passes every test, and the listed mutants fail them. With it, the hidden cocotb tests and the golden model. Repository licence: all rights reserved (source visible for review).</p>
+<p class="note">Reference written for the benchmark by a general coding agent, not output of FPGA Force's own agent; it passes every test, and the listed mutants fail them. With it, the hidden cocotb tests and the golden model. Repository licence: all rights reserved (source visible for review).</p>
 {code}
 <h2>The agent on this task</h2>
 {runs}

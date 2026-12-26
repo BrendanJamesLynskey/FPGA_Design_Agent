@@ -59,7 +59,7 @@ def test_held_out_ids_only_in_the_index_listing():
     for p in list((SITE / "public").rglob("*.html")) + list((SITE / "data").rglob("*.json")):
         t = p.read_text()
         if p.name == "problems.html":
-            t = re.sub(r'(?s)<h2 id="held-out">.*?<h3>Benchmark v2</h3>', "", t)
+            t = re.sub(r'(?s)<details class="area sec" id="held-out">.*?<h3>Benchmark v2</h3>', "", t)
         if p.name == "catalogue.json":
             c = json.loads(t)
             assert all(set(h) == {"id", "set", "tier", "status"} for h in c["held_out"] + c["moved"]), "held-out entries carry only id, set, tier, status"
@@ -505,7 +505,7 @@ def test_harness_results_are_the_analysis_file():
     assert page.count('class="ag hres"') == 2
     wide = page.split('class="ag hres"')[1].split("</svg>")[0]
     assert wide.count("<circle") == 9 and wide.count('class="hci') == 9
-    assert "The 6 arms not yet measured" in page
+    assert "The arms not yet measured" in page
 
 
 # Brief 49 (owner, 2026-11-11: "all published material from now on should refer only to this Vivado release"): no built

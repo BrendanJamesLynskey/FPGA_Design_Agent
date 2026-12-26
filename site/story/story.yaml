@@ -124,8 +124,8 @@ text:
   glossary: >-
     Terms used below: CVDP is a public set of RTL-writing problems. CDC is a signal crossing between two clocks. A mutant is a design with one deliberate fault, used to test
     whether the tests notice. An escape is a run whose own checks passed while the hidden tests failed. Slack is how much
-    timing margin a path has; negative means it fails. V0 to V3 are the four verification stages. H1, H2 and H9 are three
-    harness changes (context management, hang protection, report digests). Slack and WNS both mean timing margin. An oracle answers the agent's clarifying questions from the hidden spec. ILA is an on-chip logic analyser. MCP is the protocol the agent's tools speak. Stage 2 is the RTL and tests stage. The Clarifier, Modeller, Verifier and Designer are the agent's four roles. The models are named as the provider lists them.
+    timing margin a path has; negative means it fails. V0 to V3 are the verification stages. H1, H2 and H9 are
+    harness changes (context management, hang protection, report digests). Slack and WNS both mean timing margin. An oracle answers the agent's clarifying questions from the hidden spec. ILA is an on-chip logic analyser. MCP is the protocol the agent's tools speak. Stage 2 is the RTL and tests stage. The Clarifier, Modeller, Verifier and Designer are the agent's roles. The models are named as the provider lists them.
   limits: >-
     The grouping of the timeline and the cause class of each finding are the author's reading of the pull request text,
     not a measurement. The findings listed are the ones with a recorded fix, not a complete count of the agent's faults.
@@ -142,7 +142,7 @@ timeline:
     title: A flow that a board can check
     changed: The Vivado flow, its gates, an ILA debug core and a test shell on the Nexys A7 board, then automated bring-up that programs the board by its JTAG serial number and runs tests against a model.
     why: A design only counts when hardware shows it behaving as specified. Everything later is judged against that bar.
-    showed: The first design, T1 (a dimmer and counter), went from source to bitstream to a board test with no hand steps.
+    showed: The first design, T1 (a dimmer and counter, built by a general coding agent), went from source to bitstream to a board test with no hand steps.
     prs: [1, 2, 9]
     links: [results/f0b, docs/methodology.md]
   - id: t_models
@@ -157,15 +157,15 @@ timeline:
   - id: t_verif
     date: "2026-11-01"
     title: Verification stages V0 to V3
-    changed: A verification backbone of four stages, from requirements tracing to coverage and mutation testing, on a simulator-portable stack.
+    changed: A staged verification backbone, from requirements tracing to coverage and mutation testing, on a simulator-portable stack.
     why: The agent's own testbench never counts as a pass. A model's test shares its misreading of the spec, so checks must come from code and from tests the agent does not see.
-    showed: Mutation testing of T1's tests found two survivors that no test looked at, both reset-state faults (card below).
+    showed: T1 was built by a general coding agent. Mutation testing of its tests found two survivors that no test looked at, both reset-state faults (card below).
     prs: [11]
     experiment: x_mutation
     links: [results/04f, docs/verification.md]
   - id: t_graph
     date: "2026-11-02"
-    title: A graph of stages and roles, two ways to run a role
+    title: A graph of stages and roles, with a choice of how to run a role
     changed: A harness-neutral agent core with an MCP tool server, a stage machine in plain code, role agents (Clarifier, Modeller, Verifier, Designer) on Deep Agents, and a second arm that drives the same roles through Claude Code.
     why: Keeping the stage order in code, not in a prompt, makes each stage gate-able. Two harnesses let the same task be run on different models without changing the graph.
     showed: The first runs failed at stage 2 for harness reasons (spec items lost silently, stale test files, a model API mismatch). The fixes came out of one diagnosis.
@@ -192,7 +192,7 @@ timeline:
     title: Gates the agent cannot lower
     changed: The harness runs coverage and mutation testing itself, gate messages name what is missing, and V3 thresholds have floors the agent's plan cannot lower.
     why: A live run set its own mutation threshold low in its own test plan and passed V3 with few mutants evaluated.
-    showed: The floors are now fixed numbers in a file the agent never writes (mutation score floor {fl_mut} percent, at least {fl_mineval} mutants evaluated).
+    showed: Tried on the T1 design, which a general coding agent built. The floors are now fixed numbers in a file the agent never writes (mutation score floor {fl_mut} percent, at least {fl_mineval} mutants evaluated).
     prs: [27, 31, 34, 40, 41]
     links: [flow/verif_floors.yaml, results/05l]
   - id: t_devruns
@@ -301,9 +301,9 @@ experiments:
     order: 3
     title: Do the agent's own tests detect broken designs?
     question: Does a test bench that passes on the correct design also fail on a design with a deliberate fault?
-    setup: "{m_n} hand-written mutants (operator, constant, condition and reset faults) of T1, run against the bench alone and against the bench with the bound assertion checkers. First full run, then a re-run after one new test."
+    setup: "{m_n} mutants chosen by their author (operator, constant, condition and reset faults) of T1, run against the bench alone and against the bench with the bound assertion checkers. First full run, then a re-run after one new test."
     result: "The first full run killed {m_first} percent of the mutants ({m_surv} survived, both reset-state faults no test looked at). The bound checkers killed none that the bench missed ({m_first_chk} percent). After a test for reset state was added, {m_final} percent."
-    interval: One design, one seed, hand-written mutants. A score, not an estimate with an interval.
+    interval: One design, one seed, mutants chosen by their author. A score, not an estimate with an interval.
     decision: The first-run figure is the unbiased one. The harness now runs mutation testing itself, and V3 floors that the agent's plan cannot lower are fixed in a file.
     lesson: A bench can look complete and miss reset-state faults. Measure it with mutants, and report the score from before the bench was fixed.
     detail:
@@ -347,7 +347,7 @@ experiments:
     result: "H1 lowered cost by {h1_cost_est|abs} percent (interval {h1_cost_lo} to {h1_cost_hi}) but tokens by {h1_tok_est|abs} percent with an interval that includes zero (to {h1_tok_hi|plus}), so it met the rule on one reading and not the other. Its wall time fell {h1_wall_est|abs} percent but the interval includes zero once the blocks with a run stopped by the time limit are left out. H2 lowered cost by {h2_cost_est|abs} percent (interval {h2_cost_lo} to {h2_cost_hi}): no difference detectable. H9 lowered cost by {h9_cost_est|abs} percent, below the bar. {h_base_pass} of {h_runs} blocks passed the hidden tests in the baseline and {h1_pass} in H1; two of the {h_tasks} tasks were passed by no arm."
     interval: Percentile bootstrap over the {h_runs} blocks, paired against the baseline. With this few blocks only a very large effect is visible.
     decision: No arm was adopted by the pre-registered rule. The project owner then made H1 the default for development runs after seeing the data, which is recorded as a decision made after the data. Re-measure on more tasks before quoting a saving.
-    lesson: The adopt rule said "tokens per run (and cost)" without saying how to read "and". Write the rule so it cannot be read two ways. H2 solved a problem that was too rare in the round to compare.
+    lesson: The adopt rule said "tokens per run (and cost)" without saying how to read "and". Write the rule so it has only one reading. H2 solved a problem that was too rare in the round to compare.
     plot: harness
     prs: [123, 130, 145]
     links: [results/42_workflows/README.md, results/42_workflows/analysis.md, results/42_workflows/prereg.md]
@@ -359,7 +359,7 @@ experiments:
     question: Does a gate that checks the structure of the asynchronous paths and simulates with injected synchroniser delay catch clock-crossing faults that the tool's own CDC report does not?
     setup: "{c_ok} correct and {c_mut} deliberately faulty small designs (fixtures), synthesised on Vivado 2026.1, xc7a100tcsg324-1. Columns: the tool's CDC report alone, a structure check, a cycle-level simulation with injected delay (three seeds) and the new gate."
     result: "The tool's CDC report alone flagged {c_tool} of the {c_mut} faulty designs. The new gate flagged {c_gate} of {c_mut}, with {c_false} false alarms on the {c_ok} correct designs. The table was identical on the re-measurement on Vivado 2026.1."
-    interval: Fixtures are small hand-written designs, not a sample of real designs, so this is a detection table, not a rate. The simulation injection is cycle-level with no timing window. Faults found in the soak rig (M9 and M11) were not re-run on Vivado 2026.1 and are withdrawn.
+    interval: Fixtures are small designs written for this test, not a sample of real designs, so this is a detection table, not a rate. The simulation injection is cycle-level with no timing window. Faults found in the soak rig (M9 and M11) were not re-run on Vivado 2026.1 and are withdrawn.
     decision: The gate was merged into the flow and replaces reliance on the tool's report alone.
     lesson: Where the standard tool is silent, a small deterministic check can be decisive. Seed the fault yourself and show which check sees it.
     prs: [85]
@@ -523,7 +523,7 @@ lessons:
     evidence: "The tool's own CDC report alone flagged {c_tool} of {c_mut} faulty designs; the gate flagged {c_gate}, with {c_false} false alarms on {c_ok} correct designs."
     links: [results/16_cdc_gate_2026_1/mutant_table.md]
   - claim: A test bench that looks complete can miss reset-state faults.
-    evidence: "The first full mutation run killed {m_first} percent of {m_n} mutants; the survivors were both reset-state faults."
+    evidence: "On a design a general coding agent built, the first full mutation run killed {m_first} percent of {m_n} mutants; the survivors were both reset-state faults."
     links: [results/04f/mutation_t1.json]
   - claim: A cheaper model is not evidence of equal quality.
     evidence: "Paired over {f1_probs} problems, one cheaper model was {f1_d_est|abs} points worse (interval {f1_d_lo} to {f1_d_hi}) and the other showed no detectable difference."
@@ -532,7 +532,7 @@ lessons:
     evidence: "With the router on, end-to-end hidden passes were {r_router_pass} and with it off {r_off_pass}; the roles hardly called the new tools."
     links: [results/36_skill_routing/e2e.md]
   - claim: Few blocks show only large effects, and a rule needs one reading.
-    evidence: "H1 lowered cost by {h1_cost_est|abs} percent (interval {h1_cost_lo} to {h1_cost_hi}) and tokens by {h1_tok_est|abs} percent (interval to {h1_tok_hi|plus}), so the adopt rule gave two answers."
+    evidence: "H1 lowered cost by {h1_cost_est|abs} percent (interval {h1_cost_lo} to {h1_cost_hi}) and tokens by {h1_tok_est|abs} percent (interval to {h1_tok_hi|plus}), so the adopt rule gave one answer on cost and another on tokens."
     links: [results/42_workflows/analysis.md]
   - claim: One run per case is an illustration, not a rate.
     evidence: "{cl_seed_closed} of {cl_seed_n} seeded timing misses closed, and none of {cl_w_attempts} attempts to write RTL with the design-time plan passed its hidden bench."

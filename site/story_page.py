@@ -4,6 +4,8 @@ from __future__ import annotations
 import html
 from datetime import date
 
+import credits as who
+
 E = html.escape
 REPO = "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent"
 OUTCOME = {"escape": "escape: own checks passed, hidden tests failed",
@@ -139,7 +141,7 @@ def ledger(C: dict) -> str:
                    f'<td><a class="evsrc" href="{REPO}/pull/{f["pr"]}">#{f["pr"]}</a></td></tr>' for f in F)
     return (f'<figure class="fig sfig">{"".join(out)}<figcaption>Each square is one finding with a recorded fix, placed by cause class and by the day of its fix in November. Outlined squares are faults in the measuring instrument itself. The table below lists every finding. '
             f'The count of findings per class is at the right.</figcaption></figure>'
-            f'<details class="more"><summary>All {C["values"]["findings_n"]} findings, with the cause class and the fix</summary>'
+            f'<details class="more"><summary>Every finding, with the cause class and the fix</summary>'
             f'<div class="tablewrap" tabindex="0"><table><thead><tr><th>Date</th><th>Cause</th><th>Finding</th><th>Fix</th><th>PR</th></tr></thead><tbody>{rows}</tbody></table></div></details>')
 
 
@@ -159,26 +161,31 @@ def card(e: dict, C: dict) -> str:
             f'<dt>Uncertainty</dt><dd>{E(e["interval"])}</dd>'
             f'<dt>Decision</dt><dd>{E(e["decision"])}</dd>'
             f'<dt>What it taught</dt><dd>{E(e["lesson"])}</dd></dl>{plot}'
-            f'<details class="more"><summary>Setup and evidence</summary><p><b>Setup.</b> {E(e["setup"])}</p>{det}<p class="evl">Evidence: {ev}</p></details></article>')
+            f'<details class="more"><summary>Setup and evidence</summary><p><b>Setup.</b> {E(e["setup"])}</p>{det}<p class="evl">Evidence: {ev}</p></details>{who.note(l["path"] for l in e["links"])}</article>')
 
 
 def body(S: dict) -> str:
     C = S["content"]
     T, V = C["text"], C["values"]
     out = ['<p class="eyebrow">How it was built</p><h1>How the agent was built, evaluated and improved</h1>',
-           f'<p class="lede">{E(T["lede"])}</p><p>{E(T["best"])}</p><p>{E(T["scope"])}</p>'
-           f'<details class="more"><summary>Terms used on this page</summary><p>{E(T["glossary"])}</p></details>']
+           '<p class="lede">The agent was improved by measuring it: change one thing, compare, and keep only what holds up. Few of the experiments were clear wins. The ones that found nothing are shown beside the ones that worked.</p>']
+    import pictures
     vs = C["verdicts"]
-    facts = (f'<div class="facts"><div class="fact"><div class="n">{V["c_gate"]} of {V["c_mut"]}</div><p>faulty designs flagged by the CDC gate; the tool&#39;s own report flagged {V["c_tool"]}.</p></div>'
-             f'<div class="fact"><div class="n">{V["exp_n"]}</div><p>experiments written up below: ' + ", ".join(f'{V["v_" + k]} {vs[k].lower()}' for k in vs if V["v_" + k]) + ".</p></div>"
-             f'<div class="fact"><div class="n">{V["findings_n"]}</div><p>faults with a recorded fix, in {V["causes_n"]} cause classes, from the improvement loop.</p></div></div>')
-    out.append(facts)
-    out.append('<nav class="jump" aria-label="On this page"><a href="#lessons">Lessons</a><a href="#experiments">Experiments</a><a href="#method">Method</a>'
-               '<a href="#loop">Improvement loop</a><a href="#timeline">Timeline</a></nav>')
-    out.append('<h2 id="lessons">What the measurements say about building agents</h2><ul class="lessons">' + "".join(
+    say = {"win": "Worked", "mixed": "Mixed: some of it held up", "null": "No difference found", "negative": "Made things worse", "inconclusive": "Could not tell", "stopped": "Stopped before any score"}
+    counts = {k: sum(x["verdict"] == k for x in C["experiments"]) for k in vs}
+    assert set(say) == set(vs) and 0 < counts["win"] < len(C["experiments"]) / 3, "the opening line says that few were clear wins"
+    out.append('<h2 id="outcomes">How the experiments came out</h2>'
+               + pictures.tally([(say[k], [("both" if k == "win" else "own" if k == "mixed" else "plain", counts[k])]) for k in say if counts[k]],
+                                [("both", "worked"), ("own", "mixed"), ("plain", "no gain shown")],
+                                "One square is one experiment, up to mid-November. The newer measurements are on the results page.")
+               + '<p><b>What is still not shown:</b> how often the agent solves a task it has never seen. The first attempt to measure that was stopped without a score.</p>'
+               f'<details class="more"><summary>The best result, the counts and the scope, with their figures</summary><p>{E(T["lede"])}</p><p>{E(T["best"])}</p><p>{E(T["scope"])}</p>'
+               f'<p>By outcome: ' + ", ".join(f'{V["v_" + k]} {vs[k].lower()}' for k in vs if V["v_" + k]) + f'. The improvement loop has {V["findings_n"]} faults with a recorded fix, in {V["causes_n"]} cause classes.</p></details>'
+               f'<details class="more"><summary>Terms used on this page</summary><p>{E(T["glossary"])}</p></details>')
+    out.append('<h2 id="lessons">What the measurements say about building agents</h2><p>The agent&#39;s own checks are not a pass, a single run is not a rate, and the rest of the lessons, each with its evidence.</p><ul class="lessons">' + "".join(
         f'<li><b>{E(l["claim"])}</b> {E(l["evidence"])} <span class="evl">{link_chips(l["links"])}</span></li>' for l in C["lessons"]) + "</ul>"
         f'<p>The full list, with what each claim does not show, is in <a href="{REPO}/blob/main/docs/agent_lessons.md">docs/agent_lessons.md</a>.</p>')
-    out.append('<h2 id="experiments">Experiments, nulls included</h2>')
+    out.append('<h2 id="experiments">Experiments, nulls included</h2><p>Each card says what was tried and why, what came out, what the result does not show, and where the record is.</p>')
     out.append('<div class="vstrip" aria-label="Experiments by outcome">' + "".join(
         f'<a class="tag vt v-{k}" href="#{e["id"]}">{E(vs[k])}: {E(e["title"])}</a>' for e in sorted(C["experiments"], key=lambda e: (e["date"], e["order"])) for k in [e["verdict"]]) + "</div>")
     out.append('<div class="xcards">' + "".join(card(e, C) for e in sorted(C["experiments"], key=lambda e: (e["date"], e["order"]))) + "</div>")
@@ -199,4 +206,5 @@ def body(S: dict) -> str:
                    f'<p class="evl">Evidence: {ev}</p></div></li>')
     out.append("</ol>")
     out.append(f'<h2 id="limits">Limits</h2><p>{E(T["limits"])}</p>')
+    out.append('<h2 id="next">Where to go next</h2><p><a href="changes.html">What&#39;s new</a> lists what has changed since, and <a href="results.html">Results</a> has the newer measurements.</p>')
     return "".join(out)

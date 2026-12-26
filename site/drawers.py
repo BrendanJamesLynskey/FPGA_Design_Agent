@@ -77,8 +77,8 @@ def teaser(rest: str, limit: int = 230, want: int = 90) -> str:
     return out
 
 
-def sectionize(body: str, open_ids=(), only=None, teasers=True, toc=True, controls=True, summary_of=None, no_teaser=()) -> str:
-    """`open_ids`: drawers open on load. `only`: make drawers of just these headings (ids or slugs), leaving the rest as they are.
+def sectionize(body: str, open_ids=(), only=None, teasers=True, toc=False, controls=True, summary_of=None, no_teaser=(), keep=()) -> str:
+    """`open_ids`: drawers open on load (no page uses it: site/reader_check.py). `keep`: headings left as they are. `only`: make drawers of just these headings (ids or slugs), leaving the rest as they are.
     `summary_of(rest) -> str`: an optional replacement for the teaser (the traceability page shows each design's verdict)."""
     p = _Depth()
     p.feed(body)
@@ -95,7 +95,7 @@ def sectionize(body: str, open_ids=(), only=None, teasers=True, toc=True, contro
         attrs, title, rest = m.group(1), m.group(2), m.group(3)
         idm = re.search(r'id="([^"]+)"', attrs)
         sid = idm.group(1) if idm else slug(title, used)
-        if only is not None and sid not in only:
+        if sid == "next" or sid in keep or (only is not None and sid not in only):
             out.append(sec)
             continue
         tt = (summary_of(rest) if summary_of else teaser(rest)) if teasers and sid not in no_teaser else ""

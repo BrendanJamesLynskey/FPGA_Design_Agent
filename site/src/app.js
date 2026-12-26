@@ -104,13 +104,13 @@
   var GROUPS = [
     { id: "clarify", label: "Interview", stages: [0] },
     { id: "plan", label: "Plan", stages: [1] },
-    { id: "rtl", label: "RTL and gates V0 to V3", stages: [2] },
+    { id: "rtl", label: "RTL and verification", stages: [2] },
     { id: "build", label: "Build", stages: [3, 4, 5] },
     { id: "post", label: "Post-route gates", stages: [6, 7, 8] },
     { id: "board", label: "Board", stages: [9] }
   ];
   var DETAIL = [
-    "Interview", "Plan", "RTL and V0 to V3", "Constraints", "Synthesis", "Implementation", "Timing closure",
+    "Interview", "Plan", "RTL and tests", "Constraints", "Synthesis", "Implementation", "Timing closure",
     "Power closure", "DRC closure", "Board and debug"
   ];
   function frameState(R, i) {
@@ -477,12 +477,12 @@
   /* ---------- problems index: filter by domain, tier, board (the list is complete without script) ---------- */
   (function () {
     var sels = document.querySelectorAll(".filters select"); if (!sels.length) return;
-    var cards = document.querySelectorAll(".pcard"), secs = document.querySelectorAll("section.dom"), cnt = document.getElementById("f-count");
+    var cards = document.querySelectorAll(".pcard"), secs = document.querySelectorAll("details.dom"), cnt = document.getElementById("f-count");
     function apply() {
       var f = {}; sels.forEach(function (s) { f[s.dataset.f] = s.value; });
       var shown = 0;
       cards.forEach(function (c) { var ok = (!f.domain || c.dataset.domain === f.domain) && (!f.tier || c.dataset.tier === f.tier) && (!f.board || c.dataset.board === f.board); c.hidden = !ok; if (ok) shown++; });
-      secs.forEach(function (s) { s.hidden = !s.querySelector(".pcard:not([hidden])"); });
+      secs.forEach(function (s) { s.hidden = !s.querySelector(".pcard:not([hidden])"); if (f.domain || f.tier || f.board) s.open = !s.hidden; });
       if (cnt) cnt.textContent = shown + " of " + cards.length + " shown";
     }
     sels.forEach(function (s) { s.addEventListener("change", apply); });
@@ -611,7 +611,7 @@
       var host = root.querySelector(".phost"), fresh = el("div", { class: "phost" }); fresh.innerHTML = tmpl;
       host.parentNode.replaceChild(fresh, host); host = fresh;
       info.textContent = R.task + ", run " + R.run + ", " + R.date + ". Harness: " + (R.harness === "deepagents" ? "Deep Agents" : "Claude Code " + (R.claude_code || "")) +
-        "; model " + R.model + "; interview oracle " + R.oracle + ". " + R.turns + " model turns, " + R.wall_h + " h. Source: " + R.source + ".";
+        "; model " + R.model + "; customer played by " + R.oracle + ". " + R.turns + " model turns, " + R.wall_h + " h. Source: " + R.source + ".";
       var svgs = host.querySelectorAll("svg.live");
       function all(q) { var o = []; svgs.forEach(function (s) { s.querySelectorAll(q).forEach(function (e) { o.push(e); }); }); return o; }
       function cls(e, c, on) { if (on) e.classList.add(c); else e.classList.remove(c); }
@@ -979,6 +979,30 @@
     var pl = Player(root, R.length, frame, { autoplay: true, interval: 450 });
     if (reduce) pl.goto(R.length - 1);
   }
+  /* brief 414: one request's path through the stages, step by step; the captions are the steps written out under the picture */
+  function mountJourney(fig) {
+    var tabs = fig.querySelector(".jtabs"), runs = Array.prototype.slice.call(fig.querySelectorAll(".jrun")), btns = [];
+    runs.forEach(function (root, r) {
+      var words = Array.prototype.map.call(root.querySelectorAll(".jsteps li"), function (l) { return l.textContent; });
+      var parts = root.querySelectorAll("[data-k]"), more = root.querySelector("details.more");
+      var pl = Player(root, words.length, function (i) {
+        parts.forEach(function (g) { var k = +g.getAttribute("data-k"); g.style.display = k <= i ? "" : "none"; g.classList.toggle("now", k === i && g.classList.contains("jdot")); });
+        return words[i];
+      }, { autoplay: r === 0, interval: 1700 });
+      if (reduce) pl.goto(words.length - 1);
+      root.appendChild(more);
+      var b = el("button", { type: "button", "aria-pressed": r === 0 ? "true" : "false", text: root.querySelector("h3").textContent });
+      b.onclick = function () {
+        runs.forEach(function (o, k) { o.hidden = k !== r; btns[k].setAttribute("aria-pressed", k === r ? "true" : "false"); });
+        var pb = root.querySelector('.ctl button[aria-label="Play"]');        // absent while it is already playing
+        if (pb && !reduce) pb.click();
+      };
+      btns.push(b); tabs.appendChild(b);
+      if (r) root.hidden = true;
+    });
+    fig.classList.add("js"); tabs.hidden = false;
+  }
+  var jf = document.getElementById("journey-fig"); if (jf) mountJourney(jf);
   var hr = document.getElementById("home-runs"); if (hr) mountRuns(hr);
   var lpr = document.getElementById("loop-player"); if (lpr) mountLoop(lpr);
   var agr = document.getElementById("agent-replay"); if (agr) mountAgent(agr);

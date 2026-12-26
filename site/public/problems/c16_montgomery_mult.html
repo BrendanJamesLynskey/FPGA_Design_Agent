@@ -666,6 +666,8 @@ svg .bdtick { stroke: var(--ink-3); }
 .ag .youbox { stroke-width: 2.5; }
 .ag .hwband { stroke: var(--accent); stroke-width: 2; }
 .ag .chip.hw { stroke: var(--accent); }
+.ag .chip.other { fill: none; stroke: var(--ink-3); stroke-dasharray: 5 4; }
+.built { font-size: .92rem; } span.built { display: block; }
 .ag.flow .band { fill: var(--panel); }
 .evm { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .evm th, .evm td { border: 1px solid var(--rule); padding: 6px 8px; text-align: left; vertical-align: top; }
@@ -792,11 +794,61 @@ ol.parts > li { margin-bottom: .3em; }
 .standrow h3 { margin: 0 0 4px; font-size: 1rem; }
 .standrow > p { margin: 0 0 8px; }
 .standrow details.rules { margin: 0 0 8px; }
+
+/* brief 414: a request's path through the stages; the fixed set run by run; the hidden tests task by task */
+.journey .jtabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.journey .jtabs[hidden], .jrun[hidden] { display: none; }
+.jrun { margin: 0 0 12px; }
+.jrun h3 { margin: 0 0 8px; }
+.js .jrun h3 { display: none; }
+.jrun .cap { margin-top: 10px; }
+.jrun details.more { margin: 12px 0 0; background: var(--bg); }
+.jr { display: block; width: 100%; height: auto; }
+.lay-w .jr text { font-size: 13px; } .lay-n .jr text { font-size: 10.6px; }
+.jr .jl { stroke: var(--ink); stroke-width: 1.6; }
+.jr .jl.back { stroke-dasharray: 4 3; stroke: var(--warn); }
+.jr .jy { fill: var(--ink); stroke: var(--ink); stroke-width: 1.6; }
+.jr .jn { fill: var(--panel); stroke: var(--ink); stroke-width: 1.6; }
+.jr .jx { stroke: var(--warn); stroke-width: 2.4; }
+.jr text.jend { fill: var(--ink); font-weight: 700; }
+.jr .now .jy, .jr .now .jn { stroke: var(--accent); stroke-width: 4; }
+.jsteps li { margin: .3em 0; }
+.rpair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.rpanel { border: 1px solid var(--rule); background: var(--panel); padding: 12px 14px; }
+.rpanel h3 { margin: 0 0 .4em; } .rpanel p { margin: .6em 0 .3em; font-size: .88rem; color: var(--ink-2); }
+.sqs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.sq3 { width: 22px; height: 22px; border: 1.5px solid var(--ink); display: inline-block; position: relative; flex: 0 0 auto; }
+.sq3.both { background: var(--ink); }
+.sq3.own { background: linear-gradient(135deg, var(--ink) 0 50%, var(--panel) 50%); }
+.sq3.unpub { background: radial-gradient(circle, var(--ink) 0 27%, var(--panel) 31%); }
+.sq3.no { border-color: var(--warn); background: linear-gradient(45deg, transparent 46%, var(--warn) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--warn) 46% 54%, transparent 54%); }
+.rkey { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; color: var(--ink-2); }
+.journey .rkey { margin-bottom: 10px; }
+.rkey .jkey { width: 16px; height: 16px; flex: 0 0 auto; }
+.rkey li { display: flex; gap: 8px; align-items: center; } .rkey .sq3 { width: 16px; height: 16px; }
+@media (forced-colors: active) { .sq3 { forced-color-adjust: none; } }
+.answer { font-size: 1.1rem; }
+.limits3 { padding-left: 1.1em; margin: 0 0 1.2em; }
+.nextlist { padding-left: 1.1em; } .nextlist li { margin: .35em 0; }
+details.standrow > summary { grid-template-areas: "n" "s"; grid-template-columns: minmax(0, 1fr); }
+.tally .trow { display: grid; grid-template-columns: minmax(0, 32ch) minmax(0, 1fr); gap: 4px 16px; align-items: center; margin: 0 0 12px; }
+.tally .tlab { font-size: .94rem; line-height: 1.35; }
+.tally .sq3 { width: 18px; height: 18px; } .tally .rkey .sq3 { width: 16px; height: 16px; }
+@media (max-width: 640px) { .tally .trow { grid-template-columns: minmax(0, 1fr); } }
+.gains { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin: 0 0 1em; align-items: start; }
+.gain { border-top: 3px solid var(--ink); padding-top: 8px; } .gain h3 { margin: 0 0 .4em; } .gain p { font-size: .95rem; margin: 0 0 .6em; }
+.gainfig { margin: 1em 0; } .jr .box { fill: var(--panel); stroke: var(--ink-3); } .jr .gline { stroke: var(--ink); stroke-width: 5; }
+.lay-n .jr:has(.gline) { max-width: 340px; }
+.jr text { font-family: var(--f-body); } .lay-n .jr text { font-size: 11.4px; }
+.hero { padding-top: 26px; } h2#journey { margin-top: 1.1em; } h2#gains { margin-top: 1.5em; }
+@media (max-width: 640px) { .hero { padding-top: 12px; } }
+.rpanel .sqs { gap: 3px; } .rpanel .sq3 { width: 19px; height: 19px; }
+details.area.why > summary, details.area.why > summary > span { display: block; }
 </style>
 </head>
 <body>
 <a class="visually-hidden" href="#main">Skip to content</a>
-<header class="bar"><div class="wrap"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><rect x="4" y="12" width="30" height="40" rx="2" fill="none" stroke="currentColor" stroke-width="4"/><path d="M4 41 L11 46 L4 51" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 20 V37 M11 20 H16 M11 28 H15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M22 20 V37 M22 20 H27 M22 28 H26" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M34 32 H50" stroke="currentColor" stroke-width="6"/><path d="M49 24 L62 32 L49 40 Z" fill="currentColor"/></svg><span>FPGA Force</span></a><nav aria-label="Pages"><details class="navgroup"><summary>What it is</summary><div class="navmenu"><a href="../why.html">Why</a><a href="../agent.html">The agent</a><a class="sub" href="../agent.html#harness">Harness</a><a href="../story.html">How it was built</a><a href="../changes.html">What&#x27;s new</a></div></details><details class="navgroup"><summary>How it works</summary><div class="navmenu"><a href="../how.html">How it works</a><a href="../verification.html">Verification</a><a href="../verified.html">Verified</a><a href="../flow-notes.html">Beyond the flow</a><a href="../expertise.html">Expertise</a><a href="../inspect.html">Inspect it</a></div></details><details class="navgroup has-current"><summary>Evidence</summary><div class="navmenu"><a href="../traceability.html">Traceability</a><a href="../evaluation.html">Evaluation</a><a href="../results.html">Results</a><a href="../questions.html">Have you tried?</a><a href="../problems.html" aria-current="page">Problems</a></div></details><details class="navgroup"><summary>Examples</summary><div class="navmenu"><a href="../worked-example.html">Worked example</a><a href="../examples.html">Examples</a><a href="../showcase.html">Showcase</a></div></details></nav><button id="theme" type="button" aria-label="Switch to dark theme">Dark</button></div></header>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><rect x="4" y="12" width="30" height="40" rx="2" fill="none" stroke="currentColor" stroke-width="4"/><path d="M4 41 L11 46 L4 51" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 20 V37 M11 20 H16 M11 28 H15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M22 20 V37 M22 20 H27 M22 28 H26" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M34 32 H50" stroke="currentColor" stroke-width="6"/><path d="M49 24 L62 32 L49 40 Z" fill="currentColor"/></svg><span>FPGA Force</span></a><nav aria-label="Pages"><details class="navgroup"><summary>What it is</summary><div class="navmenu"><a href="../why.html">Why</a><a href="../agent.html">The agent</a><a class="sub" href="../agent.html#harness">Harness</a><a href="../story.html">How it was built</a><a href="../changes.html">What&#x27;s new</a></div></details><details class="navgroup"><summary>How it works</summary><div class="navmenu"><a href="../how.html">How it works</a><a href="../verification.html">Verification</a><a href="../verified.html">Verified</a><a href="../flow-notes.html">Beyond the flow</a><a href="../expertise.html">Expertise</a><a href="../inspect.html">Inspect it</a></div></details><details class="navgroup has-current"><summary>Evidence</summary><div class="navmenu"><a href="../results.html">Results</a><a href="../evaluation.html">Evaluation</a><a href="../questions.html">Have you tried?</a><a href="../traceability.html">Traceability</a><a href="../problems.html" aria-current="page">Problems</a></div></details><details class="navgroup"><summary>Examples</summary><div class="navmenu"><a href="../worked-example.html">Worked example</a><a href="../examples.html">Examples</a><a href="../showcase.html">Showcase</a></div></details></nav><button id="theme" type="button" aria-label="Switch to dark theme">Dark</button></div></header>
 <main id="main" class="wrap">
 <p class="crumbs small"><a href="../problems.html">Problems</a> / <a href="../problems.html#dom-D">D. Cryptography and security</a></p>
 <h1>Montgomery multiplier behind the test shell</h1>
@@ -828,7 +880,7 @@ ol.parts > li { margin-bottom: .3em; }
 <p>Each is a small edit to the reference RTL. In the committed check (icarus, 2026-11-06, <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/course/results/c16_montgomery_mult__icarus.json"><code>c16_montgomery_mult__icarus.json</code></a>) the reference passed all 5 hidden tests and 6 of 6 mutants failed them.</p>
 <div class="tablewrap" tabindex="0"><table><thead><tr><th>Mutant</th><th>File</th><th>The bug</th><th>Hidden tests that fail</th></tr></thead><tbody><tr><td><code>early_exit</code></td><td><code>montgomery.sv</code></td><td>stops early when the remaining bits of a are zero: data-dependent time and a wrong result</td><td><code>test_products_64_and_40_bit</code>, <code>test_edge_operands</code>, <code>test_constant_time</code>, <code>test_registers_and_reset</code></td></tr><tr><td><code>no_final_subtract</code></td><td><code>montgomery.sv</code></td><td>the final conditional subtraction is missing</td><td><code>test_products_64_and_40_bit</code>, <code>test_edge_operands</code>, <code>test_constant_time</code></td></tr><tr><td><code>odd_fix_missing</code></td><td><code>montgomery.sv</code></td><td>n is never added to make the sum even</td><td><code>test_products_64_and_40_bit</code>, <code>test_edge_operands</code>, <code>test_constant_time</code>, <code>test_registers_and_reset</code></td></tr><tr><td><code>one_step_short</code></td><td><code>montgomery.sv</code></td><td>one multiplication step too few</td><td><code>test_products_64_and_40_bit</code>, <code>test_edge_operands</code>, <code>test_constant_time</code>, <code>test_registers_and_reset</code></td></tr><tr><td><code>wrong_bit_of_a</code></td><td><code>montgomery.sv</code></td><td>adds b for the wrong bit of a</td><td><code>test_products_64_and_40_bit</code>, <code>test_edge_operands</code>, <code>test_constant_time</code>, <code>test_registers_and_reset</code></td></tr><tr><td><code>slow_for_small_s</code></td><td><code>montgomery.sv</code></td><td>one extra clock when no final subtraction is needed: a timing difference that leaks the comparison</td><td><code>test_products_64_and_40_bit</code>, <code>test_edge_operands</code>, <code>test_constant_time</code>, <code>test_registers_and_reset</code></td></tr></tbody></table></div>
 <h2>Sample solution</h2>
-<p class="note">Hand-written reference for the benchmark, not agent output; it passes every test, and the listed mutants fail them. With it, the hidden cocotb tests and the golden model. Repository licence: all rights reserved (source visible for review).</p>
+<p class="note">Reference written for the benchmark by a general coding agent, not output of FPGA Force's own agent; it passes every test, and the listed mutants fail them. With it, the hidden cocotb tests and the golden model. Repository licence: all rights reserved (source visible for review).</p>
 <details class="code"><summary><span class="mono">c16_montgomery_mult_regs.sv</span> <span class="muted small">reference RTL, 57 lines</span></summary><div class="codebar small"><a href="c16_montgomery_mult/c16_montgomery_mult_regs.sv" download>Download</a><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/course/tasks/c16_montgomery_mult/ref/rtl/c16_montgomery_mult_regs.sv">On GitHub</a><span class="muted">All rights reserved</span></div><pre tabindex="0"><code><span class="hc">// c16_montgomery_mult_regs.sv: the shell window of course task c16_montgomery_mult.</span>
 <span class="hk">module</span> c16_montgomery_mult_regs (
     <span class="hk">input</span>  <span class="hk">logic</span>        clk,
@@ -1193,13 +1245,13 @@ A_LO, A_HI, B_LO, B_HI, N_LO, N_HI, START, STATUS, R_LO, R_HI, CLOCKS = range(11
   var GROUPS = [
     { id: "clarify", label: "Interview", stages: [0] },
     { id: "plan", label: "Plan", stages: [1] },
-    { id: "rtl", label: "RTL and gates V0 to V3", stages: [2] },
+    { id: "rtl", label: "RTL and verification", stages: [2] },
     { id: "build", label: "Build", stages: [3, 4, 5] },
     { id: "post", label: "Post-route gates", stages: [6, 7, 8] },
     { id: "board", label: "Board", stages: [9] }
   ];
   var DETAIL = [
-    "Interview", "Plan", "RTL and V0 to V3", "Constraints", "Synthesis", "Implementation", "Timing closure",
+    "Interview", "Plan", "RTL and tests", "Constraints", "Synthesis", "Implementation", "Timing closure",
     "Power closure", "DRC closure", "Board and debug"
   ];
   function frameState(R, i) {
@@ -1566,12 +1618,12 @@ A_LO, A_HI, B_LO, B_HI, N_LO, N_HI, START, STATUS, R_LO, R_HI, CLOCKS = range(11
   /* ---------- problems index: filter by domain, tier, board (the list is complete without script) ---------- */
   (function () {
     var sels = document.querySelectorAll(".filters select"); if (!sels.length) return;
-    var cards = document.querySelectorAll(".pcard"), secs = document.querySelectorAll("section.dom"), cnt = document.getElementById("f-count");
+    var cards = document.querySelectorAll(".pcard"), secs = document.querySelectorAll("details.dom"), cnt = document.getElementById("f-count");
     function apply() {
       var f = {}; sels.forEach(function (s) { f[s.dataset.f] = s.value; });
       var shown = 0;
       cards.forEach(function (c) { var ok = (!f.domain || c.dataset.domain === f.domain) && (!f.tier || c.dataset.tier === f.tier) && (!f.board || c.dataset.board === f.board); c.hidden = !ok; if (ok) shown++; });
-      secs.forEach(function (s) { s.hidden = !s.querySelector(".pcard:not([hidden])"); });
+      secs.forEach(function (s) { s.hidden = !s.querySelector(".pcard:not([hidden])"); if (f.domain || f.tier || f.board) s.open = !s.hidden; });
       if (cnt) cnt.textContent = shown + " of " + cards.length + " shown";
     }
     sels.forEach(function (s) { s.addEventListener("change", apply); });
@@ -1700,7 +1752,7 @@ A_LO, A_HI, B_LO, B_HI, N_LO, N_HI, START, STATUS, R_LO, R_HI, CLOCKS = range(11
       var host = root.querySelector(".phost"), fresh = el("div", { class: "phost" }); fresh.innerHTML = tmpl;
       host.parentNode.replaceChild(fresh, host); host = fresh;
       info.textContent = R.task + ", run " + R.run + ", " + R.date + ". Harness: " + (R.harness === "deepagents" ? "Deep Agents" : "Claude Code " + (R.claude_code || "")) +
-        "; model " + R.model + "; interview oracle " + R.oracle + ". " + R.turns + " model turns, " + R.wall_h + " h. Source: " + R.source + ".";
+        "; model " + R.model + "; customer played by " + R.oracle + ". " + R.turns + " model turns, " + R.wall_h + " h. Source: " + R.source + ".";
       var svgs = host.querySelectorAll("svg.live");
       function all(q) { var o = []; svgs.forEach(function (s) { s.querySelectorAll(q).forEach(function (e) { o.push(e); }); }); return o; }
       function cls(e, c, on) { if (on) e.classList.add(c); else e.classList.remove(c); }
@@ -2068,6 +2120,30 @@ A_LO, A_HI, B_LO, B_HI, N_LO, N_HI, START, STATUS, R_LO, R_HI, CLOCKS = range(11
     var pl = Player(root, R.length, frame, { autoplay: true, interval: 450 });
     if (reduce) pl.goto(R.length - 1);
   }
+  /* brief 414: one request's path through the stages, step by step; the captions are the steps written out under the picture */
+  function mountJourney(fig) {
+    var tabs = fig.querySelector(".jtabs"), runs = Array.prototype.slice.call(fig.querySelectorAll(".jrun")), btns = [];
+    runs.forEach(function (root, r) {
+      var words = Array.prototype.map.call(root.querySelectorAll(".jsteps li"), function (l) { return l.textContent; });
+      var parts = root.querySelectorAll("[data-k]"), more = root.querySelector("details.more");
+      var pl = Player(root, words.length, function (i) {
+        parts.forEach(function (g) { var k = +g.getAttribute("data-k"); g.style.display = k <= i ? "" : "none"; g.classList.toggle("now", k === i && g.classList.contains("jdot")); });
+        return words[i];
+      }, { autoplay: r === 0, interval: 1700 });
+      if (reduce) pl.goto(words.length - 1);
+      root.appendChild(more);
+      var b = el("button", { type: "button", "aria-pressed": r === 0 ? "true" : "false", text: root.querySelector("h3").textContent });
+      b.onclick = function () {
+        runs.forEach(function (o, k) { o.hidden = k !== r; btns[k].setAttribute("aria-pressed", k === r ? "true" : "false"); });
+        var pb = root.querySelector('.ctl button[aria-label="Play"]');        // absent while it is already playing
+        if (pb && !reduce) pb.click();
+      };
+      btns.push(b); tabs.appendChild(b);
+      if (r) root.hidden = true;
+    });
+    fig.classList.add("js"); tabs.hidden = false;
+  }
+  var jf = document.getElementById("journey-fig"); if (jf) mountJourney(jf);
   var hr = document.getElementById("home-runs"); if (hr) mountRuns(hr);
   var lpr = document.getElementById("loop-player"); if (lpr) mountLoop(lpr);
   var agr = document.getElementById("agent-replay"); if (agr) mountAgent(agr);

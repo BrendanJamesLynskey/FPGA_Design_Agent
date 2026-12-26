@@ -1,11 +1,12 @@
 <h1>How it works</h1>
-<p class="lede">A design moves through fixed stages, and each stage ends in a gate: a check run by code, not by the model. The model proposes; the tools judge. <a href="agent.html">The agent</a> shows the controller and the role agents that do this; a short glossary closes the page.</p>
+<p class="lede">A design moves through fixed stages, and each stage ends in a gate: a check run by code, not by the model. A failed check sends the work back to the stage that can fix it. The model proposes; the tools judge. <a href="agent.html">The agent</a> shows the controller and the role agents that do this.</p>
 
-<h2>A real run, step by step</h2>
+<h2 id="a-real-run-step-by-step">A real run, step by step</h2>
 <figure>
 <div class="player" id="replay" aria-label="Stage replay from a real run record"></div>
-<figcaption>Run {{replay.run}} of the int8 dot-product development task ({{replay.date}}, <code>{{replay.model}}</code>): {{replay.turns}} agent turns, {{replay.wall_h}} h, {{replay.hidden}} hidden tests passed. Each step is one stage visit from the run record; the record keeps visit counts, not the order of work inside a repeated stage. The first run of this task passed none of its hidden tests; the <a href="examples.html">examples</a> show all five.</figcaption>
+<figcaption>A recorded run of a small arithmetic design, one stage visit at a time.</figcaption>
 </figure>
+<details class="more"><summary>About this run, with its figures</summary><p>Run {{replay.run}} of the int8 dot-product development task ({{replay.date}}, <code>{{replay.model}}</code>): {{replay.turns}} agent turns, {{replay.wall_h}} h, {{replay.hidden}} hidden tests passed. Each step is one stage visit from the run record; the record keeps visit counts, not the order of work inside a repeated stage. The first run of this task passed none of its hidden tests; the <a href="examples.html">examples</a> show all five.</p></details>
 
 <h2>The stages</h2>
 <p>The stages follow AMD's UltraFast design methodology (its guide is UG949). A failed check sends the run back to the stage that can fix it.</p>
@@ -40,10 +41,10 @@
 <p><span class="tag">Built, not yet measured</span> A second line of defence writes tests from the signed-off spec without seeing the RTL. It has been replayed offline on development tasks; whether it catches escapes on unseen tasks is a separate comparison, fixed in advance, with no result yet.</p>
 
 <h2>Mutation testing</h2>
-<p>A bench that passes proves little unless it can fail, so <a href="#term-mutation">mutation testing</a> plants bugs and requires the tests to catch them. On the hand-built reference design the first run caught {{board.mutation_first_run_pct}}% of {{board.mutants}} mutants. The {{board.mutation_survivors_first}} survivors were both in reset behaviour; a reset test was added, and then all {{board.mutants_killed}} were caught. The first figure is the unbiased one.</p>
+<p>A bench that passes proves little unless it can fail, so <a href="#term-mutation">mutation testing</a> plants bugs and requires the tests to catch them. On the reference design, which a general coding agent built, the first run caught {{board.mutation_first_run_pct}}% of {{board.mutants}} mutants. The {{board.mutation_survivors_first}} survivors were both in reset behaviour; a reset test was added, and then all {{board.mutants_killed}} were caught. The first figure is the unbiased one.</p>
 
 <h2>What the agent knows</h2>
-<p>The agent loads know-how on demand from a private bank of Agent Skills ({{packs.units_n}} units, {{packs.sections}} section names), in layers: RTL technique, AMD tool practice, the Artix-7 family and device, the Nexys A7 board, and the stage procedures. The text stays private because it summarises AMD and Digilent documents; each layer's size and hash are public, so a scored run can prove which version it read.</p>
+<p>What you know about the job comes from your request and the interview. The agent is given FPGA design know-how and the method of working, which it loads on demand from a private bank of Agent Skills, in layers: RTL technique, AMD tool practice, the Artix-7 family and device, the Nexys A7 board, and the stage procedures. The text stays private because it summarises AMD and Digilent documents; each layer's size and hash are public, so a scored run can prove which version it read. The bank holds {{packs.units_n}} units with {{packs.sections}} section names.</p>
 <details class="more"><summary>Details: every layer, its size and its hash</summary>
 {{!packs_table}}
 <p class="small muted">From <code>knowledge/PACKS.md</code>. "Ross shipped" is the knowledge set of an assistant AMD publishes, kept unchanged for comparison; the distilled layer is the project's own.</p>
@@ -54,6 +55,7 @@
 
 <h2 id="block-designs">Block designs</h2>
 <p>When a design joins several blocks on a bus, the agent writes the top level as a block design: a text file of instances, connections and an address map, which the flow validates, completes (the interconnect, clocks and resets, the address map) and turns into the top-level RTL. Each one has a diagram drawn from the same data. After a build the page says what was checked in the synthesised netlist: every block is present at its path in the hierarchy with the module the diagram names, and each link between blocks is a net between those instances in a synthesis that keeps the hierarchy (a link through logic, such as an inverted bit, is counted as not compared).</p>
+<p>The one below was built by a general coding agent, not by FPGA Force's own agent.</p>
 {{!blockdesign_index}}
 <h2 id="glossary">Glossary</h2>
 <dl class="gloss">
@@ -76,4 +78,5 @@
 <dt id="term-heldout">Held-out set</dt><dd>Tasks set aside before development and never used to improve the agent, so a score on them is fair.</dd>
 <dt id="term-oracle">Oracle</dt><dd>A language model that plays the user in an evaluation's interview, answering only from the hidden full spec.</dd>
 </dl>
-<p class="next">Next: <a href="flow-notes.html">Beyond the flow</a> shows where Vivado run from a script does less than a careful engineer would, and what the environment adds.</p>
+<h2 id="next">Where to go next</h2>
+<p><a href="verification.html">Verification</a> shows what each kind of check catches and misses. <a href="flow-notes.html">Beyond the flow</a> shows where Vivado run from a script does less than a careful engineer would, and what the environment adds.</p>

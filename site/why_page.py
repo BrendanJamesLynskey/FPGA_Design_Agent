@@ -81,9 +81,11 @@ def drawer(d: dict) -> str:
     return f'<details class="area why" id="{e(d["id"])}">{head}{body}</details>'
 
 
-def body(W: dict, sep: str = "") -> str:
+def body(W: dict, sep: str = "", gains: str = "") -> str:
     ctl = ('<div class="areactl" id="areactl" hidden><button type="button" id="expand-all">Expand all</button>'
            '<button type="button" id="collapse-all">Collapse all</button></div>')
     hero = (f'<section class="hero whyhero"><p class="eyebrow">Why FPGA Force: the one-page summary</p><h1>{e(W["intro"]["answer"])}</h1>'
             f'<p class="lede">{e(W["intro"]["note"])}</p></section>')
-    return hero + sep + figure(W["caption"]) + '<h2 id="drawers">What makes it different</h2>' + ctl + "".join(drawer(d) for d in W["drawers"])
+    return (hero + gains + sep + figure(W["caption"]) + '<h2 id="drawers">What makes it different</h2><p>Each claim opens to what it means, an example from this project with its numbers, '
+            'what it does not do yet, and where to read more.</p>' + ctl + "".join(drawer(d) for d in W["drawers"])
+            + '<p class="next">Next: <a href="agent.html">The agent</a> shows how it is built, or go straight to <a href="results.html">the results</a>.</p>')

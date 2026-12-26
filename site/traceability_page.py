@@ -101,16 +101,36 @@ def requirement(g: dict, r: dict) -> str:
             f'{rationale.drawers(r["id"], r["rationale"])}<p class="muted small">Specification status: {E(r.get("spec_status", "unspecified"))}. Source: {E(r.get("source", ""))}</p><ul>{"".join(li)}</ul></details>')
 
 
+STATES = [("verified", "Verified"), ("partially_verified", "Partly verified"), ("stale", "Evidence older than the design"), ("unapproved", "Not yet agreed by a person"), ("not_run", "Check not run yet"), ("fail", "Failed")]
+
+
+def state_totals(designs: list) -> dict:
+    """How many requirements are in each state, over every design: worked out here from the page's own data (build.py checks the numbers against it)."""
+    return {k: sum(g["summary"]["by_state"].get(k, 0) for g in designs) for k, _ in STATES}
+
+
+def _standing(designs: list) -> str:
+    import pictures
+    n = state_totals(designs)
+    assert sum(n.values()) == sum(g["summary"]["requirements"] for g in designs), "every requirement is in one state"
+    assert n["partially_verified"] == max(n.values()) and n["verified"] < sum(n.values()) / 4 and 0 < n["fail"] == min(n.values())
+    return pictures.bars([(lab, n[k]) for k, lab in STATES], "Requirements by state",
+                         "Every requirement of every design on this page, by state today. Most are only partly verified: some evidence passes, and more is still needed.")
+
+
 def body(S: dict) -> str:
     import verified_page
     C = S["content"]
     out = ['<p class="eyebrow">Specification and evidence</p><h1>What is specified, and what checks it</h1>',
-           f'<p class="lede">{E(C["framing"])}</p>',
+           '<p class="lede">You say what a design must do. This page shows, requirement by requirement, which check covers it and whether that check has passed. The designs here were built by a general coding agent, not by FPGA Force&#39;s own agent.</p>',
+           _standing(C["designs"]),
+           f'<details class="more"><summary>How to read the tables, and what counts as verified</summary><p>{E(C["framing"])}</p>',
            '<p>Each row is a requirement. Each column is a way of checking it. Every status is computed by code from an evidence file; none is typed. '
            'A performance requirement counts as verified only when a measured value lies inside its bound, and the page says whether that was measured on the board, '
            'by post-route timing, or in simulation only. A requirement that depends on something outside the design, such as a network card or a second clock, '
            'is shown plainly as open until hardware verification has been done. Evidence that is older than the design files it is about is marked stale. '
-           'Requirements here were drafted from the designs&#39; own documents; the summary of each design says how many a human has agreed, how many were agreed on the owner&#39;s delegation, and how many are still drafts. A requirement counts as verified only when its passing evidence meets the method mix its kind needs.</p>']
+           'Requirements here were drafted from the designs&#39; own documents; the summary of each design says how many a human has agreed, how many were agreed on the owner&#39;s delegation, and how many are still drafts. A requirement counts as verified only when its passing evidence meets the method mix its kind needs.</p>',
+           '</details><h2 id="designs" class="plain">Design by design</h2><p>Open a design for its requirements, the evidence for each and the gaps.</p>']
     for g in C["designs"]:
         s = g["summary"]
         out.append(f'<h2 id="{E(g["design"])}">{E(g["design"])}</h2>' + verified_page.panel((C.get("verified") or {}).get(g["path"])) + f'<p>{E(s["line"])}</p>')

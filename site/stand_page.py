@@ -8,30 +8,35 @@ import html
 e = html.escape
 
 
-def judgement(C: dict) -> str:
+def _more(title, inner, ident=""):
+    return f'<details class="more"{f" id={chr(34)}{ident}{chr(34)}" if ident else ""}><summary>{e(title)}</summary>{inner}</details>'
+
+
+def judgement(C: dict, picture: str = "") -> str:
     J = C.get("judgement")
     if not J:
         return ""
     ul = lambda xs: "<ul>" + "".join(f"<li>{e(x)}</li>" for x in xs) + "</ul>"       # noqa: E731
-    return (f'<h2 id="judgement">{e(J["question"])}</h2><div class="judgement"><p><strong>{e(J["answer"])}</strong></p>'
+    return (f'<h2 id="judgement">{e(J["question"])}</h2><p class="answer"><strong>{e(J["answer"])}</strong></p>'
             f'<p class="small muted">{e(J["nature"])} Last reviewed {e(J["reviewed"])}.</p>'
-            f'<h3>What supports it</h3>{ul(J["for_it"])}<h3>What stands in the way</h3>{ul(J["against_it"])}'
-            f'<p>{e(J["would_change_it"])} The figures and their records are <a href="#stand">just below</a>.</p></div>')
+            f'<p>{e(J["picture"])}</p>{picture}'
+            f'<ul class="limits3">' + "".join(f"<li><b>{e(x['head'])}</b> {e(x['text'])}</li>" for x in J["limits"]) + "</ul>"
+            + _more("What supports this view, with the figures", ul(J["for_it"])) + _more("What stands in the way, with the figures", ul(J["against_it"]))
+            + _more("What would change it", f'<p>{e(J["would_change_it"])}</p>'))
 
 
-def home(C: dict) -> str:
+def home(C: dict, picture: str = "") -> str:
     T = C["text"]
     rows = []
     for r in C["rows"]:
         when = f'<span class="small muted">As of {e(r["as_of"])}.</span>' if r["as_of"] else '<span class="small muted">No dated record yet.</span>'
         ev = " ".join(f'<a class="evsrc" href="{e(x["url"])}" title="{e(x["path"])}">{e(x["path"].split("/")[-1])}</a>' for x in r["evidence"])
         link = f' <a href="{e(r["link"]["href"])}">{e(r["link"]["label"])}</a>.' if r.get("link") else ""
-        more = (f'<details class="rules"><summary>What this counts, and the detail</summary>'
-                + (f'<p>{e(r["more"])}</p>' if r.get("more") else "") + f'<p>{e(r["counts"])}</p>'
-                + (f'<p class="evl">Records: {ev}</p>' if ev else "") + "</details>")
-        rows.append(f'<div class="standrow" id="stand-{e(r["id"])}"><h3>{e(r["requirement"])}</h3><p>{e(r["now"])}{link} {when}</p>{more}</div>')
-    return (judgement(C) + f'<h2 id="stand">Where we stand</h2><p>{e(T["intro"])}</p><p class="small muted">{e(T["how_to_read"])}</p>'
-            + '<div class="stand">' + "".join(rows) + "</div>")
+        short = f'<span class="as">{e(r["short"])}</span>' if r.get("short") else ""
+        rows.append(f'<details class="area standrow" id="stand-{e(r["id"])}"><summary><span class="an">{e(r["requirement"])}</span>{short}</summary><div class="abody"><p>{e(r["now"])}{link} {when}</p>'
+                    + (f'<h4>In detail</h4><p>{e(r["more"])}</p>' if r.get("more") else "") + f'<h4>What this counts</h4><p>{e(r["counts"])}</p>'
+                    + (f'<p class="evl">Records: {ev}</p>' if ev else "") + "</div></details>")
+    return (judgement(C, picture) + f'<h2 id="stand">Requirement by requirement</h2><p>{e(T["intro"])}</p>' + '<div class="stand">' + "".join(rows) + "</div>")
 
 
 def _table(runs):
@@ -54,32 +59,36 @@ def _grid(head, rows, num_from=1):
     return f'<div class="tablewrap fit" tabindex="0"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 
 
-def round2(C: dict) -> str:
+def round2(C: dict, shares: str = "") -> str:
     R = C["set333"].get("round2")
     if not R:
         return ""
     S = R["share"]
     two = [[f'{name}: {r["own"].lower()}', r["runs"], r["all"], r["not_all"], r["none"]] for name, rows in R["two_by_two"] for r in rows]
     ev = " ".join(f'<a class="evsrc" href="{e(x["url"])}" title="{e(x["path"])}">{e(x["path"].split("/")[-1])}</a>' for x in R["evidence"][:-1])
-    return ('<h3 id="round2">The second round beside the first</h3>'
-            '<p><strong>No gain was shown.</strong> The same runs on a later version of the agent cannot be told apart from the first round.</p>'
-            + _grid(["Measure", "First, as published", "First, scored again", "Second"], R["rows"])
+    return ('<h3 id="round2">Did the later version do better?</h3>'
+            '<p><strong>No gain was shown.</strong> The same runs on a later version of the agent cannot be told apart from the first round. Most benchmark tasks came out the same, '
+            'and of those that moved, more went down than up.</p>' + shares
+            + _more("Both rounds in figures", _grid(["Measure", "First, as published", "First, scored again", "Second"], R["rows"])
             + f'<p>{e(C["set333"]["text"]["rescored"])}</p>'
-            + f'<p class="small muted">Share of hidden tests, second round less first: {e(str(S["share_diff"]))} points, 95 percent interval {e(str(S["share_lo"]))} to '
-              f'{e(str(S["share_hi"]))} (resampled over tasks). The smallest change this set would see four times in five is {e(str(S["det_share"]))} points.</p>'
+            + f'<p>Share of hidden tests, second round less first: {e(str(S["share_diff"]))} points, 95 percent interval {e(str(S["share_lo"]))} to '
+              f'{e(str(S["share_hi"]))} (resampled over tasks). The smallest change this set would see four times in five is {e(str(S["det_share"]))} points.</p>')
             + '<h3 id="own-checks">Do the agent\'s own checks tell a right design from a wrong one?</h3>'
               '<p><strong>Not yet.</strong> A design that passed them was often still wrong, and in the first round most of those that failed them, and had a design to grade, '
               'passed every hidden test. The counts are small.</p>'
-            + _grid(["Round and own checks", "Runs", "Passed every hidden test", "Failed a hidden test", "No design to grade"], two)
-            + '<p class="small muted">Development tasks only: the hidden-test verdicts of the pilots are not public. Timing and the bitstream are not counted in this table. '
-              f'Records: {ev}</p>')
+            + _more("The counts behind this", _grid(["Round and own checks", "Runs", "Passed every hidden test", "Failed a hidden test", "No design to grade"], two)
+            + '<p>Development tasks only: the hidden-test verdicts of the pilots are not public. Timing and the bitstream are not counted in this table. '
+              f'Records: {ev}</p>'))
 
 
-def results(C: dict) -> str:
+def results(C: dict, picture: str = "", shares: str = "") -> str:
     S, T = C["set333"], C["set333"]["text"]
     s = S["summary"]
-    h = ('<h2 id="set333">Success rate on the fixed set, December</h2>'
-         f'<p>{e(T["set333_intro"])}</p>')
+    h = '<h2 id="set333">Success rate on the fixed set, December</h2>'
+    if S["state"] == "done":
+        h += ('<p>Each square is one full run: the agent gets a plain-English request, a model plays the customer, and the run goes as far as it can with no person helping.</p>' + picture)
+    else:
+        h += f'<p>{e(T["set333_intro"])}</p>'
     if S["state"] == "none":
         head = f'<p><span class="tag">In progress</span> {e(T["set333_none"])} {s["r_made"]} of the {s["r_total"]} planned runs are recorded.</p>'
     else:
@@ -88,17 +97,24 @@ def results(C: dict) -> str:
         head = (f'<p><span class="tag">{tag}</span> {s["r_made"]} of the {s["r_total"]} runs are recorded: <strong>{s["r_ok"]} passed every one of the agent\'s own checks</strong> '
                 f'and {s["r_fail"]} did not. Pilots: {s["pilots_ok"]} of {s["pilots_made"]} passed. Benchmark development tasks: {s["dev_ok"]} of {s["dev_made"]} passed.'
                 + ("" if done else " This is not a rate until the whole set is in.")
-                + (f' Interval ({s["r_level"]} percent Wilson): {s["r_lo"]} to {s["r_hi"]} percent.' if done else "") + "</p>")
+                + (f' Interval ({s["r_level"]} percent Wilson): {s["r_lo"]} to {s["r_hi"]} percent.' if done else "") + "</p>"
+                + (f'<p>These are the counts as first published. Two scoring faults were then mended; the squares show the counts as scored again: {S["round2"]["rows"][0][2]} runs and {S["round2"]["rows"][1][2]} tasks passing both.</p>' if S.get("round2") else ""))
     shape = (f'<p class="small muted">The set: {s["n_pilots"]} designs, each run {s["r_repeats"]} times (the pilots, small designs written for this measurement), and {s["n_dev"]} benchmark development tasks, each run once: '
              f'{s["r_total"]} runs, on pinned versions of the agent (a flow fault found part-way was fixed and the affected runs were repeated; the report names both versions and lists the superseded runs).</p>')
-    out = h + head + shape + f'<p>{e(T["set333_what"])}</p>'
     if S["state"] == "done":
-        out += f'<p id="set333-both">{e(T["set333_both"])}</p><p>{e(T["set333_faults"])}</p>'
-    out += round2(C)
+        out = h + _more("The success rate in figures, its range, and what counts as a success", f'<p>{e(T["set333_intro"])}</p>' + head + shape + f'<p>{e(T["set333_what"])}</p>'
+                        f'<p id="set333-both">{e(T["set333_both"])}</p>')
+        out += _more("Scoring faults found along the way", f'<p>{e(T["set333_faults"])}</p>')
+    else:
+        out = h + head + shape + f'<p>{e(T["set333_what"])}</p>'
     if S["runs"]:
-        out += (f'<details class="rules"><summary>Every recorded run ({len(S["runs"])}): outcome, highest stage, and why a run did not succeed</summary>'
+        out += (f'<details class="rules"><summary>Every recorded run: its outcome, how far it got, and why it did not succeed</summary>'
                 + _table(S["runs"]) + '<p class="small muted">Failures are listed with the reason the run record gives. A run that stopped on a limit of the harness, such as the turn budget, counts as a failure like any other.</p></details>')
-    out += f'<p>{e(T["set333_limit"])} <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/394_detectable/README.md">How that was worked out</a>.</p>'
+    lim = f'<p>{e(T["set333_limit"])} <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/394_detectable/README.md">How that was worked out</a>.</p>'
+    if S["state"] != "done":
+        return out + lim + '<p class="small muted">Records: ' + " ".join(f'<a class="evsrc" href="{e(x["url"])}">{e(x["path"])}</a>' for x in S["evidence"]) + "</p>"
+    out += round2(C, shares)
+    out += '<p><strong>The set is small.</strong> Only a large change in the agent could be confirmed with it.</p>' + _more("How large a change it could see", lim)
     if S["evidence"]:
         out += '<p class="small muted">Records: ' + " ".join(f'<a class="evsrc" href="{e(x["url"])}">{e(x["path"])}</a>' for x in S["evidence"]) + "</p>"
     return out

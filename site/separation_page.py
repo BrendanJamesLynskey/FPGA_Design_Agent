@@ -143,11 +143,10 @@ def crossings(D):
     return f'<ol class="sepcross">{"".join(items)}</ol>'
 
 
-def figure(D, big=False):
+def figure(D, big=False, extra=""):
     return ('<figure class="sepfig' + (" big" if big else "") + '">' + ap.both(diagram_wide(D), diagram_narrow(D))
-            + "<figcaption>Three lanes, as in a hardware team, with a wall between each. Solid arrows are the crossings the code allows. A crossed arrow stops at the wall: the code refuses it. "
-              "Dashed arrows are gap reports, which become a question for you. Hover or focus a crossing for its reason; the list below says the same in words.</figcaption>"
-            + crossings(D) + "</figure>")
+            + "<figcaption>A solid arrow is allowed. A crossed arrow stops at the wall: the code refuses it. A dashed arrow is a gap report, which becomes a question for you.</figcaption></figure>"
+            + '<details class="more"><summary>Each crossing in words, and why the refused ones are refused</summary>' + crossings(D) + extra + "</details>")
 
 
 def _cell(D, v):
@@ -164,14 +163,13 @@ def matrix(D):
 
 
 def summary(D):
-    cols = "".join(f'<div><h3>{E(l["name"])}</h3><p>In a team: the {E(l["human"])}.</p><p class="small muted">Takes in: {E(", ".join(l["inputs"]))}. Hands on: {E(", ".join(l["outputs"]))}.</p></div>' for l in D["lanes"])
+    who = '<div class="who">' + "".join(f'<div><h3>{E(l["name"])}</h3><p>In a team: the {E(l["human"])}.</p><p class="small muted">Takes in: {E(", ".join(l["inputs"]))}. Hands on: {E(", ".join(l["outputs"]))}.</p></div>' for l in D["lanes"]) + "</div>"
     return (f'<section class="sepsum"><h2 id="separate-agents">Separate agents, as in a hardware team</h2>'
-            '<p class="lede">On a hardware team, different people write the spec, design the RTL and verify it. FPGA Force is built the same way: three separate agents, each with its own job, '
-            'inputs and outputs. The verification agent never sees the RTL, and the design agent cannot edit the spec or the tests.</p>'
-            f'{figure(D)}<div class="who">{cols}</div>'
-            '<p>The walls are file permissions that the tool enforces, not requests in a prompt, and the page says which rules are only prompts. '
-            'The reasons are the ones a team has: the spec is read independently, and a verifier who does not share the designer&#39;s assumptions catches what the designer misses. '
-            '<a href="agent.html#separation">The matrix of who sees what, and why each wall is there &rarr;</a></p></section>')
+            '<p>On a hardware team, different people write the specification, design the RTL (the hardware description) and verify it. FPGA Force is built the same way. '
+            'The agent that verifies never sees the RTL, and the agent that designs cannot edit the specification or the tests.</p>'
+            f'{figure(D, extra=who)}'
+            '<p>The walls are file permissions that the tool enforces, not requests in a prompt, so a misreading by the designer is not copied into the tests. '
+            '<a href="agent.html#separation">Who sees what, and why each wall is there &rarr;</a></p></section>')
 
 
 def _conc_wide(C):
@@ -195,7 +193,7 @@ def _conc_wide(C):
     jx = 655
     b.append(f'<line class="sepwall" x1="{jx}" y1="{y0 - 22}" x2="{jx}" y2="{y0 + 3 * gap - 20}"/>')
     b.append(ap.text(jx, y0 - 28, "joined before the gate", "s", "middle"))
-    return ap.svg(p, 1000, ymid + 20, "".join(b), "Stage 2 with two lanes at once: the verification lane and the design lane post checkpoints in order, are joined before the gate, then the gate, its synthesis and the bitstream acceptance", "sepsvg")
+    return ap.svg(p, 1000, ymid + 20, "".join(b), "Stage 2 with both lanes at once: the verification lane and the design lane post checkpoints in order, are joined before the gate, then the gate, its synthesis and the bitstream acceptance", "sepsvg")
 
 
 def _conc_narrow(C):
@@ -209,7 +207,7 @@ def _conc_narrow(C):
         for j, k in enumerate(r["kinds"]):
             b.append(f'<circle class="sepbadge" cx="34" cy="{y + 40 + 18 * j}" r="5"/>' + ap.text(46, y + 44 + 18 * j, k.replace("_", " "), "s"))
         y += h + 12
-    return ap.svg(p, 370, y + 4, "".join(b), "Stage 2 with two lanes at once, stacked: the checkpoints each lane posts, in order", "sepsvg")
+    return ap.svg(p, 370, y + 4, "".join(b), "Stage 2 with both lanes at once, stacked: the checkpoints each lane posts, in order", "sepsvg")
 
 
 def concurrency_block(D):
@@ -233,7 +231,7 @@ def concurrency_block(D):
             '<p>By default the spec, design and verification agents work in turn. With <code>--concurrency on</code> the verification lane writes the model and the tests from the frozen spec while the Designer writes the RTL, '
             'and each lane posts checkpoints (hashes, counts, port names, pass or fail per requirement, never a working file) to a log the other role can read through the same walls. '
             'A new RTL snapshot supersedes the old one, a result for a superseded snapshot is not credited, and a bitstream is accepted only with a passing verification of its own snapshot.</p>'
-            f'<figure class="sepfig big concfig"><div class="agfig">{_conc_narrow(C)}</div><figcaption>The order of the checkpoints in stage 2 with two lanes. Each circle is a checkpoint kind from <code>{E(C["source"])}</code>; the figure shows order, not time.</figcaption></figure>'
+            f'<figure class="sepfig big concfig"><div class="agfig">{_conc_narrow(C)}</div><figcaption>The order of the checkpoints in stage 2 with both lanes at work. Each circle is a checkpoint kind from <code>{E(C["source"])}</code>; the figure shows order, not time.</figcaption></figure>'
             '<h3>Who sees which checkpoint</h3>'
             f'<div class="tablewrap" tabindex="0"><table class="sepmx"><thead><tr><th scope="col">Checkpoint</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
             f'<p class="small muted">Each cell is generated from the same read lists as the table above (<code>{E(C["source"])}</code>); a site test rebuilds it from the code. A field made from the text of a file a role may not read is never delivered to it, '
@@ -249,7 +247,7 @@ def section(D):
     return (
         '<h2 id="separation">Separate agents, as in a hardware team</h2>'
         '<p>A hardware team keeps the specification, the design and the verification in different hands, so the spec is read independently and the person checking the work does not share the designer\'s assumptions. '
-        'The agent follows that split. It is three distinct agents, each with its own job, inputs and outputs, rather than one agent that switches modes. '
+        'The agent follows that split. It is a set of distinct agents, each with its own job, inputs and outputs, rather than one agent that switches modes. '
         'What each can see and change is set in code, and a role that tries something outside its list is refused.</p>'
         f'{figure(D, True)}<ul class="seplanes">{lanes}</ul>'
         '<h3>Who sees what</h3>' + matrix(D) + why
