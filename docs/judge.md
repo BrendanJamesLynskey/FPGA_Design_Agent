@@ -32,7 +32,7 @@ runs the new file alone:
 
 | Result | Then |
 |---|---|
-| passes | closed; the test stays as the record |
+| passes | "its test passes; the case named was not shown to be covered": the test stays as the record, and you check that it drives the case (below) |
 | fails on an assertion | the simulation gate fails in the ordinary way and the Designer repairs; the test stays in the gate unless it is set aside (below) |
 | does not run (build or Python error, no assertion, unbounded wait) | one repair of the test; then it is moved to `<run>/judge/rejected/` and the statement goes to you |
 | no test possible | goes to you with file and line |
@@ -51,6 +51,13 @@ the customer statement or requirement that asks for it. Only if it still fails, 
 **A limit the bench invented** ("stated nowhere") joins the Verifier's repair list when a stage-2 visit fails, never the Designer's prompt. On a visit that passes it is
 listed for you, and delivered at a later repair if there is one: a bench that passes is not edited for it. **An unsettled point** is listed as a question.
 
+Each of these is its own entry in the Verifier's list, and counts as sent only when it was in the message the Verifier was given
+([agent.md](agent.md#what-a-role-is-told-brief-411)).
+
+**A finding whose test passes at once is not a finding answered** (brief 411). The Verifier may write a test that never drives the case the read named, and the
+harness cannot tell. Such findings are listed for you with their count, on the review page and in the summary (`judge.findings_not_shown_covered`). They stop
+nothing. A finding whose test failed and passes after a repair is "repaired" and is not in that list.
+
 ## Limits
 
 - At most two reads of each kind a run, one per stage visit, and only when what is read has changed.
@@ -61,8 +68,11 @@ listed for you, and delivered at a later repair if there is one: a bench that pa
   findings of a known kind. A reply that cannot be read is asked for once more. After that, or after a call that fails or takes too long (not asked again), the read
   is **not judged**: "the reader did not answer", with the reason. A run limit reached is "not judged" too. The run goes on, and no page shows such a read as
   having found nothing.
-- A finding is matched to an earlier one by the customer's statement and the file (its name), never by the reader's numbering, order, wording or line. A closed one
-  stays closed and is not counted twice. A bench finding is also matched by kind, and by line when it names no statement.
+- A finding on the design is matched to an earlier one by the customer's statement and the file (its name), never by the reader's numbering, order, wording or line. One
+  that has a test gets no second test and is not counted twice, so a second fault on the same statement and file is not tested: it is marked "raised again".
+- A finding on the bench is also matched by kind and by the check it points at: the test function and the line of code there, so lines that moved do not matter.
+  Another test or another line of code is a new finding. The same check raised again after it was sent is sent once more, marked as a repeat, and after that stays
+  open for you. When the reader points at a neighbouring line for the same check, it is sent as a new finding.
 
 ## What it records
 

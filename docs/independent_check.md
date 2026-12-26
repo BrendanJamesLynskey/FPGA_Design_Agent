@@ -20,7 +20,8 @@ A test can only count for a thing that is in the design. Two places:
   `spec.yaml`, by name or offset. If the specification says for any requirement what it creates (`creates: [{port: led}, {register: STATUS}]`), every must-have
   requirement has to.
   What fails here is in the Clarifier's next message, the requirements that lack `creates` as one line with their ids. Until brief 406 it was not: the
-  first live run failed four visits on these lines and was never told, and stopped with no RTL.
+  first live run failed four visits on these lines and was never told, and stopped with no RTL. Brief 411 made that a rule for every gate: a failing line that
+  no role is given is a `not_told` event, counted in the run's summary ([agent.md](agent.md#what-a-role-is-told-brief-411)).
 - **Stage 2**: a board signal that a statement names as a signal (in code marks, or written with an index or underscore), and every port or signal that a
   requirement says it creates, must be in the design as Icarus elaborates it, or constrained to a board pin.
 

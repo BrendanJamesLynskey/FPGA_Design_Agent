@@ -41,6 +41,29 @@ replies of one role in a row with no file written between them (counted across v
 (and `stop_detail.kind` `reply_too_long`) instead of "stage 2 visited more than 6 times". The Verifier gets the same stop rule but one call per visit.
 Vivado builds are reused when the sources are unchanged and the earlier build went far enough.
 
+### What a role is told (brief 411)
+
+What fails a gate has to be in the message of the role that mends it. Two rules, in `agent/core/cut.py`, where every limit is set once with its reason:
+
+- **A list of findings is never cut inside a finding.** One finding is one entry. Whole entries go in up to 20,000 bytes, then one line, `[N more not shown: <ids or
+  places>]`, and those come first in that role's next message.
+- **A log, or one very long message, may be cut**, but its failing lines are kept (the first ones, when there are many) and the text says how many characters are gone.
+
+`agent/graph/told.py` holds the route of every gate (`ROUTES`: which role is told, and how) and keeps the record:
+
+| Where | What |
+|---|---|
+| `<run>/role_messages.jsonl` | the run's own part of each message: failing lines, repair note, gate output, customer statements owed; never the prompt text around it |
+| `told_cut` in `routing_events.jsonl` | a cut lost something: the role, the stage, which part, and what the text said about it |
+| `not_told` in `routing_events.jsonl` | a failing line routed to this stage was in no message of the visit |
+| `told` in `summary.json` | `not_told` (lines) and `messages_cut` |
+
+The events change nothing in the run. A finding counts as sent (`delivered`) when it was in the message a role was given, not when the gate queued it.
+
+What it does not do: it says that the text was in the request, not that the model acted on it. It compares words: a line such as "lint not passing" counts as told when
+the message has the `[lint]` entry. Files that a tool writes and a role opens itself are outside it. The closure controller (`--closure on`) writes its own stage 6
+requests, which are not in the record.
+
 ### Documentation and resume (brief 68 parts C and D)
 
 - `python -m agent document <run-dir>` runs the DOC step on a finished run (from its `summary.json`); `--replay
