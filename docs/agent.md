@@ -375,6 +375,24 @@ that already has many open questions the later intake questions are defaulted an
 `agent/graph/interview.py`, in public code and not in the pinned private prompts (the register-map question's text is a private prompt); it names no protocol by brand. Moving it to the private prompt set is a planner decision (it needs a pin change). The idea of asking these six first is
 from Edwards 2026, ch 7; the wording, defaults and reasons are ours.
 
+### How spec.yaml is read (`flow/spec_read.py`, brief 413)
+
+The Clarifier's prompt gives no shape for `reset`, `clocks` and `ports`, and kept specs spell them in several ways. One module reads them for the whole flow.
+
+| field | spellings accepted |
+|---|---|
+| reset port | `reset.port`, `reset.name` or `reset.signal`; a plain string (`reset: rst_n`); the first entry of a list; or no entry, and an input in `ports` whose name says reset. A name that is an input in `ports` wins over one that is not |
+| reset level | `polarity`, `active`, `active_level` or `level`: "active low", `active_low`, `active-low`, `low`, `0`, "negative", with or without words after it, and the same for high. With none written, the port's name decides (`rst_n`, `CPU_RESETN`); else active high, marked as not stated |
+| no reset | `none`, `n/a`, `no`, `-`, `null`, an empty entry, `{port: none}`, `{name: none}`, or `model: reprogram` with no port |
+| port direction | `direction` or `dir`: `input` or `in`, `output` or `out`, `inout`, and `internal` (also `internal_input` and the like) for a signal that is not a port of the top |
+| clock port | `port`, else `name` |
+| clock frequency | `freq_mhz`, `frequency_mhz`, `mhz`, `freq_hz`, `frequency_hz`, `hz`; `frequency` or `freq` with its unit ("100 MHz"); `period_ns`, or `period` with its unit. A number with no unit under `frequency` is not read |
+| register offset | `offset`, `address` or `addr` in an entry of `registers.map` |
+
+The reset reads as `input`, `none` or `unclear`. It is unclear when the spec names a reset and lists no input for it, or when only the request names one.
+"This design has no reset input" is asked only for `none`; for `unclear` the question says what the spec and the request do say. A question that the flow
+adds because of a word in the request quotes the word, or begins with "if"; it does not state what the word means. A test fails when a new place takes the port or the level out of `reset` without this module.
+
 ## Requirements strictness (`agent/graph/requirements.py`, brief 210)
 
 `--interview` says who answers a question. `--requirements loose|standard|strict` says **what may be left unanswered**. Before brief 210 any
