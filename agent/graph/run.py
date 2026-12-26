@@ -2498,8 +2498,9 @@ def v3_evidence(rt: Runtime, sim_ok: bool) -> dict:
             st["coverage"] = {"ok": bool(r.get("ok")), "first_failure": r.get("first_failure"),
                               "text": str(r.get("log_tail") or r.get("output", ""))[-3000:], "log": _sim_log(r)}
             if not r.get("ok"):
-                st["coverage"]["why"] = ("the Verilator coverage run of the bench failed (the failing test is in the simulate "
-                                         "result), so no code coverage was recorded")
+                failed = (r.get("first_failure") or {}).get("test")       # brief 413: the simulate gate's result can be a pass of another simulator
+                st["coverage"]["why"] = ("the Verilator coverage run of the bench failed (" + (f"first failing test {failed}" if failed else "it named no failing test")
+                                         + "), so no code coverage was recorded")
     if not st["coverage"]["ok"]:
         st["mutation"]["why"] = "the mutation run was not made: it needs the coverage run to have passed first, and it did not"
     else:
@@ -3139,7 +3140,7 @@ def _node_gate(state: State) -> dict:
             spec, _dma_q = ensure_dma_questions(req, spec)           # brief 241: the six data-movement (DMA) intake questions, with defaults and reasons
             from agent.graph.lab_interview import ensure_lab_questions
             spec, _lab_q = ensure_lab_questions(rt.design, spec, person=rt.cfg.interview == "on")    # brief 221: only the gaps in the lab, with defaults and reasons
-            spec, _rm = ensure_reset_model_question(spec)            # brief 231: no reset input -> ask the reset model (reset or reprogram)
+            spec, _rm = ensure_reset_model_question(spec, req)       # brief 231: no reset input -> ask the reset model (reset or reprogram)
             spec, _cr = ensure_clock_relation_question(spec)         # brief 242: two or more clocks and no stated relation -> ask how they relate
             spec, _mt = ensure_mtbf_question(req, spec)             # brief 251: an asynchronous crossing -> ask the MTBF requirement (years), with a default
             spec, _ps = ensure_pulse_spacing_question(req, spec)     # brief 252: a pulse across an asynchronous crossing -> ask the closest spacing, default unknown (no pulse synchroniser)

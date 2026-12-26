@@ -661,7 +661,7 @@ def write_findings(design: Path, findings: list[Finding], note: str = "") -> dic
     if note:
         md += [note, ""]
     if not findings:
-        md += ["No finding: every check passed on the given artefacts.", ""]
+        md += ["No finding: none of the checks that ran failed on the given artefacts.", ""]
     for f in findings:
         md += [f"## {f.id}: {f.verdict}" + (f" ({f.requirement})" if f.requirement else ""), "",
                f"- Failing check: {f.failing_test or 'none (a gate, not a test)'}", f"- Replay (simulation only): `{f.replay}`" if f.replay else "- Replay: not available",
