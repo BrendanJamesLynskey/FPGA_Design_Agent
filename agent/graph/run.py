@@ -3128,7 +3128,10 @@ def _node_gate(state: State) -> dict:
                 log_routing_event(rt, "clarify_constants_check", findings=[f["code"] for f in cf], failed=bool(cf))
                 errs += ["[interview] unconfirmed variable: " + u for u in summary.get("unconfirmed") or []]      # brief 194: no run leaves the interview with one
                 cust = _clarify_customer_links(rt, summary)        # brief 339: the answers join the customer ledger now, and the exit names what the spec does not account for
-                cust += independent.clarify_errors(rt, spec)          # brief 396: what a must-have statement names is in the spec
+                omitted = independent.clarify_errors(rt, spec)        # brief 396: what a must-have statement names is in the spec
+                cust += omitted
+                if omitted:                                          # brief 406: the Clarifier is told what failed (first: the message has a length limit)
+                    detail.append("[spec.yaml] " + independent.omission.told(omitted))
                 independent.write_record(rt)
                 ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, not spec.get("open_questions"), errs + cust
                 if errs:

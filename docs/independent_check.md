@@ -19,6 +19,8 @@ A test can only count for a thing that is in the design. Two places:
 - **Stage 0**: a register that a statement names with an offset ("STATUS: offset 0x04, RO ...", or a table row "0x018 STATUS RO") must be in `registers.map` of
   `spec.yaml`, by name or offset. If the specification says for any requirement what it creates (`creates: [{port: led}, {register: STATUS}]`), every must-have
   requirement has to.
+  What fails here is in the Clarifier's next message, the requirements that lack `creates` as one line with their ids. Until brief 406 it was not: the
+  first live run failed four visits on these lines and was never told, and stopped with no RTL.
 - **Stage 2**: a board signal that a statement names as a signal (in code marks, or written with an index or underscore), and every port or signal that a
   requirement says it creates, must be in the design as Icarus elaborates it, or constrained to a board pin.
 
