@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import textwrap
 from pathlib import Path
 
 import journey
@@ -62,7 +63,25 @@ def build() -> dict:
     post = gates["warnings"]
     said = summ.get("customer_statements_327") or rec["customer_statements_327"]
     steps = journey.steps(rec, journey.summary(journey.REACHED))
+    # brief 417, amendment 2: a short piece of the real thing in view for each part, cut from the record
+    paras = [p for p in text(journey.REQUEST).split("\n\n") if p.strip()]
+    (ram,) = [ln for p in paras for ln in p.split("\n") if ln.startswith("- A RAM of")]
+    opening = [" ".join(paras[2].split()), ram[2:].replace("*", "")]
+    assert opening[0].startswith("I want to prove") and "power-up contents" in opening[1]
+    shown = []
+    for start, how_ in (("Which address gets the injected fault", "answered"), ("What do the LEDs show", "defaulted")):
+        (q,) = [q for q in questions if q["text"].startswith(start)]
+        assert q["status"] == how_, start
+        shown.append({"q": q["text"], "a": q["answer"], "how": "Answered by the model playing the customer" if how_ == "answered" else "Not answered, so the proposed default was taken"})
+    core = text(f"{RUN}/design/rtl/p2_bram_rom_core.sv")
+    cut = [re.search(p, core, re.M | re.S)[0] for p in (r'^    \(\* ram_style.*?^    end$', r'^    always_ff @\(posedge clk\) begin\n        if \(ram_we\).*?^    end$')]
+    by_id = {r["id"]: r for r in reqs}
+    rows = [by_id[i] for i in ("REQ-02", "REQ-14", "REQ-31")]
+    assert any("run as a simulation" in h for h in rows[1]["how"]) and all("open" in h for h in rows[2]["how"])
+    by_check = {c["name"]: c for c in checks}
+    picked = [{"name": n.replace("_", " "), "detail": by_check[n]["detail"]} for n in ("ram_init_1023", "fault_run_errs", "clean_run_errs")]
     return {
+        "opening": opening, "exchanges": shown, "excerpt": textwrap.dedent("\n\n".join(cut)), "rows": rows, "picked": picked, "board_count": len(checks),
         "request": text(journey.REQUEST), "request_path": journey.REQUEST,
         "questions": [{"q": q["text"], "a": q["answer"], "how": "answered by the model playing the customer" if q["status"] == "answered" else "not answered: the proposed default was taken"} for q in questions],
         "rtl": [{"path": f"{RUN}/design/rtl/{n}", "name": n, "code": text(f"{RUN}/design/rtl/{n}")} for n in ("p2_bram_rom_top.sv", "p2_bram_rom_core.sv")],
@@ -106,20 +125,35 @@ def _part(ident: str, title: str, line: str, inner: str) -> str:
     return f'<section class="runpart"><h2 id="{ident}">{e(title)}</h2><p>{e(line)}</p>{inner}</section>'
 
 
+PARTS = [("request", "Request", "written in plain words"), ("questions", "Questions", "what it left open"), ("design", "Design", "code and constraints"),
+         ("checks", "Checks", "simulation, by stage"), ("reports", "Reports", "timing and power"), ("board", "Board", "loaded and read back"),
+         ("not-checked", "Not checked", "the holes")]
+
+
+def _map() -> str:
+    """The whole run as one picture, each part a link to its section."""
+    return ('<nav class="runmap" aria-label="The parts of this run"><ol>'
+            + "".join(f'<li><a href="#{i}"><b>{e(t)}</b><span>{e(s)}</span></a></li>' for i, t, s in PARTS) + "</ol></nav>")
+
+
 def page(R: dict) -> str:
     out = ['<section class="hero"><p class="eyebrow">One complete run</p><h1>From a written request to a passing board</h1>'
            '<p class="lede">A memory test for a Kria KR260 board. FPGA Force built this design. A model answered the questions as the customer, '
            'and no engineer agreed the requirements or signed off the result.</p>'
-           '<p>Jump to <a href="#request">the request</a>, <a href="#questions">the questions</a>, <a href="#design">the design</a>, <a href="#checks">the checks</a>, '
-           '<a href="#reports">the reports</a>, <a href="#board">the board log</a> or <a href="#not-checked">what was not checked</a>.</p></section>']
+           '</section>', _map()]
     out.append(_part("request", "The request", "Written as a user would write it: a memory that holds its contents, and a test of it that runs on the chip.",
-                     _more("Read the request as given", _pre(R["request"]) + f'<p>{_link(R["request_path"], "The file")}</p>')))
+                     '<blockquote class="piece">' + "".join(f"<p>{e(t)}</p>" for t in R["opening"]) + "</blockquote>"
+                     + _more("Read the request as given", _pre(R["request"]) + f'<p>{_link(R["request_path"], "The file")}</p>')))
     out.append(_part("questions", "The questions and answers",
                      "The agents asked what the request left open. Where no answer came, they took their own proposed default and recorded it.",
-                     _more("Every question, with its answer", _table(["Question", "Answer", "How it was settled"], [[e(q["q"]), e(q["a"]), e(q["how"])] for q in R["questions"]]))))
+                     "".join(f'<div class="piece"><p><b>Asked:</b> {e(x["q"])}</p><p><b>{e(x["how"])}:</b> {e(x["a"])}</p></div>' for x in R["exchanges"])
+                     + _more("Every question, with its answer", _table(["Question", "Answer", "How it was settled"], [[e(q["q"]), e(q["a"]), e(q["how"])] for q in R["questions"]]))))
     used = _table(["Resource", "Used"], [[e(k), e(v)] for k, v in R["used"].items()], "tablewrap fit")
     out.append(_part("design", "The design", "SystemVerilog for the top level and the core, and the constraints that place it on the board.",
-                     "".join(_more(f'{f["name"]}, as built', _pre(f["code"]) + f'<p>{_link(f["path"], "The file")}</p>') for f in R["rtl"])
+                     '<p>From the core, where the two memories are declared, filled and read:</p>' + _pre(R["excerpt"])
+                     + f'<p>On the chip: {e(R["used"]["Look-up tables"])} look-up tables, {e(R["used"]["Flip-flops"])} flip-flops, '
+                       f'{e(R["used"]["Block RAMs"])} block RAMs and {e(R["used"]["DSP slices"])} DSP slices.</p>'
+                     + "".join(_more(f'{f["name"]}, as built', _pre(f["code"]) + f'<p>{_link(f["path"], "The file")}</p>') for f in R["rtl"])
                      + _more("The constraints", _pre(R["xdc"]["code"]) + f'<p>{_link(R["xdc"]["path"], "The file")}</p>')
                      + _more("What it uses on the chip", used)))
     strip = ('<figure class="visits"><div class="vrow" role="img" aria-label="The stage visits in order, each passed or tried again">'
@@ -129,20 +163,24 @@ def page(R: dict) -> str:
     reqs = _table(["Requirement", "What it says", "Checked by, and result"], [[e(r["id"]), e(r["text"]), "<br>".join(e(h) for h in r["how"])] for r in R["requirements"]])
     out.append(_part("checks", "The checks",
                      "Code ran the simulations and read their results stage by stage. The table sets each requirement against the check that covers it.",
-                     strip + _more("The stages in order", visits)
+                     strip + _table(["Requirement", "What it says", "Checked by, and result"], [[e(r["id"]), e(r["text"]), "<br>".join(e(h) for h in r["how"])] for r in R["rows"]], "tablewrap piece")
+                     + _more("The stages in order", visits)
                      + _more("Every requirement against its check", "<p>Where a formal proof was planned and a simulation ran instead, the row says so. "
                              "The table was made before the board run, so its board rows are open.</p>" + reqs + f'<p>{_link(R["run_folder"] + "/trace__trace.md", "The table as the run wrote it")}</p>')))
     rep = ("<ul>" + "".join(f"<li>{e(x)}</li>" for x in R["report_checks"]) + "</ul>")
     out.append(_part("reports", "The reports", "Code read the tool's timing, power, design-rule and clock-crossing reports, and every check on them passed.",
-                     _more("The checks on the tool reports", f'<p>Vivado {e(R["vivado"])}.</p>' + rep)
-                     + _more("Timing and power", f'<p>Worst setup slack {R["timing"]["setup"]:+.3f} ns and worst hold slack {R["timing"]["hold"]:+.3f} ns after routing: both positive, so timing is met. '
-                             f'Predicted on-chip power {R["power"]["total"]} W against a limit of {R["power"]["limit"]:g} W, junction temperature {R["power"]["junction"]} °C against {R["power"]["junction_limit"]:g} °C.</p>')
+                     f'<p class="piece">Worst setup slack <b>{R["timing"]["setup"]:+.3f} ns</b> and hold slack <b>{R["timing"]["hold"]:+.3f} ns</b>: timing is met. '
+                     f'Predicted power <b>{R["power"]["total"]} W</b> against a limit of {R["power"]["limit"]:g} W.</p>'
+                     + _more("The checks on the tool reports", f'<p>Vivado {e(R["vivado"])}.</p>' + rep)
+                     + _more("Temperature", f'<p>Predicted junction temperature {R["power"]["junction"]} °C against {R["power"]["junction_limit"]:g} °C.</p>')
                      + _more("A warning left for a person", "<ul>" + "".join(f"<li>{e(w)}</li>" for w in R["warnings"]) + "</ul>")
                      + f'<p>{_link(R["run_folder"], "The run folder, with the reports")}</p>'))
     log = _table(["Step", "Result", "Note"], [[e(s["step"]), "passed" if s["ok"] else "failed", e(s["note"])] for s in R["board_steps"]])
     bus = _table(["Board check", "What was read"], [[e(c["name"]), e(c["detail"])] for c in R["board_checks"]])
     out.append(_part("board", "The board log", "After a person approved it, the design was loaded into the board's volatile memory and passed every one of the board checks.",
-                     _more("The steps of the board run", f'<p>Run on {e(R["board_date"])}, in {R["seconds"]:g} seconds.</p>' + log)
+                     f'<p class="piece"><b>{R["board_count"]} of {R["board_count"]} board checks passed</b>, on {e(R["board_date"])}. Among them:</p><ul>'
+                     + "".join(f'<li>{e(c["name"])}: <code>{e(c["detail"])}</code></li>' for c in R["picked"]) + "</ul>"
+                     + _more("The steps of the board run", f'<p>Run on {e(R["board_date"])}, in {R["seconds"]:g} seconds.</p>' + log)
                      + _more("Every board check", bus)
                      + _more("How it was started", "<p>The owner approved the load. The bring-up command was then run directly, because the agent's own resume used up the approval without recording it. "
                              "That fault has since been mended; the mended path has not been tried on a board.</p>")

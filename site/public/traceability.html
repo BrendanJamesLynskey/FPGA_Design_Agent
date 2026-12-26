@@ -874,6 +874,36 @@ p.answer strong { font-size: 1.25rem; }
 .runpart td { vertical-align: top; }
 @media (forced-colors: active) { .v { forced-color-adjust: none; } }
 a.evsrc { white-space: normal; overflow-wrap: anywhere; }               /* brief 417: a long record path never widens a narrow page */
+/* brief 417, amendment 2 */
+details.more > summary::before { content: "+"; font: 700 1rem var(--f-mono); margin-right: 8px; } details.more[open] > summary::before { content: "-"; }
+.compare { border-left: 4px solid var(--ink); padding-left: 12px; margin: 14px 0 0; max-width: 46rem; }
+.compare p { margin: 0 0 .5em; }
+.stand3 { margin: 0; max-width: 46rem; }
+.stand3 > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 2px 14px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.stand3 dt { font-weight: 700; }
+.stand3 dd { margin: 0; }
+.hm text.cap3 { font-weight: 700; }
+.hm .marker circle { fill: var(--panel); fill-opacity: .15; stroke: var(--warn); stroke-width: 4; }
+.hm .marker.fail circle { stroke-dasharray: 4 3; }
+@media (prefers-reduced-motion: no-preference) { .hm .marker { transition: transform .6s ease-in-out; } }
+.jobplay .hmfig { margin-bottom: 4px; }
+.jobplay + p { margin-top: 10px; }
+.jobplay .cap { min-height: 3.2em; }
+.runmap ol { list-style: none; padding: 0; margin: 8px 0 24px; display: flex; gap: 14px; }
+.runmap li { flex: 1 1 0; position: relative; margin: 0; min-width: 0; }
+.runmap li + li::before { content: "\2192"; position: absolute; left: -13px; top: 50%; transform: translateY(-50%); }
+.runmap a { display: block; height: 100%; border: 1.6px solid var(--ink); background: var(--panel); padding: 8px 6px; text-align: center; text-decoration: none; }
+.runmap b { display: block; font-size: .92rem; } .runmap span { display: block; font-size: .76rem; color: var(--ink-2); }
+.piece { border-left: 3px solid var(--rule); padding-left: 12px; margin: 0 0 12px; max-width: 46rem; }
+.piece p { margin: 0 0 .4em; }
+.tablewrap.piece { max-width: none; border-left: 0; padding-left: 0; }
+.runpart td { overflow-wrap: anywhere; } .runpart code { overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .runmap ol { flex-direction: column; gap: 22px; }
+  .runmap li + li::before { content: "\2193"; left: 50%; top: -20px; line-height: 18px; transform: translateX(-50%); }
+  .runmap b, .runmap span { display: inline; } .runmap span::before { content: ": "; }
+  .stand3 > div { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 </head>
 <body>
@@ -1891,6 +1921,23 @@ a.evsrc { white-space: normal; overflow-wrap: anywhere; }               /* brief
     fig.classList.add("js"); tabs.hidden = false;
   }
   var jf = document.getElementById("journey-fig"); if (jf) mountJourney(jf);
+  /* brief 417: the job picture plays the recorded run that reached the board. A step whose check did not pass draws the ring hollow and a little
+     way back towards the box before it; the next step is the other try. Everything is drawn and labelled before it starts. */
+  function mountJob(root) {
+    var steps = JSON.parse(root.getAttribute("data-steps")), marks = Array.prototype.slice.call(root.querySelectorAll(".marker"));
+    var pl = Player(root, steps.length, function (i) {
+      var row = steps[i][0], ok = steps[i][1];
+      marks.forEach(function (m) {
+        var at = JSON.parse(m.getAttribute("data-at")), p = at[row], was = at[Math.max(0, row - 1)], x = p[0], y = p[1];
+        if (!ok) { x += row ? (was[0] - x) * 0.35 : -24; y += row ? (was[1] - y) * 0.35 : 0; }
+        m.style.transform = "translate(" + x + "px," + y + "px)";
+        m.classList.toggle("fail", !ok);
+      });
+      return steps[i][2];
+    }, { autoplay: true, interval: 1600 });
+    if (reduce) pl.goto(steps.length - 1);
+  }
+  var jp = document.getElementById("job-play"); if (jp) mountJob(jp);
   var hr = document.getElementById("home-runs"); if (hr) mountRuns(hr);
   var lpr = document.getElementById("loop-player"); if (lpr) mountLoop(lpr);
   var agr = document.getElementById("agent-replay"); if (agr) mountAgent(agr);

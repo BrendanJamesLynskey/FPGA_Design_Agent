@@ -247,7 +247,7 @@ def block(name, d):
             return home.checking(H, pictures.rounds(d["journey"]))
         if name == "home_again":
             return home.next_step(H, again=True)
-        return {"home_status": home.status, "home_next": home.next_step, "home_team": home.team}[name](H)
+        return {"home_compare": home.compare, "home_status": home.status, "home_next": home.next_step, "home_team": home.team}[name](H)
     if name == "run_body":
         import runfull
         return runfull.page(d["fullrun"])

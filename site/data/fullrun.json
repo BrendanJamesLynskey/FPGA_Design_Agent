@@ -137,6 +137,7 @@
    "name": "clean run first err"
   }
  ],
+ "board_count": 34,
  "board_date": "2026-12-21",
  "board_readme": "results/341_board_bringup/README.md",
  "board_record": "results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json",
@@ -167,11 +168,42 @@
    "step": "still alive"
   }
  ],
+ "excerpt": "(* ram_style = \"block\" *) logic [31:0] rom [0:1023];\n(* ram_style = \"block\" *) logic [31:0] ram [0:1023];\nlogic [31:0] rom_q;\nlogic [31:0] ram_q;\n\ninitial begin\n    $readmemh(ROM_FILE, rom);\n    for (int i = 0; i < 1024; i++) ram[i] = RAM_INIT_BASE + 32'(i);\nend\n\nalways_ff @(posedge clk) begin\n    if (ram_we) ram[ram_a] <= ram_d;\n    ram_q <= ram[ram_a];\n    rom_q <= rom[mem_addr];\nend",
+ "exchanges": [
+  {
+   "a": "No, the proposed default is wrong on the address. The fault is injected at address 5, not 0x155. It produces one wrong word per pass, so a 3-pass run gives 3 errors in total. Only the first pass sets MARCH_FIRST_ERR, to 5.",
+   "how": "Answered by the model playing the customer",
+   "q": "Which address gets the injected fault, and how many errors per pass are expected?"
+  },
+  {
+   "a": "led[0] = BUSY, led[1] = DONE.",
+   "how": "Not answered, so the proposed default was taken",
+   "q": "What do the LEDs show?"
+  }
+ ],
  "models": {
   "agents": "claude-sonnet-5-5",
   "customer": "claude-haiku-5-5"
  },
+ "opening": [
+  "I want to prove that block RAM contents survive configuration exactly, and that the memory itself is sound.",
+  "A RAM of 1,024 words of 32 bits. Its power-up contents must be defined: word i holds 0xC0DE0000 + i straight after configuration, before anyone writes to it."
+ ],
  "part": "xck26-sfvc784-2LV-c",
+ "picked": [
+  {
+   "detail": "got 0xc0de03ff expected 0xc0de03ff",
+   "name": "ram init 1023"
+  },
+  {
+   "detail": "got 0x00000003 expected 0x00000003",
+   "name": "fault run errs"
+  },
+  {
+   "detail": "got 0x00000000 expected 0x00000000",
+   "name": "clean run errs"
+  }
+ ],
  "power": {
   "junction": 42.6,
   "junction_limit": 85.0,
@@ -664,6 +696,31 @@
    ],
    "id": "REQ-54",
    "text": "A ROM_DATA read returns the word at MEM_ADDR before the AUTOINC increment."
+  }
+ ],
+ "rows": [
+  {
+   "how": [
+    "simulation: passed",
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-02",
+   "text": "RAM word i reads 0xC0DE0000 + i for i in 0 to 1023 straight after configuration and before any write."
+  },
+  {
+   "how": [
+    "simulation: passed",
+    "formal proof planned, run as a simulation: passed"
+   ],
+   "id": "REQ-14",
+   "text": "The March test runs the March C- sequence up(w0), up(r0,w1), up(r1,w0), down(r0,w1), down(r1,w0), down(r0) in this order in each pass."
+  },
+  {
+   "how": [
+    "board: open: no board result when the table was made"
+   ],
+   "id": "REQ-31",
+   "text": "BUILD at 0x004 reads the USR_ACCESSE2 word of the bitstream."
   }
  ],
  "rtl": [

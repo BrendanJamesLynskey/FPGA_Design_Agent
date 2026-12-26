@@ -53,5 +53,24 @@ def test_the_run_page_shows_what_was_not_checked():
     for ident in ("request", "questions", "design", "checks", "reports", "board", "not-checked"):
         assert f'id="{ident}"' in page, ident
     R = runfull.build()
-    assert page.count("formal proof planned, run as a simulation") == R["replaced"] and R["replaced"] > 0
+    assert page.count("formal proof planned, run as a simulation") == R["replaced"] + 1 and R["replaced"] > 0      # one row is also shown in view
     assert "made one clean pass" in page and 'href="run.html"' in HOME
+
+
+def test_amendment_2():
+    """The comparison not yet run is said once, on the first screen's side of the status; the run page shows a piece of each part in view."""
+    said = "It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet."
+    assert SEEN.count(said) == 1 and HOME.index(said) < HOME.index('id="judgement"')
+    view = " ".join(t for tag, v, t in rc.read((PUB / "run.html").read_text()).blocks if v)
+    R = runfull.build()
+    for piece in (R["opening"][0], R["exchanges"][0]["a"], R["exchanges"][1]["q"], "board checks passed", "Worst setup slack"):
+        assert " ".join(piece.split()) in " ".join(view.split()), piece
+    assert 'class="runmap"' in (PUB / "run.html").read_text() and 'id="job-play"' in HOME
+
+
+def test_amendment_3():
+    """One agreed line on the author's other project: word for word, last under "Where to go next", once on the whole site, no link."""
+    line = ("auto-FDE, by the same author, is an early prototype of a service that interviews an expert and builds a small, tested agent for one job. "
+            "It has not yet done an FPGA job.")
+    assert sum(f.read_text().lower().count("auto-fde") for f in PUB.rglob("*.html")) == 1
+    assert re.search(r"<li>" + re.escape(line) + r"</li>\s*</ul>", HOME[HOME.index('id="next"'):])
