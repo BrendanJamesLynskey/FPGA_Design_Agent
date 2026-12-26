@@ -3,7 +3,8 @@
 
 ``python tools/told_replay.py dump <code root> <out.json> <scratch dir> <run folder> ...`` rebuilds, with the code of ``<code root>``, the messages of
 every visit that followed a failed gate, from a copy of the run's checkpoints and design. ``compare <before.json> <after.json>`` counts the lines that
-no message of the visit holds. A run recorded only the end of each log, so what the new code keeps of a long log is not measured here."""
+no message of the visit holds. A run recorded only the end of each log, so what the new code keeps of a long log is not measured here. The note on the
+customer's statements is rebuilt from the ledger as the run left it at its end, so lines that this note would have held are not counted (``missing``)."""
 
 from __future__ import annotations
 
@@ -104,7 +105,7 @@ def missing(row: dict) -> tuple[list[str], list[str]]:
     """``(failing lines, bench findings)`` that no message of the visit holds."""
     from agent.graph import told
     said = "\n".join(row["messages"].values())
-    return [f for f in told.lines_for(row, row["stage"]) if not told.holds(said, f)], [b for b in row["bench"] if told._flat(b) not in told._flat(said)]
+    return [f for f in told.lines_for(row, row["stage"]) if not told.holds(said, f) and not (row["stage"] == 0 and told._OWED.match(f))], [b for b in row["bench"] if told._flat(b) not in told._flat(said)]
 
 
 def compare(before: list[dict], after: list[dict]) -> dict:
