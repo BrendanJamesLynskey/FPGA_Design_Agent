@@ -12,7 +12,7 @@ Both are **off** unless named, so a run without them asks and accepts as the rec
 | Name | What changes |
 |---|---|
 | `quote_mend` | The quote check also takes: a quote given as a list of strings; places joined by a slash with a space each side; a part under four words that is a whole line of the file (with or without its list dash or trailing comment), when another part of the same quote has four words or more. |
-| `partial` | The customer may answer the part of a question its file settles and name the part it does not. The answer then reads "... Not settled by the specification: ... For that part the proposed default stands." and the question keeps an `unsettled` field. |
+| `partial` | The customer may answer the part of a question its file settles and name the part it does not. The answer then reads "... Not settled by the specification: ... The specification gives no answer for that part: it is still an assumption." and the question keeps an `unsettled` field. |
 
 `partial` adds the prompt `graph/interview/oracle_partial` (private). Until the prompt pin holds it, a run with `--customer partial` stops at the
 first question with `PromptUnavailable`.

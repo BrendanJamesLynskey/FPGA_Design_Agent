@@ -941,7 +941,7 @@ class SpecOracle:
         rest = out.get("unsettled") if self._partial else None
         if a.strip().lower() != NOT_SPECIFIED and isinstance(rest, str) and rest.strip().lower() not in ("", "none", "null", "nothing", "n/a"):
             self.unsettled = " ".join(rest.split())[:300]
-            a = f"{a.rstrip()} Not settled by the specification: {self.unsettled.rstrip('.')}. For that part the proposed default stands."
+            a = f"{a.rstrip()} Not settled by the specification: {self.unsettled.rstrip('.')}. The specification gives no answer for that part: it is still an assumption."
         self.log.append({"question": q.text, "answer": a, **({"unsettled": self.unsettled} if self.unsettled else {})})
         return a, quote
 
