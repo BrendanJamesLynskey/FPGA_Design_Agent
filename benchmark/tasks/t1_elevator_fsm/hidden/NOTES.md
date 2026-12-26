@@ -11,3 +11,7 @@
   from decision clocks so a few clocks' difference in call latency cannot change the order.
 - **Review:** the model's call latency is SW_LAT = 2 clocks in its own time base; only order and non-idle intervals
   are compared, so this constant is not imposed on the agent's design.
+- **Amended 2026-12-26 (brief 419, benchmark/AMENDMENTS.md):** a departure may follow the door closing by up to
+  `DEPART_SLACK` = 4 clocks (the request does not ask for the same clock; 4 clocks is 1 % of the bench's FLOOR_CYCLES). The
+  random test keeps calls 24 clocks, not 12, from the model's decision clocks, and `settle` waits for the allowed lag.
+  Mutant `departs_late` (16 clocks). The model and spec.yaml are unchanged.

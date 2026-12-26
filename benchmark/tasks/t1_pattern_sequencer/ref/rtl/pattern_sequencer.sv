@@ -39,7 +39,9 @@ module pattern_sequencer #(
     initial for (int i = 0; i < 16; i++) begin pat[i] = '0; dur[i] = '0; end
 
     always_ff @(posedge clk)
-        if (wr_entry) begin
+        if (rst) begin                      // CPU_RESETN resets everything, the entries too
+            for (int i = 0; i < 16; i++) begin pat[i] <= '0; dur[i] <= '0; end
+        end else if (wr_entry) begin
             pat[win_addr[3:0]] <= win_wdata[15:0];
             dur[win_addr[3:0]] <= win_wdata[23:16];
         end

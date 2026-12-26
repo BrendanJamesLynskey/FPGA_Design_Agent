@@ -114,17 +114,25 @@ async def test_step_burst_and_period(dut):
 
 
 @cocotb.test()
-async def test_press_lost_during_burst(dut):
+async def test_press_held_during_burst(dut):
+    """The request says each press steps once and rolls, not when: a press inside a burst may roll at once or be held
+    until the burst ends. Either way the burst's steps and the press's step are all made, and there is one roll."""
     e = Env(dut)
     await e.start()
     await e.b.write(STEP, 20000)
-    dut.BTNC.value = 1                  # this press lands inside the burst: lost
+    dut.BTNC.value = 1                  # this press lands inside the burst
     await e.b.cycles(e.n + 6)
     dut.BTNC.value = 0
     await e.b.cycles(21000)
     e.m.write(STEP, 20000)
-    await e.check_regs()
-    await e.press()                     # and a later one counts
+    e.m.step()                          # the press's own step
+    roll = await e.b.read(ROLL)         # which state it was rolled from is the design's choice; every face occurs in a burst
+    assert 1 <= roll <= 6, f"ROLL = {roll} after a press during a burst"
+    e.m.roll = e.m.hist = roll
+    e.m.rolls = 1
+    await e.check_regs()                # STATE: 20001 steps; HISTORY and ROLLS agree with one roll
+    await e.check_display()
+    await e.press()                     # nothing else is pending, and a later press counts once
     await e.check_regs()
 
 

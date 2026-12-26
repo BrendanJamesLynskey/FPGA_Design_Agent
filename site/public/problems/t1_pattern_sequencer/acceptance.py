@@ -157,8 +157,9 @@ async def test_pause_button(dut):
     await e.b.cycles(2000)
     r2 = await e.press()                        # resume
     t_next = await e.wait_for(PATS[1])
-    assert t_next - t_on == 100 * e.tick + (r2 - r1), \
-        f"entry 0 lasted {t_next - t_on} clocks, want {100 * e.tick} + paused {r2 - r1}"
+    # one pause: a design whose tick counter stops but whose millisecond tick runs on is off by less than one tick
+    assert abs(t_next - t_on - (100 * e.tick + (r2 - r1))) <= e.tick, \
+        f"entry 0 lasted {t_next - t_on} clocks, want {100 * e.tick} + paused {r2 - r1}, within one tick ({e.tick})"
     await e.b.expect(STATUS, 0b001, "STATUS resumed")
     await e.wr(CTRL, 0)
     await e.press()                             # stopped: a press does nothing
@@ -236,6 +237,24 @@ async def test_debounce_rejects_bounce(dut):
         dut.BTNC.value = 0
         await e.b.cycles(e.n + 4)
     await e.b.expect(STATUS, 1, "glitches must not pause")
+
+
+@cocotb.test()
+async def test_reset_while_playing(dut):
+    """CPU_RESETN resets everything: pressed in mid-show, every register and all sixteen entries read their reset value."""
+    e = Env(dut)
+    await e.start()
+    await e.program([(PATS[i], 3) for i in range(16)], length=6)
+    e.w.take()
+    await e.wr(CTRL, 1)
+    await e.wait_for(PATS[5])
+    await e.wait_for(PATS[2])                   # into the second pass, so LOOPS is not 0
+    await e.b.reset()
+    assert await peek(e.b.clk, dut.LED) == 0
+    for off, want in ((CTRL, 0), (LENGTH, 4), (INDEX, 0), (STATUS, 0), (LOOPS, 0)):
+        await e.b.expect(off, want, "after reset")
+    for i in range(16):
+        await e.b.expect(ENTRY0 + i, 0, f"ENTRY{i} after reset")
 
 
 @cocotb.test()

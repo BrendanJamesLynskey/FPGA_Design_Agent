@@ -49,7 +49,7 @@ behaviour:
     - "BTNC is synchronised (two flops), then debounced. The debounced level changes only after the synchronised input has differed from it for DEBOUNCE_CYCLES consecutive clocks; a shorter difference restarts the count. A press is a 0 -> 1 change of the debounced level; holding does not repeat."
     - "A press steps S once, then rolls from the new state: ROLL = (S mod 6) + 1, S read as an unsigned 16-bit integer."
     - Each roll shifts HISTORY left by one nibble and puts the new roll in HISTORY[3:0] (the oldest of four drops out), and adds 1 to ROLLS (16 bits, wrapping).
-    - A press during a step burst, or on the same clock as a SEED write, is lost (no step, no roll).
+    - A press during a step burst is held and rolls once, on the first clock after the burst ends; further presses during the same burst add no further roll. A press on the same clock as a SEED write rolls on the next clock, from the new state.
   burst:
     - "A write of n to STEP starts a burst of n = wdata[15:0] steps, one a clock, from the next clock. No rolls. A STEP write during a burst replaces the steps left; a SEED write ends the burst."
   display:
@@ -92,7 +92,7 @@ assumptions:
     reason: 0xB400 is the usual tap mask for that form.
   - assumption: the roll uses the state after the press's step.
     reason: each press then shows a fresh state.
-  - assumption: a burst steps once per clock, and a press during a burst is lost (no step, no roll).
-    reason: the bench needs a definite rate and a definite collision rule; a press cannot be queued behind a burst.
+  - assumption: a burst steps once per clock, and a press during a burst is held and rolls once when the burst ends.
+    reason: the request says each press of BTNC rolls; the bench needs a definite rate. A second press inside one burst is left untested.
 
 open_questions: []

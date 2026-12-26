@@ -1,7 +1,7 @@
 {
   "task": "t1_pattern_sequencer",
   "sim": "icarus",
-  "date": "2026-11-10",
+  "date": "2026-12-26",
   "ref": {
     "pass": true,
     "tests": {
@@ -14,6 +14,7 @@
       "test_live_pattern_edit": true,
       "test_start_is_from_entry_zero": true,
       "test_debounce_rejects_bounce": true,
+      "test_reset_while_playing": true,
       "test_register_rules": true,
       "test_random_program": true
     }
@@ -122,11 +123,28 @@
         "test_live_pattern_edit",
         "test_start_is_from_entry_zero",
         "test_debounce_rejects_bounce",
-        "test_register_rules",
-        "test_random_program"
+        "test_reset_while_playing"
+      ]
+    },
+    {
+      "name": "entries_kept_by_reset",
+      "why": "CPU_RESETN leaves the sixteen entries",
+      "killed": true,
+      "built": true,
+      "failed_tests": [
+        "test_reset_while_playing"
+      ]
+    },
+    {
+      "name": "pause_adds_two_ticks",
+      "why": "a pause lengthens the entry by two ticks",
+      "killed": true,
+      "built": true,
+      "failed_tests": [
+        "test_pause_button"
       ]
     }
   ],
-  "mutants_killed": 10,
-  "mutants_total": 10
+  "mutants_killed": 12,
+  "mutants_total": 12
 }

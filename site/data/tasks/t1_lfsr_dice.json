@@ -9,8 +9,8 @@
    "reason": "each press then shows a fresh state."
   },
   {
-   "assumption": "a burst steps once per clock, and a press during a burst is lost (no step, no roll).",
-   "reason": "the bench needs a definite rate and a definite collision rule; a press cannot be queued behind a burst."
+   "assumption": "a burst steps once per clock, and a press during a burst is held and rolls once when the burst ends.",
+   "reason": "the request says each press of BTNC rolls; the bench needs a definite rate. A second press inside one burst is left untested."
   }
  ],
  "behaviour": [
@@ -28,7 +28,7 @@
     "BTNC is synchronised (two flops), then debounced. The debounced level changes only after the synchronised input has differed from it for DEBOUNCE_CYCLES consecutive clocks; a shorter difference restarts the count. A press is a 0 -> 1 change of the debounced level; holding does not repeat.",
     "A press steps S once, then rolls from the new state: ROLL = (S mod 6) + 1, S read as an unsigned 16-bit integer.",
     "Each roll shifts HISTORY left by one nibble and puts the new roll in HISTORY[3:0] (the oldest of four drops out), and adds 1 to ROLLS (16 bits, wrapping).",
-    "A press during a step burst, or on the same clock as a SEED write, is lost (no step, no roll)."
+    "A press during a step burst is held and rolls once, on the first clock after the burst ends; further presses during the same burst add no further roll. A press on the same clock as a SEED write rolls on the next clock, from the new state."
    ]
   ],
   [
@@ -54,12 +54,12 @@
  },
  "board": "nexys_a7_100t",
  "check": {
-  "date": "2026-11-04",
+  "date": "2026-12-26",
   "mutants": {
    "burst_one_extra": {
     "failed_tests": [
      "test_step_burst_and_period",
-     "test_press_lost_during_burst"
+     "test_press_held_during_burst"
     ],
     "killed": true
    },
@@ -75,16 +75,28 @@
     ],
     "killed": true
    },
+   "held_press_no_step": {
+    "failed_tests": [
+     "test_press_held_during_burst"
+    ],
+    "killed": true
+   },
    "history_reversed": {
     "failed_tests": [
      "test_press_rolls",
      "test_seed_and_zero_seed",
      "test_never_stuck_at_zero",
-     "test_press_lost_during_burst",
+     "test_press_held_during_burst",
      "test_taps_register",
      "test_debounce_rejects_bounce",
      "test_random_sequence",
      "test_all_glyphs"
+    ],
+    "killed": true
+   },
+   "press_in_burst_lost": {
+    "failed_tests": [
+     "test_press_held_during_burst"
     ],
     "killed": true
    },
@@ -93,7 +105,7 @@
      "test_press_rolls",
      "test_seed_and_zero_seed",
      "test_never_stuck_at_zero",
-     "test_press_lost_during_burst",
+     "test_press_held_during_burst",
      "test_taps_register",
      "test_debounce_rejects_bounce",
      "test_random_sequence",
@@ -120,7 +132,7 @@
      "test_seed_and_zero_seed",
      "test_never_stuck_at_zero",
      "test_step_burst_and_period",
-     "test_press_lost_during_burst",
+     "test_press_held_during_burst",
      "test_taps_register",
      "test_debounce_rejects_bounce",
      "test_all_glyphs"
@@ -178,11 +190,11 @@
    },
    {
     "lang": "systemverilog",
-    "lines": 81,
+    "lines": 87,
     "name": "lfsr_dice.sv",
     "path": "benchmark/tasks/t1_lfsr_dice/ref/rtl/lfsr_dice.sv",
-    "sha256": "88132e1c4dab",
-    "text": "// lfsr_dice.sv: 16-bit Galois LFSR with settable taps and seed, step bursts,\n// and debounced BTNC rolls of (state mod 6) + 1, for t1_lfsr_dice.\nmodule lfsr_dice #(\n    parameter int DEBOUNCE_CYCLES = 1_000_000\n) (\n    input  logic        clk,\n    input  logic        rst,\n    input  logic        btn,\n    output logic [2:0]  roll,\n    input  logic [6:0]  win_addr,\n    input  logic        win_wr,\n    input  logic        win_rd,\n    input  logic [31:0] win_wdata,\n    output logic [31:0] win_rdata\n);\n    localparam logic [6:0] R_STATE = 7'h00, R_SEED = 7'h01, R_TAPS = 7'h02, R_ROLL = 7'h03,\n                           R_HIST = 7'h04, R_STEP = 7'h05, R_ROLLS = 7'h06;\n\n    logic        lvl, press;\n    logic [15:0] s, seed, taps, hist, left, rolls, ns;\n\n    bm_debounce #(.CYCLES(DEBOUNCE_CYCLES)) u_db (.clk(clk), .rst(rst), .d_async(btn), .level(lvl), .rise(press));\n\n    function automatic logic [15:0] lstep(input logic [15:0] v, input logic [15:0] t);\n        logic [15:0] r;\n        r = v >> 1;\n        if (v[0]) r = r ^ t;\n        if (r == 16'd0) r = 16'd1;\n        return r;\n    endfunction\n\n    assign ns = lstep(s, taps);\n\n    wire wr_seed = win_wr && win_addr == R_SEED;\n    wire wr_step = win_wr && win_addr == R_STEP;\n    wire busy    = left != 16'd0;\n\n    always_ff @(posedge clk) begin\n        if (rst) begin\n            s <= 16'hACE1; seed <= 16'hACE1; taps <= 16'hB400; roll <= '0; hist <= '0; left <= '0; rolls <= '0;\n        end else begin\n            if (win_wr && win_addr == R_TAPS) taps <= win_wdata[15:0];\n            if (wr_seed) begin\n                seed <= win_wdata[15:0];\n                s    <= (win_wdata[15:0] == 16'd0) ? 16'd1 : win_wdata[15:0];\n                left <= '0;\n            end else if (busy) begin\n                s    <= ns;\n                left <= wr_step ? win_wdata[15:0] : left - 16'd1;\n            end else begin\n                if (wr_step) left <= win_wdata[15:0];\n                if (press) begin\n                    s     <= ns;\n                    roll  <= 3'(ns % 16'd6) + 3'd1;\n                    hist  <= {hist[11:0], 1'b0, 3'(ns % 16'd6) + 3'd1};\n                    rolls <= rolls + 1'b1;\n                end\n            end\n        end\n    end\n\n`ifdef FORMAL\n    always_comb assert (rst || s != 16'd0);\n`endif\n\n    always_ff @(posedge clk) begin\n        if (rst) win_rdata <= '0;\n        else if (win_rd) begin\n            case (win_addr)\n                R_STATE: win_rdata <= {16'd0, s};\n                R_SEED:  win_rdata <= {16'd0, seed};\n                R_TAPS:  win_rdata <= {16'd0, taps};\n                R_ROLL:  win_rdata <= {29'd0, roll};\n                R_HIST:  win_rdata <= {16'd0, hist};\n                R_STEP:  win_rdata <= {16'd0, left};\n                R_ROLLS: win_rdata <= {16'd0, rolls};\n                default: win_rdata <= '0;\n            endcase\n        end\n    end\nendmodule\n"
+    "sha256": "f022c3417124",
+    "text": "// lfsr_dice.sv: 16-bit Galois LFSR with settable taps and seed, step bursts,\n// and debounced BTNC rolls of (state mod 6) + 1, for t1_lfsr_dice.\nmodule lfsr_dice #(\n    parameter int DEBOUNCE_CYCLES = 1_000_000\n) (\n    input  logic        clk,\n    input  logic        rst,\n    input  logic        btn,\n    output logic [2:0]  roll,\n    input  logic [6:0]  win_addr,\n    input  logic        win_wr,\n    input  logic        win_rd,\n    input  logic [31:0] win_wdata,\n    output logic [31:0] win_rdata\n);\n    localparam logic [6:0] R_STATE = 7'h00, R_SEED = 7'h01, R_TAPS = 7'h02, R_ROLL = 7'h03,\n                           R_HIST = 7'h04, R_STEP = 7'h05, R_ROLLS = 7'h06;\n\n    logic        lvl, press;\n    logic [15:0] s, seed, taps, hist, left, rolls, ns;\n\n    bm_debounce #(.CYCLES(DEBOUNCE_CYCLES)) u_db (.clk(clk), .rst(rst), .d_async(btn), .level(lvl), .rise(press));\n\n    function automatic logic [15:0] lstep(input logic [15:0] v, input logic [15:0] t);\n        logic [15:0] r;\n        r = v >> 1;\n        if (v[0]) r = r ^ t;\n        if (r == 16'd0) r = 16'd1;\n        return r;\n    endfunction\n\n    assign ns = lstep(s, taps);\n\n    wire wr_seed = win_wr && win_addr == R_SEED;\n    wire wr_step = win_wr && win_addr == R_STEP;\n    wire busy    = left != 16'd0;\n\n    // a press inside a burst, or on the clock of a SEED write, is held and rolls on the first clock free of both\n    logic pend;\n    always_ff @(posedge clk)\n        if (rst) pend <= 1'b0;\n        else     pend <= (press || pend) && (wr_seed || busy);\n\n    always_ff @(posedge clk) begin\n        if (rst) begin\n            s <= 16'hACE1; seed <= 16'hACE1; taps <= 16'hB400; roll <= '0; hist <= '0; left <= '0; rolls <= '0;\n        end else begin\n            if (win_wr && win_addr == R_TAPS) taps <= win_wdata[15:0];\n            if (wr_seed) begin\n                seed <= win_wdata[15:0];\n                s    <= (win_wdata[15:0] == 16'd0) ? 16'd1 : win_wdata[15:0];\n                left <= '0;\n            end else if (busy) begin\n                s    <= ns;\n                left <= wr_step ? win_wdata[15:0] : left - 16'd1;\n            end else begin\n                if (wr_step) left <= win_wdata[15:0];\n                if (press || pend) begin\n                    s     <= ns;\n                    roll  <= 3'(ns % 16'd6) + 3'd1;\n                    hist  <= {hist[11:0], 1'b0, 3'(ns % 16'd6) + 3'd1};\n                    rolls <= rolls + 1'b1;\n                end\n            end\n        end\n    end\n\n`ifdef FORMAL\n    always_comb assert (rst || s != 16'd0);\n`endif\n\n    always_ff @(posedge clk) begin\n        if (rst) win_rdata <= '0;\n        else if (win_rd) begin\n            case (win_addr)\n                R_STATE: win_rdata <= {16'd0, s};\n                R_SEED:  win_rdata <= {16'd0, seed};\n                R_TAPS:  win_rdata <= {16'd0, taps};\n                R_ROLL:  win_rdata <= {29'd0, roll};\n                R_HIST:  win_rdata <= {16'd0, hist};\n                R_STEP:  win_rdata <= {16'd0, left};\n                R_ROLLS: win_rdata <= {16'd0, rolls};\n                default: win_rdata <= '0;\n            endcase\n        end\n    end\nendmodule\n"
    },
    {
     "lang": "systemverilog",
@@ -196,11 +208,11 @@
   "tests": [
    {
     "lang": "python",
-    "lines": 211,
+    "lines": 219,
     "name": "acceptance.py",
     "path": "benchmark/tasks/t1_lfsr_dice/hidden/acceptance.py",
-    "sha256": "e5c17606261a",
-    "text": "\"\"\"Acceptance tests of t1_lfsr_dice against model.py (hidden from the agent).\"\"\"\n\nfrom __future__ import annotations\n\nimport random\n\nimport cocotb\nfrom benchmark.lib.bench import Board, scan_display\nfrom model import DESIGN_ID, HISTORY, ROLL, ROLLS, SEED, STATE, STEP, TAPS, Model\n\nIDLE = {\"BTNC\": 0}\nNAMES = (\"STATE\", \"SEED\", \"TAPS\", \"ROLL\", \"HISTORY\", \"STEP\", \"ROLLS\")\n\n\nclass Env:\n    def __init__(self, dut) -> None:\n        self.b = Board(dut, IDLE)\n        self.dut, self.m = dut, Model()\n        self.n = self.b.param(\"DEBOUNCE_CYCLES\")\n        self.slot = 1 << self.b.param(\"REFRESH_BITS\")\n\n    async def start(self) -> None:\n        await self.b.start()\n\n    async def wr(self, off: int, v: int) -> None:\n        await self.b.write(off, v)\n        self.m.write(off, v)\n\n    async def press(self) -> None:\n        self.dut.BTNC.value = 1\n        await self.b.cycles(self.n + 6)\n        self.dut.BTNC.value = 0\n        await self.b.cycles(self.n + 6)\n        self.m.press()\n\n    async def check_regs(self) -> None:\n        for off in range(7):\n            await self.b.expect(off, self.m.read(off), NAMES[off])\n\n    async def check_display(self) -> None:\n        seen = await scan_display(self.dut, self.b.clk, self.slot)\n        want = self.m.display()\n        assert {k: v[0] for k, v in seen.items()} == want, f\"display {seen} != model {want}\"\n        assert all(v[1] == 1 for v in seen.values()), \"DP lit\"\n\n\n@cocotb.test()\nasync def test_identity_and_reset(dut):\n    e = Env(dut)\n    await e.start()\n    assert await e.b.shell_id() == DESIGN_ID\n    await e.check_regs()\n    await e.check_display()\n\n\n@cocotb.test()\nasync def test_press_rolls(dut):\n    e = Env(dut)\n    await e.start()\n    for i in range(10):\n        await e.press()\n        await e.b.expect(ROLL, e.m.read(ROLL), \"ROLL\")\n        await e.b.expect(STATE, e.m.read(STATE), \"STATE\")\n        if i % 3 == 0:\n            await e.check_display()\n    await e.check_regs()\n\n\n@cocotb.test()\nasync def test_seed_and_zero_seed(dut):\n    e = Env(dut)\n    await e.start()\n    for seed in (0x1234, 0xFFFF, 0x0006, 0x0000, 0x0001):\n        await e.wr(SEED, seed)\n        await e.check_regs()\n        await e.press()\n        await e.check_regs()\n    await e.check_display()\n\n\n@cocotb.test()\nasync def test_never_stuck_at_zero(dut):\n    e = Env(dut)\n    await e.start()\n    await e.wr(TAPS, 0x0400)\n    await e.wr(SEED, 0x0801)            # one step gives 0x0400 ^ 0x0400 = 0: must become 0x0001\n    await e.press()\n    await e.check_regs()\n    await e.press()\n    await e.check_regs()\n    await e.wr(TAPS, 0x0000)            # no taps: the state shifts down to 1 and stays there\n    await e.wr(SEED, 0x8000)\n    await e.wr(STEP, 40)\n    await e.b.cycles(60)\n    await e.check_regs()\n\n\n@cocotb.test()\nasync def test_step_burst_and_period(dut):\n    e = Env(dut)\n    await e.start()\n    await e.wr(STEP, 1000)\n    await e.b.cycles(1010)\n    await e.check_regs()\n    await e.wr(STEP, 0xFFFF)            # the reset taps are maximal: 65535 steps come back to the start\n    left = await e.b.read(STEP)\n    assert 0 < left < 0xFFFF, f\"STEP should read the steps left during a burst, got {left}\"\n    await e.b.cycles(66000)\n    await e.check_regs()\n    s0 = await e.b.read(STATE)\n    await e.wr(STEP, 0xFFFF)\n    await e.b.cycles(66000)\n    assert await e.b.read(STATE) == s0\n\n\n@cocotb.test()\nasync def test_press_lost_during_burst(dut):\n    e = Env(dut)\n    await e.start()\n    await e.b.write(STEP, 20000)\n    dut.BTNC.value = 1                  # this press lands inside the burst: lost\n    await e.b.cycles(e.n + 6)\n    dut.BTNC.value = 0\n    await e.b.cycles(21000)\n    e.m.write(STEP, 20000)\n    await e.check_regs()\n    await e.press()                     # and a later one counts\n    await e.check_regs()\n\n\n@cocotb.test()\nasync def test_taps_register(dut):\n    e = Env(dut)\n    await e.start()\n    for taps in (0x8016, 0xD008, 0xB400):\n        await e.wr(TAPS, taps)\n        for _ in range(3):\n            await e.press()\n        await e.check_regs()\n\n\n@cocotb.test()\nasync def test_debounce_rejects_bounce(dut):\n    e = Env(dut)\n    await e.start()\n    pin = dut.BTNC\n    for width in (1, 3, e.n // 2, e.n - 3):\n        pin.value = 1\n        await e.b.cycles(width)\n        pin.value = 0\n        await e.b.cycles(e.n + 4)\n    await e.check_regs()\n    for w in (2, 5, 3, 7):\n        pin.value = 1\n        await e.b.cycles(w)\n        pin.value = 0\n        await e.b.cycles(w)\n    pin.value = 1\n    await e.b.cycles(4 * e.n)\n    pin.value = 0\n    await e.b.cycles(e.n + 6)\n    e.m.press()\n    await e.check_regs()\n\n\n@cocotb.test()\nasync def test_register_rules(dut):\n    e = Env(dut)\n    await e.start()\n    await e.wr(SEED, 0xABCD_5A5A)\n    await e.wr(TAPS, 0x1_B400)\n    await e.b.write(STATE, 0x1111)      # read-only\n    await e.b.write(ROLL, 3)\n    await e.b.write(HISTORY, 0x4444)\n    await e.b.write(ROLLS, 9)\n    await e.check_regs()\n    for off in (0x07, 0x50, 0x7F):\n        await e.b.expect(off, 0, \"unmapped\")\n\n\n@cocotb.test()\nasync def test_random_sequence(dut):\n    e = Env(dut)\n    await e.start()\n    rng = random.Random(int(cocotb.RANDOM_SEED))\n    for _ in range(16):\n        r = rng.random()\n        if r < 0.15:\n            await e.wr(SEED, rng.getrandbits(16))\n        elif r < 0.3:\n            n = rng.randrange(1, 3000)\n            await e.wr(STEP, n)\n            await e.b.cycles(n + 10)\n        else:\n            await e.press()\n    await e.check_regs()\n    await e.check_display()\n\n\n@cocotb.test()\nasync def test_all_glyphs(dut):\n    e = Env(dut)\n    await e.start()\n    from model import lstep\n    for k in (6, 1, 2, 3, 4, 5):\n        seed = next(s for s in range(1, 200) if lstep(s, 0xB400) % 6 + 1 == k)\n        await e.wr(SEED, seed)\n        await e.press()\n        assert e.m.roll == k\n        await e.check_display()\n    await e.b.expect(HISTORY, e.m.read(HISTORY), \"HISTORY\")\n"
+    "sha256": "a491c5748285",
+    "text": "\"\"\"Acceptance tests of t1_lfsr_dice against model.py (hidden from the agent).\"\"\"\n\nfrom __future__ import annotations\n\nimport random\n\nimport cocotb\nfrom benchmark.lib.bench import Board, scan_display\nfrom model import DESIGN_ID, HISTORY, ROLL, ROLLS, SEED, STATE, STEP, TAPS, Model\n\nIDLE = {\"BTNC\": 0}\nNAMES = (\"STATE\", \"SEED\", \"TAPS\", \"ROLL\", \"HISTORY\", \"STEP\", \"ROLLS\")\n\n\nclass Env:\n    def __init__(self, dut) -> None:\n        self.b = Board(dut, IDLE)\n        self.dut, self.m = dut, Model()\n        self.n = self.b.param(\"DEBOUNCE_CYCLES\")\n        self.slot = 1 << self.b.param(\"REFRESH_BITS\")\n\n    async def start(self) -> None:\n        await self.b.start()\n\n    async def wr(self, off: int, v: int) -> None:\n        await self.b.write(off, v)\n        self.m.write(off, v)\n\n    async def press(self) -> None:\n        self.dut.BTNC.value = 1\n        await self.b.cycles(self.n + 6)\n        self.dut.BTNC.value = 0\n        await self.b.cycles(self.n + 6)\n        self.m.press()\n\n    async def check_regs(self) -> None:\n        for off in range(7):\n            await self.b.expect(off, self.m.read(off), NAMES[off])\n\n    async def check_display(self) -> None:\n        seen = await scan_display(self.dut, self.b.clk, self.slot)\n        want = self.m.display()\n        assert {k: v[0] for k, v in seen.items()} == want, f\"display {seen} != model {want}\"\n        assert all(v[1] == 1 for v in seen.values()), \"DP lit\"\n\n\n@cocotb.test()\nasync def test_identity_and_reset(dut):\n    e = Env(dut)\n    await e.start()\n    assert await e.b.shell_id() == DESIGN_ID\n    await e.check_regs()\n    await e.check_display()\n\n\n@cocotb.test()\nasync def test_press_rolls(dut):\n    e = Env(dut)\n    await e.start()\n    for i in range(10):\n        await e.press()\n        await e.b.expect(ROLL, e.m.read(ROLL), \"ROLL\")\n        await e.b.expect(STATE, e.m.read(STATE), \"STATE\")\n        if i % 3 == 0:\n            await e.check_display()\n    await e.check_regs()\n\n\n@cocotb.test()\nasync def test_seed_and_zero_seed(dut):\n    e = Env(dut)\n    await e.start()\n    for seed in (0x1234, 0xFFFF, 0x0006, 0x0000, 0x0001):\n        await e.wr(SEED, seed)\n        await e.check_regs()\n        await e.press()\n        await e.check_regs()\n    await e.check_display()\n\n\n@cocotb.test()\nasync def test_never_stuck_at_zero(dut):\n    e = Env(dut)\n    await e.start()\n    await e.wr(TAPS, 0x0400)\n    await e.wr(SEED, 0x0801)            # one step gives 0x0400 ^ 0x0400 = 0: must become 0x0001\n    await e.press()\n    await e.check_regs()\n    await e.press()\n    await e.check_regs()\n    await e.wr(TAPS, 0x0000)            # no taps: the state shifts down to 1 and stays there\n    await e.wr(SEED, 0x8000)\n    await e.wr(STEP, 40)\n    await e.b.cycles(60)\n    await e.check_regs()\n\n\n@cocotb.test()\nasync def test_step_burst_and_period(dut):\n    e = Env(dut)\n    await e.start()\n    await e.wr(STEP, 1000)\n    await e.b.cycles(1010)\n    await e.check_regs()\n    await e.wr(STEP, 0xFFFF)            # the reset taps are maximal: 65535 steps come back to the start\n    left = await e.b.read(STEP)\n    assert 0 < left < 0xFFFF, f\"STEP should read the steps left during a burst, got {left}\"\n    await e.b.cycles(66000)\n    await e.check_regs()\n    s0 = await e.b.read(STATE)\n    await e.wr(STEP, 0xFFFF)\n    await e.b.cycles(66000)\n    assert await e.b.read(STATE) == s0\n\n\n@cocotb.test()\nasync def test_press_held_during_burst(dut):\n    \"\"\"The request says each press steps once and rolls, not when: a press inside a burst may roll at once or be held\n    until the burst ends. Either way the burst's steps and the press's step are all made, and there is one roll.\"\"\"\n    e = Env(dut)\n    await e.start()\n    await e.b.write(STEP, 20000)\n    dut.BTNC.value = 1                  # this press lands inside the burst\n    await e.b.cycles(e.n + 6)\n    dut.BTNC.value = 0\n    await e.b.cycles(21000)\n    e.m.write(STEP, 20000)\n    e.m.step()                          # the press's own step\n    roll = await e.b.read(ROLL)         # which state it was rolled from is the design's choice; every face occurs in a burst\n    assert 1 <= roll <= 6, f\"ROLL = {roll} after a press during a burst\"\n    e.m.roll = e.m.hist = roll\n    e.m.rolls = 1\n    await e.check_regs()                # STATE: 20001 steps; HISTORY and ROLLS agree with one roll\n    await e.check_display()\n    await e.press()                     # nothing else is pending, and a later press counts once\n    await e.check_regs()\n\n\n@cocotb.test()\nasync def test_taps_register(dut):\n    e = Env(dut)\n    await e.start()\n    for taps in (0x8016, 0xD008, 0xB400):\n        await e.wr(TAPS, taps)\n        for _ in range(3):\n            await e.press()\n        await e.check_regs()\n\n\n@cocotb.test()\nasync def test_debounce_rejects_bounce(dut):\n    e = Env(dut)\n    await e.start()\n    pin = dut.BTNC\n    for width in (1, 3, e.n // 2, e.n - 3):\n        pin.value = 1\n        await e.b.cycles(width)\n        pin.value = 0\n        await e.b.cycles(e.n + 4)\n    await e.check_regs()\n    for w in (2, 5, 3, 7):\n        pin.value = 1\n        await e.b.cycles(w)\n        pin.value = 0\n        await e.b.cycles(w)\n    pin.value = 1\n    await e.b.cycles(4 * e.n)\n    pin.value = 0\n    await e.b.cycles(e.n + 6)\n    e.m.press()\n    await e.check_regs()\n\n\n@cocotb.test()\nasync def test_register_rules(dut):\n    e = Env(dut)\n    await e.start()\n    await e.wr(SEED, 0xABCD_5A5A)\n    await e.wr(TAPS, 0x1_B400)\n    await e.b.write(STATE, 0x1111)      # read-only\n    await e.b.write(ROLL, 3)\n    await e.b.write(HISTORY, 0x4444)\n    await e.b.write(ROLLS, 9)\n    await e.check_regs()\n    for off in (0x07, 0x50, 0x7F):\n        await e.b.expect(off, 0, \"unmapped\")\n\n\n@cocotb.test()\nasync def test_random_sequence(dut):\n    e = Env(dut)\n    await e.start()\n    rng = random.Random(int(cocotb.RANDOM_SEED))\n    for _ in range(16):\n        r = rng.random()\n        if r < 0.15:\n            await e.wr(SEED, rng.getrandbits(16))\n        elif r < 0.3:\n            n = rng.randrange(1, 3000)\n            await e.wr(STEP, n)\n            await e.b.cycles(n + 10)\n        else:\n            await e.press()\n    await e.check_regs()\n    await e.check_display()\n\n\n@cocotb.test()\nasync def test_all_glyphs(dut):\n    e = Env(dut)\n    await e.start()\n    from model import lstep\n    for k in (6, 1, 2, 3, 4, 5):\n        seed = next(s for s in range(1, 200) if lstep(s, 0xB400) % 6 + 1 == k)\n        await e.wr(SEED, seed)\n        await e.press()\n        assert e.m.roll == k\n        await e.check_display()\n    await e.b.expect(HISTORY, e.m.read(HISTORY), \"HISTORY\")\n"
    }
   ]
  },
@@ -395,6 +407,16 @@
    "file": "bm_debounce.sv",
    "name": "debounce_half",
    "why": "debounce accepts pulses of half the time"
+  },
+  {
+   "file": "lfsr_dice.sv",
+   "name": "press_in_burst_lost",
+   "why": "a press during a burst is thrown away"
+  },
+  {
+   "file": "lfsr_dice.sv",
+   "name": "held_press_no_step",
+   "why": "a held press rolls without its own step"
   }
  ],
  "no_shell": false,
