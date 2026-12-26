@@ -33,7 +33,7 @@ def test_a_replan_discharges_the_method_only_when_sby_is_missing(tmp_path, monke
     assert c["proof_methods_discharged"]["pass"] and c["proof_references_resolve"]["pass"]
     row = next(r for r in rep["traceability"] if r["requirement"] == "REQ-02" and r["method"] == "formal")
     assert row["artefact"] == "t1_cocotb.debounce_boundary_is_exact" and row["detail"].startswith("re-planned from formal to simulation")
-    assert row["result"] == "pending"            # no simulation results yet: the replacement's evidence decides, not the plan
+    assert (row["result"], row["replaced_by"], row["replacement_result"]) == ("not run", "simulation", "pending")   # the replacement decides
 
 
 def test_a_replan_is_refused_when_sby_is_installed(tmp_path, monkeypatch):

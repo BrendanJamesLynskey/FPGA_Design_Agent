@@ -210,7 +210,7 @@ def test_judge_test_is_not_set_aside_while_something_else_fails(monkeypatch, tmp
     assert js.settle(rt, LATER, failing, lambda: {"ok": True, "sim": "cocotb"}) is failing and finding["status"] == judge.FAILS
     monkeypatch.setattr(judge, "run_test", lambda rt, t: ("fail", {"message": ["assert 0 == 1"]}, ""))
     green = js.settle(rt, LATER, failing, lambda: {"ok": True, "sim": "cocotb"})
-    assert green["ok"] and not held.exists() and finding["status"] == judge.OPEN_FAILS and judge.outcome_note(rt) == "own gates passed, 1 finding open"
+    assert green["ok"] and not held.exists() and finding["status"] == judge.OPEN_FAILS and judge.outcome_note(rt) == "1 finding open"
 
 
 # --- brief 394's typed reasons ---------------------------------------------------------------------------------------

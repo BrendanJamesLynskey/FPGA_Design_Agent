@@ -324,8 +324,8 @@ def signoff_failures(v: dict | None) -> tuple[bool, list[str]]:
         return False, ["sign-off: the verification gates produced no traceability table"]
     if so.get("pass"):
         return True, []
-    rows = [r for r in (v.get("traceability") or []) if r["result"] != "pass"]
-    return False, cut.capped([f"sign-off: {r['requirement']} {r['method']} {r['artefact']}: {r['result']} ({r['detail']})" for r in rows])
+    rows = [r for r in (v.get("traceability") or []) if r.get("replacement_result", r["result"]) != "pass"]
+    return False, cut.capped([f"sign-off: {r['requirement']} {r['method']} {r['artefact']}: {r.get('replacement_result', r['result'])} ({r['detail']})" for r in rows])
 
 
 def constants_stage(c: dict | None) -> tuple[bool, list[str]]:
