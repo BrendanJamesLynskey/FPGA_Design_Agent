@@ -551,6 +551,10 @@ def main():
     emit({"changes": changes.build()})                                  # brief 237: what changed since 23 November, from site/changes/changes.yaml
     import stand
     emit({"stand": stand.build()})                                      # brief 347: "where we stand" and the fixed-set section, from site/stand/stand.yaml and the run records
+    import journey
+    emit({"journey": journey.build()})                                  # brief 414: the pictures, from the run records; reads board.json, written just above
+    import gains
+    emit({"gains": gains.build()})                                      # brief 414: what a business would gain (home and why.html)
     import questions                                                    # brief 402: "Have you tried ...?", site/questions/questions.yaml
     emit({"questions": questions.build()})
     import why                                                          # brief 193: "Why FPGA Force", site/why/why.yaml; reads the data files

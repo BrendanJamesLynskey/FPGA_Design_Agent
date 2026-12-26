@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How it is evaluated | FPGA Force</title>
-<meta name="description" content="The held-out evaluation in plain words: split, hidden grader, three runs per task, task-level bootstrap.">
+<meta name="description" content="The held-out evaluation in plain words: split, hidden grader, repeated runs of each task, and an interval over tasks.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="icons/icon-16.png" type="image/png" sizes="16x16">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta property="og:title" content="How it is evaluated | FPGA Force">
-<meta property="og:description" content="The held-out evaluation in plain words: split, hidden grader, three runs per task, task-level bootstrap.">
+<meta property="og:description" content="The held-out evaluation in plain words: split, hidden grader, repeated runs of each task, and an interval over tasks.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://fpgaforce.vercel.app/icons/og-card.png">
 <meta property="og:image:width" content="1200">
@@ -792,36 +792,83 @@ ol.parts > li { margin-bottom: .3em; }
 .standrow h3 { margin: 0 0 4px; font-size: 1rem; }
 .standrow > p { margin: 0 0 8px; }
 .standrow details.rules { margin: 0 0 8px; }
+
+/* brief 414: a request's path through the stages; the fixed set run by run; the hidden tests task by task */
+.journey .jtabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.journey .jtabs[hidden], .jrun[hidden] { display: none; }
+.jrun { margin: 0 0 12px; }
+.jrun h3 { margin: 0 0 8px; }
+.js .jrun h3 { display: none; }
+.jrun .cap { margin-top: 10px; }
+.jrun details.more { margin: 12px 0 0; background: var(--bg); }
+.jr { display: block; width: 100%; height: auto; }
+.lay-w .jr text { font-size: 13px; } .lay-n .jr text { font-size: 10.6px; }
+.jr .jl { stroke: var(--ink); stroke-width: 1.6; }
+.jr .jl.back { stroke-dasharray: 4 3; stroke: var(--warn); }
+.jr .jy { fill: var(--ink); stroke: var(--ink); stroke-width: 1.6; }
+.jr .jn { fill: var(--panel); stroke: var(--ink); stroke-width: 1.6; }
+.jr .jx { stroke: var(--warn); stroke-width: 2.4; }
+.jr text.jend { fill: var(--ink); font-weight: 700; }
+.jr .now .jy, .jr .now .jn { stroke: var(--accent); stroke-width: 4; }
+.jsteps li { margin: .3em 0; }
+.rpair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.rpanel { border: 1px solid var(--rule); background: var(--panel); padding: 12px 14px; }
+.rpanel h3 { margin: 0 0 .4em; } .rpanel p { margin: .6em 0 .3em; font-size: .88rem; color: var(--ink-2); }
+.sqs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.sq3 { width: 22px; height: 22px; border: 1.5px solid var(--ink); display: inline-block; position: relative; flex: 0 0 auto; }
+.sq3.both { background: var(--ink); }
+.sq3.own { background: linear-gradient(135deg, var(--ink) 0 50%, var(--panel) 50%); }
+.sq3.no { border-color: var(--warn); background: linear-gradient(45deg, transparent 46%, var(--warn) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--warn) 46% 54%, transparent 54%); }
+.rkey { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; color: var(--ink-2); }
+.rkey li { display: flex; gap: 8px; align-items: center; } .rkey .sq3 { width: 16px; height: 16px; }
+@media (forced-colors: active) { .sq3 { forced-color-adjust: none; } }
+.answer { font-size: 1.1rem; }
+.limits3 { padding-left: 1.1em; margin: 0 0 1.2em; }
+.nextlist { padding-left: 1.1em; } .nextlist li { margin: .35em 0; }
+details.standrow > summary { grid-template-areas: "n" "s"; grid-template-columns: minmax(0, 1fr); }
+.tally .trow { display: grid; grid-template-columns: minmax(0, 32ch) minmax(0, 1fr); gap: 4px 16px; align-items: center; margin: 0 0 12px; }
+.tally .tlab { font-size: .94rem; line-height: 1.35; }
+.tally .sq3 { width: 18px; height: 18px; } .tally .rkey .sq3 { width: 16px; height: 16px; }
+@media (max-width: 640px) { .tally .trow { grid-template-columns: minmax(0, 1fr); } }
+.gains { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin: 0 0 1em; align-items: start; }
+.gain { border-top: 3px solid var(--ink); padding-top: 8px; } .gain h3 { margin: 0 0 .4em; } .gain p { font-size: .95rem; margin: 0 0 .6em; }
+.gainfig { margin: 1em 0; } .jr .box { fill: var(--panel); stroke: var(--ink-3); } .jr .gline { stroke: var(--ink); stroke-width: 5; }
+.lay-n .jr:has(.gline) { max-width: 340px; }
 </style>
 </head>
 <body>
 <a class="visually-hidden" href="#main">Skip to content</a>
-<header class="bar"><div class="wrap"><a class="brand" href="index.html"><svg class="mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><rect x="4" y="12" width="30" height="40" rx="2" fill="none" stroke="currentColor" stroke-width="4"/><path d="M4 41 L11 46 L4 51" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 20 V37 M11 20 H16 M11 28 H15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M22 20 V37 M22 20 H27 M22 28 H26" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M34 32 H50" stroke="currentColor" stroke-width="6"/><path d="M49 24 L62 32 L49 40 Z" fill="currentColor"/></svg><span>FPGA Force</span></a><nav aria-label="Pages"><details class="navgroup"><summary>What it is</summary><div class="navmenu"><a href="why.html">Why</a><a href="agent.html">The agent</a><a class="sub" href="agent.html#harness">Harness</a><a href="story.html">How it was built</a><a href="changes.html">What&#x27;s new</a></div></details><details class="navgroup"><summary>How it works</summary><div class="navmenu"><a href="how.html">How it works</a><a href="verification.html">Verification</a><a href="verified.html">Verified</a><a href="flow-notes.html">Beyond the flow</a><a href="expertise.html">Expertise</a><a href="inspect.html">Inspect it</a></div></details><details class="navgroup has-current"><summary>Evidence</summary><div class="navmenu"><a href="traceability.html">Traceability</a><a href="evaluation.html" aria-current="page">Evaluation</a><a href="results.html">Results</a><a href="questions.html">Have you tried?</a><a href="problems.html">Problems</a></div></details><details class="navgroup"><summary>Examples</summary><div class="navmenu"><a href="worked-example.html">Worked example</a><a href="examples.html">Examples</a><a href="showcase.html">Showcase</a></div></details></nav><button id="theme" type="button" aria-label="Switch to dark theme">Dark</button></div></header>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html"><svg class="mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><rect x="4" y="12" width="30" height="40" rx="2" fill="none" stroke="currentColor" stroke-width="4"/><path d="M4 41 L11 46 L4 51" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 20 V37 M11 20 H16 M11 28 H15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M22 20 V37 M22 20 H27 M22 28 H26" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M34 32 H50" stroke="currentColor" stroke-width="6"/><path d="M49 24 L62 32 L49 40 Z" fill="currentColor"/></svg><span>FPGA Force</span></a><nav aria-label="Pages"><details class="navgroup"><summary>What it is</summary><div class="navmenu"><a href="why.html">Why</a><a href="agent.html">The agent</a><a class="sub" href="agent.html#harness">Harness</a><a href="story.html">How it was built</a><a href="changes.html">What&#x27;s new</a></div></details><details class="navgroup"><summary>How it works</summary><div class="navmenu"><a href="how.html">How it works</a><a href="verification.html">Verification</a><a href="verified.html">Verified</a><a href="flow-notes.html">Beyond the flow</a><a href="expertise.html">Expertise</a><a href="inspect.html">Inspect it</a></div></details><details class="navgroup has-current"><summary>Evidence</summary><div class="navmenu"><a href="results.html">Results</a><a href="evaluation.html" aria-current="page">Evaluation</a><a href="questions.html">Have you tried?</a><a href="traceability.html">Traceability</a><a href="problems.html">Problems</a></div></details><details class="navgroup"><summary>Examples</summary><div class="navmenu"><a href="worked-example.html">Worked example</a><a href="examples.html">Examples</a><a href="showcase.html">Showcase</a></div></details></nav><button id="theme" type="button" aria-label="Switch to dark theme">Dark</button></div></header>
 <main id="main" class="wrap">
 <h1>How it is evaluated</h1>
-<p class="lede">Tasks used to improve an agent cannot also measure it. So a set of tasks is put aside, the method is written down and committed before any scored run, and the agent is frozen at a tag. This page explains that method in plain words.</p>
-<p><b>In short:</b> the first evaluation set aside 19 tasks the agent never saw (five have since moved to development, after it was stopped; the <a href="problems.html#held-out">problems page</a> lists them), 3 runs of each, scored by hidden tests that no language model grades. With 19 tasks a pass rate is known to about &plusmn;17.5 percentage points: enough to show a large difference between two versions of the agent, not a small one. Finer comparisons come from pairing two versions task by task.</p>
-<p>The first such evaluation froze the agent at the tag (a fixed, named version of the code) <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/releases/tag/eval-1"><code>eval-1</code></a>, with its method in <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/eval-1/docs/eval/eval1_preregistration.md">the pre-registration</a>. <strong>It was stopped before analysis</strong> (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/eval/eval1_preregistration.md">the note added when it stopped</a>). 14 held-out tasks of the first benchmark and course tier and 10 of the benchmark&#x27;s second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version. In December a fixed set of development tasks and pilot designs was measured instead; that is <a href="results.html#set333">on the Results page</a>, and it is not a held-out score.</p>
+<p class="lede">Tasks used to improve an agent cannot also measure it. So a set of tasks is put aside, the method is written down before any scored run, and the agent is frozen. Hidden tests decide the result, and no language model grades anything.</p>
+<p><b>Where it stands:</b> no such score exists yet. The first attempt was stopped before any result was looked at. What has been measured is a fixed set of development tasks, on the <a href="results.html#set333">results page</a>.</p>
 
-<h2>The method</h2>
+<div class="areactl" id="areactl" hidden><button type="button" id="expand-all">Expand all</button><button type="button" id="collapse-all">Collapse all</button></div><details class="area sec" id="in-short-with-the-figures"><summary><h2 class="sech">In short, with the figures</h2><span class="as">In short: the first evaluation set aside 19 tasks the agent never saw (five have since moved to development, after it was stopped; the problems page lists them), 3 runs of each, scored by hidden tests that no language model ...</span></summary><div class="abody">
+<p><b>In short:</b> the first evaluation set aside 19 tasks the agent never saw (five have since moved to development, after it was stopped; the <a href="problems.html#held-out">problems page</a> lists them), 3 runs of each, scored by hidden tests that no language model grades. With 19 tasks a pass rate is known to about &plusmn;17.5 percentage points: enough to show a large difference between two versions of the agent, not a small one. Finer comparisons come from pairing two versions task by task.</p>
+<p>The first such evaluation froze the agent at the tag (a fixed, named version of the code) <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/releases/tag/eval-1"><code>eval-1</code></a>, with its method in <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/eval-1/docs/eval/eval1_preregistration.md">the pre-registration</a>. <strong>It was stopped before analysis</strong> (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/eval/eval1_preregistration.md">the note added when it stopped</a>).</p>
+<p>14 held-out tasks of the first benchmark and course tier and 10 of the benchmark&#x27;s second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version. In December a fixed set of development tasks and pilot designs was measured instead; that is <a href="results.html#set333">on the Results page</a>, and it is not a held-out score.</p>
+
+</div></details><details class="area sec" id="the-method"><summary><h2 class="sech">The method</h2><span class="as">19 tasks were drawn by a fixed random seed, before any agent run, from the first benchmark and the course tier, and the agent was never to see them: not their text, tests or reference designs.</span></summary><div class="abody">
 <p>19 tasks were drawn by a fixed random seed, before any agent run, from the first benchmark and the course tier, and the agent was never to see them: not their text, tests or reference designs. Their files are frozen with checksums, and a check must find no mismatch before the first run. Everything labelled "development" elsewhere on this site comes from the other tasks.</p>
 <p>Each task has <a href="how.html#term-hidden">hidden tests</a>, written before any agent run against an independent golden model and run on the Icarus simulator. No language model grades anything, and a run passes only if every hidden test passes. The tests are themselves checked: the reference design must pass, and 5-8 deliberately broken versions per task must fail.</p>
 <p>Each task runs 3 times, 57 runs in all, each from a clean checkout, in an order fixed in advance by a seed so that no task runs easiest first. The agent sees only the task text and the board's knowledge pack. Its questions go to an <a href="how.html#term-oracle">oracle</a> (<code>claude-haiku-5-5</code>) that answers from the hidden spec, with a check that each answer quotes it, and every exchange is logged.</p>
 <p>A run that ends for an infrastructure reason is reported as not run, with evidence, and never repeated into the result. Nothing changes during the evaluation: a bug found on the way is written down, fixed afterwards and measured as a second evaluation on the same tasks.</p>
 
-<h2>What is reported</h2>
+</div></details><details class="area sec" id="what-is-reported"><summary><h2 class="sech">What is reported</h2><span class="as">Tasks, not runs, are the unit. The headline is pass@1, the mean of each task&#x27;s pass rate (one attempt per task), with a 95% interval from a bootstrap over tasks (2,000 resamples).</span></summary><div class="abody">
 <p>Tasks, not runs, are the unit. The headline is pass@1, the mean of each task's pass rate (one attempt per task), with a 95% interval from a bootstrap over tasks (2,000 resamples). A Wilson interval on runs sits beside it, labelled as ignoring that runs of one task are alike. The report also gives the share of escapes, runs whose own checks passed while the hidden tests failed, split by the check that should have caught them.</p>
 <p>The width was planned in advance from the 21 development runs on 11 tasks: an expected half-width of about &plusmn;17.5 points for the 95% interval. It comes from tasks differing in difficulty, so more runs per task barely narrow it. On 19 tasks a pass rate is known to about that much; sharper comparisons will come later, from pairing results task by task.</p>
 
-<h2>What was fixed in advance</h2>
+</div></details><details class="area sec" id="what-was-fixed-in-advance"><summary><h2 class="sech">What was fixed in advance</h2><span class="as">Agent under test: tag eval-1, model claude-sonnet-5-5, Claude Code 2.1.319</span></summary><div class="abody">
 <div class="tablewrap" tabindex="0"><table><thead><tr><th>Fixed before the first scored run</th><th>Value</th></tr></thead><tbody><tr><td>Agent under test</td><td>tag eval-1, model claude-sonnet-5-5, Claude Code 2.1.319</td></tr><tr><td>Tools</td><td>Icarus Verilog 12.0, cocotb 2.0.1, Verilator 5.048, and the Vivado release the pre-registration pins (the next evaluation pins Vivado 2026.1)</td></tr><tr><td>Tasks and runs</td><td>19 tasks x 3 runs = 57 runs</td></tr><tr><td>Interval</td><td>bootstrap over tasks, 2,000 resamples; planned half-width 17.5 points</td></tr><tr><td>Randomness</td><td>task order seed 20261109</td></tr></tbody></table></div>
 
-<h2>Limitations, stated up front</h2>
+</div></details><details class="area sec" id="limitations-stated-up-front"><summary><h2 class="sech">Limitations, stated up front</h2><span class="as">19 tasks give wide intervals. There is one board, one model and one harness.</span></summary><div class="abody">
 <p>19 tasks give wide intervals. There is one board, one model and one harness. A language model stands in for the user in the interview, Icarus is the scoring simulator, and every constant (gate floors, caps, timeouts) was chosen on development tasks.</p>
 <p>Held-out task text stays private until the results are published. Nothing on this site comes from a held-out task, and a scan of the published pages against the private held-out material is part of each release.</p>
-<p class="next">Next: <a href="results.html">Results</a> has every development run so far.</p>
+</div></details><h2 id="next">Where to go next</h2>
+<p><a href="questions.html">Have you tried ...?</a> takes the ideas an agent builder would raise and says which have been tested. <a href="results.html">Results</a> has every development run so far.</p>
 
-<div class="pager"><a href="problems.html">&larr; Problems</a><a href="questions.html">Have you tried? &rarr;</a></div>
+<div class="pager"><a href="results.html">&larr; Results</a><a href="questions.html">Have you tried? &rarr;</a></div>
 </main>
 <footer><div class="wrap"><p>Designed by Brendan Lynskey. Code and results: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent">github.com/BrendanJamesLynskey/FPGA_Design_Agent</a> (all rights reserved; source visible for review, see LICENSE). Every number on these pages is read from a committed result file; development results are labelled as such and are not the held-out score.</p></div></footer>
 
@@ -1304,12 +1351,12 @@ ol.parts > li { margin-bottom: .3em; }
   /* ---------- problems index: filter by domain, tier, board (the list is complete without script) ---------- */
   (function () {
     var sels = document.querySelectorAll(".filters select"); if (!sels.length) return;
-    var cards = document.querySelectorAll(".pcard"), secs = document.querySelectorAll("section.dom"), cnt = document.getElementById("f-count");
+    var cards = document.querySelectorAll(".pcard"), secs = document.querySelectorAll("details.dom"), cnt = document.getElementById("f-count");
     function apply() {
       var f = {}; sels.forEach(function (s) { f[s.dataset.f] = s.value; });
       var shown = 0;
       cards.forEach(function (c) { var ok = (!f.domain || c.dataset.domain === f.domain) && (!f.tier || c.dataset.tier === f.tier) && (!f.board || c.dataset.board === f.board); c.hidden = !ok; if (ok) shown++; });
-      secs.forEach(function (s) { s.hidden = !s.querySelector(".pcard:not([hidden])"); });
+      secs.forEach(function (s) { s.hidden = !s.querySelector(".pcard:not([hidden])"); if (f.domain || f.tier || f.board) s.open = !s.hidden; });
       if (cnt) cnt.textContent = shown + " of " + cards.length + " shown";
     }
     sels.forEach(function (s) { s.addEventListener("change", apply); });
@@ -1806,6 +1853,30 @@ ol.parts > li { margin-bottom: .3em; }
     var pl = Player(root, R.length, frame, { autoplay: true, interval: 450 });
     if (reduce) pl.goto(R.length - 1);
   }
+  /* brief 414: one request's path through the stages, step by step; the captions are the steps written out under the picture */
+  function mountJourney(fig) {
+    var tabs = fig.querySelector(".jtabs"), runs = Array.prototype.slice.call(fig.querySelectorAll(".jrun")), btns = [];
+    runs.forEach(function (root, r) {
+      var words = Array.prototype.map.call(root.querySelectorAll(".jsteps li"), function (l) { return l.textContent; });
+      var parts = root.querySelectorAll("[data-k]"), more = root.querySelector("details.more");
+      var pl = Player(root, words.length, function (i) {
+        parts.forEach(function (g) { var k = +g.getAttribute("data-k"); g.style.display = k <= i ? "" : "none"; g.classList.toggle("now", k === i && g.classList.contains("jdot")); });
+        return words[i];
+      }, { autoplay: r === 0, interval: 1700 });
+      if (reduce) pl.goto(words.length - 1);
+      root.appendChild(more);
+      var b = el("button", { type: "button", "aria-pressed": r === 0 ? "true" : "false", text: root.querySelector("h3").textContent });
+      b.onclick = function () {
+        runs.forEach(function (o, k) { o.hidden = k !== r; btns[k].setAttribute("aria-pressed", k === r ? "true" : "false"); });
+        var pb = root.querySelector('.ctl button[aria-label="Play"]');        // absent while it is already playing
+        if (pb && !reduce) pb.click();
+      };
+      btns.push(b); tabs.appendChild(b);
+      if (r) root.hidden = true;
+    });
+    fig.classList.add("js"); tabs.hidden = false;
+  }
+  var jf = document.getElementById("journey-fig"); if (jf) mountJourney(jf);
   var hr = document.getElementById("home-runs"); if (hr) mountRuns(hr);
   var lpr = document.getElementById("loop-player"); if (lpr) mountLoop(lpr);
   var agr = document.getElementById("agent-replay"); if (agr) mountAgent(agr);

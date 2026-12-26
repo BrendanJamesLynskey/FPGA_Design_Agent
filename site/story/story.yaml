@@ -124,8 +124,8 @@ text:
   glossary: >-
     Terms used below: CVDP is a public set of RTL-writing problems. CDC is a signal crossing between two clocks. A mutant is a design with one deliberate fault, used to test
     whether the tests notice. An escape is a run whose own checks passed while the hidden tests failed. Slack is how much
-    timing margin a path has; negative means it fails. V0 to V3 are the four verification stages. H1, H2 and H9 are three
-    harness changes (context management, hang protection, report digests). Slack and WNS both mean timing margin. An oracle answers the agent's clarifying questions from the hidden spec. ILA is an on-chip logic analyser. MCP is the protocol the agent's tools speak. Stage 2 is the RTL and tests stage. The Clarifier, Modeller, Verifier and Designer are the agent's four roles. The models are named as the provider lists them.
+    timing margin a path has; negative means it fails. V0 to V3 are the verification stages. H1, H2 and H9 are
+    harness changes (context management, hang protection, report digests). Slack and WNS both mean timing margin. An oracle answers the agent's clarifying questions from the hidden spec. ILA is an on-chip logic analyser. MCP is the protocol the agent's tools speak. Stage 2 is the RTL and tests stage. The Clarifier, Modeller, Verifier and Designer are the agent's roles. The models are named as the provider lists them.
   limits: >-
     The grouping of the timeline and the cause class of each finding are the author's reading of the pull request text,
     not a measurement. The findings listed are the ones with a recorded fix, not a complete count of the agent's faults.
@@ -157,7 +157,7 @@ timeline:
   - id: t_verif
     date: "2026-11-01"
     title: Verification stages V0 to V3
-    changed: A verification backbone of four stages, from requirements tracing to coverage and mutation testing, on a simulator-portable stack.
+    changed: A staged verification backbone, from requirements tracing to coverage and mutation testing, on a simulator-portable stack.
     why: The agent's own testbench never counts as a pass. A model's test shares its misreading of the spec, so checks must come from code and from tests the agent does not see.
     showed: Mutation testing of T1's tests found two survivors that no test looked at, both reset-state faults (card below).
     prs: [11]
@@ -165,7 +165,7 @@ timeline:
     links: [results/04f, docs/verification.md]
   - id: t_graph
     date: "2026-11-02"
-    title: A graph of stages and roles, two ways to run a role
+    title: A graph of stages and roles, with a choice of how to run a role
     changed: A harness-neutral agent core with an MCP tool server, a stage machine in plain code, role agents (Clarifier, Modeller, Verifier, Designer) on Deep Agents, and a second arm that drives the same roles through Claude Code.
     why: Keeping the stage order in code, not in a prompt, makes each stage gate-able. Two harnesses let the same task be run on different models without changing the graph.
     showed: The first runs failed at stage 2 for harness reasons (spec items lost silently, stale test files, a model API mismatch). The fixes came out of one diagnosis.
@@ -347,7 +347,7 @@ experiments:
     result: "H1 lowered cost by {h1_cost_est|abs} percent (interval {h1_cost_lo} to {h1_cost_hi}) but tokens by {h1_tok_est|abs} percent with an interval that includes zero (to {h1_tok_hi|plus}), so it met the rule on one reading and not the other. Its wall time fell {h1_wall_est|abs} percent but the interval includes zero once the blocks with a run stopped by the time limit are left out. H2 lowered cost by {h2_cost_est|abs} percent (interval {h2_cost_lo} to {h2_cost_hi}): no difference detectable. H9 lowered cost by {h9_cost_est|abs} percent, below the bar. {h_base_pass} of {h_runs} blocks passed the hidden tests in the baseline and {h1_pass} in H1; two of the {h_tasks} tasks were passed by no arm."
     interval: Percentile bootstrap over the {h_runs} blocks, paired against the baseline. With this few blocks only a very large effect is visible.
     decision: No arm was adopted by the pre-registered rule. The project owner then made H1 the default for development runs after seeing the data, which is recorded as a decision made after the data. Re-measure on more tasks before quoting a saving.
-    lesson: The adopt rule said "tokens per run (and cost)" without saying how to read "and". Write the rule so it cannot be read two ways. H2 solved a problem that was too rare in the round to compare.
+    lesson: The adopt rule said "tokens per run (and cost)" without saying how to read "and". Write the rule so it has only one reading. H2 solved a problem that was too rare in the round to compare.
     plot: harness
     prs: [123, 130, 145]
     links: [results/42_workflows/README.md, results/42_workflows/analysis.md, results/42_workflows/prereg.md]
@@ -532,7 +532,7 @@ lessons:
     evidence: "With the router on, end-to-end hidden passes were {r_router_pass} and with it off {r_off_pass}; the roles hardly called the new tools."
     links: [results/36_skill_routing/e2e.md]
   - claim: Few blocks show only large effects, and a rule needs one reading.
-    evidence: "H1 lowered cost by {h1_cost_est|abs} percent (interval {h1_cost_lo} to {h1_cost_hi}) and tokens by {h1_tok_est|abs} percent (interval to {h1_tok_hi|plus}), so the adopt rule gave two answers."
+    evidence: "H1 lowered cost by {h1_cost_est|abs} percent (interval {h1_cost_lo} to {h1_cost_hi}) and tokens by {h1_tok_est|abs} percent (interval to {h1_tok_hi|plus}), so the adopt rule gave one answer on cost and another on tokens."
     links: [results/42_workflows/analysis.md]
   - claim: One run per case is an illustration, not a rate.
     evidence: "{cl_seed_closed} of {cl_seed_n} seeded timing misses closed, and none of {cl_w_attempts} attempts to write RTL with the design-time plan passed its hidden bench."

@@ -792,16 +792,62 @@ ol.parts > li { margin-bottom: .3em; }
 .standrow h3 { margin: 0 0 4px; font-size: 1rem; }
 .standrow > p { margin: 0 0 8px; }
 .standrow details.rules { margin: 0 0 8px; }
+
+/* brief 414: a request's path through the stages; the fixed set run by run; the hidden tests task by task */
+.journey .jtabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.journey .jtabs[hidden], .jrun[hidden] { display: none; }
+.jrun { margin: 0 0 12px; }
+.jrun h3 { margin: 0 0 8px; }
+.js .jrun h3 { display: none; }
+.jrun .cap { margin-top: 10px; }
+.jrun details.more { margin: 12px 0 0; background: var(--bg); }
+.jr { display: block; width: 100%; height: auto; }
+.lay-w .jr text { font-size: 13px; } .lay-n .jr text { font-size: 10.6px; }
+.jr .jl { stroke: var(--ink); stroke-width: 1.6; }
+.jr .jl.back { stroke-dasharray: 4 3; stroke: var(--warn); }
+.jr .jy { fill: var(--ink); stroke: var(--ink); stroke-width: 1.6; }
+.jr .jn { fill: var(--panel); stroke: var(--ink); stroke-width: 1.6; }
+.jr .jx { stroke: var(--warn); stroke-width: 2.4; }
+.jr text.jend { fill: var(--ink); font-weight: 700; }
+.jr .now .jy, .jr .now .jn { stroke: var(--accent); stroke-width: 4; }
+.jsteps li { margin: .3em 0; }
+.rpair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.rpanel { border: 1px solid var(--rule); background: var(--panel); padding: 12px 14px; }
+.rpanel h3 { margin: 0 0 .4em; } .rpanel p { margin: .6em 0 .3em; font-size: .88rem; color: var(--ink-2); }
+.sqs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.sq3 { width: 22px; height: 22px; border: 1.5px solid var(--ink); display: inline-block; position: relative; flex: 0 0 auto; }
+.sq3.both { background: var(--ink); }
+.sq3.own { background: linear-gradient(135deg, var(--ink) 0 50%, var(--panel) 50%); }
+.sq3.no { border-color: var(--warn); background: linear-gradient(45deg, transparent 46%, var(--warn) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--warn) 46% 54%, transparent 54%); }
+.rkey { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; color: var(--ink-2); }
+.rkey li { display: flex; gap: 8px; align-items: center; } .rkey .sq3 { width: 16px; height: 16px; }
+@media (forced-colors: active) { .sq3 { forced-color-adjust: none; } }
+.answer { font-size: 1.1rem; }
+.limits3 { padding-left: 1.1em; margin: 0 0 1.2em; }
+.nextlist { padding-left: 1.1em; } .nextlist li { margin: .35em 0; }
+details.standrow > summary { grid-template-areas: "n" "s"; grid-template-columns: minmax(0, 1fr); }
+.tally .trow { display: grid; grid-template-columns: minmax(0, 32ch) minmax(0, 1fr); gap: 4px 16px; align-items: center; margin: 0 0 12px; }
+.tally .tlab { font-size: .94rem; line-height: 1.35; }
+.tally .sq3 { width: 18px; height: 18px; } .tally .rkey .sq3 { width: 16px; height: 16px; }
+@media (max-width: 640px) { .tally .trow { grid-template-columns: minmax(0, 1fr); } }
+.gains { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin: 0 0 1em; align-items: start; }
+.gain { border-top: 3px solid var(--ink); padding-top: 8px; } .gain h3 { margin: 0 0 .4em; } .gain p { font-size: .95rem; margin: 0 0 .6em; }
+.gainfig { margin: 1em 0; } .jr .box { fill: var(--panel); stroke: var(--ink-3); } .jr .gline { stroke: var(--ink); stroke-width: 5; }
+.lay-n .jr:has(.gline) { max-width: 340px; }
 </style>
 </head>
 <body>
 <a class="visually-hidden" href="#main">Skip to content</a>
-<header class="bar"><div class="wrap"><a class="brand" href="index.html"><svg class="mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><rect x="4" y="12" width="30" height="40" rx="2" fill="none" stroke="currentColor" stroke-width="4"/><path d="M4 41 L11 46 L4 51" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 20 V37 M11 20 H16 M11 28 H15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M22 20 V37 M22 20 H27 M22 28 H26" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M34 32 H50" stroke="currentColor" stroke-width="6"/><path d="M49 24 L62 32 L49 40 Z" fill="currentColor"/></svg><span>FPGA Force</span></a><nav aria-label="Pages"><details class="navgroup"><summary>What it is</summary><div class="navmenu"><a href="why.html">Why</a><a href="agent.html">The agent</a><a class="sub" href="agent.html#harness">Harness</a><a href="story.html">How it was built</a><a href="changes.html">What&#x27;s new</a></div></details><details class="navgroup"><summary>How it works</summary><div class="navmenu"><a href="how.html">How it works</a><a href="verification.html">Verification</a><a href="verified.html">Verified</a><a href="flow-notes.html">Beyond the flow</a><a href="expertise.html">Expertise</a><a href="inspect.html">Inspect it</a></div></details><details class="navgroup"><summary>Evidence</summary><div class="navmenu"><a href="traceability.html">Traceability</a><a href="evaluation.html">Evaluation</a><a href="results.html">Results</a><a href="questions.html">Have you tried?</a><a href="problems.html">Problems</a></div></details><details class="navgroup has-current"><summary>Examples</summary><div class="navmenu"><a href="worked-example.html">Worked example</a><a href="examples.html" aria-current="page">Examples</a><a href="showcase.html">Showcase</a></div></details></nav><button id="theme" type="button" aria-label="Switch to dark theme">Dark</button></div></header>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html"><svg class="mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false"><rect x="4" y="12" width="30" height="40" rx="2" fill="none" stroke="currentColor" stroke-width="4"/><path d="M4 41 L11 46 L4 51" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 20 V37 M11 20 H16 M11 28 H15" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M22 20 V37 M22 20 H27 M22 28 H26" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="square"/><path d="M34 32 H50" stroke="currentColor" stroke-width="6"/><path d="M49 24 L62 32 L49 40 Z" fill="currentColor"/></svg><span>FPGA Force</span></a><nav aria-label="Pages"><details class="navgroup"><summary>What it is</summary><div class="navmenu"><a href="why.html">Why</a><a href="agent.html">The agent</a><a class="sub" href="agent.html#harness">Harness</a><a href="story.html">How it was built</a><a href="changes.html">What&#x27;s new</a></div></details><details class="navgroup"><summary>How it works</summary><div class="navmenu"><a href="how.html">How it works</a><a href="verification.html">Verification</a><a href="verified.html">Verified</a><a href="flow-notes.html">Beyond the flow</a><a href="expertise.html">Expertise</a><a href="inspect.html">Inspect it</a></div></details><details class="navgroup"><summary>Evidence</summary><div class="navmenu"><a href="results.html">Results</a><a href="evaluation.html">Evaluation</a><a href="questions.html">Have you tried?</a><a href="traceability.html">Traceability</a><a href="problems.html">Problems</a></div></details><details class="navgroup has-current"><summary>Examples</summary><div class="navmenu"><a href="worked-example.html">Worked example</a><a href="examples.html" aria-current="page">Examples</a><a href="showcase.html">Showcase</a></div></details></nav><button id="theme" type="button" aria-label="Switch to dark theme">Dark</button></div></header>
 <main id="main" class="wrap">
 <h1>Examples</h1>
-<p class="lede">Stories from the development work: a clean first run, an interview that decided the outcome, a task that took five runs, and a hand-built design on the board. Each development task here was used to find and fix faults in the agent, so these runs show how it works and fails, not how it will do on new tasks.</p>
+<p class="lede">Real runs, right and wrong: a filter that worked the first time, a generator that failed until the agent asked the right question, and a task that took repeated tries. Last comes a design built by hand and run on a board, which shows the path the agent drives.</p>
 
-<h2>1. A median filter, first time through</h2>
+<div class="areactl" id="areactl" hidden><button type="button" id="expand-all">Expand all</button><button type="button" id="collapse-all">Collapse all</button></div><h2 id="runs">The runs told here</h2>
+<figure class="tally"><div class="trow"><span class="tlab">Median filter</span><div class="sqs" role="img" aria-label="run 1: passed"><span class="sq3 both"></span></div></div><div class="trow"><span class="tlab">Sine-wave generator</span><div class="sqs" role="img" aria-label="run 1: escape (own checks passed, hidden failed); run 2: passed"><span class="sq3 no"></span><span class="sq3 both"></span></div></div><div class="trow"><span class="tlab">Small arithmetic unit</span><div class="sqs" role="img" aria-label="run 1: escape (own checks passed, hidden failed); run 2: escape (own checks passed, hidden failed); run 3: internal stop, hidden tests pass; run 4: internal stop, hidden tests pass; run 5: gate failed, repaired, passed"><span class="sq3 no"></span><span class="sq3 no"></span><span class="sq3 own"></span><span class="sq3 own"></span><span class="sq3 both"></span></div></div><ul class="rkey"><li><span class="sq3 both"></span>passed the hidden tests and its own checks</li><li><span class="sq3 own"></span>right, but stopped by its own checks</li><li><span class="sq3 no"></span>wrong, though its own checks passed</li></ul><figcaption>One square per run, in the order they were made. The agent was changed after each failure, so this is a record of the work and not a score.</figcaption></figure>
+<figure id="board-photo"><img src="t1_on_nexys_a7.jpg" width="900" height="1200" loading="lazy" alt="The hand-built reference design running on the Nexys A7-100T board" style="max-width:min(100%,300px)"><figcaption>The hand-built reference design, running on its board. It is not agent output.</figcaption></figure>
+
+<details class="area sec" id="a-median-filter-first-time-through"><summary><h2 class="sech">A median filter, first time through</h2><span class="as">The task asks for a 3×3 median filter on a pixel stream.</span></summary><div class="abody">
 <p>The task asks for a 3&times;3 median filter on a pixel stream. Its full text, as the agent received it:</p>
 <pre tabindex="0"><code># Median filter behind the test shell
 
@@ -820,7 +866,7 @@ constants.</code></pre>
 <div class="tablewrap" tabindex="0"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody><tr><td>V0</td><td>pass</td></tr><tr><td>V1</td><td>pass</td></tr><tr><td>V2</td><td>pass</td></tr><tr><td>V3</td><td>pass (3 seeds; functional bins 100% 16/16; cover properties 100%; line 100%; toggle 100%; mutation score 93.33%: 14 killed of 15 evaluated, 1 survivor c9_regs_L23 &#x27;-&#x27; to &#x27;+&#x27; on the window-address offset)</td></tr><tr><td>bitstream</td><td>built</td></tr><tr><td>stage_gates_post_route</td><td>all pass</td></tr></tbody></table></div>
 <p>It passed 4 of 4 hidden tests, with every post-route gate passing at 100 MHz, in 157 agent turns and 1.85 h. It stopped at the board stage as designed, with no board attached. It was not flawless: one <a href="how.html#term-mutation">mutant</a>, a changed offset in the window address, survived, so the mutation score was below 100%.</p>
 
-<h2>2. The same task again: the interview decides</h2>
+</div></details><details class="area sec" id="a-sine-wave-generator-the-interview-decides"><summary><h2 class="sech">A sine-wave generator: the interview decides</h2><span class="as">A sine-wave generator task ran twice with the same agent.</span></summary><div class="abody">
 <p>A sine-wave generator task ran twice with the same agent. The part of its text that mattered:</p>
 <pre tabindex="0"><code># Sine-wave generator behind the test shell
 
@@ -828,7 +874,7 @@ I want a numerically controlled sine oscillator for the Nexys A7-100T&#x27;s FPG
 <div class="tablewrap" tabindex="0"><table><thead><tr><th class="num">Run</th><th>Outcome</th><th>Hidden tests</th><th>What went wrong</th></tr></thead><tbody><tr><td class="num">1</td><td>escape (own checks passed, hidden failed)</td><td>1 of 3</td><td>harness gap (primary), model error (secondary)</td></tr><tr><td class="num">2</td><td>passed</td><td>3 of 3</td><td>none</td></tr></tbody></table></div>
 <p>Run 1 passed every check the agent ran and still scored 1 of 3 on the hidden tests, because it never settled how a sample is packed into the data register. Run 2 asked, got an answer and passed. That escape is why the agent now asks about register layout whenever a task names registers without giving offsets.</p>
 
-<h2>3. Repeated runs of one task, each exposing the next problem</h2>
+</div></details><details class="area sec" id="an-arithmetic-unit-each-run-exposes-the-next-pro"><summary><h2 class="sech">An arithmetic unit: each run exposes the next problem</h2><span class="as">An int8 dot product with requantisation ran five times. After each failure the agent was fixed, never the task, and the task was run again.</span></summary><div class="abody">
 <p>An int8 dot product with requantisation ran five times. After each failure the agent was fixed, never the task, and the task was run again. This is how development tasks are used, and why their results are not a score.</p>
 <pre tabindex="0"><code># Quantised-layer arithmetic unit behind the test shell
 
@@ -840,9 +886,9 @@ I want a block that does the arithmetic of one output of a quantised neural-netw
 <div class="tablewrap" tabindex="0"><table><thead><tr><th>Task</th><th class="num">Run</th><th>Hidden tests</th><th class="num">Worst slack (ns)</th><th class="num">LUT</th><th class="num">FF</th><th class="num">DSP</th><th class="num">BRAM36</th><th class="num">Wall (h)</th></tr></thead><tbody><tr><td>c14_int8_dot_requant</td><td class="num">1</td><td>0 of 6</td><td class="num">+0.849</td><td class="num">1359</td><td class="num">904</td><td class="num">2</td><td class="num">0</td><td class="num">not recorded</td></tr><tr><td>c14_int8_dot_requant</td><td class="num">2</td><td>5 of 6</td><td class="num">+2.214</td><td class="num">1289</td><td class="num">837</td><td class="num">2</td><td class="num">0</td><td class="num">not recorded</td></tr><tr><td>c14_int8_dot_requant</td><td class="num">5</td><td>6 of 6</td><td class="num">+0.495</td><td class="num">774</td><td class="num">753</td><td class="num">12</td><td class="num">0</td><td class="num">1.42</td></tr></tbody></table></div>
 <p class="small muted">All 21 development runs are on the results page. Each row is the run's saved design rebuilt on Vivado 2026.1 (worst setup slack after routing at 100 MHz, where positive means timing is met; LUT, FF, DSP and BRAM36 are the look-up tables, flip-flops, DSP slices and 36 Kb block RAMs used, counting the test shell). Runs whose design files were not kept have no row, because there is nothing to rebuild on 2026.1.</p>
 
-<h2>4. On the board: the hand-built reference design</h2>
+</div></details><details class="area sec" id="on-the-board-the-hand-built-reference-design"><summary><h2 class="sech">On the board: the hand-built reference design</h2><span class="as">Before the agent existed, one design was written by hand and taken through every step to a Nexys A7-100T: a push-button counter driving 16 LEDs through a dimmer.</span></summary><div class="abody">
 <p>Before the agent existed, one design was written by hand and taken through every step to a Nexys A7-100T: a push-button counter driving 16 LEDs through a dimmer. It proves the flow the agent drives; it is not agent output.</p>
-<figure><img src="t1_on_nexys_a7.jpg" width="900" height="1200" loading="lazy" alt="The hand-built reference design running on the Nexys A7-100T board" style="max-width:min(100%,380px)"><figcaption>The reference design running on the board.</figcaption></figure>
+<p>The photograph is <a href="#board-photo">at the top of this page</a>.</p>
 <div class="tablewrap" tabindex="0"><table><thead><tr><th>Measure</th><th class="num">Base build</th><th class="num">With logic analyser</th></tr></thead><tbody>
 <tr><td>Setup slack (ns)</td><td class="num">3.609</td><td class="num">3.866</td></tr>
 <tr><td>Hold slack (ns)</td><td class="num">0.064</td><td class="num">0.034</td></tr>
@@ -852,7 +898,7 @@ I want a block that does the arithmetic of one output of a quantised neural-netw
 <tr><td>Total power, vectorless (W)</td><td class="num">0.15</td><td class="num">0.161</td></tr>
 </tbody></table></div>
 <p class="small muted">One build each. The logic-analyser build happens to have more setup slack than the base build; between single builds a few hundred picoseconds of slack is placement noise.</p>
-<p>One command programs the board, runs 8 tests over the serial link against the model, and checks 4 captures from the on-chip logic analyser cycle by cycle. On the Vivado 2026.1 builds above, the first recorded run stopped at the logic-analyser step on a probe-file fault (a bus bit had lost its name) that the flow now repairs; the rerun passed with 0 test failures in 123.5 s. Below is LED 0 at three dimmer levels; the number of samples with the LED on matches the model every time.</p>
+<p>One command programs the board, runs 8 tests over the serial link against the model, and checks 4 captures from the on-chip logic analyser cycle by cycle. On the Vivado 2026.1 builds above, the first recorded run stopped at the logic-analyser step on a probe-file fault (a bus bit had lost its name) that the flow now repairs; the rerun passed with 0 test failures in 123.5 s. Below is LED 0 at different dimmer levels; the number of samples with the LED on matches the model every time.</p>
 <figure>
 <div class="player" id="ila" aria-label="Logic analyser capture replay"></div>
 <figcaption>Logic-analyser capture of LED 0 from the board, 1024 samples per dimmer level, with a cursor. Raw captures: <code>results/f0b_2026_1/captures</code>.</figcaption>
@@ -897,9 +943,10 @@ module debounce #(
     end
 endmodule</code></pre>
 <p>4 more small designs, reading the temperature sensor, accelerometer, flash ID and microphone, were also checked on the board: 30 of 30 runs passed (<code>results/board_v2</code>).</p>
-<p class="next">Next: <a href="showcase.html">Showcase</a> lists larger projects built by a general coding agent and measured on the board.</p>
+</div></details><h2 id="next">Where to go next</h2>
+<p><a href="showcase.html">Showcase</a> lists larger projects built by a general coding agent and measured on the board.</p>
 
-<div class="pager"><a href="expertise.html">&larr; Expertise</a><a href="showcase.html">Showcase &rarr;</a></div>
+<div class="pager"><a href="worked-example.html">&larr; Worked example</a><a href="showcase.html">Showcase &rarr;</a></div>
 </main>
 <footer><div class="wrap"><p>Designed by Brendan Lynskey. Code and results: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent">github.com/BrendanJamesLynskey/FPGA_Design_Agent</a> (all rights reserved; source visible for review, see LICENSE). Every number on these pages is read from a committed result file; development results are labelled as such and are not the held-out score.</p></div></footer>
 <script type="application/json" data-key="board">{"agent_board":{"failed_step":"ila_captures","pass":false,"programmed":true,"source":"results/f2/agent_luna_05c2_run7_bringup.json","uart_passed":3,"uart_tests":3},"agent_bringups":{"last":{"checks":34,"checks_ok":34,"clean_march_passes":1,"date":"2026-12-21","design":"p2_bram_rom_r1","inside_roc":true,"pass":true,"seconds":124,"source":"results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json"},"last_date":"2026-12-21","n":1,"passed":1,"runs":[{"checks":34,"checks_ok":34,"clean_march_passes":1,"date":"2026-12-21","design":"p2_bram_rom_r1","inside_roc":true,"pass":true,"seconds":124,"source":"results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json"}]},"board_runs":2,"board_runs_passed":1,"board_v2_designs":4,"board_v2_passed":30,"board_v2_runs":30,"bram":["0","2"],"captures":{"08":{"duty":8,"edges":[[0,0],[1,1],[33,0]],"model_on":32,"on":32,"samples":1024},"40":{"duty":64,"edges":[[0,0],[1,1],[257,0]],"model_on":256,"on":256,"samples":1024},"a0":{"duty":160,"edges":[[0,0],[1,1],[641,0]],"model_on":640,"on":640,"samples":1024}},"design":"t1_dimmer_counter","dsp":["0","0"],"ff":["488","2562"],"ila_captures":4,"lut":["487","1668"],"mutants":21,"mutants_killed":21,"mutation_first_run_pct":90.48,"mutation_survivors_first":2,"part":"xc7a100t","pass_total_s":123.5,"power":["0.15","0.161"],"rtl":"// debounce.sv: synchronise and debounce one push button.\n// The debounced level changes only after the synchronised input has differed\n// from it for CYCLES consecutive clocks; a shorter difference restarts the\n// count. press pulses for one clock on each 0 -> 1 change of the level.\n\n// req: REQ-01, REQ-02, REQ-10\nmodule debounce #(\n    parameter int CYCLES = 1_000_000          // 10 ms at 100 MHz\n) (\n    input  logic clk,\n    input  logic rst,\n    input  logic btn,                         // asynchronous, active high\n    output logic level,                       // debounced\n    output logic press                        // one-clock pulse on a press\n);\n    localparam int CW = $clog2(CYCLES + 1);\n\n    logic          s;\n    logic [CW-1:0] cnt;\n\n    sync2 #(.WIDTH(1)) u_sync (.clk(clk), .rst(rst), .d(btn), .q(s));\n\n    always_ff @(posedge clk) begin\n        press <= 1'b0;\n        if (rst) begin\n            level <= 1'b0;\n            cnt   <= '0;\n        end else if (s == level) begin\n            cnt <= '0;\n        end else if (cnt == CW'(CYCLES - 1)) begin\n            cnt   <= '0;\n            level <= s;\n            press <= s;\n        end else begin\n            cnt <= cnt + 1'b1;\n        end\n    end\nendmodule","run_totals_s":[122.7,123.5],"uart_failures":0,"uart_tests":8,"vivado":"2026.1","whs":["0.064","0.034"],"wns":["3.609","3.866"]}</script>
@@ -1382,12 +1429,12 @@ endmodule</code></pre>
   /* ---------- problems index: filter by domain, tier, board (the list is complete without script) ---------- */
   (function () {
     var sels = document.querySelectorAll(".filters select"); if (!sels.length) return;
-    var cards = document.querySelectorAll(".pcard"), secs = document.querySelectorAll("section.dom"), cnt = document.getElementById("f-count");
+    var cards = document.querySelectorAll(".pcard"), secs = document.querySelectorAll("details.dom"), cnt = document.getElementById("f-count");
     function apply() {
       var f = {}; sels.forEach(function (s) { f[s.dataset.f] = s.value; });
       var shown = 0;
       cards.forEach(function (c) { var ok = (!f.domain || c.dataset.domain === f.domain) && (!f.tier || c.dataset.tier === f.tier) && (!f.board || c.dataset.board === f.board); c.hidden = !ok; if (ok) shown++; });
-      secs.forEach(function (s) { s.hidden = !s.querySelector(".pcard:not([hidden])"); });
+      secs.forEach(function (s) { s.hidden = !s.querySelector(".pcard:not([hidden])"); if (f.domain || f.tier || f.board) s.open = !s.hidden; });
       if (cnt) cnt.textContent = shown + " of " + cards.length + " shown";
     }
     sels.forEach(function (s) { s.addEventListener("change", apply); });
@@ -1884,6 +1931,30 @@ endmodule</code></pre>
     var pl = Player(root, R.length, frame, { autoplay: true, interval: 450 });
     if (reduce) pl.goto(R.length - 1);
   }
+  /* brief 414: one request's path through the stages, step by step; the captions are the steps written out under the picture */
+  function mountJourney(fig) {
+    var tabs = fig.querySelector(".jtabs"), runs = Array.prototype.slice.call(fig.querySelectorAll(".jrun")), btns = [];
+    runs.forEach(function (root, r) {
+      var words = Array.prototype.map.call(root.querySelectorAll(".jsteps li"), function (l) { return l.textContent; });
+      var parts = root.querySelectorAll("[data-k]"), more = root.querySelector("details.more");
+      var pl = Player(root, words.length, function (i) {
+        parts.forEach(function (g) { var k = +g.getAttribute("data-k"); g.style.display = k <= i ? "" : "none"; g.classList.toggle("now", k === i && g.classList.contains("jdot")); });
+        return words[i];
+      }, { autoplay: r === 0, interval: 1700 });
+      if (reduce) pl.goto(words.length - 1);
+      root.appendChild(more);
+      var b = el("button", { type: "button", "aria-pressed": r === 0 ? "true" : "false", text: root.querySelector("h3").textContent });
+      b.onclick = function () {
+        runs.forEach(function (o, k) { o.hidden = k !== r; btns[k].setAttribute("aria-pressed", k === r ? "true" : "false"); });
+        var pb = root.querySelector('.ctl button[aria-label="Play"]');        // absent while it is already playing
+        if (pb && !reduce) pb.click();
+      };
+      btns.push(b); tabs.appendChild(b);
+      if (r) root.hidden = true;
+    });
+    fig.classList.add("js"); tabs.hidden = false;
+  }
+  var jf = document.getElementById("journey-fig"); if (jf) mountJourney(jf);
   var hr = document.getElementById("home-runs"); if (hr) mountRuns(hr);
   var lpr = document.getElementById("loop-player"); if (lpr) mountLoop(lpr);
   var agr = document.getElementById("agent-replay"); if (agr) mountAgent(agr);

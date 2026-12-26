@@ -137,10 +137,10 @@ text:
     beyond the depth they were run to.
   how_to_read: >-
     Terms: a seeded fault is a deliberate defect put into a design to see whether a check notices it. T1 is the hand-written
-    reference design. V0 to V3 are the four verification stages, and a gate is a check run by code that stops a stage if it
+    reference design. V0 to V3 are the verification stages, and a gate is a check run by code that stops a stage if it
     fails. The Modeller, Verifier and Designer are the agent's roles for the reference model, the tests and the RTL. A
     scoreboard compares a design's outputs with a model. Toggle coverage counts signal bits that changed.
-    Each technique below has the same three parts: what it is and what it can and cannot find, where the agent and the flow
+    Each technique below says the same things in the same order: what it is and what it can and cannot find, where the agent and the flow
     use it, and the measured evidence. Engineering detail is in the drawers. Every number is read from a committed result
     file, which shows where it came from, not that the method is sound.
   map_intro: >-
@@ -372,7 +372,7 @@ techniques:
   - id: cdc
     title: Clock-domain-crossing verification
     what: >-
-      A signal that crosses between two unrelated clocks can be sampled mid-change. Three checks look for unsafe crossings: AMD's
+      A signal that crosses between two unrelated clocks can be sampled mid-change. These checks look for unsafe crossings: AMD's
       report_cdc, a structural check of the synthesised netlist, and a simulation that randomly delays each
       synchroniser by one cycle to expose designs that only work when the crossing is lucky. Reset synchronisers get the same treatment.
     catches: >-

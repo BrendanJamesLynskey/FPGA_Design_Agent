@@ -31,8 +31,8 @@ def item(it):
 
 def body(C: dict) -> str:
     T = C["text"]
-    hero = (f'<p class="eyebrow">What changed</p><h1>The agent since 23 November</h1><p class="lede">{e(T["intro"])}</p>'
-            f'<p>{e(T["how_to_read"])}</p>')
+    hero = (f'<p class="eyebrow">What changed</p><h1>The agent since 23 November</h1><p class="lede">{e(T["lede"])}</p>'
+            f'<details class="more"><summary>What is covered, and how to read an entry</summary><p>{e(T["intro"])}</p><p>{e(T["how_to_read"])}</p></details>')
     out = [hero]
     for g in C["groups"]:
         out.append(f'<h2 id="{e(g["id"])}">{e(g["title"])}</h2><p>{e(g["intro"])}</p>' + "".join(item(i) for i in g["items"]))

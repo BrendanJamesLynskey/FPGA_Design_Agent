@@ -404,7 +404,7 @@
    "summary": "Writing clocks, I/O delays and exceptions that are right, and reading timing reports to close the paths that fail."
   },
   {
-   "about": "Signals that pass between unrelated clocks need synchronisers, and a mistake there can pass every simulation and still fail on the bench. The agent knows the standard circuits for single bits, buses, FIFOs and resets, and its flow checks each crossing three ways: Vivado's crossing report, a structural check of every flip-flop fed from another clock, and a simulation that makes synchronisers resolve late.",
+   "about": "Signals that pass between unrelated clocks need synchronisers, and a mistake there can pass every simulation and still fail on the bench. The agent knows the standard circuits for single bits, buses, FIFOs and resets, and its flow checks each crossing with Vivado's crossing report, a structural check of every flip-flop fed from another clock, and a simulation that makes synchronisers resolve late.",
    "cap_reason": null,
    "cards": [
     {
@@ -2313,7 +2313,7 @@
      "file": "agent/graph/interview.py",
      "gate": "DMA_QUESTIONS",
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/graph/interview.py",
-     "what": "Six standing questions added to the interview of a request that moves blocks of data: direction and buffer ownership, size and rate, the memory port, completion and interrupts, back pressure and errors, and the cache contract, each with a default and the reason for it."
+     "what": "Standing questions added to the interview of a request that moves blocks of data: direction and buffer ownership, size and rate, the memory port, completion and interrupts, back pressure and errors, and the cache contract, each with a default and the reason for it."
     }
    ],
    "counts": {
@@ -4050,12 +4050,12 @@
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/185_dsp_slices/data/k26.json"
       }
      ],
-     "title": "Slices used by wide multiplies, three ways of building them",
+     "title": "Slices used by wide multiplies, by how they are built",
      "wrong": "The hand-written cascade was the fastest of the three at every width on both parts and used fewer slices than the tool's split for the two widest cases, but the tool's split used fewer or the same number of slices for the narrower ones. These are single runs of one coding style, not the limit of what each method can do."
     }
    ],
    "gaps": [
-    "Two parts only (Artix-7 and the Kria K26); the part on the Alveo trading card is refused by the installed licence tier (Brief 186's licence check), so nothing is measured on it.",
+    "Measured only on two parts (Artix-7 and the Kria K26); the part on the Alveo trading card is refused by the installed licence tier (Brief 186's licence check), so nothing is measured on it.",
     "Each point is one routed run at one clock, an estimate of the speed; no repeats, no spread.",
     "The multiply tests use narrow operands and no carry-in or accumulate except the dot product; wide accumulators and time multiplexing are not measured.",
     "The pre-adder, SIMD and pattern-detect modes have one point each; why the SIMD coding was not mapped to a slice is open (AMD's own template codes it differently from the project's test, and that coding was not run) and the pre-adder is on one width.",
@@ -4573,7 +4573,7 @@
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/24_fsm_2026_1/summary.json"
       }
      ],
-     "text": "One controller built in Vivado two ways with the same behaviour: 11 states plus a counter (29 LUTs) and 23 states with the counter folded in (24 LUTs). Folding was the smaller; the split machine has 13 transitions to cover instead of 39."
+     "text": "One controller built twice in Vivado, with the same behaviour: 11 states plus a counter (29 LUTs) and 23 states with the counter folded in (24 LUTs). Folding was the smaller; the split machine has 13 transitions to cover instead of 39."
     },
     {
      "kind": "measured",
@@ -5242,7 +5242,7 @@
    "summary": "Sensing a design on the board and feeding the result back - UART self-checks, ILA in batch, XADC, in-FPGA instruments, audio at the jack - with a known answer and a seeded fault for each path, plus the soak rig for clock crossings."
   },
   {
-   "about": "The Nexys A7 has no heat sink, so power is a hard limit, not a nicety. Two checks in the power-closure stage gate enforce it: the junction temperature Vivado computes for the board's real cooling must stay within the limit, and the total on-chip power and temperature must fit the budget for the board's power source, which the board tools check again before programming.",
+   "about": "The Nexys A7 has no heat sink, so power is a hard limit, not a nicety. The power-closure stage gate enforces it: the junction temperature Vivado computes for the board's real cooling must stay within the limit, and the total on-chip power and temperature must fit the budget for the board's power source, which the board tools check again before programming.",
    "cap_reason": null,
    "cards": [],
    "checks": [
@@ -5730,7 +5730,7 @@
    "summary": "Non-project batch Vivado, reproducible builds, report reading, cross-probing a failing path to its source line, and what changes between Vivado versions."
   },
   {
-   "about": "A signal that leaves the chip runs down a board trace, and the trace can send the edge back as overshoot and ringing at the receiver. The agent models one output at the pins: it takes the driver tables that AMD publishes for each I/O standard, the line's length and impedance and the receiver's capacitance, and finds out whether the receiver stays inside the data sheet's overshoot and undershoot limits, whether its first wave is large enough and whether the edge rings back through the threshold. It then proposes the drive strength, slew rate and series resistor. A finished board cannot always change its resistor, so it gives two answers for each port: the best setting for the board as built, and the best setup if the resistor can change. The check is advisory, nothing in the flow stops a run that disagrees with it, and every figure here is a model result, not a scope measurement.",
+   "about": "A signal that leaves the chip runs down a board trace, and the trace can send the edge back as overshoot and ringing at the receiver. The agent models one output at the pins: it takes the driver tables that AMD publishes for each I/O standard, the line's length and impedance and the receiver's capacitance, and finds out whether the receiver stays inside the data sheet's overshoot and undershoot limits, whether its first wave is large enough and whether the edge rings back through the threshold. It then proposes the drive strength, slew rate and series resistor. A finished board cannot always change its resistor, so for each port it gives the best setting for the board as built, and the best setup if the resistor can change. The check is advisory, nothing in the flow stops a run that disagrees with it, and every figure here is a model result, not a scope measurement.",
    "cap_reason": null,
    "cards": [],
    "checks": [
@@ -5739,7 +5739,7 @@
      "file": "flow/offchip_check.py",
      "gate": null,
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/offchip_check.py",
-     "what": "Advisory check of every output port group of a design against the receiver limits in the data sheet (overshoot and undershoot with their duration tables, first-wave level, ringback), reading the part family from the spec. It gives two answers per group: the best DRIVE and SLEW with the board's own series resistor, and the best series resistor with its DRIVE and SLEW; a group marked board_fixed gets the first."
+     "what": "Advisory check of every output port group of a design against the receiver limits in the data sheet (overshoot and undershoot with their duration tables, first-wave level, ringback), reading the part family from the spec. For each group it gives the best DRIVE and SLEW with the board's own series resistor, and the best series resistor with its DRIVE and SLEW; a group marked board_fixed gets the first."
     },
     {
      "enforced": false,

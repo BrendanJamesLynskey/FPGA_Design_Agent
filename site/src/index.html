@@ -1,19 +1,34 @@
 <section class="hero">
 <p class="eyebrow">FPGA Force</p>
-<p class="tagline">A force multiplier: a whole team&#39;s work, from your spec to a checked bitstream.</p>
 <h1>You specify, verify and validate. The agent implements. The board closes the loop.</h1>
-<p class="lede">What decides whether an FPGA design is right is what it was asked to do and whether the verification is thorough enough to trust. Those two jobs stay with the person, together with validation: checking that the requirements, and the checks, serve what the design is for. Verification asks whether the work meets its specification; validation asks whether the specification serves the goals. The agent holds the implementation know-how: it interviews you about what the request leaves out, writes the model, the tests and the SystemVerilog, and drives the simulators, Vivado {{board.vivado}} and the board. You can look at any of it. You do not have to.</p>
-<p class="chip-status">So far on the board: the hand-built reference design passes every test. One agent-built design from December passed its {{board.agent_bringups.last.checks_ok}} of {{board.agent_bringups.last.checks}} register-bus checks (reads and writes of its registers) on the KR260 (one design, one run, the agent's own checks); an earlier one, from November, passed {{board.agent_board.uart_passed}} of {{board.agent_board.uart_tests}} serial-link tests and failed its logic-analyser captures. No held-out score yet (no score on tasks kept aside and never used while the agent is built).</p>
+<p class="lede">Write down what an FPGA should do. Language-model agents ask about what you left out, then write the design and its tests and build the bitstream, the file that configures the chip. Code, not a model, checks every stage, and nothing reaches a board until a person approves it.</p>
+<p><b>Where it stands:</b> plausible, but <a href="#judgement">not shown yet</a>. The whole path has worked, and many runs still go wrong.</p>
+<p><a href="why.html" id="why-cta">Why FPGA Force: the one-page summary</a></p>
 </section>
+
+<h2 id="journey">One request, from words to a board</h2>
+<p>The request: a small memory design, to &ldquo;prove that block RAM contents survive configuration exactly&rdquo;.</p>
+{{!journey_figure}}
+<details class="more"><summary>Which runs these are, and what they do not show</summary>
+<p>Both runs start from the same written request (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/pilots/209/p2_bram_rom/spec.md">read it</a>), with Claude Sonnet as the agents and a smaller Claude model playing the customer. The one that reached the board comes from an earlier set of runs and is not counted in the results below; the one that stopped is.</p>
+<p>The board step was started directly, at the owner's request, and not by the agent carrying on after its pause. The memory test on the board ran one pass, where the request asks for many more. The <a href="#stand-board">board row</a> has the figures and the record.</p>
+</details>
+
+{{!gains_home}}
 
 {{!stand_home}}
 
-<p class="whycta"><a href="questions.html"><b>Have you tried ...?</b><span>Better models, a plain coding agent, the best of several runs: the ideas an agent builder would raise, and which have not been tried yet.</span></a></p>
+<h2 id="flow">Who does what</h2>
+<p>You state what the design must do and judge the evidence. The agent does the work in between.</p>
+{{!flow_figure}}
 
-<p class="whycta"><a href="why.html" id="why-cta"><b>Why FPGA Force: the one-page summary</b><span>If you read only one page, read this one: each claim opens to what it means, a real example with its numbers, and what it does not do yet.</span></a></p>
+<h2 id="more">Look closer</h2>
 
-<h2 id="premise">The premise</h2>
-<p>Writing the RTL is the part the agent takes over. The part that decides whether a design can be trusted is upstream and downstream of it: stating exactly what the design must do, judging whether the evidence covers that statement, and validating that the statement and the checks serve the goal. The work goes round in short loops of specify, build, verify and validate. This is the under-weighted part of FPGA work, and it is the reason this agent exists: to take the implementation off the person's hands so the person's attention goes to the specification and to the evidence.</p>
+<h2 id="premise">Why the specification and the checks stay with a person</h2>
+<p>What decides whether an FPGA design is right is what it was asked to do and whether the verification is thorough enough to trust. Both jobs stay with the person, together with validation. Verification asks whether the work meets its specification; validation asks whether the specification serves the goals.</p>
+<p>The agent holds the implementation know-how: it interviews you about what the request leaves out, writes the model, the tests and the SystemVerilog, and drives the simulators, Vivado {{board.vivado}} and the board. You can look at any of it. You do not have to.</p>
+<p>Writing the RTL is the part the agent takes over. The part that decides whether a design can be trusted is upstream and downstream of it: stating exactly what the design must do, judging whether the evidence covers that statement, and validating that the statement and the checks serve the goal. The work goes round in short loops of specify, build, verify and validate.</p>
+<p>This is the under-weighted part of FPGA work, and it is the reason this agent exists: to take the implementation off the person's hands so the person's attention goes to the specification and to the evidence.</p>
 <div class="who">
 <div><h3>You specify</h3><ul>
 <li>ports, clocks, rules, limits and what the design is for</li>
@@ -32,37 +47,6 @@
 </ul></div>
 </div>
 <p>The implementation stays open to inspection: <a href="inspect.html">where it is and how to open it</a>.</p>
-
-<h2 id="flow">The flow</h2>
-{{!flow_figure}}
-<p class="small muted">A failed check inside the agent's stages sends the work back to the stage that can fix it. The loop at the bottom is yours: a gap in the evidence, or a specification that turns out to be wrong.</p>
-
-<h2 id="hardware">Hardware verification is its own layer</h2>
-<p>Simulation and formal tools check a design against a model of the world. An FPGA can also be checked against the world itself, with instruments attached: the on-chip eye scan, register reads over JTAG, SYSMON temperature and voltage, debug captures, a latency loop with predictions written down first, and the optical module's own readings. This extra layer should always be used. Where an external element is involved, such as an external data source, a network card, an optical link or another device, it may be the only way to verify at all, so the flow makes room for it, including the wait when the hardware has not arrived.</p>
-<ul>
-<li>The first measured receive eye of the KR260's 10G link, after two faults found on the way: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/b96d/hw/README.md">record</a>.</li>
-<li>A board latency run against pre-registered predictions: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/b96e/README.md">record</a>.</li>
-<li>What a fibre loopback cannot show, and the network-card test that waits for hardware: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/designs/b96_kr260_10g/docs/real_offset_plan.md">plan</a>.</li>
-</ul>
-
-<h2 id="evidence">Evidence accumulating against requirements</h2>
-<p>For one design, the 10G link on the KR260, each requirement against each kind of evidence recorded for it. <button type="button" id="evm-replay" hidden>Replay</button> With script on, the replay lights each kind in turn; a filled square is passed, a hatched square is measured (no pass line), a dash is a kind of evidence not recorded for that requirement.</p>
-{{!evidence_matrix}}
-<p class="small muted">Open a cell for its figure and record. The full matrix is on the <a href="{{TRACE_HREF}}">traceability page</a>; <a href="worked-example.html">the worked example</a> tells the same design's story: what was specified, what was built, what the board measured and where judgement mattered.</p>
-
-<h2 id="today">An earlier set: development runs, 6 to 9 November</h2>
-<p>The newer figure is the December fixed set at <a href="#stand">the top of this page</a>: {{stand.content.set333.summary.r_ok}} of {{stand.content.set333.summary.r_made}} runs passed every one of the agent's own checks, and {{stand.content.set333.summary.dev_both}} of its {{stand.content.set333.summary.dev_made}} development tasks passed both those checks and the hidden tests. The figures below are from an older, separate set, kept as history; the two sets use different tasks and measures, so their numbers are not comparable.</p>
-<div class="facts status">
-<div class="fact"><div class="n">{{dev.hidden_pass}} of {{dev.runs}}</div><p>development runs passed every hidden test, on {{dev.tasks}} tasks, with Anthropic's Claude Sonnet (<code>{{dev.model.0}}</code>) through Claude Code. Not yet known: how a single model session without the controller does on the same tasks.</p></div>
-<div class="fact"><div class="n">{{dev.escapes}}</div><p>more were <a href="how.html#term-escape">escapes</a>: the agent's own checks passed and the hidden tests failed, each time because it read the spec differently from the test author.</p></div>
-<div class="fact"><div class="n">${{dev.mean_plan_cost_usd}}, {{dev.mean_wall_h}} h</div><p>mean cost per run (Claude Code's own API-equivalent estimate) and mean wall time per run, over the {{dev.wall_n}} of {{dev.runs}} runs that recorded it.</p></div>
-<div class="fact"><div class="n">{{board.agent_board.uart_passed}} of {{board.agent_board.uart_tests}}</div><p>serial-link tests passed by the agent-built design programmed in November; its logic-analyser captures failed. The hand-built reference passes every board test.</p></div>
-</div>
-<p>These are development results: the tasks used to find and fix the agent's faults, so they are a record of the work, not a score. There is no held-out score yet; the first attempt was stopped before any result was analysed (<a href="results.html">results</a>). {{stand.content.set333.text.held}} So "proven on the board" is the aim the environment is built for. It is shown for the hand-built reference design, and once, in December, for an agent-built design that passed its register-bus checks (<a href="#stand-board">board row above</a>). The November agent-built design reached the board at verification level V1 only (the seed and mutation gates were not run), its bitstream was built before the move to Vivado {{board.vivado}}, and a diagnostic copy showed its RTL hard-wires the shell's build stamp.</p>
-<p>Which model did what: the {{dev.runs}} development runs used Claude Sonnet through Claude Code; the replayed run further down, and the November agent-built design on the board, came from the Deep Agents harness with OpenAI <code>{{loop.tour_info.model}}</code>; and in the development runs and evaluations a smaller Claude model (<code>{{eval.oracle}}</code>) stands in for the user in the interview, answering only from the hidden spec.</p>
-<figure><div class="player runs" id="home-runs" aria-label="Every development run, by outcome">
-<div class="phost"><div class="lanes"></div><p class="cap" aria-live="polite">Every development run, sorted by what happened. With script on, the runs are added one at a time from their records.</p></div>
-</div><figcaption>One square per run, read from the run records. Filled: passed every hidden test (half-filled: a gate failed first and the agent repaired it; dashed: the run stopped early with every hidden test passing). Hatched: an escape. Outline: failed.</figcaption></figure>
 
 <h2 id="agentic">What is agentic about it, and what stops it</h2>
 <div class="who">
@@ -87,11 +71,26 @@
 </div>
 
 <h2 id="hard">What is hard about it</h2>
-<p>A model that writes a design and its tests can make the same mistake in both, so a passing test proves little. The agent therefore splits the work: one agent writes a model of the spec without seeing the RTL, another writes the tests from the spec and that model, and on benchmark tasks the result is judged by hidden tests written in advance. Your own request has no hidden tests, so there the judgement is yours. Vivado run from a script also does less than a careful engineer would: it drops constraints, misses clock crossings and lets over-broad timing exceptions hide failures. <a href="flow-notes.html">Beyond the flow</a> shows where, and what the environment adds. And the board is where a design meets real pins and real time, so every result the board returns is read by code and can send the work back. What has not been measured yet is how much the controller and its gates add over a single model session given the same tasks; the <a href="agent.html#harness">harness experiments</a> are the first step towards that comparison.</p>
+<p>A model that writes a design and its tests can make the same mistake in both, so a passing test proves little. The agent therefore splits the work: one agent writes a model of the spec without seeing the RTL, another writes the tests from the spec and that model, and on benchmark tasks the result is judged by hidden tests written in advance. Your own request has no hidden tests, so there the judgement is yours.</p>
+<p>Vivado run from a script also does less than a careful engineer would: it drops constraints, misses clock crossings and lets over-broad timing exceptions hide failures. <a href="flow-notes.html">Beyond the flow</a> shows where, and what the environment adds.</p>
+<p>The board is where a design meets real pins and real time, so every result the board returns is read by code and can send the work back.</p>
+<p>What has not been measured yet is how much the controller and its gates add over a single model session given the same tasks; the <a href="agent.html#harness">harness experiments</a> are the first step towards that comparison.</p>
 
-<div class="byline"><p><b>Designed by Brendan Lynskey.</b> The staged flow and its gates, the split between the agents that write the design and those that write the tests, the hidden-test benchmark checked by mutation testing, the knowledge bank, the board shell and the bench, and the pre-registered evaluation method. The models write the specs, tests and RTL inside it; about half of the benchmark tasks are adapted from projects in the author's own FPGA design course.</p></div>
+<h2 id="evidence">How evidence builds up against each requirement</h2>
+<p>For one design, the 10G link on the KR260, each requirement against each kind of evidence recorded for it. <button type="button" id="evm-replay" hidden>Replay</button> With script on, the replay lights each kind in turn; a filled square is passed, a hatched square is measured (no pass line), a dash is a kind of evidence not recorded for that requirement.</p>
+{{!evidence_matrix}}
+<p class="small muted">Open a cell for its figure and record. The full matrix is on the <a href="{{TRACE_HREF}}">traceability page</a>; <a href="worked-example.html">the worked example</a> tells the same design's story: what was specified, what was built, what the board measured and where judgement mattered.</p>
 
-<h2 id="loop">The loop, on the bench</h2>
+<h2 id="hardware">Hardware verification is its own layer</h2>
+<p>Simulation and formal tools check a design against a model of the world. An FPGA can also be checked against the world itself, with instruments attached: the on-chip eye scan, register reads over JTAG, SYSMON temperature and voltage, debug captures, a latency loop with predictions written down first, and the optical module's own readings.</p>
+<p>This extra layer should always be used. Where an external element is involved, such as an external data source, a network card, an optical link or another device, it may be the only way to verify at all, so the flow makes room for it, including the wait when the hardware has not arrived.</p>
+<ul>
+<li>The first measured receive eye of the KR260's 10G link, after two faults found on the way: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/b96d/hw/README.md">record</a>.</li>
+<li>A board latency run against pre-registered predictions: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/b96e/README.md">record</a>.</li>
+<li>What a fibre loopback cannot show, and the network-card test that waits for hardware: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/designs/b96_kr260_10g/docs/real_offset_plan.md">plan</a>.</li>
+</ul>
+
+<h2 id="loop">The bench loop: simulators, Vivado, the board and back</h2>
 <p>This is the agent loop of plan, act, observe and decide, drawn with the parts of the real set-up. The agents plan and write; the design goes through the simulators, Vivado and the board; and each part returns something a program can read, which enters a gate. A pass moves on to the next stage, a failure goes back to the agent that owns it.</p>
 <figure>
 <div class="player loopplay" id="loop-player" aria-label="The feedback loop, replayed from a recorded run">
@@ -107,20 +106,35 @@
 {{!loop_sources}}
 </details>
 <p>Every leg of this loop is a measurement a program can read, so the whole loop can be automated; that is the aim, not yet the result. Today {{loop.counts.automated}} of {{loop.counts.total}} legs run with no one at the bench, {{loop.counts.building}} are being built (the instrument captures and the stage that feeds them back), and {{loop.counts.person}} need a person: wiring, approvals, merges and buying.</p>
-<details class="more"><summary>All {{loop.counts.total}} legs, with the run record or code that shows each</summary>
+<details class="more"><summary>Every leg of the loop, with the run record or code that shows each</summary>
 {{!loop_legs}}
 <p class="small muted">Counted from <code>site/data/loop_legs.yaml</code>.</p>
 </details>
 
-<h2>Where to go next</h2>
-<div class="cols">
-<div><h3><a href="examples.html">Examples</a></h3><p>Runs from spec to timing report, and the hand-built design on the board.</p></div>
-<div><h3><a href="showcase.html">Showcase</a></h3><p>Larger projects built by a general coding agent alongside FPGA Force, each to be measured on the board.</p></div>
-<div><h3><a href="agent.html">The agent</a></h3><p>The controller, the role agents and a replayed run.</p></div>
-<div><h3><a href="agent.html#harness">Harness</a></h3><p>What runs around each model, and the first measured experiments to improve it.</p></div>
-<div><h3><a href="how.html">How it works</a></h3><p>The stages, the checks, the tools and a glossary.</p></div>
-<div><h3><a href="flow-notes.html">Beyond the flow</a></h3><p>Where scripted Vivado falls short, and the fixes.</p></div>
-<div><h3><a href="expertise.html">Expertise</a></h3><p>What the agent knows and checks, area by area.</p></div>
-<div><h3><a href="problems.html">Problems</a></h3><p>Every benchmark task, with its spec, hidden tests and reference design.</p></div>
-<div><h3><a href="evaluation.html">Evaluation</a> and <a href="results.html">results</a></h3><p>The held-out method, fixed before any scored run, and every development run so far.</p></div>
+<h2 id="today">The earlier development runs, from November</h2>
+<p>The newer figure is the December fixed set at <a href="#stand">the top of this page</a>: {{stand.content.set333.summary.r_ok}} of {{stand.content.set333.summary.r_made}} runs passed every one of the agent's own checks, and {{stand.content.set333.summary.dev_both}} of its {{stand.content.set333.summary.dev_made}} development tasks passed both those checks and the hidden tests. The figures below are from an older, separate set, kept as history; the two sets use different tasks and measures, so their numbers are not comparable.</p>
+<div class="facts status">
+<div class="fact"><div class="n">{{dev.hidden_pass}} of {{dev.runs}}</div><p>development runs passed every hidden test, on {{dev.tasks}} tasks, with Anthropic's Claude Sonnet (<code>{{dev.model.0}}</code>) through Claude Code. Not yet known: how a single model session without the controller does on the same tasks.</p></div>
+<div class="fact"><div class="n">{{dev.escapes}}</div><p>more were <a href="how.html#term-escape">escapes</a>: the agent's own checks passed and the hidden tests failed, each time because it read the spec differently from the test author.</p></div>
+<div class="fact"><div class="n">${{dev.mean_plan_cost_usd}}, {{dev.mean_wall_h}} h</div><p>mean cost per run (Claude Code's own API-equivalent estimate) and mean wall time per run, over the {{dev.wall_n}} of {{dev.runs}} runs that recorded it.</p></div>
+<div class="fact"><div class="n">{{board.agent_board.uart_passed}} of {{board.agent_board.uart_tests}}</div><p>serial-link tests passed by the agent-built design programmed in November; its logic-analyser captures failed. The hand-built reference passes every board test.</p></div>
 </div>
+<p>These are development results: the tasks used to find and fix the agent's faults, so they are a record of the work, not a score. There is no held-out score yet; the first attempt was stopped before any result was analysed (<a href="results.html">results</a>). {{stand.content.set333.text.held}}</p>
+<p>So "proven on the board" is the aim the environment is built for. It is shown for the hand-built reference design, and once, in December, for an agent-built design that passed its register-bus checks (<a href="#stand-board">board row above</a>).</p>
+<p>The November agent-built design reached the board at verification level V1 only (the seed and mutation gates were not run), its bitstream was built before the move to Vivado {{board.vivado}}, and a diagnostic copy showed its RTL hard-wires the shell's build stamp.</p>
+<p>Which model did what: the {{dev.runs}} development runs used Claude Sonnet through Claude Code; the replayed run further down, and the November agent-built design on the board, came from the Deep Agents harness with OpenAI <code>{{loop.tour_info.model}}</code>; and in the development runs and evaluations a smaller Claude model (<code>{{eval.oracle}}</code>) stands in for the user in the interview, answering only from the hidden spec.</p>
+<figure><div class="player runs" id="home-runs" aria-label="Every development run, by outcome">
+<div class="phost"><div class="lanes"></div><p class="cap" aria-live="polite">Every development run, sorted by what happened. With script on, the runs are added one at a time from their records.</p></div>
+</div><figcaption>One square per run, read from the run records. Filled: passed every hidden test (half-filled: a gate failed first and the agent repaired it; dashed: the run stopped early with every hidden test passing). Hatched: an escape. Outline: failed.</figcaption></figure>
+
+<h2 id="author">Who designed what: the author and the models</h2>
+<p><b>Designed by Brendan Lynskey.</b> The staged flow and its gates, the split between the agents that write the design and those that write the tests, the hidden-test benchmark checked by mutation testing, the knowledge bank, the board shell and the bench, and the pre-registered evaluation method. The models write the specs, tests and RTL inside it; about half of the benchmark tasks are adapted from projects in the author's own FPGA design course.</p>
+
+<h2 id="next">Where to go next</h2>
+<ul class="nextlist">
+<li><a href="why.html">Why FPGA Force</a>, or a <a href="worked-example.html">worked example</a> from specification to board</li>
+<li><a href="results.html">Results</a>, <a href="evaluation.html">how they are judged</a>, and <a href="questions.html">Have you tried ...?</a></li>
+<li><a href="agent.html">The agent</a>, its <a href="agent.html#harness">harness</a> and <a href="how.html">how it works</a></li>
+<li><a href="examples.html">Examples</a>, <a href="problems.html">benchmark problems</a> and <a href="showcase.html">showcase</a></li>
+<li><a href="expertise.html">Expertise</a> and <a href="flow-notes.html">beyond the flow</a></li>
+</ul>

@@ -39,4 +39,4 @@ def test_a_typed_number_and_an_unknown_value_stop_the_build():
 
 
 def test_the_home_page_links_to_it():
-    assert 'href="questions.html"><b>' in (SITE / "public/index.html").read_text()
+    assert 'href="questions.html">Have you tried' in (SITE / "public/index.html").read_text()

@@ -84,7 +84,7 @@ def stations(A):
          "fb": {"kind": "answers to its questions", "values": [f'{q["asked"]} questions asked', f'{q["answered"]} answered, {q["defaulted"]} defaulted'],
                 "src": pass_src, "leg": "interview"},
          "gate": {"title": "spec signed off", "line": "no question left open", "leg": "interview"}},
-        {"id": "agents", "title": "Role agents", "desc": "Deep Agents or Claude Code; four roles, each in its own jail",
+        {"id": "agents", "title": "Role agents", "desc": "Deep Agents or Claude Code; each role in its own jail",
          "fb": None, "gate": None},
         {"id": "sim", "title": "Simulators and formal", "desc": "cocotb on Icarus or Verilator; SymbiYosys for proofs",
          "fb": {"kind": "test results, coverage, mutation score",

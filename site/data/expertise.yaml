@@ -65,7 +65,7 @@ areas:
 - id: cdc
   name: Clock-domain and reset-domain crossing
   summary: Synchronisers, multi-bit crossings, asynchronous FIFOs, reset bridges and the checks that find a crossing report_cdc passes but that is still wrong.
-  about: "Signals that pass between unrelated clocks need synchronisers, and a mistake there can pass every simulation and still fail on the bench. The agent knows the standard circuits for single bits, buses, FIFOs and resets, and its flow checks each crossing three ways: Vivado's crossing report, a structural check of every flip-flop fed from another clock, and a simulation that makes synchronisers resolve late."
+  about: "Signals that pass between unrelated clocks need synchronisers, and a mistake there can pass every simulation and still fail on the bench. The agent knows the standard circuits for single bits, buses, FIFOs and resets, and its flow checks each crossing with Vivado's crossing report, a structural check of every flip-flop fed from another clock, and a simulation that makes synchronisers resolve late."
   kb: [techniques/cdc, family/artix7/cdc, techniques/reset, family/artix7/reset, vendor/ross_distilled/drc-and-cdc-reports,
        vendor/amba_axi/amba~clock-domain-crossing, techniques/fifo]
   checks:
@@ -226,7 +226,7 @@ areas:
   family_from: {area: amba, topics: ["PS-PL AXI port set", "AXI protocol version at the PS boundary", "Cache coherency of PL DMA buffers", "ACP against HP for CPU-produced buffers"], docs: ["UG585", "UG1085", "UG1037"]}
   checks:
   - {file: flow/checks/dma_coherency.py, gate: DMA-COH-01, enforced: false, what: "Advisory, from the spec's dma section and the port names in the sources: a design that reaches processor memory through a high-performance port, which does not snoop the caches, with no declared software cache contract; and a hardware-coherent contract declared on ports that are not coherent. Never fails a run."}
-  - {file: agent/graph/interview.py, gate: DMA_QUESTIONS, enforced: false, what: "Six standing questions added to the interview of a request that moves blocks of data: direction and buffer ownership, size and rate, the memory port, completion and interrupts, back pressure and errors, and the cache contract, each with a default and the reason for it."}
+  - {file: agent/graph/interview.py, gate: DMA_QUESTIONS, enforced: false, what: "Standing questions added to the interview of a request that moves blocks of data: direction and buffer ownership, size and rate, the memory port, completion and interrupts, back pressure and errors, and the cache contract, each with a default and the reason for it."}
   evidence:
   - kind: model
     source: results/241_dma/summary.json
@@ -403,13 +403,13 @@ areas:
     sources: [results/185_dsp_slices/data/a7.json, results/185_dsp_slices/data/k26.json]
   - id: width
     kind: dsp_width
-    title: Slices used by wide multiplies, three ways of building them
+    title: Slices used by wide multiplies, by how they are built
     caption: "Slices used by a signed multiply wider than one slice, as the tool splits it, as a hand-written cascade, and with partial products summed in the fabric; for forty-eight by forty-eight the tool used {a7_48x48_0_dsp} slices on Artix-7 against {a7_48x48_1_dsp} for the cascade."
     how: "The same flow as the previous figures; operand widths are the first number by the second; the hand-written versions cut the operands to the slice's port widths."
     wrong: "The hand-written cascade was the fastest of the three at every width on both parts and used fewer slices than the tool's split for the two widest cases, but the tool's split used fewer or the same number of slices for the narrower ones. These are single runs of one coding style, not the limit of what each method can do."
     sources: [results/185_dsp_slices/data/a7.json, results/185_dsp_slices/data/k26.json]
   gaps:
-  - "Two parts only (Artix-7 and the Kria K26); the part on the Alveo trading card is refused by the installed licence tier (Brief 186's licence check), so nothing is measured on it."
+  - "Measured only on two parts (Artix-7 and the Kria K26); the part on the Alveo trading card is refused by the installed licence tier (Brief 186's licence check), so nothing is measured on it."
   - "Each point is one routed run at one clock, an estimate of the speed; no repeats, no spread."
   - "The multiply tests use narrow operands and no carry-in or accumulate except the dot product; wide accumulators and time multiplexing are not measured."
   - "The pre-adder, SIMD and pattern-detect modes have one point each; why the SIMD coding was not mapped to a slice is open (AMD's own template codes it differently from the project's test, and that coding was not run) and the pre-adder is on one width."
@@ -467,7 +467,7 @@ areas:
   - kind: measured
     source: results/24_fsm_2026_1/summary.json
     values: [get:separation.sep_states, get:separation.sep_lut, get:separation.mono_states, get:separation.mono_lut, get:separation.sep_transitions, get:separation.mono_transitions]
-    text: "One controller built in Vivado two ways with the same behaviour: {0} states plus a counter ({1} LUTs) and {2} states with the counter folded in ({3} LUTs). Folding was the smaller; the split machine has {4} transitions to cover instead of {5}."
+    text: "One controller built twice in Vivado, with the same behaviour: {0} states plus a counter ({1} LUTs) and {2} states with the counter folded in ({3} LUTs). Folding was the smaller; the split machine has {4} transitions to cover instead of {5}."
   - kind: measured
     source: results/24_fsm_2026_1/summary.json
     values: [get:outputs.comb_slack_ns, get:outputs.registered_slack_ns, get:outputs.lookahead_latency_extra_clocks, get:outputs.registered_latency_extra_clocks]
@@ -555,7 +555,7 @@ areas:
 - id: power
   name: Power and thermal
   summary: Power and junction-temperature budgets for a board without a heat sink, power rails, and low-power coding.
-  about: "The Nexys A7 has no heat sink, so power is a hard limit, not a nicety. Two checks in the power-closure stage gate enforce it: the junction temperature Vivado computes for the board's real cooling must stay within the limit, and the total on-chip power and temperature must fit the budget for the board's power source, which the board tools check again before programming."
+  about: "The Nexys A7 has no heat sink, so power is a hard limit, not a nicety. The power-closure stage gate enforces it: the junction temperature Vivado computes for the board's real cooling must stay within the limit, and the total on-chip power and temperature must fit the budget for the board's power source, which the board tools check again before programming."
   kb: [family/artix7/power-config, family/zynq_ultrascale_plus/power-config, board/nexys_a7_100t/power-config,
        board/zedboard/power-config, board/kr260/power-config, procedures/ultrafast~power, techniques/timing-concepts]
   checks:
@@ -608,14 +608,14 @@ areas:
 - id: signal_integrity
   name: Signal integrity at the pins
   summary: Choosing the output drive, slew and series resistor of an off-chip link so the receiver stays inside the data sheet limits, for the board as built and for a board whose resistor can still change.
-  about: "A signal that leaves the chip runs down a board trace, and the trace can send the edge back as overshoot and ringing at the receiver. The agent models one output at the pins: it takes the driver tables that AMD publishes for each I/O standard, the line's length and impedance and the receiver's capacitance, and finds out whether the receiver stays inside the data sheet's overshoot and undershoot limits, whether its first wave is large enough and whether the edge rings back through the threshold. It then proposes the drive strength, slew rate and series resistor. A finished board cannot always change its resistor, so it gives two answers for each port: the best setting for the board as built, and the best setup if the resistor can change. The check is advisory, nothing in the flow stops a run that disagrees with it, and every figure here is a model result, not a scope measurement."
+  about: "A signal that leaves the chip runs down a board trace, and the trace can send the edge back as overshoot and ringing at the receiver. The agent models one output at the pins: it takes the driver tables that AMD publishes for each I/O standard, the line's length and impedance and the receiver's capacitance, and finds out whether the receiver stays inside the data sheet's overshoot and undershoot limits, whether its first wave is large enough and whether the edge rings back through the threshold. It then proposes the drive strength, slew rate and series resistor. A finished board cannot always change its resistor, so for each port it gives the best setting for the board as built, and the best setup if the resistor can change. The check is advisory, nothing in the flow stops a run that disagrees with it, and every figure here is a model result, not a scope measurement."
   kb: [family/artix7/io-standards~selectio-and-banks, family/zynq_ultrascale_plus/io-standards~mio-emio-and-pl-io-banks]
   family_from:
     area: io
     topics: ["LVCMOS output drive, slew and output resistance", "Bank types and VCCO limits"]
     docs: ["UG471", "UG571", "UG583", "UG899", "DS181", "DS925"]
   checks:
-  - {file: flow/offchip_check.py, enforced: false, what: "Advisory check of every output port group of a design against the receiver limits in the data sheet (overshoot and undershoot with their duration tables, first-wave level, ringback), reading the part family from the spec. It gives two answers per group: the best DRIVE and SLEW with the board's own series resistor, and the best series resistor with its DRIVE and SLEW; a group marked board_fixed gets the first."}
+  - {file: flow/offchip_check.py, enforced: false, what: "Advisory check of every output port group of a design against the receiver limits in the data sheet (overshoot and undershoot with their duration tables, first-wave level, ringback), reading the part family from the spec. For each group it gives the best DRIVE and SLEW with the board's own series resistor, and the best series resistor with its DRIVE and SLEW; a group marked board_fixed gets the first."}
   - {file: flow/offchip_model.py, enforced: false, what: "The solver under the check: a transmission line between AMD's IBIS output models and a capacitive receiver, at the three IBIS corners, with the first-incident level and the ringback."}
   evidence:
   - kind: model

@@ -1,0 +1,67 @@
+{
+ "gains": [
+  {
+   "catch": "A model has played the engineer in those runs, and finished designs still often fail hidden tests.",
+   "gain": "Engineers spend their time on what the design must do and on judging the evidence. The agent writes the design, the tests and the constraints.",
+   "how": "complete runs exist, each with its evidence.",
+   "id": "team",
+   "longer": "Each run starts from a written request and ends with a bitstream or a stated reason for stopping, and it leaves a table of every requirement against the check that covers it. That is what an engineer would judge. What nobody has seen yet is an engineer doing it: agreeing the requirements, reading the evidence and signing the design off. Until then the change in how the time is spent is a design aim, and no saving of time has been measured.",
+   "records": [
+    {
+     "path": "results/333_rate_baseline/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/333_rate_baseline/README.md"
+    },
+    {
+     "path": "results/361_rate_round2/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/361_rate_round2/README.md"
+    },
+    {
+     "path": "results/333_rate_baseline/records/p2_bram_rom_r1/trace__trace.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/333_rate_baseline/records/p2_bram_rom_r1/trace__trace.md"
+    }
+   ],
+   "state": "Partly shown",
+   "who": "A team that builds FPGA products"
+  },
+  {
+   "catch": "That is a single small design. Whether customers would get there sooner has not been measured.",
+   "gain": "A customer could start from a design that already runs on the part, and not from an empty project.",
+   "how": "one design built by the agent has passed its own checks on a real board.",
+   "id": "device",
+   "longer": "The agent builds for a named board, checks the pins and clocks against the board's own files, and stops for a person before anything is loaded. One of its designs has been through all of that and then passed on the board. The larger designs in the showcase were measured on boards too, but a general coding agent built those, so they show what a reference design could look like and not what this agent can do.",
+   "records": [
+    {
+     "path": "results/341_board_bringup/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/341_board_bringup/README.md"
+    },
+    {
+     "path": "results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json"
+    }
+   ],
+   "state": "Partly shown",
+   "who": "A company that makes FPGA devices or boards"
+  },
+  {
+   "catch": "A check refuses only what it looks for, so some wrong designs still pass.",
+   "gain": "The tools are driven through their own reports, by an agent that cannot argue with a failed check.",
+   "how": "with AMD's Vivado. A recorded run was refused on the tool's own report.",
+   "id": "tools",
+   "longer": "Code reads the timing, power, design-rule and clock-crossing reports and decides whether a stage has passed. The model never makes that decision. In one recorded run Vivado reported that it had ignored a timing exception the agent wrote; the check refused the stage until the tries ran out, and the run ended without a bitstream. That is the behaviour wanted. The catch is what no report covers: a design that misreads the request can still pass every one of these checks.",
+   "records": [
+    {
+     "path": "results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json"
+    },
+    {
+     "path": "results/333_rate_baseline/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/333_rate_baseline/README.md"
+    }
+   ],
+   "state": "Shown",
+   "who": "A company that sells design tools"
+  }
+ ],
+ "heading": "What a business would gain",
+ "settle": "What would settle the rest: engineers using it on their own designs, with the time measured, and a score on tasks it has never seen."
+}

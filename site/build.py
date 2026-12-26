@@ -30,8 +30,8 @@ SITE_URL = "https://fpgaforce.vercel.app"    # where the site is served; Open Gr
 REPO = "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent"
 
 PAGES = [  # file, nav label, title, description, data keys inlined
-    ("index.html", "Home", "FPGA Force", "An agentic FPGA design environment: from a plain-English request to a bitstream proven on the board. Language-model agents write the spec, tests and RTL; code-run gates, hidden tests and the board judge them; every number is read from a committed result file.", ["loop", "dev", "kr260"]),
-    ("why.html", "Why", "Why FPGA Force", "The one-page summary: what makes this agent different, in drawers that each open to what it means, an example from this project with its numbers, what it does not do yet, and where to read more.", []),
+    ("index.html", "Home", "FPGA Force", "An agentic FPGA design environment: from a plain-English request to a checked bitstream. Language-model agents write the spec, tests and RTL; checks run by code judge them, and a person approves anything that touches a board.", ["loop", "dev", "kr260"]),
+    ("why.html", "Why", "Why FPGA Force", "The one-page summary: what makes this agent different; each claim opens to what it means, an example from this project with its numbers, what it does not do yet, and where to read more.", []),
     ("agent.html", "The agent", "The agent", "The agent itself: a LangGraph controller over Deep Agents or Claude Code role agents, drawn from its code, with a recorded run replayed through the diagrams.", ["agent_graph"]),
     ("changes.html", "What's new", "What changed in the agent since 23 November", "Every merged change to the agent since 23 November 2026, in plain words: what it does, what a committed record shows and with which model, what it does not show, and the evidence, each linked to its pull request.", []),
     ("story.html", "How it was built", "How the agent was built", "How the agent was designed, measured and corrected: a timeline, an experiment card for every test including the nulls and the stopped evaluation, the method, the improvement loop and the lessons, with every number read from a committed result file.", []),
@@ -46,11 +46,16 @@ PAGES = [  # file, nav label, title, description, data keys inlined
     ("examples.html", "Examples", "Examples", "Development tasks end to end: spec, clarify, gates, timing and area, and a hand-built design on the board.", ["board"]),
     ("showcase.html", "Showcase", "Showcase", "Larger projects built by a general coding agent alongside FPGA Force, each to be measured on the board; each published page will replay its recorded data and give the story, the evidence and its limits. Projects in progress are listed without numbers.", []),
     ("problems.html", "Problems", "Problems", "Every benchmark task: development tasks in full with spec, hidden tests, reference RTL, mutants and the golden model running; held-out tasks by id and tier only.", ["catalogue_index"]),
-    ("evaluation.html", "Evaluation", "How it is evaluated", "The held-out evaluation in plain words: split, hidden grader, three runs per task, task-level bootstrap.", []),
+    ("evaluation.html", "Evaluation", "How it is evaluated", "The held-out evaluation in plain words: split, hidden grader, repeated runs of each task, and an interval over tasks.", []),
     ("questions.html", "Have you tried?", "Have you tried ...?", "The ideas someone who builds agents would raise first, better models, a plain coding agent, best of several runs, fine-tuning and more, and whether each has been tried on this project.", []),
-    ("results.html", "Results", "Results", "Development results; there is no held-out score yet.", ["dev", "eval1"]),
+    ("results.html", "Results", "Results", "How often the agent succeeds on a fixed set of tasks, run by run, and what is not known yet: there is no held-out score.", ["dev", "eval1"]),
 ]
 
+
+# the pager at the foot of each page follows the menu
+_ORDER = ["index", "why", "agent", "story", "changes", "how", "verification", "verified", "flow-notes", "expertise", "inspect", "results", "evaluation", "questions",
+          "traceability", "problems", "worked-example", "examples", "showcase"]
+PAGES.sort(key=lambda p: _ORDER.index(p[0].removesuffix(".html")))
 
 NAV_SUB = [("agent.html", "agent.html#harness", "Harness")]     # brief 47: a section linked from the nav, after its page
 
@@ -116,6 +121,17 @@ OUT_TEXT = {"pass": "passed", "caught_and_repaired": "gate failed, repaired, pas
 
 def block(name, d):
     """Server-side blocks: {{!name}}."""
+    if name in ("journey_figure", "rounds_figure", "share_figure"):        # brief 414: pictures drawn from the run records
+        import pictures
+        return {"journey_figure": pictures.journey, "rounds_figure": pictures.rounds, "share_figure": pictures.share}[name](d["journey"])
+    if name == "example_runs":
+        import pictures
+        names = {"c9_median3x3": "Median filter", "c10_dds_sine": "Sine-wave generator", "c14_int8_dot_requant": "Small arithmetic unit"}
+        mark = {"pass": "both", "caught_and_repaired": "both", "internal_stop_hidden_pass": "own", "escape": "no", "fail": "no", "unresolved": "no"}
+        return ('<figure class="tally">' + "".join(f'<div class="trow"><span class="tlab">{html.escape(names[x["task"]])}</span><div class="sqs" role="img" aria-label="'
+                + "; ".join(f'run {r["run"]}: {OUT_TEXT[r["outcome"]]}' for r in x["runs"]) + '">' + "".join(f'<span class="sq3 {mark[r["outcome"]]}"></span>' for r in x["runs"]) + "</div></div>"
+                for x in d["examples"]) + '<ul class="rkey"><li><span class="sq3 both"></span>passed the hidden tests and its own checks</li><li><span class="sq3 own"></span>right, but stopped by its own checks</li>'
+                '<li><span class="sq3 no"></span>wrong, though its own checks passed</li></ul><figcaption>One square per run, in the order they were made. The agent was changed after each failure, so this is a record of the work and not a score.</figcaption></figure>')
     if name == "flow_figure":
         import worked
         return worked.flow_both()
@@ -220,19 +236,25 @@ def block(name, d):
     if name == "separation_section":
         import separation_page
         return separation_page.section(d["separation"])
+    if name == "gains_home":
+        import gains
+        return gains.section(d["gains"])
     if name == "why_body":
         import why_page
         import separation_page
-        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]))
+        import gains
+        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), gains.section(d["gains"], long=True))
     if name == "questions_body":
         import questions_page
         return questions_page.body(d["questions"]["content"])
     if name == "stand_home":
+        import pictures
         import stand_page
-        return stand_page.home(d["stand"]["content"])
+        return stand_page.home(d["stand"]["content"], pictures.rounds(d["journey"]))
     if name == "stand_results":
         import stand_page
-        return stand_page.results(d["stand"]["content"])
+        import pictures
+        return stand_page.results(d["stand"]["content"], pictures.rounds(d["journey"]), pictures.share(d["journey"]))
     if name == "changes_body":
         import changes_page
         return changes_page.body(d["changes"]["content"])
@@ -320,7 +342,7 @@ def agent_block(name, d):
         todo = [a for a in A["harness"]["arms"] if not a.get("result")]
         t1 = table(["Arm", "Change", "What it does", "Result (round 1)"], [[a["id"], a["name"], a["change"], a["status"]] for a in done])
         t2 = table(["Arm", "Change", "What it does", "Evidence that motivated it"], [[a["id"], a["name"], a["change"], a["evidence"]] for a in todo])
-        return t1 + f'<details class="more"><summary>The {len(todo)} arms not yet measured</summary>{t2}</details>'
+        return t1 + f'<details class="more"><summary>The arms not yet measured</summary>{t2}</details>'
 
     if name == "harness_fixes":
         out = ['<ul class="fixes">']
@@ -406,7 +428,7 @@ def render_template(text, d):
 NAV_GROUPS = [   # brief 237: one header nav, the pages in four groups (file names; labels come from PAGES)
     ("What it is", ["why.html", "agent.html", "story.html", "changes.html"]),
     ("How it works", ["how.html", "verification.html", "verified.html", "flow-notes.html", "expertise.html", "inspect.html"]),
-    ("Evidence", ["traceability.html", "evaluation.html", "results.html", "questions.html", "problems.html"]),
+    ("Evidence", ["results.html", "evaluation.html", "questions.html", "traceability.html", "problems.html"]),
     ("Examples", ["worked-example.html", "examples.html", "showcase.html"]),
 ]
 
@@ -415,21 +437,26 @@ def _trace_summary(rest):
     """A design's drawer on the traceability page shows the verdict line of its verification record under the design name."""
     m = re.search(r"<p><b>(.*?)</b>", rest, re.S)
     t = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))) if m else ""
-    return t if len(t) <= 190 else t[:190].rsplit(" ", 1)[0] + " ..."
+    lab = t.split(":")[0].rstrip(".")                         # the label; what it lists is inside (brief 414)
+    return lab + (": the reasons are inside." if ":" in t else ".") if lab else ""
 
 
-# brief 237: the pages whose sections become drawers (site/drawers.py): which drawers are open on load, and (only) which headings are drawn as drawers
-DRAWERS = {
-    "agent.html": {"open_ids": {"architecture", "separation"}},
-    "story.html": {"open_ids": {"lessons", "limits"}},
-    "verification.html": {"open_ids": {"map", "catches", "limits"}},
+# brief 237: the pages whose sections become drawers (site/drawers.py): (only) which headings are drawn as drawers
+DRAWERS = {      # no drawer is open on load, on any page (brief 414; site/reader_check.py)
+    "agent.html": {},
+    "story.html": {"keep": {"outcomes"}},
+    "verification.html": {"keep": {"caught"}},
+    "evaluation.html": {},
+    "examples.html": {"keep": {"runs"}},
+    "inspect.html": {},
+    "problems.html": {"only": {"held-out", "made"}, "controls": False},
     "flow-notes.html": {"articles": True},
-    "verified.html": {"open_ids": {"the-label", "the-criteria"}},
-    "traceability.html": {"summary_of": _trace_summary},
-    "how.html": {"open_ids": {"a-real-run-step-by-step", "the-stages"}},
-    "worked-example.html": {"open_ids": {"roles"}},
-    "index.html": {"only": {"evidence", "loop", "hard", "agentic"}, "toc": False, "controls": False},
-    "changes.html": {"open_ids": {"spec_return"}, "no_teaser": {"index"}},
+    "verified.html": {},
+    "traceability.html": {"summary_of": _trace_summary, "keep": {"designs"}},
+    "how.html": {"keep": {"a-real-run-step-by-step"}},
+    "worked-example.html": {"keep": {"evidence"}},
+    "index.html": {"only": {"premise", "hardware", "evidence", "loop", "hard", "agentic", "today", "author"}, "teasers": False, "controls": False},
+    "changes.html": {"no_teaser": {"index"}},
 }
 
 
@@ -537,11 +564,12 @@ def build(outdir: Path, d, check_numbers=True):
     """Pages {relative path: html}. Number check per page: the shared data (without the per-task files) plus, on a task
     page, that task's own data file only; so a number on one task page must come from that task's committed files."""
     import catalogue_pages
+    import traceability_page
     css = (SRC / "site.css").read_text()
     js = (SRC / "app.js").read_text()
     # the showcase projects' own text never enters the number check (it would vouch for its own numbers); the showcase
     # pages are checked against the shared data plus each project's resolved values and hero data
-    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes", "stand", "questions")}
+    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes", "stand", "questions", "journey", "gains")}
     sc_values = {P["id"]: {"values": P["values"], "hero": P["hero"]["data"]}
                  for P in d.get("showcase", {}).get("projects", []) if P["status"] == "published"}
     if "catalogue" in d:
@@ -557,11 +585,11 @@ def build(outdir: Path, d, check_numbers=True):
         page_data[fname] = ({"shared": shared, "showcase_values": sc_values} if fname == "showcase.html"
                             else {"shared": shared, "story": d["story"]["check"]} if fname == "story.html"
                             else {"shared": shared, "verification": d["verification"]["check"]} if fname == "verification.html"
-                            else {"shared": shared, "traceability": d["traceability"]["check"]} if fname == "traceability.html"
-                            else {"shared": shared, "why": d["why"]["check"]} if fname == "why.html"
+                            else {"shared": shared, "traceability": d["traceability"]["check"], "totals": traceability_page.state_totals(d["traceability"]["content"]["designs"])} if fname == "traceability.html"
+                            else {"shared": shared, "why": d["why"]["check"], "gains": d["gains"]} if fname == "why.html"
                             else {"shared": shared, "questions": d["questions"]["check"]} if fname == "questions.html"
                             else {"shared": shared, "changes": d["changes"]["check"]} if fname == "changes.html"
-                            else {"shared": shared, "stand": d["stand"]["check"], "held": d["stand"]["content"]["set333"]["text"]["held"]} if fname in ("index.html", "results.html", "evaluation.html") and "stand" in d
+                            else {"shared": shared, "stand": d["stand"]["check"], "held": d["stand"]["content"]["set333"]["text"]["held"], "journey": d["journey"]} if fname in ("index.html", "results.html", "evaluation.html") and "stand" in d
                             else {"shared": shared, "verified": d["verified"]["check"]} if fname == "verified.html" else shared)
     if "catalogue" in d:
         order = task_order(d)
@@ -678,6 +706,11 @@ def main():
             print("block designs whose build record does not match the graph (run flow.blockdesign annotate):", lost)
         if stale or extra or lost:
             print("stale:", stale, "unexpected:", extra)
+            sys.exit(1)
+        import reader_check                                    # brief 414: closed drawers, no counting phrases, a short home page
+        unread = reader_check.problems(pages)
+        if unread:
+            print("reader rules (site/reader_check.py):", *unread, sep="\n  ")
             sys.exit(1)
         print("ok:", len(pages), "pages, numbers all in data")
         return

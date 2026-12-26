@@ -60,7 +60,7 @@ def drawer(a: dict) -> str:
     what is not yet shown, related cards; skills, checks and family differences in a nested Details drawer, closed."""
     c = a["counts"]
     head = (f'<summary><span class="an">{e(a["name"])}</span><span class="as">{e(a["summary"])}</span>'
-            f'<span class="ac">{c["skills"]} skills, {c["checks"]} flow check{"" if c["checks"] == 1 else "s"}</span>'
+            ''
             f'<span class="tag lvl">{_seg(a["level_n"])} {e(a["level_label"])}</span></summary>')
     shown = ""
     for kind in ("measured", "agent", "model", "example"):
