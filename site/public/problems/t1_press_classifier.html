@@ -779,7 +779,10 @@ ol.parts > li { margin-bottom: .3em; }
 
 /* brief 265: the checkpoint table's row heads wrap */
 .sepmx th[scope="row"] { white-space: normal; min-width: 14em; max-width: 26em; font-weight: 400; }
-.sepfig.concfig .lay-w svg, .sepfig.concfig .lay-n svg { max-width: 400px; }
+.sepfig.concfig svg { max-width: 400px; }
+/* narrow result tables (brief 409): headings and counts wrap, so every column is seen on a phone */
+.tablewrap.fit th, .tablewrap.fit th.num, .tablewrap.fit td.num { white-space: normal; }
+.tablewrap.fit th, .tablewrap.fit td { padding: 6px 6px; font-size: .82rem; }
 
 /* brief 347: the "Where we stand" rows on the home page */
 .judgement h3 { margin: 14px 0 4px; font-size: 1rem; }
@@ -1433,7 +1436,7 @@ DESIGN_ID = 0x50525343          <span class="hc"># &quot;PRSC&quot;</span>
     if (!E) {
       root.appendChild(el("div", { class: "stub" }, [
         el("span", { class: "tag run", text: "Stopped" }),
-        el("p", { text: "No held-out score. eval-1 was stopped before any result was analysed; the baseline evaluation on the larger benchmark will be shown here when it is scored." })]));
+        el("p", { text: "No held-out score. eval-1 was stopped before any result was analysed." })]));
       return;
     }
     root.appendChild(el("h3", { text: "Per task, hidden tests passed in k of 3 runs" }));

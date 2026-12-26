@@ -165,7 +165,7 @@ def matrix(D):
 
 def summary(D):
     cols = "".join(f'<div><h3>{E(l["name"])}</h3><p>In a team: the {E(l["human"])}.</p><p class="small muted">Takes in: {E(", ".join(l["inputs"]))}. Hands on: {E(", ".join(l["outputs"]))}.</p></div>' for l in D["lanes"])
-    return (f'<section class="sepsum"><h2 id="separate-agents">Three agents, as in a hardware team</h2>'
+    return (f'<section class="sepsum"><h2 id="separate-agents">Separate agents, as in a hardware team</h2>'
             '<p class="lede">On a hardware team, different people write the spec, design the RTL and verify it. FPGA Force is built the same way: three separate agents, each with its own job, '
             'inputs and outputs. The verification agent never sees the RTL, and the design agent cannot edit the spec or the tests.</p>'
             f'{figure(D)}<div class="who">{cols}</div>'
@@ -233,7 +233,7 @@ def concurrency_block(D):
             '<p>By default the spec, design and verification agents work in turn. With <code>--concurrency on</code> the verification lane writes the model and the tests from the frozen spec while the Designer writes the RTL, '
             'and each lane posts checkpoints (hashes, counts, port names, pass or fail per requirement, never a working file) to a log the other role can read through the same walls. '
             'A new RTL snapshot supersedes the old one, a result for a superseded snapshot is not credited, and a bitstream is accepted only with a passing verification of its own snapshot.</p>'
-            f'<figure class="sepfig big concfig">{ap.both(_conc_narrow(C), _conc_narrow(C))}<figcaption>The order of the checkpoints in stage 2 with two lanes. Each circle is a checkpoint kind from <code>{E(C["source"])}</code>; the figure shows order, not time.</figcaption></figure>'
+            f'<figure class="sepfig big concfig"><div class="agfig">{_conc_narrow(C)}</div><figcaption>The order of the checkpoints in stage 2 with two lanes. Each circle is a checkpoint kind from <code>{E(C["source"])}</code>; the figure shows order, not time.</figcaption></figure>'
             '<h3>Who sees which checkpoint</h3>'
             f'<div class="tablewrap" tabindex="0"><table class="sepmx"><thead><tr><th scope="col">Checkpoint</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
             f'<p class="small muted">Each cell is generated from the same read lists as the table above (<code>{E(C["source"])}</code>); a site test rebuilds it from the code. A field made from the text of a file a role may not read is never delivered to it, '
@@ -247,7 +247,7 @@ def section(D):
     outside = "".join(f'<li>{E(o["text"])} <span class="small muted"><code>{E(o["path"])}</code></span></li>' for o in D["outside"])
     openl = "".join(f'<li>{E(o["text"])}</li>' for o in D["open"])
     return (
-        '<h2 id="separation">Three agents, as in a hardware team</h2>'
+        '<h2 id="separation">Separate agents, as in a hardware team</h2>'
         '<p>A hardware team keeps the specification, the design and the verification in different hands, so the spec is read independently and the person checking the work does not share the designer\'s assumptions. '
         'The agent follows that split. It is three distinct agents, each with its own job, inputs and outputs, rather than one agent that switches modes. '
         'What each can see and change is set in code, and a role that tries something outside its list is refused.</p>'

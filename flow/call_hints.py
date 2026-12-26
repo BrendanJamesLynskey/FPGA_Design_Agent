@@ -1,10 +1,10 @@
 """Brief 328: a resource hint before each heavy tool call, and the actuals after it (stdlib only, so a shell script can run it).
 
 ``CallHint`` and ``CallActuals`` mirror, field for field (same names, units and defaults), the two models of the same names in
-``Agent_Platform_Lab/aplab/platform/resource_hints.py`` at commit 6d52cac (the APL lane's RH1 study). Nothing here imports or depends on APL.
+a partner project's resource-hints module at commit 6d52cac (its RH1 study). Nothing here imports or depends on that project.
 Differences from that file, all on purpose: they are plain dataclasses (checked in ``__post_init__``, ``ValueError`` on a bad value), and
 ``CallActuals.peak_mem_mb`` may be ``None`` (a peak Linux did not give is unknown, not 0). ``CallActuals.slot_wait_s`` is an EXTRA field beyond
-APL's: the seconds the call waited for a heavy slot (the monitor's ``SLOT_WAIT`` row to the matching ``SLOT_WAIT_END``/``SLOT_TAKE`` row in
+the partner project's: the seconds the call waited for a heavy slot (the monitor's ``SLOT_WAIT`` row to the matching ``SLOT_WAIT_END``/``SLOT_TAKE`` row in
 ``_handoff/fpga_agent/resources/vivado_samples.csv``, 5 s resolution), ``None`` when the call named no slot prefix.
 
 A hint is a forecast with a stated quantile (default 0.9), never a promise: the heavy-slot rule's reserve stays whatever a hint says. The journal
@@ -37,12 +37,12 @@ from pathlib import Path
 from typing import Any, Callable
 
 SOURCES = ("own_history", "few_runs", "pooled", "default", "declared")
-DEFAULT_PEAK_MB = 4096.0          # APL's defaults (Vivado is the tool they were set for)
+DEFAULT_PEAK_MB = 4096.0          # the partner project's defaults (Vivado is the tool they were set for)
 DEFAULT_WALL_S = 600.0
 SIM_DEFAULT_PEAK_MB = 1024.0      # ours, not measured: a small simulation. Used only until a simulator has a recorded call.
 SIM_DEFAULT_WALL_S = 120.0
 SIM_TOOLS = ("icarus", "verilator", "xsim")
-MARGIN_FEW = 1.2                  # with one or two earlier runs: this times the largest (APL's rule)
+MARGIN_FEW = 1.2                  # with one or two earlier runs: this times the largest (the partner project's rule)
 ROOT = Path(__file__).resolve().parents[1]      # this repository (the release stamp names its HEAD)
 SANDBOX = Path.home() / "Claude_sandbox"
 RESOURCES = SANDBOX / "_handoff" / "fpga_agent" / "resources"
@@ -50,7 +50,7 @@ SAMPLES_CSV = RESOURCES / "vivado_samples.csv"
 DEFAULT_JOURNAL = RESOURCES / "call_hints.jsonl"
 
 
-# ---- the two records (fields as in APL's resource_hints.py, commit 6d52cac) ---------------------------------------------------
+# ---- the two records (fields as in the partner project's resource_hints.py, commit 6d52cac) ---------------------------------------------------
 @dataclass(kw_only=True)
 class CallHint:
     tool: str
@@ -86,7 +86,7 @@ class CallActuals:
     """Recorded after a call. Everything beyond tool, key, peak and wall is what Linux gave without root; a value it did not give is None."""
     tool: str
     key: str
-    peak_mem_mb: float | None                   # APL: float. Here None when no peak was available
+    peak_mem_mb: float | None                   # partner: float. Here None when no peak was available
     wall_s: float
     cpu_pct: float | None = None                # average since start, 100 = one core
     utime_s: float | None = None
@@ -106,7 +106,7 @@ class CallActuals:
     busy_at_start: bool | None = None           # local load over the core count when the call started
     bytes_up: float = 0
     bytes_down: float = 0
-    slot_wait_s: float | None = None            # EXTRA (not in APL): seconds waiting for a heavy slot, None when unknown
+    slot_wait_s: float | None = None            # EXTRA (not in the partner project's model): seconds waiting for a heavy slot, None when unknown
 
     def computing_or_wall(self) -> float:
         return self.computing_s if self.computing_s is not None else self.wall_s
@@ -125,7 +125,7 @@ class CallActuals:
         return (self.psi_cpu_stall_us_after - self.psi_cpu_stall_us_before) / 1e6
 
 
-# ---- statistics (APL's nearest rank) ------------------------------------------------------------------------------------------
+# ---- statistics (the partner project's nearest rank) ------------------------------------------------------------------------------------------
 def _qnr(xs: list[float], q: float) -> float:
     s = sorted(xs)
     return s[max(0, min(len(s) - 1, math.ceil(q * len(s)) - 1))]

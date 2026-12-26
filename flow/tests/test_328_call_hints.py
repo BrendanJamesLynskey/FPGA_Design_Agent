@@ -5,6 +5,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -15,10 +16,10 @@ from flow import call_hints as ch
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# the fields of CallHint and CallActuals in Agent_Platform_Lab aplab/platform/resource_hints.py at commit 6d52cac: (name, default)
-APL_HINT = [("tool", None), ("key", None), ("peak_mem_mb", None), ("cores", 1.0), ("wall_s", None), ("overhead_factor", 1.0), ("bytes_up", 0),
+# the fields of CallHint and CallActuals in a partner project's resource-hints module at commit 6d52cac: (name, default)
+PARTNER_HINT = [("tool", None), ("key", None), ("peak_mem_mb", None), ("cores", 1.0), ("wall_s", None), ("overhead_factor", 1.0), ("bytes_up", 0),
             ("bytes_down", 0), ("can_wait_s", 3600.0), ("quantile", 0.9), ("source", "declared"), ("n_history", 0)]
-APL_ACT = [("tool", None), ("key", None), ("peak_mem_mb", None), ("wall_s", None), ("cpu_pct", None), ("utime_s", None), ("stime_s", None),
+PARTNER_ACT = [("tool", None), ("key", None), ("peak_mem_mb", None), ("wall_s", None), ("cpu_pct", None), ("utime_s", None), ("stime_s", None),
            ("majflt", None), ("read_bytes", None), ("write_bytes", None), ("psi_mem_stall_us_before", None), ("psi_mem_stall_us_after", None),
            ("psi_cpu_stall_us_before", None), ("psi_cpu_stall_us_after", None), ("queue_wait_s", None), ("startup_s", None), ("transfer_s", None),
            ("transfer_bytes", None), ("computing_s", None), ("busy_at_start", None), ("bytes_up", 0), ("bytes_down", 0)]
@@ -32,21 +33,22 @@ def act(key="k", peak=1000.0, wall=100.0, **kw):
     return ch.CallActuals(tool="vivado", key=key, peak_mem_mb=peak, wall_s=wall, **kw)
 
 
-# ---- the fields mirror APL's ------------------------------------------------------------------------------------------------
-def test_hint_fields_mirror_apl():
-    assert _fields(ch.CallHint) == APL_HINT
+# ---- the fields mirror the partner project's ------------------------------------------------------------------------------------------------
+def test_hint_fields_mirror_partner():
+    assert _fields(ch.CallHint) == PARTNER_HINT
 
 
-def test_actuals_fields_mirror_apl_plus_slot_wait():
-    assert _fields(ch.CallActuals) == APL_ACT + [("slot_wait_s", None)]
+def test_actuals_fields_mirror_partner_plus_slot_wait():
+    assert _fields(ch.CallActuals) == PARTNER_ACT + [("slot_wait_s", None)]
 
 
-def test_no_dependency_on_apl():
+def test_no_dependency_on_partner():
     src = (ROOT / "flow" / "call_hints.py").read_text()
-    assert "import aplab" not in src and "from aplab" not in src
+    names = {m.split(".")[0] for m in re.findall(r"^\s*(?:from|import)\s+([\w.]+)", src, re.M)}
+    assert names <= set(sys.stdlib_module_names) | {"__future__", "flow"}  # the standard library and this repository
 
 
-def test_validation_like_apl():
+def test_validation_like_partner():
     with pytest.raises(ValueError):
         ch.CallHint(tool="t", key="k", peak_mem_mb=0, wall_s=1)
     with pytest.raises(ValueError):

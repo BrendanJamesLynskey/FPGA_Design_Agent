@@ -44,11 +44,11 @@ PAGES = [  # file, nav label, title, description, data keys inlined
     ("flow-notes.html", "Beyond the flow", "Beyond the standard flow", "Where the agent's flow goes further than the standard Vivado flow: missing CDC constraints, crossings report_cdc cannot see, timing exceptions that hide failures, and more, each with its evidence and status.", ["flow_notes"]),
     ("expertise.html", "Expertise", "Areas of expertise", "What the agent knows, what its flow checks and what has been measured, area by area, in drawers; each area states how far its evidence goes.", []),
     ("examples.html", "Examples", "Examples", "Development tasks end to end: spec, clarify, gates, timing and area, and a hand-built design on the board.", ["board"]),
-    ("showcase.html", "Showcase", "Showcase", "Larger projects being built with the agent, each to be measured on the board; each published page will replay its recorded data and give the story, the evidence and its limits. Projects in progress are listed without numbers.", []),
+    ("showcase.html", "Showcase", "Showcase", "Larger projects built by a general coding agent alongside FPGA Force, each to be measured on the board; each published page will replay its recorded data and give the story, the evidence and its limits. Projects in progress are listed without numbers.", []),
     ("problems.html", "Problems", "Problems", "Every benchmark task: development tasks in full with spec, hidden tests, reference RTL, mutants and the golden model running; held-out tasks by id and tier only.", ["catalogue_index"]),
     ("evaluation.html", "Evaluation", "How it is evaluated", "The held-out evaluation in plain words: split, hidden grader, three runs per task, task-level bootstrap.", []),
     ("questions.html", "Have you tried?", "Have you tried ...?", "The ideas someone who builds agents would raise first, better models, a plain coding agent, best of several runs, fine-tuning and more, and whether each has been tried on this project.", []),
-    ("results.html", "Results", "Results", "Development results; held-out results come with the baseline evaluation.", ["dev", "eval1"]),
+    ("results.html", "Results", "Results", "Development results; there is no held-out score yet.", ["dev", "eval1"]),
 ]
 
 
@@ -561,7 +561,7 @@ def build(outdir: Path, d, check_numbers=True):
                             else {"shared": shared, "why": d["why"]["check"]} if fname == "why.html"
                             else {"shared": shared, "questions": d["questions"]["check"]} if fname == "questions.html"
                             else {"shared": shared, "changes": d["changes"]["check"]} if fname == "changes.html"
-                            else {"shared": shared, "stand": d["stand"]["check"]} if fname in ("index.html", "results.html") and "stand" in d
+                            else {"shared": shared, "stand": d["stand"]["check"], "held": d["stand"]["content"]["set333"]["text"]["held"]} if fname in ("index.html", "results.html", "evaluation.html") and "stand" in d
                             else {"shared": shared, "verified": d["verified"]["check"]} if fname == "verified.html" else shared)
     if "catalogue" in d:
         order = task_order(d)
@@ -601,7 +601,7 @@ def build(outdir: Path, d, check_numbers=True):
         allow = allow_tokens()
         cache = {}
         for fname, page in pages.items():
-            key = fname if fname.startswith(("problems/", "showcase/", "blockdesign/")) or fname in ("showcase.html", "story.html", "verification.html", "traceability.html", "why.html", "verified.html", "changes.html", "questions.html") or (fname in ("index.html", "results.html") and "stand" in d) else "_shared"
+            key = fname if fname.startswith(("problems/", "showcase/", "blockdesign/")) or fname in ("showcase.html", "story.html", "verification.html", "traceability.html", "why.html", "verified.html", "changes.html", "questions.html") or (fname in ("index.html", "results.html", "evaluation.html") and "stand" in d) else "_shared"
             if key not in cache:
                 cache[key] = data_tokens(page_data[fname]) | allow
             ok = cache[key]
@@ -626,11 +626,23 @@ def leftover_placeholders(page: str) -> list[str]:
     return re.findall(r"\{[^{}<>\n]{1,40}\}", html.unescape(t))
 
 
-def static_files(d):
+def crawl_files(pages) -> dict:
+    """robots.txt, sitemap.xml and the page for an unknown address (brief 409). Addresses are the clean ones the host serves."""
+    urls = sorted(SITE_URL + "/" + ("" if p == "index.html" else p.removesuffix(".html")) for p in pages)
+    sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+               + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+    missing = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+               '<meta name="color-scheme" content="light dark">\n<title>Page not found | FPGA Force</title>\n'
+               '<style>body{font:1rem/1.6 system-ui,sans-serif;max-width:34rem;margin:4rem auto;padding:0 1rem}</style>\n</head>\n<body>\n'
+               '<main>\n<h1>Page not found</h1>\n<p>There is no page at this address.</p>\n<p><a href="/">The FPGA Force home page</a></p>\n</main>\n</body>\n</html>\n')
+    return {"robots.txt": f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n".encode(), "sitemap.xml": sitemap.encode(), "404.html": missing.encode()}
+
+
+def static_files(d, pages=()):
     """Binary and download files written beside the pages: the code of each development task, for its Download links."""
     out = {"favicon.svg": (SRC / "favicon.svg").read_bytes(),
            **{f"icons/{p.name}": p.read_bytes() for p in sorted((SRC / "icons").glob("*.png"))}, "t1_on_nexys_a7.jpg": (ROOT / "docs/img/t1_on_nexys_a7.jpg").read_bytes(),
-           "vercel.json": b'{"cleanUrls": true, "trailingSlash": false}\n'}
+           "vercel.json": b'{"cleanUrls": true, "trailingSlash": false}\n', **crawl_files(pages)}
     for tid, T in d.get("tasks", {}).items():
         for grp in T["files"].values():
             for f in grp:
@@ -652,7 +664,7 @@ def main():
         for b in sorted(set(bad)):
             print("  ", b)
         sys.exit(1)
-    static = static_files(d)
+    static = static_files(d, pages)
     if "--check" in args:
         stale = [f for f, p in pages.items() if not (out / f).exists() or (out / f).read_text() != p]
         stale += [f for f, b in static.items() if not (out / f).exists() or (out / f).read_bytes() != b]

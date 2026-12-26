@@ -107,7 +107,7 @@ def test_fixture_records_render_as_a_partial_set():
     assert by[("p1_fixture_a", 1)]["reason"] == "none" and by[("p1_fixture_a", 1)]["pause"]
     rows = {r["id"]: r for r in d["content"]["rows"]}
     assert "Not a rate yet" in rows["rate"]["now"] and "3 reached" in rows["rate"]["now"] and rows["rate"]["as_of"] == "31 December 2026"
-    assert "1 of 2 recorded runs" in rows["hard"]["now"] and "highest stage reached was 8" in rows["hard"]["now"]
+    assert "1 of 2 recorded runs" in rows["hard"]["now"] and "highest stage visited in the first round was 8" in rows["hard"]["more"]
     pages = [build_page(d, "index.html"), build_page(d, "results.html")]
     assert "Where we stand" in pages[0] and "Success rate on the fixed set, December" in pages[1]
     assert "t1_fixture_task" in pages[1] and "Benchmark hidden tests" in pages[1]
@@ -121,7 +121,7 @@ def test_complete_set_gives_a_rate_with_an_interval(monkeypatch):
     d = stand.build(FIX)
     assert d["content"]["set333"]["state"] == "done"
     now = d["content"]["rows"][0]["now"]
-    assert now.startswith("3 of 5 runs reached") and "Wilson interval" in now
+    assert now.startswith("3 of 5 runs passed") and "Wilson interval" in d["content"]["rows"][0]["more"]
 
 
 def test_home_and_results_on_main_state_what_is_recorded():
@@ -148,9 +148,12 @@ def test_the_stricter_measure_and_the_scoring_faults_are_shown_with_the_rate():
     """Brief 370: the own-checks count is never shown without the hidden-test count, its interval and the caveats."""
     c = stand.build()["content"]
     s = c["set333"]["summary"]
-    now = c["rows"][0]["now"]
-    for need in (f'{s["r_ok"]} of {s["r_total"]} runs', f'{s["dev_both"]} passed both', "not held-out", "scoring faults"):
-        assert need in now
+    now, more = c["rows"][0]["now"], c["rows"][0]["more"]
+    for need in (f'{s["r_ok"]} of {s["r_total"]} runs', f'only {s["dev_both"]} of {s["dev_made"]}', "not held-out"):
+        assert need in now                                    # brief 409: the first line is short; the interval and caveats open under it
+    for need in ("Wilson interval", "scoring faults"):
+        assert need in more
+    assert len(now.split()) <= 45
     res = (SITE / "public" / "results.html").read_text()
     assert 'id="set333-both"' in res and "t2_qspi_sfdp" in res and "Two scoring faults" in res
     assert "in progress" not in res.split('<h2 id="set333">')[0]
@@ -178,3 +181,22 @@ def test_the_judgement_holds_no_typed_figure():
     j = {k: v for k, v in _y()["judgement"].items() if k not in ("basis", "reviewed")}
     for s in _strings(j):
         stand._fill("judgement", s, {k: 1 for k in re.findall(r"\{(\w+)\}", s)})
+
+
+def test_the_held_out_sentence_is_the_same_on_every_page():
+    """Brief 409: one sentence about held-out scoring, wherever it is told."""
+    import html as h
+    held = stand.build()["content"]["set333"]["text"]["held"]
+    plain = lambda t: " ".join(h.unescape(t).split())                          # noqa: E731
+    for name in ("index.html", "results.html", "evaluation.html", "questions.html", "why.html"):
+        assert held in plain((SITE / "public" / name).read_text()), name
+    assert held in plain((SITE.parent / "README.md").read_text())
+
+
+def test_the_second_round_and_the_two_by_two_table_are_on_results():
+    res = (SITE / "public" / "results.html").read_text()
+    assert 'id="round2"' in res and "No gain was shown" in res and 'id="own-checks"' in res
+    two = stand.dev_rows()
+    for rows in two.values():
+        t = stand.two_by_two(rows)
+        assert sum(r["runs"] for r in t) == len(rows) and all(r["runs"] == r["all"] + r["not_all"] + r["none"] for r in t)

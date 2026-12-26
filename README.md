@@ -13,8 +13,8 @@ the SystemVerilog, and drives the simulators and Vivado to a bitstream for an AM
 
 **What it does.** Describe a block in plain English. Language-model agents interview you about what you left out, write
 the spec, a model of it, the tests and the SystemVerilog, then drive the simulators and Vivado 2026.1 through synthesis
-and place and route to a bitstream, stage by stage in the order of AMD's UltraFast design methodology, and test it on a
-Digilent Nexys A7-100T (Artix-7). Every stage ends in a gate run by code, not by a model; inside the loop the gates run
+and place and route to a bitstream, stage by stage in the order of AMD's UltraFast design methodology, and the flow can test it on a
+board (a Digilent Nexys A7-100T, Artix-7, or an AMD KR260; the December agent-built design that passed its checks ran on the KR260). Every stage ends in a gate run by code, not by a model; inside the loop the gates run
 the agent's own tests. On benchmark tasks a run is scored only by hidden tests written against an independent model of
 the spec and checked by mutation testing, never by the agent's own tests. A controller in code picks the next stage. The
 run always stops for a person before anything touches the board; review of each stage's result is opt-in (`--review on`,
@@ -41,6 +41,11 @@ benchmark's hidden tests, with timing met and a bitstream (31.2 %, 14.2 to 55.6)
 and sixteen tasks run once; these are development tasks, not held-out ones, and two scoring faults are disclosed
 ([record](results/333_rate_baseline/README.md), [results page](https://fpgaforce.vercel.app/results)).
 
+A second round of the same runs on a later version (finished 25 December 2026) showed no gain: 25 passed the agent's own
+checks against 25, and 6 of the 16 development tasks passed both against 7. The first round was scored again after two scoring
+faults were mended, which gives 25 of 34 and 7 of 16 there; its published 24 and 5 stand
+([record](results/361_rate_round2/README.md)).
+
 On the board, a hand-written reference design passes all its tests ([bring-up on hardware](docs/project_details.md#bring-up-on-hardware)).
 One agent-built design passed its board checks on the KR260 on 21 December 2026: 34 of 34 register-bus checks. That is
 one design and one run, the checks are the agent's own and shallow, and it was started with the agent's bring-up command
@@ -65,8 +70,8 @@ LED-dimmer design) passed its serial-link tests (3 of 3) and failed its logic-an
 
 There is no held-out score. Development tasks are the ones used to find and fix faults,
 so their results are a record of the work, not a measure of how the agent does on new tasks. The first held-out
-evaluation (`eval-1`) was stopped on 2026-11-09 before any result was analysed and reports nothing; a baseline
-evaluation on a larger benchmark comes next.
+evaluation (`eval-1`) was stopped on 2026-11-09 before any result was analysed and reports nothing; 14 held-out tasks of the first
+benchmark and course tier and 10 of the benchmark's second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version.
 
 ## Try it
 
@@ -82,7 +87,7 @@ Running the agent needs an access key, the private prompts and a signed-in model
 [access and private parts](docs/access_and_private_parts.md). A run is `python -m agent run <spec.md>`; the options are in [docs/agent.md](docs/agent.md).
 
 <details>
-<summary>Which command for which job (17 rows)</summary>
+<summary>Which command for which job</summary>
 
 | You want to | Command | Know first |
 |---|---|---|

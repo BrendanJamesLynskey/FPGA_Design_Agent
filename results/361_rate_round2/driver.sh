@@ -24,6 +24,6 @@ while read -r KIND ID K; do
   echo "$(date '+%F %T') lane $LANE: leak_scan: $LEAK" >> runs/_logs/driver.log
   case "$LEAK" in "0 file(s)"*) ;; *) touch runs/_logs/STOP; echo "$(date '+%F %T') lane $LANE: LEAK HIT, STOP set" >> runs/_logs/driver.log; exit 0;; esac
   N=$((N+1)); [ "$MAX" -gt 0 ] && [ "$N" -ge "$MAX" ] && { echo "$(date '+%F %T') lane $LANE: $N run(s) done, as asked" >> runs/_logs/driver.log; exit 0; }
-  sleep 120   # gap after each release so a waiting APL job can take a slot (planner 2026-12-20)
+  sleep 120   # gap after each release so a waiting partner-project job can take a slot (planner 2026-12-20)
 done < "$R/queue.txt"
 echo "$(date '+%F %T') lane $LANE: queue finished" >> runs/_logs/driver.log

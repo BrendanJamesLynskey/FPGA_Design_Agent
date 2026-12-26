@@ -152,9 +152,24 @@ def check_results(d: Path) -> list[str]:
     return errs
 
 
+def dead_links(docs: Path | None = None) -> list[str]:
+    """Relative links in ``docs/**/*.md`` that point at nothing (brief 409). Code blocks and code spans are not links."""
+    docs = docs or ROOT / "docs"
+    out = []
+    for f in sorted(docs.rglob("*.md")):
+        text = re.sub(r"(?ms)^[ \t]*```.*?^[ \t]*```", "", f.read_text(errors="replace"))
+        text = re.sub(r"`[^`\n]*`", "``", text)
+        for target in re.findall(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)", text):
+            path = target.split("#")[0].split("?")[0]
+            if path and not re.match(r"[a-z][a-z0-9+.-]*:", target, re.I) and not (f.parent / path).exists():
+                out.append(f"{f.relative_to(docs.parent)}: dead link {target}")
+    return out
+
+
 def run(strict: bool = False) -> tuple[list[str], list[str], dict]:
     errs, warns, cov = [], [], {}
     allow = allow_list()
+    errs += dead_links()
     for k in allow:
         if not re.fullmatch(r"results/[\w.-]+", k) or list((ROOT / k).glob("*.md")):
             errs.append(f"docs/doccheck_allow.yaml: {k}: only a results folder of pure data (no .md) may be allow-listed")

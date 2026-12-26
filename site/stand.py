@@ -12,7 +12,9 @@ Until the records are on main the 333 section says "in progress" with the number
 from __future__ import annotations
 
 import json
+import random
 import re
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -25,6 +27,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DIR = HERE / "stand"
 RECORDS = ROOT / "results" / "333_rate_baseline" / "records"
+RECORDS2 = ROOT / "results" / "361_rate_round2" / "records"
+RESCORE = ROOT / "results" / "361_rate_round2" / "rescore.json"
 LEVEL = 95
 
 #: names that contain digits but are not measurements (added to story.PROSE_OK)
@@ -78,7 +82,7 @@ def read_records(records_dir: Path) -> list[dict]:
         out.append({
             "kind": r["kind"], "design": r["design"], "run": int(r["run"]), "success": pause and gates,
             "stage": max(visited) if visited else None, "pause": pause,
-            "reason": "" if pause and gates else _reason(r, sd),
+            "reason": "" if pause and gates else _reason(r, sd), "detail": "" if pause and gates else str(sd.get("failing_line") or ""),
             "grader": (r.get("grader") or None) if r["kind"] == "bench" else None,
             "both": r["kind"] == "bench" and bool(r.get("bench_success")),       # own gates, hidden tests, timing and a bitstream
             "run_date": _run_date(r.get("run_id")),
@@ -108,8 +112,7 @@ def _reason(r, sd) -> str:
         return "reached the stage-9 pause, but a stage gate was recorded as failed on the last visit"
     if sd.get("kind") == "visit_limit":
         gate = (sd.get("gates") or ["?"])[0]
-        line = sd.get("failing_line")
-        return f"stage {sd.get('stage')} visited more than {sd.get('limit')} times; last failing gate {gate}" + (f" ({line})" if line else "")
+        return f"stage {sd.get('stage')} visited more than {sd.get('limit')} times; last failing gate {gate}"
     return str(r.get("stop") or "stopped, no reason recorded")
 
 
@@ -135,6 +138,51 @@ def set_shape(y) -> dict:
     return {"pilots": pilots, "dev": dev, "held": held, "repeats": rep, "total": len(pilots) * rep + len(dev)}
 
 
+def two_by_two(rows: list[dict]) -> list[dict]:
+    """Development tasks only: of the runs that passed the agent's own checks, and of those that did not, how many passed every hidden test.
+    ``rows`` are (own checks passed, tests passed, tests); a run with no design to grade has no tests."""
+    out = []
+    for own, label in ((True, "Passed its own checks"), (False, "Failed its own checks")):
+        sel = [r for r in rows if r[0] is own]
+        out.append({"own": label, "runs": len(sel), "all": sum(1 for _, p, t in sel if t and p == t),
+                    "not_all": sum(1 for _, p, t in sel if t and p != t), "none": sum(1 for _, p, t in sel if not t)})
+    return out
+
+
+def dev_rows() -> dict:
+    """The development-task runs of round 1 as scored again (rescore.json) and of round 2, as (own, hidden passed, hidden tests)."""
+    changed = json.loads(RESCORE.read_text())["rows_that_differ"]
+    out = {}
+    for n, folder, diff in ((1, RECORDS, changed), (2, RECORDS2, {})):
+        rows = []
+        for f in sorted(folder.glob("*/run_record.json")):
+            r = json.loads(f.read_text())
+            if r["kind"] != "bench":
+                continue
+            d = diff.get(f.parent.name, {})
+            own = d.get("primary_success", {}).get("rescored", r.get("primary_success"))
+            g = d.get("grader", {}).get("rescored") or r.get("grader") or {}
+            rows.append((bool(own), g.get("tests_passed") or 0, g.get("tests") or 0))
+        out[n] = rows
+    return out
+
+
+def share_difference(seed=394, resamples=20000) -> dict:
+    """Mean share of hidden tests passed per development task in each round, and the paired difference with a 95% bootstrap interval over tasks
+    (394's primary measure; a run with nothing to grade scores 0)."""
+    sys.path.insert(0, str(ROOT))
+    from flow import detectable
+    obs = [d for d in detectable.observations().values() if d["set"] == "bench"]
+    a = [sum(d["share"][1]) / len(d["share"][1]) for d in obs]
+    b = [sum(d["share"][2]) / len(d["share"][2]) for d in obs]
+    diff = [y - x for x, y in zip(a, b)]
+    rng = random.Random(seed)
+    means = sorted(sum(rng.choices(diff, k=len(diff))) / len(diff) for _ in range(resamples))
+    pts = lambda x: round(100 * x, 1)                                       # noqa: E731
+    return {"share1": pts(sum(a) / len(a)), "share2": pts(sum(b) / len(b)), "share_diff": pts(sum(diff) / len(diff)),
+            "share_lo": pts(means[int(0.025 * resamples)]), "share_hi": pts(means[int(0.975 * resamples)])}
+
+
 def computed(y, recs, shape) -> dict:
     v = {"r_repeats": shape["repeats"], "r_total": shape["total"], "n_pilots": len(shape["pilots"]), "n_dev": len(shape["dev"]),
          "r_made": len(recs), "r_ok": sum(r["success"] for r in recs), "r_level": LEVEL, "held_n": len(shape["held"])}
@@ -153,6 +201,8 @@ def computed(y, recs, shape) -> dict:
     p6 = [r for r in recs if r["design"].startswith("p6_")]
     v["p6_made"], v["p6_ok"] = len(p6), sum(r["success"] for r in p6)
     v["p6_stage"] = max((r["stage"] for r in p6 if r["stage"] is not None), default=0)
+    p6b = [r for r in read_records(RECORDS2) if r["design"].startswith("p6_")]
+    v["p6b_made"], v["p6b_ok"] = len(p6b), sum(r["success"] for r in p6b)
     v["t45_records"] = len([p for p in (ROOT / "results").iterdir()
                             if p.is_dir() and re.search(r"firmware|driver|microblaze|(?:^|[_\d])t[45](?:_|$)", p.name, re.I)])
     v["sw_attempts"] = len([p for p in (ROOT / "results" / "337b3_first_attempt").glob("run*") if p.is_dir()])
@@ -179,6 +229,11 @@ def build(records_dir: Path | None = None) -> dict:
     shape = set_shape(y)
     vals = story._values(y["values"])
     vals.update(computed(y, recs, shape))
+    published = json.loads(RESCORE.read_text())["published"]
+    vals["pub_own"], vals["pub_both"] = published["own_gates"], published["dev_both"]
+    vals.update(share_difference())
+    vals["held"] = _fill("text held", y["text"]["held"], vals)
+    vals["rescored"] = _fill("text rescored", y["text"]["rescored"], {**vals, "r_ok": vals["pub_own"], "dev_both": vals["pub_both"]}) if "pub_own" in vals else ""
     vals["bu_date"] = long_date(vals["bu_date_iso"])                      # brief 349: the board row's date is the newest bring-up record's own date
     for c in y["claims"]:
         f = ROOT / c["source"]
@@ -188,16 +243,18 @@ def build(records_dir: Path | None = None) -> dict:
         raise ContractError("site/data/eval1.json exists: a held-out result is published, so the 'heldout' row must be rewritten from it")
     # the date of the rate row is the newest run's own date
     dates_rec = sorted(r["run_date"] for r in recs if r["run_date"])
+    dates_rec2 = sorted(r["run_date"] for r in read_records(RECORDS2) if r["run_date"]) if records_dir is None else []
     state = "none" if not recs else "done" if vals["r_made"] == vals["r_total"] else "partial"
     rows, dates = [], set(dates_rec[-1:])
     for r in y["rows"]:
         w = "row " + r["id"]
         if r["id"] == "rate":
             tmpl = r[f"now_{state}"]
-            as_of = dates_rec[-1] if dates_rec else None
+            as_of = max(dates_rec + dates_rec2) if dates_rec else None          # the row quotes both rounds: the later date
         elif r["id"] == "hard":
             tmpl = r["now"] if vals["p6_made"] else r["now_none"]
-            as_of = max((x["run_date"] for x in recs if x["design"].startswith("p6_") and x["run_date"]), default=None)
+            later = read_records(RECORDS2) if records_dir is None else []
+            as_of = max((x["run_date"] for x in recs + later if x["design"].startswith("p6_") and x["run_date"]), default=None)
         elif r["id"] == "board":
             tmpl = r["now"]
             as_of = vals["bu_date_iso"]
@@ -207,20 +264,33 @@ def build(records_dir: Path | None = None) -> dict:
         if as_of:
             date.fromisoformat(as_of)
             dates.add(as_of)
-        rows.append({"id": r["id"], "requirement": r["requirement"], "now": _fill(w + " now", tmpl, vals),
+        more = r.get("more") if state == "done" or r["id"] != "rate" else None
+        rows.append({"id": r["id"], "requirement": r["requirement"], "now": _fill(w + " now", tmpl, vals), "more": more and _fill(w + " more", more, vals),
                      "counts": _fill(w + " counts", r["counts"], vals), "as_of": as_of and long_date(as_of),
                      "evidence": _links(r["evidence"]), "link": r.get("link")})
-    text = {k: _fill("text " + k, v, vals) for k, v in y["text"].items()}
+    text = {k: vals[k] if k in ("held", "rescored") else _fill("text " + k, v, vals) for k, v in y["text"].items()}
     set333 = {"state": state, "text": text, "shape": {k: shape[k] for k in ("repeats", "total")}, "n_pilots": len(shape["pilots"]), "n_dev": len(shape["dev"]),
               "summary": {k: vals[k] for k in ("r_made", "r_ok", "r_fail", "r_total", "pilots_made", "pilots_ok", "dev_made", "dev_ok", "dev_both", "both_lo", "both_hi",
                                              "n_pilots", "n_dev", "r_repeats")},
               "runs": [{"task": r["design"], "kind": "Pilot" if r["kind"] == "pilot" else "Benchmark development task", "run": r["run"],
-                        "outcome": "Reached the stage-9 pause, every gate passing" if r["success"] else "Failed", "stage": r["stage"],
-                        "pause": r["pause"], "reason": r["reason"] or "none",
+                        "outcome": "Passed its own checks" if r["success"] else "Failed", "stage": r["stage"],
+                        "pause": r["pause"], "reason": r["reason"] or "none", "detail": r["detail"],
                         "grader": _grade(r["grader"])}
                        for r in recs],
               "as_of": dates_rec[-1] and long_date(dates_rec[-1]) if dates_rec else None,
               "evidence": _links(["results/333_rate_baseline/README.md"])}
+    set333["round2"] = None
+    if state == "done" and records_dir is None:                                 # a build from fixtures has no second round
+        two = dev_rows()
+        second = read_records(RECORDS2)
+        set333["round2"] = {
+            "rows": [["Passed the agent's own checks", f'{vals["pub_own"]} of {vals["r_total"]}', f'{vals["r2_was"]} of {vals["r_total"]}', f'{vals["r2_own"]} of {len(second)}'],
+                     ["Passed both (development tasks)", f'{vals["pub_both"]} of {vals["dev_made"]}', f'{vals["r2_both_was"]} of {vals["dev_made"]}', f'{vals["r2_both"]} of {vals["dev_made"]}'],
+                     ["Mean share of hidden tests passed (development tasks)", "not comparable", f'{vals["share1"]} percent', f'{vals["share2"]} percent']],
+            "share": {k: vals[k] for k in ("share_diff", "share_lo", "share_hi", "det_share")},
+            "two_by_two": [["First, scored again", two_by_two(two[1])], ["Second", two_by_two(two[2])]],
+            "evidence": _links(["results/361_rate_round2/README.md", "results/361_rate_round2/comparison.json", "results/361_rate_round2/rescore.json", "results/394_detectable/README.md"]),
+        }
     if state == "done":
         set333["summary"].update(r_lo=vals["r_lo"], r_hi=vals["r_hi"], r_level=LEVEL)
     # a judgement is about the real records: a build from another folder (the tests' fixtures) leaves it out

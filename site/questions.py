@@ -31,6 +31,9 @@ def values() -> dict:
     bench = read("results/361_rate_round2/totals.json")["benchmark"]
     v = {"r1_both": both["before"], "r2_both": both["after"], "dev_n": both["pairs"], "either": both["before"] + len(both["improved"]),
          "r2_own": bench["k_primary"], "r2_wrong": bench["k_primary"] - bench["k_both"]}
+    import stand                                             # one sentence each for held-out scoring and the scored-again round, shared by every page
+    text = stand.build()["content"]["set333"]["text"]
+    v.update(held=text["held"], rescored=text["rescored"])
     for k, r in read("results/402_questions/other_project.json")["results"].items():
         v.update({f"{k}_points": r["points"], f"{k}_lo": r["lo"], f"{k}_hi": r["hi"]})
     return v

@@ -156,7 +156,7 @@ Nothing under `benchmark`, `shell`, `boards`, `tools` or `pilots` changed, nor t
 
 ### 333 comparison rules (FF-a): what the success-rate set can and cannot detect
 
-Goal link: success-rate row; "good example" row (APL-FF1 item FF-a). Written by the planner on 2026-12-20, before
+Goal link: success-rate row; "good example" row (partner-project note FF1, item FF-a). Written by the planner on 2026-12-20, before
 333 round 1 has finished and before any round 2. No runs. These rules bind every brief that compares a later commit with 333's
 round 1, and they go into the PREREG of that round-2 brief word for word.
 
@@ -186,9 +186,9 @@ Reported per run, and compared paired by task:
   as a control in the same week. A round-2 brief states which.
 - The pre-registered bar is written before the first round-2 run: the expected direction, the measure, and the threshold.
 - A fix judged on the pilots it was made from is development evidence only. Expect a third to a half of the gain on unseen tasks
-  (APL HO3/HO4/GP1/DP2). No held-out claim follows from it.
+  (partner-project briefs HO3/HO4/GP1/DP2). No held-out claim follows from it.
 
-#### 4. Pins the next PREREG names explicitly (APL-FF1 row 7)
+#### 4. Pins the next PREREG names explicitly (partner-project note FF1, row 7)
 - the reasoning effort per role (not "the arm's default");
 - the oracle model and its effort (today `claude-haiku-5-5`, `agent/__main__.py`);
 - `agent_commit` in every run record (attempt 3's first record had it UNSET).
