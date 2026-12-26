@@ -1466,13 +1466,13 @@ GLYPHS = {1: <span class="hs">&quot;bc&quot;</span>, 2: <span class="hs">&quot;a
   var GROUPS = [
     { id: "clarify", label: "Interview", stages: [0] },
     { id: "plan", label: "Plan", stages: [1] },
-    { id: "rtl", label: "RTL and gates V0 to V3", stages: [2] },
+    { id: "rtl", label: "RTL and verification", stages: [2] },
     { id: "build", label: "Build", stages: [3, 4, 5] },
     { id: "post", label: "Post-route gates", stages: [6, 7, 8] },
     { id: "board", label: "Board", stages: [9] }
   ];
   var DETAIL = [
-    "Interview", "Plan", "RTL and V0 to V3", "Constraints", "Synthesis", "Implementation", "Timing closure",
+    "Interview", "Plan", "RTL and tests", "Constraints", "Synthesis", "Implementation", "Timing closure",
     "Power closure", "DRC closure", "Board and debug"
   ];
   function frameState(R, i) {
@@ -1973,7 +1973,7 @@ GLYPHS = {1: <span class="hs">&quot;bc&quot;</span>, 2: <span class="hs">&quot;a
       var host = root.querySelector(".phost"), fresh = el("div", { class: "phost" }); fresh.innerHTML = tmpl;
       host.parentNode.replaceChild(fresh, host); host = fresh;
       info.textContent = R.task + ", run " + R.run + ", " + R.date + ". Harness: " + (R.harness === "deepagents" ? "Deep Agents" : "Claude Code " + (R.claude_code || "")) +
-        "; model " + R.model + "; interview oracle " + R.oracle + ". " + R.turns + " model turns, " + R.wall_h + " h. Source: " + R.source + ".";
+        "; model " + R.model + "; customer played by " + R.oracle + ". " + R.turns + " model turns, " + R.wall_h + " h. Source: " + R.source + ".";
       var svgs = host.querySelectorAll("svg.live");
       function all(q) { var o = []; svgs.forEach(function (s) { s.querySelectorAll(q).forEach(function (e) { o.push(e); }); }); return o; }
       function cls(e, c, on) { if (on) e.classList.add(c); else e.classList.remove(c); }

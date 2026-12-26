@@ -67,7 +67,7 @@ GATE_WORDS = {
     "model_contract": "golden model keeps its contract",
     "simulate": "tests pass against the model",
     "standards_rtl": "design standards on the RTL",
-    "verif_v3": "verification V0 to V3",
+    "verif_v3": "verification stages",
     "stage_rtl": "RTL methodology checks",
     "constraints_post_synth": "every timing endpoint constrained",
     "stage_post_synth": "post-synthesis gates",
@@ -430,7 +430,7 @@ def replay_giveup(MACHINE, run):
         elif nxt_n is not None and nxt_n > n:
             q = r["questions"]
             gate = {"pass": True, "text": (f"Spec signed off: {q['asked']} questions asked, {q['answered']} answered by the "
-                                           f"oracle, {q['defaulted']} left at their defaults." if n == 0 else "Stage gates pass.")}
+                                           f"model playing the customer, {q['defaulted']} left at their defaults." if n == 0 else "Stage gates pass.")}
             nxt = {"kind": "next", "to": nxt_n, "text": "stage passed"}
         else:
             nxt_roles = [t["role"] for t in r["turn_trace"] if t["stage"] == name and t["visit"] == v + 1 and t["repair"]]

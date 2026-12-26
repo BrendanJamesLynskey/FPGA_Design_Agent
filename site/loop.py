@@ -29,7 +29,7 @@ STATUS = ("automated", "building", "person")
 STATION_OF = {0: "spec", 1: "agents", 2: "sim"}                    # every later stage measures with Vivado (3-9)
 ACT_PATH = {"spec": [["f-spec", 1]], "agents": [], "sim": [["f-sim", 0]], "vivado": [["f-sim", 0], ["f-viv", 0]],
             "board": [["f-board", 0]]}
-ACTS = {"spec": "the Clarifier's questions go to the person who asked, or in a development run to an oracle model.",
+ACTS = {"spec": "the Clarifier's questions go to the person who asked, or in a development run to a model playing the customer.",
         "sim": "they run lint and their own tests on the simulators{verif}.",
         "vivado": "the flow runs Vivado on the design."}
 OBSERVES = {"spec": "the answers come back, and code checks that no question is left open.",

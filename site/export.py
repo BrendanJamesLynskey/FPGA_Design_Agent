@@ -124,9 +124,9 @@ def replay(runs):
     g = r["gates"]
     qo = r["qor"]
     facts = {
-        "clarify": f"{q['asked']} questions asked; {q['answered']} answered by the oracle, {q['defaulted']} defaulted; the register map was asked for and the final spec carries 11 registers.",
+        "clarify": f"{q['asked']} questions asked; {q['answered']} answered by the model playing the customer, {q['defaulted']} defaulted; the register map was asked for and the final spec carries 11 registers.",
         "board-and-device-planning": "Architecture, clocking plan, resource budget on the xc7a100t.",
-        "rtl-design-creation": "RTL, constraints and the independent bench are written; the checks V0 to V3 run here. V3: " + g["V3"].split(" (")[0] + "; " + g["V3"].split("; ")[-1].split(", per")[0] + ".",
+        "rtl-design-creation": "RTL, constraints and the independent bench are written; the verification stages run here, from the test plan (V0) to coverage and mutation testing (V3). V3: " + g["V3"].split(" (")[0] + "; " + g["V3"].split("; ")[-1].split(", per")[0] + ".",
         "constraints": "Pin and clock constraints checked against the board's master XDC.",
         "synthesis": "Synthesis gates: " + g["stage_gates_post_route"].split(" (")[0] + " by the end of the run.",
         "implementation": "Place and route; bitstream built.",
