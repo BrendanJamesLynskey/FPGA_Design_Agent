@@ -43,6 +43,7 @@ from typing import Any, Callable
 
 import yaml
 
+from flow import spec_read
 from flow.sva_width import width_problems
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,8 +85,7 @@ def ports_of(spec: dict[str, Any]) -> list[dict[str, Any]]:
             w = int(w)
         except (TypeError, ValueError):
             w = None
-        d = _DIRS.get(str(p.get("dir", p.get("direction", "in"))).lower(), "in")
-        out.append({"name": str(p["name"]), "dir": d, "width": w, "clock": p.get("clock"),
+        out.append({"name": str(p["name"]), "dir": spec_read.direction(p) or "in", "width": w, "clock": p.get("clock"),
                     "note": str(p.get("note") or p.get("board_pin_role") or p.get("pin_role") or p.get("role") or "")})
     return out
 
@@ -96,13 +96,9 @@ def clocks_of(spec: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def reset_of(spec: dict[str, Any]) -> tuple[str | None, bool]:
-    """(reset port, active_low)."""
-    r = spec.get("reset") or {}
-    port = (r.get("port") or r.get("name")) if isinstance(r, dict) else None
-    pol = str((r or {}).get("polarity", "")).lower()
-    if not pol:                                   # not stated: by the name, as effective_spec does; active high otherwise
-        return (str(port) if port else None), bool(port) and str(port).lower().endswith(("_n", "n")) and str(port).lower() not in ("rst", "reset")
-    return (str(port) if port else None), "low" in pol and "high" not in pol
+    """(reset port or the net the spec names, active_low), as :mod:`flow.spec_read` reads them; active high when neither the spec nor the name says."""
+    r = spec_read.reset(spec)
+    return r.port or r.net, r.low
 
 
 # ---- the module the properties are about --------------------------------------------------------------------------------------------------

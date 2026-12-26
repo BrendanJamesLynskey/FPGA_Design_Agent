@@ -39,6 +39,8 @@ from typing import Any
 
 import yaml
 
+from flow import spec_read
+
 WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "1": 1, "2": 2, "3": 3, "4": 4}
 CLK = r"(?:[A-Za-z0-9_]*\s+)?(?:clocks?|clks?|cycles?)"
 WINDOW_PATS = [
@@ -73,7 +75,7 @@ def input_ports(spec: dict, design: Path | None = None) -> dict[str, int]:
     drives (``<handle>.<name>.value = ...``), which covers a register-port protocol that the spec describes in prose. A bench-driven name the spec does not list is a
     single bit unless its name says data or address. (Version 2: the first scan, ``fp_scan_v1.json``, read the spec's ports only and assessed 4 of 49.)"""
     ports = {p["name"]: int(p.get("width") or 1) for p in spec.get("ports") or []
-             if str(p.get("direction", "")).endswith("input") and not IGNORE_PORTS.match(str(p["name"]))}
+             if (spec_read.direction(p) == "in" or str(p.get("direction", "")).endswith("input")) and not IGNORE_PORTS.match(str(p["name"]))}
     if design is not None:
         for f in bench_files(design):
             for n in re.findall(r"\b(?:\w+\.)+(\w+)\.value\s*=", f.read_text(errors="replace")):

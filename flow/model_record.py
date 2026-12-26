@@ -83,11 +83,13 @@ def _test_name() -> str | None:
         return None
 
 
-def _clock_name(design: Path | None) -> str:
+def _clock_name(design: Path | None, dut: Any = None) -> str:
+    """The port of the spec's first clock: the one of the names the spec gives it that the top has."""
     try:
         import yaml
-        spec = yaml.safe_load((design / "spec.yaml").read_text()) or {}
-        return ((spec.get("clocks") or [{}])[0] or {}).get("name") or "clk"
+        from flow import spec_read
+        names = spec_read.clock_ports(yaml.safe_load((design / "spec.yaml").read_text()) or {})
+        return next((n for n in names if getattr(dut, n, None) is not None), names[0])
     except Exception:
         return "clk"
 
@@ -140,7 +142,7 @@ def _start_sampler() -> None:
         import cocotb
         dut = cocotb.top
         names = _sample_names(dut)
-        _state["clock"] = _clock_name(_state["design"])
+        _state["clock"] = _clock_name(_state["design"], dut)
         cocotb.start_soon(_sampler(dut, _state["clock"], names))
         _state["started"], _state["names"] = True, names
     except Exception:

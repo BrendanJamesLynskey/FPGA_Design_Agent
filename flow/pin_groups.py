@@ -25,6 +25,7 @@ from typing import Any
 import yaml
 
 from agent.core import boards
+from flow import spec_read
 
 ROOT = Path(__file__).resolve().parents[1]
 _BIT = re.compile(r"^(.*?)\[(\d+)\]$")
@@ -150,7 +151,7 @@ def _width(entry: dict[str, Any]) -> int | None:
 
 
 def _is_output(entry: dict[str, Any]) -> bool:
-    return str(entry.get("direction", "")).strip().lower() in ("out", "output", "inout")
+    return spec_read.direction(entry) in ("out", "inout")
 
 
 def spec_group(spec: Any, group: str, pins: list[str], ports: tuple[str, ...] = ()) -> tuple[int | None, list[str], list[str]]:

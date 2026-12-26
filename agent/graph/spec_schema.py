@@ -18,6 +18,8 @@ from typing import Any
 
 import yaml
 
+from flow import spec_read
+
 REQUIRED = ("name", "top", "ports", "clocks", "reset", "behaviour", "registers", "timing", "requirements")
 #: how a requirement can be shown to hold (brief 05d, Taylor addition 1): a cocotb test against the reference model, a
 #: formal property, a check on the board, or an analysis (a flow gate or a report)
@@ -48,13 +50,9 @@ def load_spec(path: Path) -> dict[str, Any]:
 
 
 def clock_hz(spec: dict[str, Any]) -> float | None:
-    for c in spec.get("clocks") or []:
-        if isinstance(c, dict):
-            if isinstance(c.get("freq_mhz"), (int, float)):
-                return float(c["freq_mhz"]) * 1e6
-            if isinstance(c.get("freq_hz"), (int, float)):
-                return float(c["freq_hz"])
-    return None
+    """The first clock whose frequency the spec states, in any of the spellings :func:`flow.spec_read.clock_mhz` accepts."""
+    mhz = next((c["freq_mhz"] for c in spec_read.clock_entries(spec) if c["freq_mhz"]), None)
+    return mhz * 1e6 if mhz else None
 
 
 def rate_params(spec: dict[str, Any]) -> list[dict[str, Any]]:
