@@ -49,7 +49,7 @@ def family_of(part: str | None) -> str | None:
 
 def _yaml(p: Path) -> dict:
     try:
-        d = yaml.safe_load(p.read_text())
+        d = yaml.load(p.read_text(), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))      # the same safe loader in C: a board file is large
     except (OSError, ValueError, yaml.YAMLError):
         return {}
     return d if isinstance(d, dict) else {}
