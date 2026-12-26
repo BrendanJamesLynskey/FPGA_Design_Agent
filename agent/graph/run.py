@@ -4503,8 +4503,8 @@ def summary(rt: Runtime, state: dict) -> dict:
             "token_split": token_split(rt),
             "context_management": context_management(rt.cfg, sorted({u.get("harness") for u in usage if u.get("harness")})), "budget_scale": getattr(rt.meter, "usd_scale", 1.0), "truncated_calls": getattr(rt.meter, "truncated", 0),       # brief 209b: input / output / cache write / cache read tokens
             "turns": rt.meter.run["turns"], "wall_s": rt.meter.run["seconds"],
-            "questions": (state.get("interview") or {}), "stop": state.get("stop"),
-            "open_assumptions": requirement_record.assumption_count((state.get("interview") or {}).get("questions")),     # brief 407: counted, stops nothing "stop_detail": state.get("stop_detail"),
+            "questions": (state.get("interview") or {}), "stop": state.get("stop"), "stop_detail": state.get("stop_detail"),
+            "open_assumptions": requirement_record.assumption_count((state.get("interview") or {}).get("questions")),     # brief 407: counted, stops nothing
             "vivado_busy": __import__("agent.core.vivado_busy", fromlist=["x"]).summarise(rt.run_dir),      # brief 314: refusals for the Vivado limit, apart from agent failures
             "harness_fault": state["stop_detail"] if (state.get("stop_detail") or {}).get("kind") == "harness_fault" else None,      # brief 280: a fault of the harness, not a design failure
             "last_rtl_message": (getattr(rt, "last_role_message", None) or {}).get("rtl"),

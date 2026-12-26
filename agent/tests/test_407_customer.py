@@ -121,3 +121,20 @@ def test_switches_are_off_unless_named_and_read_back_from_a_config():
 def test_a_blank_quote_is_taken_without_the_mend_as_before(tmp_path):
     """Found by this brief and left as it was by default: blank text is a substring of every file."""
     assert _oracle(tmp_path, {"answer": "yes", "quote": "   "})[0].answer(_q())[0] == "yes"
+
+
+def test_a_run_summary_holds_the_count_and_keeps_how_the_run_stopped(tmp_path):
+    """The sorting of failures (flow/failure_kind.py) reads ``stop_detail`` from summary.json."""
+    from types import SimpleNamespace as NS
+
+    from agent.graph import run as gr
+    (tmp_path / "claude_code_calls.jsonl").write_text("")
+    rt = NS(run_id="r", run_dir=tmp_path, design=tmp_path, cfg=gr.Config(spec_md=tmp_path / "spec.md", name="d", cc_model="claude-haiku-5-5",
+            harness="claude_code", review="off"), meter=NS(run={"tokens": 0, "usd": 0.0, "turns": 0, "seconds": 1.0}, unreported=0),
+            resolver=NS(table=NS(hash="h")))
+    detail = {"kind": "stage_limit", "stage": 2}
+    asked = {"questions": [{"text": "Which edge?", "answer": "rising", "risk": "high", "status": "defaulted"},
+                           {"text": "Which colour?", "answer": "red", "risk": "low", "status": "defaulted"}]}
+    s = gr.summary(rt, {"history": [], "stop": "x", "stop_detail": detail, "interview": asked})
+    assert s["stop"] == "x" and s["stop_detail"] == detail
+    assert s["open_assumptions"]["high_risk"] == 1
