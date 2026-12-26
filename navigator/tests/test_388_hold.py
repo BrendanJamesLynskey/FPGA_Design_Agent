@@ -157,7 +157,8 @@ def test_the_real_interview_starts_no_simulator_and_no_vivado(tmp_path):
     shim, log = tmp_path / "bin", tmp_path / "started.log"
     shim.mkdir()
     for n in TOOLS:
-        (shim / n).write_text(f'#!/bin/sh\necho "{n} $*" >> "{log}"\nexit 1\n')
+        # being asked for its version is not being started: without the sandbox image the tool list asks the host's Verilator (agent/core/tools.py)
+        (shim / n).write_text(f'#!/bin/sh\n[ "$*" = "--version" ] || echo "{n} $*" >> "{log}"\nexit 1\n')
         (shim / n).chmod(0o755)
     donor = ROOT / "designs" / "t1_dimmer_counter"
     subprocess.run([sys.executable, str(ROOT / "navigator" / "tests" / "standin_claude.py"), "--install", str(shim), "--donor", str(donor), "--questions", "12"], check=True, capture_output=True)
