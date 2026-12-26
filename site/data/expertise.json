@@ -1813,7 +1813,7 @@
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/results/board_v2"
       }
      ],
-     "text": "4 hand-built designs that read the board's temperature sensor, accelerometer, SPI flash and PDM microphone each ran on the board and passed self-checks written in advance."
+     "text": "4 designs, built by a general coding agent, that read the board's temperature sensor, accelerometer, SPI flash and PDM microphone each ran on the board and passed self-checks written in advance."
     },
     {
      "kind": "example",
@@ -2954,7 +2954,7 @@
    "summary": "Filters, NCOs and mixers; designing the coefficients and word lengths in Python, then building and checking the datapath or the AMD core."
   },
   {
-   "about": "Video designs generate display timing and move pixels through pipelines and line buffers to a VGA or HDMI-style output. No flow check is specific to video; the evidence is one agent run on a pixel filter and a hand-built design on the board.",
+   "about": "Video designs generate display timing and move pixels through pipelines and line buffers to a VGA or HDMI-style output. No flow check is specific to video; the evidence is one agent run on a pixel filter and a design on the board that a general coding agent built.",
    "cap_reason": null,
    "cards": [],
    "checks": [],
@@ -2984,7 +2984,7 @@
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/board_v2/t2_vga_sprite.json"
       }
      ],
-     "text": "A hand-built VGA sprite design ran on the board at 60.52 frames per second."
+     "text": "A VGA sprite design ran on the board at 60.52 frames per second."
     }
    ],
    "family": {
@@ -3343,7 +3343,7 @@
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/185_dsp_slices/data/a7.json"
       }
      ],
-     "text": "A signed multiply of two thirty-two-bit operands on the Artix-7 part, with the same registers at the ends: the tool's own split used 4 slices and reached 251.6 MHz; a hand-written cascade of slices (with the seventeen-bit shift) used 4 and reached 306.3 MHz; partial products summed in the fabric used 4 and reached 194.3 MHz."
+     "text": "A signed multiply of two thirty-two-bit operands on the Artix-7 part, with the same registers at the ends: the tool's own split used 4 slices and reached 251.6 MHz; a explicit cascade of slices (with the seventeen-bit shift) used 4 and reached 306.3 MHz; partial products summed in the fabric used 4 and reached 194.3 MHz."
     },
     {
      "kind": "measured",
@@ -3752,7 +3752,7 @@
      "wrong": "A published estimate of fewer stages for the tree than for the cascade holds for latency only. Whether the tree also costs speed depends on the part: it did on Artix-7, but not on UltraScale+, where the cascade's own delay registers set its limit. Which is better depends on the clock the rest of the design needs."
     },
     {
-     "caption": "Slices used by a signed multiply wider than one slice, as the tool splits it, as a hand-written cascade, and with partial products summed in the fabric; for forty-eight by forty-eight the tool used 9 slices on Artix-7 against 6 for the cascade.",
+     "caption": "Slices used by a signed multiply wider than one slice, as the tool splits it, as a explicit cascade, and with partial products summed in the fabric; for forty-eight by forty-eight the tool used 9 slices on Artix-7 against 6 for the cascade.",
      "data": {
       "panels": [
        {
@@ -4037,7 +4037,7 @@
        }
       ]
      },
-     "how": "The same flow as the previous figures; operand widths are the first number by the second; the hand-written versions cut the operands to the slice's port widths.",
+     "how": "The same flow as the previous figures; operand widths are the first number by the second; the explicit versions cut the operands to the slice's port widths.",
      "id": "width",
      "kind": "dsp_width",
      "sources": [
@@ -4051,7 +4051,7 @@
       }
      ],
      "title": "Slices used by wide multiplies, by how they are built",
-     "wrong": "The hand-written cascade was the fastest of the three at every width on both parts and used fewer slices than the tool's split for the two widest cases, but the tool's split used fewer or the same number of slices for the narrower ones. These are single runs of one coding style, not the limit of what each method can do."
+     "wrong": "The explicit cascade was the fastest of the three at every width on both parts and used fewer slices than the tool's split for the two widest cases, but the tool's split used fewer or the same number of slices for the narrower ones. These are single runs of one coding style, not the limit of what each method can do."
     }
    ],
    "gaps": [
@@ -4613,7 +4613,7 @@
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/board_v2/t1_elevator_fsm.json"
       }
      ],
-     "text": "A hand-built lift controller, a state machine with timers, passed its self-check on the board in 1 of 1 run."
+     "text": "A lift controller, a state machine with timers, passed its self-check on the board in 1 of 1 run."
     }
    ],
    "family": {
@@ -4818,7 +4818,7 @@
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/04f/mutation_t1.json"
       }
      ],
-     "text": "On the hand-written reference design, mutation testing made 21 valid changes; the tests caught 90.48 percent on the first run and 100 percent after the bench was fixed."
+     "text": "On the reference design, which a general coding agent built, mutation testing made 21 valid changes; the tests caught 90.48 percent on the first run and 100 percent after the bench was fixed."
     },
     {
      "kind": "agent",
@@ -5041,7 +5041,7 @@
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/results/board_v2"
       }
      ],
-     "text": "There are 52 board-check result files, each a hand-written design built by the flow and run on the board, and 52 are marked pass."
+     "text": "There are 52 board-check result files, each of a design a general coding agent wrote, built by the flow and run on the board, and 52 are marked pass."
     },
     {
      "kind": "agent",

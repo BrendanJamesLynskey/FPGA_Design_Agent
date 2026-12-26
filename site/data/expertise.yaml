@@ -194,7 +194,7 @@ areas:
     source: results/board_v2/b2_*.json
     values: [n]
     where: pass=true
-    text: "{0} hand-built designs that read the board's temperature sensor, accelerometer, SPI flash and PDM microphone each ran on the board and passed self-checks written in advance."
+    text: "{0} designs, built by a general coding agent, that read the board's temperature sensor, accelerometer, SPI flash and PDM microphone each ran on the board and passed self-checks written in advance."
   - kind: example
     source: results/board_v2/README.md
     contains: ["ID 0xCB"]
@@ -307,7 +307,7 @@ areas:
 - id: video
   name: Video
   summary: Display timing, pixel pipelines and line buffers, VGA and HDMI-style output.
-  about: "Video designs generate display timing and move pixels through pipelines and line buffers to a VGA or HDMI-style output. No flow check is specific to video; the evidence is one agent run on a pixel filter and a hand-built design on the board."
+  about: "Video designs generate display timing and move pixels through pipelines and line buffers to a VGA or HDMI-style output. No flow check is specific to video; the evidence is one agent run on a pixel filter and a design on the board that a general coding agent built."
   kb: [functions/video, board/zedboard/video, board/kr260/video, board/nexys_a7_100t/user-io~vga, functions/on-chip-memory~memories]
   checks: []
   evidence:
@@ -319,7 +319,7 @@ areas:
   - kind: example
     source: results/board_v2/t2_vga_sprite.json
     values: ["get:results.0.steps.selfcheck.frames_per_s"]
-    text: "A hand-built VGA sprite design ran on the board at {0} frames per second."
+    text: "A VGA sprite design ran on the board at {0} frames per second."
   cards: []
   gaps:
   - "There is one development run only, and the high-definition VGA task has not been run."
@@ -372,7 +372,7 @@ areas:
   - kind: measured
     source: results/185_dsp_slices/data/a7.json
     values: ["pick@points:fmax_mhz|id=wide_WA32_WB32_STYLE0_NA1_LB24", "pick@points:dsp|id=wide_WA32_WB32_STYLE0_NA1_LB24", "pick@points:fmax_mhz|id=wide_WA32_WB32_STYLE1_NA1_LB24", "pick@points:dsp|id=wide_WA32_WB32_STYLE1_NA1_LB24", "pick@points:fmax_mhz|id=wide_WA32_WB32_STYLE2_NA1_LB24", "pick@points:dsp|id=wide_WA32_WB32_STYLE2_NA1_LB24"]
-    text: "A signed multiply of two thirty-two-bit operands on the Artix-7 part, with the same registers at the ends: the tool's own split used {1} slices and reached {0} MHz; a hand-written cascade of slices (with the seventeen-bit shift) used {3} and reached {2} MHz; partial products summed in the fabric used {5} and reached {4} MHz."
+    text: "A signed multiply of two thirty-two-bit operands on the Artix-7 part, with the same registers at the ends: the tool's own split used {1} slices and reached {0} MHz; a explicit cascade of slices (with the seventeen-bit shift) used {3} and reached {2} MHz; partial products summed in the fabric used {5} and reached {4} MHz."
   - kind: measured
     source: results/185_dsp_slices/data/a7.json
     values: ["pick@points:fmax_mhz|id=dot_W16_K8_STYLE0_TR1", "pick@points:latency_clocks|id=dot_W16_K8_STYLE0_TR1", "pick@points:fmax_mhz|id=dot_W16_K8_STYLE1_TR1", "pick@points:latency_clocks|id=dot_W16_K8_STYLE1_TR1"]
@@ -404,9 +404,9 @@ areas:
   - id: width
     kind: dsp_width
     title: Slices used by wide multiplies, by how they are built
-    caption: "Slices used by a signed multiply wider than one slice, as the tool splits it, as a hand-written cascade, and with partial products summed in the fabric; for forty-eight by forty-eight the tool used {a7_48x48_0_dsp} slices on Artix-7 against {a7_48x48_1_dsp} for the cascade."
-    how: "The same flow as the previous figures; operand widths are the first number by the second; the hand-written versions cut the operands to the slice's port widths."
-    wrong: "The hand-written cascade was the fastest of the three at every width on both parts and used fewer slices than the tool's split for the two widest cases, but the tool's split used fewer or the same number of slices for the narrower ones. These are single runs of one coding style, not the limit of what each method can do."
+    caption: "Slices used by a signed multiply wider than one slice, as the tool splits it, as a explicit cascade, and with partial products summed in the fabric; for forty-eight by forty-eight the tool used {a7_48x48_0_dsp} slices on Artix-7 against {a7_48x48_1_dsp} for the cascade."
+    how: "The same flow as the previous figures; operand widths are the first number by the second; the explicit versions cut the operands to the slice's port widths."
+    wrong: "The explicit cascade was the fastest of the three at every width on both parts and used fewer slices than the tool's split for the two widest cases, but the tool's split used fewer or the same number of slices for the narrower ones. These are single runs of one coding style, not the limit of what each method can do."
     sources: [results/185_dsp_slices/data/a7.json, results/185_dsp_slices/data/k26.json]
   gaps:
   - "Measured only on two parts (Artix-7 and the Kria K26); the part on the Alveo trading card is refused by the installed licence tier (Brief 186's licence check), so nothing is measured on it."
@@ -483,7 +483,7 @@ areas:
   - kind: example
     source: results/board_v2/t1_elevator_fsm.json
     values: [get:runs, get:passed]
-    text: "A hand-built lift controller, a state machine with timers, passed its self-check on the board in {1} of {0} run."
+    text: "A lift controller, a state machine with timers, passed its self-check on the board in {1} of {0} run."
   cards: []
   gaps:
   - "The coverage check is not an agent tool and is off by default, so the agent does not yet know its state table or write one."
@@ -503,7 +503,7 @@ areas:
   - kind: measured
     source: results/04f/mutation_t1.json
     values: [get:mutants, "get:first_run.score_pct", get:score_pct]
-    text: "On the hand-written reference design, mutation testing made {0} valid changes; the tests caught {1} percent on the first run and {2} percent after the bench was fixed."
+    text: "On the reference design, which a general coding agent built, mutation testing made {0} valid changes; the tests caught {1} percent on the first run and {2} percent after the bench was fixed."
   - kind: agent
     source: results/course/*/run_*.json
     where: split=dev,gates.V3^=pass
@@ -526,7 +526,7 @@ areas:
     source: results/board_v2/*.json
     where: pass=true
     values: [nfiles, n]
-    text: "There are {0} board-check result files, each a hand-written design built by the flow and run on the board, and {1} are marked pass."
+    text: "There are {0} board-check result files, each of a design a general coding agent wrote, built by the flow and run on the board, and {1} are marked pass."
   - kind: agent
     source: results/f2/agent_luna_05c2_run7_bringup.json
     values: ["get:run_as_written.steps.uart_tests.tests", "get:run_as_written.steps.uart_tests.failures", "get:run_as_written.failed_step"]

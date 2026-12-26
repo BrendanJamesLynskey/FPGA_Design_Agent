@@ -1,7 +1,8 @@
 # Who built the design behind each record the site links to (brief 414). Read by site/credits.py, which writes the "Who built it" lines and
 # refuses a page that uses a record of a design FPGA Force's own agent did not build without saying so in the same place.
 #   coding: built by a general coding agent (each design's README says "written by a Claude Code session")
-#   hand:   written by hand (the reference design, the board self-checks)
+#   hand:   recorded as written by hand, with no coding-agent session named. Where a README says both "written by hand" and "written by a Claude
+#           Code session" (the T1 reference, the board self-checks), "by hand" means "not by FPGA Force's agent", and the design is coding
 #   agent:  a run, or the design of a run, of FPGA Force's own staged agent
 #   tool:   a measurement of a tool, the flow or a check; the small circuits in it were made to be measured, and no design is claimed
 # A results folder that the site links and this file does not name fails the check, so a new one has to be placed.
@@ -11,16 +12,15 @@ folders:          # defaults for whole trees
   arith: coding
   hil: coding
 designs:          # the exceptions to the default above
-  hand: [t1_dimmer_counter, b2_acl_adxl362, b2_mic_pdm, b2_qspi_jedec, b2_tmp_adt7420, b92_history_attention]
+  hand: [b92_history_attention]
 results:
-  coding: [50a_nl_debug, 59a_axi_tx, 65a_blockdesign, 102_managed, 116_traceability, 118_inspect, 146_verilator_cov, 152_b96_mutation, 158_cov_closure,
+  coding: [04f, 05k, 05l, 53_traceability, board_v2, f0a_2026_1, f0b, f0b_2026_1, 350_ila_build, 50a_nl_debug, 59a_axi_tx, 65a_blockdesign, 102_managed, 116_traceability, 118_inspect, 146_verilator_cov, 152_b96_mutation, 158_cov_closure,
            162_kr260_si, 164_si_expertise, 178_tournament, 191_trading_variants, 201_fmax_cap, 216_closure_recipes, 241_dma, 248_pblock, 251_ce_sync, 252_cdc_uptake,
            267_documents, 283_ipchar_timed_boundary, 284_placement_fingerprint, 286_registered_boundary, 287_tournament_fingerprint, 289_k26_clock_insertion,
            292_k26_remeasure, 293_nexys_fmax_validation, 294_nexys_timing_margin, 295_nexys_hot_margin, 296_nexys_registered_margin,
            297_regpair_placement_spread, 299_regpair_more_placements, 300_closure_place_directive, 301_fixed_clock_failure_count,
            303_closure_directives_live, 304_boundary_real_pin, 305_directive_weights, 306_pad_charge, 311_p7_resource_mapping,
            b115, b119, b131, b140, b141, b194, b30, b58a, b63d, b96, b96c, b96d, b96e, b96f1, b97c]
-  hand: [04f, 05k, 05l, 53_traceability, board_v2, f0a_2026_1, f0b, f0b_2026_1, 350_ila_build]
   agent: [08f, 42_workflows, 62a_closure, 81_verification, 124_lean, 195_repro_examples, 209_kr260_pilot, 210_requirements, 214_cost_routing, 215_public_benchmarks,
           217_repair_memory, 218_coverage_sva, 221_lab_instruments, 222_permission_modes, 225_redpitaya, 227_requirements_readiness, 229_spec_return,
           235_redpitaya, 239_stage2_diagnosis, 243_redpitaya, 244_redpitaya, 253_spec_return_live, 254_roles_report_gaps, 255_gap_report_reach,

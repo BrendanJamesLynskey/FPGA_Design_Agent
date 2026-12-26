@@ -153,10 +153,10 @@ def body(S: dict) -> str:
     out.append('<h2 id="caught">What the checks caught, and what they missed</h2>'
                + pictures.tally([("Unsafe clock crossings planted on purpose: Vivado's own crossing report", [("both", tool), ("no", V["c_mut"] - tool)]),
                                  ("The same planted faults: the agent's crossing check", [("both", gate), ("no", V["c_mut"] - gate)]),
-                                 ("Faults planted in the hand-written reference design: its tests, first time run", [("both", V["m_n"] - V["m_surv"]), ("no", V["m_surv"])]),
+                                 ("Faults planted in the reference design: its tests, first time run", [("both", V["m_n"] - V["m_surv"]), ("no", V["m_surv"])]),
                                  ],
                                 [("both", "caught"), ("no", "missed")],
-                                "One square is one planted fault. The crossing check was written after those faults were known, so this is not a test on unseen ones. A person wrote the reference design.")
+                                "One square is one planted fault. The crossing check was written after those faults were known, so this is not a test on unseen ones. A general coding agent built the reference design.")
                + pictures.tally([("The agent's November runs: did a wrong design get past its own checks?", [("both", V["d_runs"] - V["d_esc"]), ("no", V["d_esc"])])],
                                 [("both", "no"), ("no", "yes: its own checks passed and the hidden tests failed")], "One square is one run.")
                + f'<details class="more"><summary>The figures, and what they do not show</summary><p>{E(T["best"])}</p><p>{E(T["nulls"])}</p>'

@@ -708,7 +708,7 @@
      "A live run later set its own mutation threshold low in its test plan and passed V3 on few evaluated mutants. The floors are 70 percent mutation score and 75 percent toggle coverage, with at least 10 mutants evaluated."
     ],
     "id": "x_mutation",
-    "interval": "One design, one seed, hand-written mutants. A score, not an estimate with an interval.",
+    "interval": "One design, one seed, mutants chosen by their author. A score, not an estimate with an interval.",
     "lesson": "A bench can look complete and miss reset-state faults. Measure it with mutants, and report the score from before the bench was fixed.",
     "links": [
      {
@@ -746,7 +746,7 @@
     ],
     "question": "Does a test bench that passes on the correct design also fail on a design with a deliberate fault?",
     "result": "The first full run killed 90.48 percent of the mutants (2 survived, both reset-state faults no test looked at). The bound checkers killed none that the bench missed (90.48 percent). After a test for reset state was added, 100 percent.",
-    "setup": "21 hand-written mutants (operator, constant, condition and reset faults) of T1, run against the bench alone and against the bench with the bound assertion checkers. First full run, then a re-run after one new test.",
+    "setup": "21 mutants chosen by their author (operator, constant, condition and reset faults) of T1, run against the bench alone and against the bench with the bound assertion checkers. First full run, then a re-run after one new test.",
     "title": "Do the agent's own tests detect broken designs?",
     "verdict": "win"
    },
@@ -880,7 +880,7 @@
     "decision": "The gate was merged into the flow and replaces reliance on the tool's report alone.",
     "detail": [],
     "id": "x_cdc",
-    "interval": "Fixtures are small hand-written designs, not a sample of real designs, so this is a detection table, not a rate. The simulation injection is cycle-level with no timing window. Faults found in the soak rig (M9 and M11) were not re-run on Vivado 2026.1 and are withdrawn.",
+    "interval": "Fixtures are small designs written for this test, not a sample of real designs, so this is a detection table, not a rate. The simulation injection is cycle-level with no timing window. Faults found in the soak rig (M9 and M11) were not re-run on Vivado 2026.1 and are withdrawn.",
     "lesson": "Where the standard tool is silent, a small deterministic check can be decisive. Seed the fault yourself and show which check sees it.",
     "links": [
      {
@@ -1286,7 +1286,7 @@
    },
    {
     "claim": "A test bench that looks complete can miss reset-state faults.",
-    "evidence": "On a hand-written design, the first full mutation run killed 90.48 percent of 21 mutants; the survivors were both reset-state faults.",
+    "evidence": "On a design a general coding agent built, the first full mutation run killed 90.48 percent of 21 mutants; the survivors were both reset-state faults.",
     "links": [
      {
       "path": "results/04f/mutation_t1.json",
@@ -1561,7 +1561,7 @@
       "title": "04e: UltraFast (UG949) stage gates and reports; docs/methodology.md; T1 rebuilt through the stages"
      }
     ],
-    "showed": "The first design, T1 (a dimmer and counter, hand-written), went from source to bitstream to a board test with no hand steps.",
+    "showed": "The first design, T1 (a dimmer and counter, built by a general coding agent), went from source to bitstream to a board test with no hand steps.",
     "title": "A flow that a board can check",
     "why": "A design only counts when hardware shows it behaving as specified. Everything later is judged against that bar."
    },
@@ -1615,7 +1615,7 @@
       "title": "04f: verification backbone (V-stages), T1 reaches V3"
      }
     ],
-    "showed": "Mutation testing of the hand-written T1 design's tests found two survivors that no test looked at, both reset-state faults (card below).",
+    "showed": "T1 was built by a general coding agent. Mutation testing of its tests found two survivors that no test looked at, both reset-state faults (card below).",
     "title": "Verification stages V0 to V3",
     "why": "The agent's own testbench never counts as a pass. A model's test shares its misreading of the spec, so checks must come from code and from tests the agent does not see."
    },
@@ -1759,7 +1759,7 @@
       "title": "results/f2: Sonnet T1 V3 after the floors (#40), first valid V3 pass"
      }
     ],
-    "showed": "Tried on the hand-written T1 design. The floors are now fixed numbers in a file the agent never writes (mutation score floor 70 percent, at least 10 mutants evaluated).",
+    "showed": "Tried on the T1 design, which a general coding agent built. The floors are now fixed numbers in a file the agent never writes (mutation score floor 70 percent, at least 10 mutants evaluated).",
     "title": "Gates the agent cannot lower",
     "why": "A live run set its own mutation threshold low in its own test plan and passed V3 with few mutants evaluated."
    },

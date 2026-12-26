@@ -142,7 +142,7 @@ timeline:
     title: A flow that a board can check
     changed: The Vivado flow, its gates, an ILA debug core and a test shell on the Nexys A7 board, then automated bring-up that programs the board by its JTAG serial number and runs tests against a model.
     why: A design only counts when hardware shows it behaving as specified. Everything later is judged against that bar.
-    showed: The first design, T1 (a dimmer and counter, hand-written), went from source to bitstream to a board test with no hand steps.
+    showed: The first design, T1 (a dimmer and counter, built by a general coding agent), went from source to bitstream to a board test with no hand steps.
     prs: [1, 2, 9]
     links: [results/f0b, docs/methodology.md]
   - id: t_models
@@ -159,7 +159,7 @@ timeline:
     title: Verification stages V0 to V3
     changed: A staged verification backbone, from requirements tracing to coverage and mutation testing, on a simulator-portable stack.
     why: The agent's own testbench never counts as a pass. A model's test shares its misreading of the spec, so checks must come from code and from tests the agent does not see.
-    showed: Mutation testing of the hand-written T1 design's tests found two survivors that no test looked at, both reset-state faults (card below).
+    showed: T1 was built by a general coding agent. Mutation testing of its tests found two survivors that no test looked at, both reset-state faults (card below).
     prs: [11]
     experiment: x_mutation
     links: [results/04f, docs/verification.md]
@@ -192,7 +192,7 @@ timeline:
     title: Gates the agent cannot lower
     changed: The harness runs coverage and mutation testing itself, gate messages name what is missing, and V3 thresholds have floors the agent's plan cannot lower.
     why: A live run set its own mutation threshold low in its own test plan and passed V3 with few mutants evaluated.
-    showed: Tried on the hand-written T1 design. The floors are now fixed numbers in a file the agent never writes (mutation score floor {fl_mut} percent, at least {fl_mineval} mutants evaluated).
+    showed: Tried on the T1 design, which a general coding agent built. The floors are now fixed numbers in a file the agent never writes (mutation score floor {fl_mut} percent, at least {fl_mineval} mutants evaluated).
     prs: [27, 31, 34, 40, 41]
     links: [flow/verif_floors.yaml, results/05l]
   - id: t_devruns
@@ -301,9 +301,9 @@ experiments:
     order: 3
     title: Do the agent's own tests detect broken designs?
     question: Does a test bench that passes on the correct design also fail on a design with a deliberate fault?
-    setup: "{m_n} hand-written mutants (operator, constant, condition and reset faults) of T1, run against the bench alone and against the bench with the bound assertion checkers. First full run, then a re-run after one new test."
+    setup: "{m_n} mutants chosen by their author (operator, constant, condition and reset faults) of T1, run against the bench alone and against the bench with the bound assertion checkers. First full run, then a re-run after one new test."
     result: "The first full run killed {m_first} percent of the mutants ({m_surv} survived, both reset-state faults no test looked at). The bound checkers killed none that the bench missed ({m_first_chk} percent). After a test for reset state was added, {m_final} percent."
-    interval: One design, one seed, hand-written mutants. A score, not an estimate with an interval.
+    interval: One design, one seed, mutants chosen by their author. A score, not an estimate with an interval.
     decision: The first-run figure is the unbiased one. The harness now runs mutation testing itself, and V3 floors that the agent's plan cannot lower are fixed in a file.
     lesson: A bench can look complete and miss reset-state faults. Measure it with mutants, and report the score from before the bench was fixed.
     detail:
@@ -359,7 +359,7 @@ experiments:
     question: Does a gate that checks the structure of the asynchronous paths and simulates with injected synchroniser delay catch clock-crossing faults that the tool's own CDC report does not?
     setup: "{c_ok} correct and {c_mut} deliberately faulty small designs (fixtures), synthesised on Vivado 2026.1, xc7a100tcsg324-1. Columns: the tool's CDC report alone, a structure check, a cycle-level simulation with injected delay (three seeds) and the new gate."
     result: "The tool's CDC report alone flagged {c_tool} of the {c_mut} faulty designs. The new gate flagged {c_gate} of {c_mut}, with {c_false} false alarms on the {c_ok} correct designs. The table was identical on the re-measurement on Vivado 2026.1."
-    interval: Fixtures are small hand-written designs, not a sample of real designs, so this is a detection table, not a rate. The simulation injection is cycle-level with no timing window. Faults found in the soak rig (M9 and M11) were not re-run on Vivado 2026.1 and are withdrawn.
+    interval: Fixtures are small designs written for this test, not a sample of real designs, so this is a detection table, not a rate. The simulation injection is cycle-level with no timing window. Faults found in the soak rig (M9 and M11) were not re-run on Vivado 2026.1 and are withdrawn.
     decision: The gate was merged into the flow and replaces reliance on the tool's report alone.
     lesson: Where the standard tool is silent, a small deterministic check can be decisive. Seed the fault yourself and show which check sees it.
     prs: [85]
@@ -523,7 +523,7 @@ lessons:
     evidence: "The tool's own CDC report alone flagged {c_tool} of {c_mut} faulty designs; the gate flagged {c_gate}, with {c_false} false alarms on {c_ok} correct designs."
     links: [results/16_cdc_gate_2026_1/mutant_table.md]
   - claim: A test bench that looks complete can miss reset-state faults.
-    evidence: "On a hand-written design, the first full mutation run killed {m_first} percent of {m_n} mutants; the survivors were both reset-state faults."
+    evidence: "On a design a general coding agent built, the first full mutation run killed {m_first} percent of {m_n} mutants; the survivors were both reset-state faults."
     links: [results/04f/mutation_t1.json]
   - claim: A cheaper model is not evidence of equal quality.
     evidence: "Paired over {f1_probs} problems, one cheaper model was {f1_d_est|abs} points worse (interval {f1_d_lo} to {f1_d_hi}) and the other showed no detectable difference."

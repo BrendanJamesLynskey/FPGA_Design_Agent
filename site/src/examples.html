@@ -1,9 +1,9 @@
 <h1>Examples</h1>
-<p class="lede">Real runs, right and wrong: a filter that worked the first time, a generator that failed until the agent asked the right question, and a task that took repeated tries. Last comes a design built by hand and run on a board, which shows the path the agent drives.</p>
+<p class="lede">Real runs, right and wrong: a filter that worked the first time, a generator that failed until the agent asked the right question, and a task that took repeated tries. Last comes a design a general coding agent built and run on a board, which shows the path the agent drives.</p>
 
 <h2 id="runs">The runs told here</h2>
 {{!example_runs}}
-<figure id="board-photo"><img src="t1_on_nexys_a7.jpg" width="900" height="1200" loading="lazy" alt="The hand-built reference design running on the Nexys A7-100T board" style="max-width:min(100%,300px)"><figcaption>The hand-built reference design, running on its board. It is not agent output.</figcaption></figure>
+<figure id="board-photo"><img src="t1_on_nexys_a7.jpg" width="900" height="1200" loading="lazy" alt="The reference design, built by a general coding agent, running on the Nexys A7-100T board" style="max-width:min(100%,300px)"><figcaption>The reference design, which a general coding agent built, running on its board. It is not output of FPGA Force's own agent.</figcaption></figure>
 
 <h2>A median filter, first time through</h2>
 <p>The task asks for a 3&times;3 median filter on a pixel stream. Its full text, as the agent received it:</p>
@@ -28,8 +28,8 @@
 {{!qor_table}}
 <p class="small muted">All {{dev.runs}} development runs are on the results page. Each row is the run's saved design rebuilt on Vivado {{dev.rebuild_vivado}} (worst setup slack after routing at 100 MHz, where positive means timing is met; LUT, FF, DSP and BRAM36 are the look-up tables, flip-flops, DSP slices and 36 Kb block RAMs used, counting the test shell). Runs whose design files were not kept have no row, because there is nothing to rebuild on 2026.1.</p>
 
-<h2>On the board: the hand-built reference design</h2>
-<p>Before the agent existed, one design was written by hand and taken through every step to a Nexys A7-100T: a push-button counter driving 16 LEDs through a dimmer. It proves the flow the agent drives; it is not agent output.</p>
+<h2>On the board: the reference design</h2>
+<p>Before the agent existed, one design was written by a general coding agent and taken through every step to a Nexys A7-100T: a push-button counter driving 16 LEDs through a dimmer. It proves the flow the agent drives; it is not agent output.</p>
 <p>The photograph is <a href="#board-photo">at the top of this page</a>.</p>
 <div class="tablewrap"><table><thead><tr><th>Measure</th><th class="num">Base build</th><th class="num">With logic analyser</th></tr></thead><tbody>
 <tr><td>Setup slack (ns)</td><td class="num">{{board.wns.0}}</td><td class="num">{{board.wns.1}}</td></tr>

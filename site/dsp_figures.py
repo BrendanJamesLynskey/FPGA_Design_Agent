@@ -154,7 +154,7 @@ def render(kind: str, fig: dict, layout: str) -> str:
     if kind == "dsp_width":
         H += 44
         body.append(f'<text x="10" y="{H - 34}" {TXT}>bars in each group, top to bottom: open = inferred by the tool;</text>'
-                    f'<text x="10" y="{H - 21}" {TXT}>black = hand-written cascade;</text>'
+                    f'<text x="10" y="{H - 21}" {TXT}>black = explicit cascade;</text>'
                     f'<text x="10" y="{H - 8}" {TXT}>grey = partial products summed in the fabric</text>')
     return (f'<svg viewBox="0 0 {W} {H:g}" role="img" aria-label="{e(fig["title"])}" class="dspfig" style="width:100%;height:auto;max-width:{W}px">'
             f'<title>{e(fig["title"])}</title>{"".join(body)}</svg>')

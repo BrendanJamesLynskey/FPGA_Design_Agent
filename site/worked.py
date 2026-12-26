@@ -95,7 +95,7 @@ def build():
 AGENT_STAGES = ["Interview", "Plan", "RTL and tests", "Constraints", "Build", "Closure"]
 TOOL_EVID = ["Simulation", "Formal", "Timing", "Clock crossings"]
 # what the agent's own designs have produced on a board (results/341_board_bringup, results/f2), then what has so far come only from other designs:
-# debug captures (hand-built T1, a coding agent's designs), eye scan, latency loop and optical readings (the 10G link, a general coding agent's)
+# debug captures (the T1 reference and other designs of a general coding agent), eye scan, latency loop and optical readings (the 10G link, a general coding agent's)
 HW_EVID = ["Register reads over JTAG", "Temperature and voltage"]
 HW_OTHER = ["Debug captures", "Eye scan, latency loop", "Optical module readings"]
 
@@ -166,11 +166,11 @@ def flow(lay):
 
 
 TITLE = ("The flow: you write the specification; the agent implements it in stages; two layers of evidence come back, tool checks "
-         "and hardware verification on the board, where solid boxes are evidence the agent's own designs have produced and dashed boxes evidence that so far comes only from designs a general coding agent or a person built; you judge the traceability matrix, send work back if it is not thorough enough, and validate that the requirements and checks serve the goals.")
+         "and hardware verification on the board, where solid boxes are evidence the agent's own designs have produced and dashed boxes evidence that so far comes only from designs a general coding agent built; you judge the traceability matrix, send work back if it is not thorough enough, and validate that the requirements and checks serve the goals.")
 
 
 def flow_both():
-    return f'<div class="agfig"><div class="lay-w">{flow("wide")}</div><div class="lay-n">{flow("narrow")}</div></div><p class="small">Dashed: possible, but so far done only on designs that a general coding agent or a person built.</p>'
+    return f'<div class="agfig"><div class="lay-w">{flow("wide")}</div><div class="lay-n">{flow("narrow")}</div></div><p class="small">Dashed: possible, but so far done only on designs that a general coding agent built.</p>'
 
 
 # ------------------------------------------------------------------ the mini matrix (home page) and the builds table

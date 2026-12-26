@@ -1,4 +1,5 @@
 """Brief 414: a page that uses the record of a design FPGA Force's own agent did not build says who built it, in the same place (site/credits.py)."""
+import re
 import sys
 from pathlib import Path
 
@@ -15,7 +16,7 @@ def test_every_built_page_credits_the_builder():
 
 
 def test_a_record_without_its_credit_fails():
-    for rec in ("results/b96d/hw/README.md", "designs/b96_kr260_10g/README.md", "ip_lib/fir/ip.yaml", "results/04f/mutation_t1.json"):
+    for rec in ("results/b96d/hw/README.md", "designs/b96_kr260_10g/README.md", "ip_lib/fir/ip.yaml", "results/04f/mutation_t1.json", "designs/t1_dimmer_counter/README.md"):
         assert who.problems({"a.html": page("<h2>S</h2><p>" + LINK.format(rec) + "</p>")}), rec
     assert who.problems({"a.html": page("<h2>S</h2><p>The eye scan shows an open eye.</p>")}), "a name with no link"
 
@@ -38,5 +39,8 @@ def test_the_table_places_each_folder_once_and_names_real_ones():
         names = [str(n) for ns in who.table()[top].values() for n in ns]
         assert len(names) == len(set(names))
         assert not [n for n in names if not (root / top / n).is_dir()]
-    for n in who.table()["designs"]["hand"]:
-        assert who.kind(f"designs/{n}/README.md") == "hand"
+    for d in (root / "designs").glob("*/README.md"):                       # the README's own line decides
+        t = d.read_text()
+        k = who.kind(f"designs/{d.parent.name}/README.md")
+        assert k == "coding" or "written by a Claude Code session" not in t, d.parent.name
+        assert k == "hand" or not re.search(r"^Kind: [^;]*; written by hand", t, re.M), d.parent.name

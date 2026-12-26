@@ -30,7 +30,7 @@ FAMILY_LABEL = {"7series": "7-series (Artix-7, Zynq-7000 PL)", "ultrascale_plus"
                 "zynq7000_ps": "Zynq-7000 PS", "zynqmp_ps": "Zynq UltraScale+ PS", "common": "All families (tool guides)"}
 
 
-KIND_LEAD = {"measured": "Measured.", "agent": "In agent runs.", "example": "Hand-built examples.",
+KIND_LEAD = {"measured": "Measured.", "agent": "In agent runs.", "example": "Examples built by a general coding agent.",
              "model": "Modelled, not measured (the model on AMD's IBIS data and the vendor's board file; no scope, no Vivado run)."}
 
 

@@ -17,7 +17,7 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 PATH = re.compile(r"(?:(?<=main/)|(?<![\w/.-]))((?:designs|results|ip_lib|arith|hil)/[A-Za-z0-9_]+)(?![\w.]*\.md\b)")
-CREDIT = {"coding": re.compile(r"general coding[- ]agent", re.I), "hand": re.compile(r"hand-?(?: ?written|-?built)|by hand|by a person", re.I)}
+CREDIT = {"coding": re.compile(r"general coding[- ]agent", re.I), "hand": re.compile(r"hand-?(?: ?written|-?built)|by hand", re.I)}
 START = re.compile(r'(?=<h2[ >])|(?=<h3[ >])|(?=<article[ >])|(?=<details class="(?:area|gate|stage)[ "])|(?=<tr id=)')
 
 
