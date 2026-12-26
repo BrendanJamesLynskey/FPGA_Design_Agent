@@ -69,6 +69,40 @@ ALIASED = ["import os as o\no.system('id')\n", "from os import system\nsystem('i
            "import json as x\nimport os as x\nx.system('id')\n", "().__class__.__base__.__subclasses__()\n", "import os\n(o := os).system('id')\n", "import os\n(p, q) = (os, 1)\np.system('id')\n"]
 
 
+#: amendment 2: uses the word scan refused, or the same by a near route, that the first version of the syntax scan let through, each with a harmless twin
+WEAKER = [
+    # a member under its own name, whatever the name is bound to
+    ("from helper import os\nos.system('id')\n", "from helper import os\nos.path.join('a', 'b')\n"),
+    ("from .helper import os\nos.system('id')\n", "from .helper import os\nos.environ.get('A')\n"),
+    ("from helper import *\nos.system('id')\n", "from helper import *\nos.getcwd()\n"),
+    ("import helper\nhelper.os.system('id')\n", "import helper\nhelper.dut.system('id')\n"),
+    ("from helper import shutil\nshutil.rmtree('/x')\n", "from helper import shutil\nshutil.which('x')\n"),
+    ("S = '''from requests import get\n%s'''\n", "S = '''from .requests import get\n%s'''\n"),
+    ("import serial\nserial.os.system('id')\n", "import serial\nserial.system('id')\n"),
+    ("def f(os):\n    os.system('id')\n", "def f(bus):\n    bus.system('id')\n"),
+    ("import pytest\n@pytest.fixture\ndef os():\n    return 1\ndef test(os):\n    os.popen('id')\n", "import pytest\n@pytest.fixture\ndef os():\n    return 1\ndef test(os):\n    assert os\n"),
+    ("for os in [1]:\n    os.execvp('id', [])\n", "for os in [1]:\n    os.sep\n"),
+    ("with open('x') as os:\n    os.spawnl(0, 'x')\n", "with open('x') as os:\n    os.read()\n"),
+    ("def f(a):\n    a.b[0].os.system('id')\n", "def f(a):\n    a.b[0].os.name\n"),
+    ("from helper import os\ngetattr(os, 'system')('id')\n", "from helper import os\ngetattr(os, 'sep')\n"),
+    ("from helper import os as o\no.system('id')\n", "from helper import dut as o\no.system('id')\n"),
+    # a script held as text
+    ("n = 'id'\nS = f'''\nimport subprocess\nsubprocess.run([{n!r}])\n'''\n", "n = 3\nS = f'the subprocess of {n} (import it later)'\n"),
+    ("n = '    '\nS = f'{n}import socket'\n", "n = 3\nS = f'{n} requests'\n"),
+    ("n = 'id'\nS = f'import os\\nos.system({n!r})'\n", "n = 'id'\nS = f'import os\\nprint({n!r})'\n"),
+    ("S = b'import subprocess'\n", "S = b'subprocess'\n"),
+    ("S = '''import subprocess\nsubprocess.run([%s])\n'''\n", "S = '''import sys\nsys.exit(%s)      # after the requests\n'''\n"),
+    ("S = '''import os\nos.system(%s)\n'''\n", "S = '''import os\nos.getcwd() == %s\n'''\n"),
+    ("S = 'import os; import requests; x = %s'\n", "S = 'Imports: requests and a socket; x = %s'\n"),
+    ("S = '''from socket import (\n    %s)\n'''\n", "S = '''The count takes\nfrom requests, import by import, the\nimport requests of the bus.\n'''\n"),
+    # a method does not bind the module's name, and a parameter binds it in its own function only
+    ("class M:\n    def exec(self):\n        pass\ne = exec\ne('1')\n", "def exec(x):\n    return x\ne = exec\n"),
+    ("class M:\n    eval = 1\n    def f(self):\n        return eval\n", "class M:\n    eval = 1\n    x = eval\n"),
+    ("def f(eval):\n    return 1\ne = eval\n", "def f(eval):\n    return [eval for _ in range(2)]\n"),
+    ("def f():\n    compile = 1\n    return compile\ne = compile\n", "def f():\n    compile = 1\n    def g():\n        return compile\n    return g\n"),
+]
+
+
 def _scan(session, text: str) -> list[str]:
     f = session.design / "tests" / "case_420.py"
     f.write_text(text)
@@ -79,6 +113,12 @@ def _scan(session, text: str) -> list[str]:
 def test_a_real_use_is_refused_and_its_harmless_twin_is_not(session, use, twin) -> None:
     assert _scan(session, use), use
     assert not _scan(session, twin), twin
+
+
+@pytest.mark.parametrize("use, twin", WEAKER)
+def test_the_scan_is_not_weaker_than_the_word_scan(session, use, twin) -> None:
+    assert _scan(session, use), use
+    assert _scan(session, twin) == [], twin
 
 
 @pytest.mark.parametrize("use", ALIASED)

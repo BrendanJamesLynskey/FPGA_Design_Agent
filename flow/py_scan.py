@@ -1,8 +1,10 @@
 """The scan of a design's own Python for calls that reach outside the simulator (brief 420).
 
 The file is read by its syntax tree: what counts is an import, a use of a banned module's member, or a banned builtin, by whatever name the file gives
-it. A word that only looks like one (a variable named ``requests``, a sentence in a string or a docstring) is not a finding. A file that does not parse
-is judged by the older word scan (:data:`WORDS`), which refuses more. Defence in depth, not a sandbox (docs/agent_core.md).
+it. A word that only looks like one (a variable named ``requests``, a sentence in a string or a docstring) is not a finding. ``os.system`` and the like
+are refused under that name whatever ``os`` is there (:data:`MEMBERS`). Text is refused when it holds a script: a line that imports a banned module, or an
+import and a refused use. Text with a use and no import (``"os.system('id')"``) is allowed. A file that does not parse is judged by the older word scan
+(:data:`WORDS`). Defence in depth, not a sandbox (docs/agent_core.md).
 
 One place: ``agent.core.tools.scan_sources`` (before a simulation, a mutation run or a bring-up), the write tools (a file is refused when it is
 written) and ``flow/hw_dry_check.py`` (the bring-up artefacts of stage 9) all call :func:`findings`.
@@ -21,9 +23,12 @@ from pathlib import Path
 WORDS = re.compile(r"\b(subprocess|os\.system|os\.popen|os\.exec\w*|os\.spawn\w*|socket|urllib|requests|http\.client|"
                    r"ctypes|shutil\.rmtree|importlib|__import__|pty|ftplib|smtplib|pickle)\b|\b(eval|exec|compile)\s*\(")
 
+#: a use in a text that does not parse: a member by its written name, not a word that may be prose
+MEMBER_USE = re.compile(r"\b(os\.(system|popen|exec\w*|spawn\w*|posix_spawn\w*)|shutil\.rmtree|__import__)\b")
+
 MODULES = {"subprocess", "socket", "urllib", "requests", "http.client", "ctypes", "importlib", "pty", "ftplib", "smtplib", "pickle",
            "_posixsubprocess", "_socket", "_ctypes", "_pickle", "posix"}      # the C modules under some of them
-#: modules a design may import, and their members it may not use
+#: modules a design may import, and their members it may not use, whatever object of that name they are read from (``helper.os.system``, a parameter ``os``)
 MEMBERS = {"os": re.compile(r"system|popen|exec\w*|spawn\w*|posix_spawn\w*"), "shutil": re.compile(r"rmtree"), "http": re.compile(r"client"),
            "builtins": re.compile(r"eval|exec|compile|__import__")}
 BUILTINS = {"eval", "exec", "compile", "__import__"}
@@ -33,7 +38,8 @@ INNER = {"__import__", "__builtins__", "__loader__", "__globals__", "__subclasse
 BY_NAME = {"importorskip", "patch", "import_module", "find_spec", "resolve_name", "locate", "run_module", "setattr", "delattr"}
 #: modules whose namespace is not to be read by a computed name
 NAMESPACES = {*MEMBERS, "sys"}
-#: modules that are not the design's own: a banned module reached through one of them counts (a design's own module cannot hold one: it is scanned too)
+#: modules that are not the design's own: a module of MODULES reached through one of them counts. A design's own module cannot import one, because it is scanned
+#: too, so there the name is something else (``model.requests``, a count). It may import ``os`` and ``shutil``: their members count through any module (MEMBERS)
 OUTER = {*sys.stdlib_module_names, "cocotb", "cocotb_test", "pytest", "_pytest", "numpy", "yaml", "flow", "shell", "agent", "hil"}
 
 MODEL_IMPORT = ("load the design's model with a plain import: `sys.path.insert(0, str(Path(__file__).resolve().parents[1]))` in a file under tests/ "
@@ -57,25 +63,79 @@ def _dotted(name: str) -> str | None:
     return name if mod in MEMBERS and member and MEMBERS[mod].fullmatch(member.split(".")[0]) else None
 
 
+def _last(e: ast.AST | None) -> str:
+    """The last written name of an expression: ``os`` in ``os`` and in ``x.y.os``."""
+    return e.id if isinstance(e, ast.Name) else e.attr if isinstance(e, ast.Attribute) else ""
+
+
+_FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+_COMPS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+def _builtin_reads(tree: ast.AST) -> set[int]:
+    """The ``id()`` of each name node that reads a banned builtin: no scope it can see binds that name. A name bound in a class body is seen in that body only."""
+    out: set[int] = set()
+
+    def scope(inside: list[ast.AST], args: set[str], outer: set[str], is_class: bool) -> None:
+        here, reads, nested, todo = set(args), [], [], list(inside)
+        while todo:
+            n = todo.pop()
+            if isinstance(n, ast.Name):
+                if isinstance(n.ctx, ast.Load):
+                    reads.append(n)
+                else:
+                    here.add(n.id)
+            elif isinstance(n, _FUNCS):
+                a = n.args
+                names = {x.arg for x in [*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg] if x}
+                todo += [*a.defaults, *filter(None, a.kw_defaults), *getattr(n, "decorator_list", [])]
+                nested.append((n.body if isinstance(n.body, list) else [n.body], names, False))
+                here |= {n.name} if hasattr(n, "name") else set()
+            elif isinstance(n, ast.ClassDef):
+                here.add(n.name)
+                todo += [*n.bases, *n.keywords, *n.decorator_list]
+                nested.append((n.body, set(), True))
+            elif isinstance(n, _COMPS):
+                todo.append(n.generators[0].iter)
+                nested.append((list(ast.iter_child_nodes(n)), set(), False))
+            else:
+                todo += ast.iter_child_nodes(n)
+        out.update(id(n) for n in reads if n.id in BUILTINS and n.id not in here | outer)
+        for body, names, cls in nested:
+            scope(body, names, outer if is_class else outer | here, cls)
+    scope(list(ast.iter_child_nodes(tree)), set(), set(), False)
+    return out
+
+
+def _imports(text: str) -> tuple[str | None, bool]:
+    """(the banned module that a line of ``text`` imports, does any line import something), read line by line: the text itself need not parse."""
+    some = False
+    for part in (x.strip() for line in text.splitlines() for x in line.split(";")):
+        if part.startswith(("import ", "from ")):
+            try:
+                n = ast.parse(part + " x)" if part.endswith("(") else part).body[0]
+            except (SyntaxError, ValueError):
+                continue
+            names = [a.name for a in n.names] if isinstance(n, ast.Import) else [f"{n.module}.{a.name}" for a in n.names] if isinstance(n, ast.ImportFrom) and n.module and not n.level else []
+            some = some or bool(names)
+            if hit := next(filter(None, map(_dotted, names)), None):
+                return hit, True
+    return None, some
+
+
 class _Scan(ast.NodeVisitor):
     def __init__(self, tree: ast.AST) -> None:
         self.found: dict[int, str] = {}                  # line -> what is refused
         self.alias: dict[str, set[str]] = {}             # a name of this file (``.x`` for an attribute) -> the modules and members it may stand for
-        self.bound: set[str] = set()                     # names the file binds itself
+        self.builtin = _builtin_reads(tree)
         nodes = list(ast.walk(tree))
         for n in nodes:
             if isinstance(n, ast.Import):
                 for a in n.names:
                     self.alias.setdefault(a.asname or a.name.split(".")[0], set()).add(a.name if a.asname else a.name.split(".")[0])
-            elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+            elif isinstance(n, ast.ImportFrom):
                 for a in n.names:
-                    self.alias.setdefault(a.asname or a.name, set()).add(f"{n.module}.{a.name}")
-            elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                self.bound.add(n.name)
-            elif isinstance(n, ast.arg):
-                self.bound.add(n.arg)
-            elif isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load):
-                self.bound.add(n.id)
+                    self.alias.setdefault(a.asname or a.name, set()).add(f"{'.' * n.level}{n.module or ''}.{a.name}")
         pairs = [p for n in nodes for p in self._assigned(n)]
         for _ in range(8):                               # ``o = os``, then ``p = o``, in any order (a chain longer than this is not followed)
             grown = False
@@ -131,10 +191,9 @@ class _Scan(ast.NodeVisitor):
             if hit := _dotted(name):
                 return self.add(n, hit)
             parts = name.split(".")                      # a banned module reached through another (``shutil.os.system``) is the same module
-            if parts[0] in OUTER:
-                for i in range(1, len(parts)):
-                    if hit := _dotted(".".join(parts[i:])):
-                        return self.add(n, hit)
+            for i in range(1, len(parts)):
+                if (hit := _dotted(".".join(parts[i:]))) and (parts[0] in OUTER or parts[i] in MEMBERS):
+                    return self.add(n, hit)
 
     def visit_Import(self, n: ast.Import) -> None:
         for a in n.names:
@@ -150,6 +209,8 @@ class _Scan(ast.NodeVisitor):
 
     def visit_Attribute(self, n: ast.Attribute) -> None:
         self._member(n)
+        if hit := _dotted(f"{_last(n.value)}.{n.attr}") if _last(n.value) in MEMBERS else None:
+            self.add(n, hit)
         if n.attr in INNER or (n.attr == "__dict__" and self.what(n.value) & NAMESPACES):
             self.add(n, n.attr)
         self.generic_visit(n)
@@ -164,7 +225,7 @@ class _Scan(ast.NodeVisitor):
     def visit_Name(self, n: ast.Name) -> None:
         if not isinstance(n.ctx, ast.Load):
             return
-        if n.id in INNER or (n.id in BUILTINS and n.id not in self.bound):
+        if n.id in INNER or id(n) in self.builtin:
             self.add(n, n.id)
         self._member(n)
 
@@ -175,6 +236,8 @@ class _Scan(ast.NodeVisitor):
             self.add(n, f.id)
         self._member(n)
         base = self.what(n.args[0]) if n.args else set()
+        if called == "getattr" and len(n.args) > 1 and _last(n.args[0]) in MEMBERS and (hit := _dotted(f"{_last(n.args[0])}.{_text(n.args[1])}")):
+            self.add(n, hit)
         if called in ("getattr", "vars", "__getattribute__") and base & NAMESPACES and (called == "vars" or len(n.args) < 2 or _text(n.args[1]) is None):
             self.add(n, f"{called} on {sorted(base & NAMESPACES)[0]}")
         if "sys.modules.get" in self.what(f) and n.args and _text(n.args[0]) is None:
@@ -187,22 +250,35 @@ class _Scan(ast.NodeVisitor):
         self.generic_visit(n)
 
     def visit_Constant(self, n: ast.Constant) -> None:
-        """Text is a finding only when it is a script: a string that parses as Python, imports something (or reaches for it by an inner name), and is refused by this scan."""
-        if not isinstance(n.value, str):
-            return
-        if n.value in ("__import__", "__builtins__"):
-            self.add(n, n.value)
-        elif WORDS.search(n.value):
-            try:
-                inner = ast.parse(textwrap.dedent(n.value).strip())
-            except (SyntaxError, ValueError, RecursionError, MemoryError):
-                return
-            if not (any(isinstance(x, (ast.Import, ast.ImportFrom)) for x in ast.walk(inner)) or any(w in n.value for w in INNER)):
-                return
-            scan = _Scan(inner)
-            scan.visit(inner)
-            if scan.found:
-                self.add(n, f"{next(iter(scan.found.values()))} in a string of code")
+        value = n.value.decode("latin-1") if isinstance(n.value, bytes) else n.value
+        if isinstance(value, str):
+            if value in ("__import__", "__builtins__"):
+                self.add(n, value)
+            elif hit := self._script(value):
+                self.add(n, f"{hit} in a string of code")
+
+    def visit_JoinedStr(self, n: ast.JoinedStr) -> None:
+        """An f-string as one text, its holes left out: the pieces of a script do not parse one by one."""
+        if hit := self._script("".join(_text(v) or "" for v in n.values)):
+            self.add(n, f"{hit} in a string of code")
+        self.generic_visit(n)
+
+    @staticmethod
+    def _script(text: str) -> str | None:
+        """What is refused in a text that is a script, or None. It is one when a line imports a banned module, whether or not the whole parses (a template, an f-string);
+        when it parses, imports something or reaches for it by an inner name, and this scan refuses it; or when it does not parse and has an import and a member of MEMBERS."""
+        hit, imports = _imports(text)
+        if hit or not WORDS.search(text):
+            return hit
+        try:
+            inner = ast.parse(textwrap.dedent(text).strip())
+        except (SyntaxError, ValueError, RecursionError, MemoryError):
+            return use[0] if imports and (use := MEMBER_USE.search(text)) else None
+        if not (any(isinstance(x, (ast.Import, ast.ImportFrom)) for x in ast.walk(inner)) or any(w in text for w in INNER)):
+            return None
+        scan = _Scan(inner)
+        scan.visit(inner)
+        return next(iter(scan.found.values()), None)
 
 
 def _text(e: ast.AST | None) -> str | None:
