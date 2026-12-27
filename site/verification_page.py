@@ -186,6 +186,6 @@ def body(S: dict) -> str:
     out.append(f'<h3>Equivalence checking</h3><p>{E(T["eq_intro"])}</p>{et}<p>{E(T["eq_note"])}</p>')
     out.append(f'<details class="more"><summary>Every formal job in the records, with its method</summary>{formal_tbl(C["formal"])}</details>')
     out.append(f'<h2 id="limits">Limits</h2><p>{E(T["limits"])}</p>')
-    out.append(f'<h2 id="next">Where to go next</h2><p><a href="verified.html">Verified by construction</a> says what the label on a finished design means. How each check was found and corrected is on the <a href="story.html#loop">how-it-was-built page</a>; the documents are '
+    out.append(f'<h2 id="next">Where to go next</h2><p><a href="verified.html">What &ldquo;verified&rdquo; has to mean here</a> gives the criteria for the label, which no design has met yet. How each check was found and corrected is on the <a href="story.html#loop">how-it-was-built page</a>; the documents are '
                f'<a href="{REPO}/blob/main/docs/verification.md">docs/verification.md</a> and <a href="{REPO}/blob/main/docs/traceability.md">docs/traceability.md</a>.</p>')
     return "".join(out)

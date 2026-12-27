@@ -7,6 +7,7 @@ text:
   intro: "Open a row for the figures and records."
   held: "{held_first} tasks of the first benchmark and course tier and {held_v2} of the benchmark's second version are kept aside (held-out tasks, never used while the agent is built). One attempt on the first group was started and stopped: nothing from it is reported, and it spent one of the two fair uses a held-out set has here."
   rescored: "The first round was first published as {r_ok} of {r_total} runs and {dev_both} of {dev_made} tasks. The {r_level} percent Wilson intervals on those counts (the range in which the true rate plausibly lies, given so few runs) are {r_lo} to {r_hi} percent for own checks and {both_lo} to {both_hi} percent for both. Two scoring faults were then mended, and scored again the round gives {r2_was} and {r2_both_was}."
+  public_tests: "The hidden tests of the development tasks have been in the public repository since {tests_public}. A run cannot reach them, but a model may have seen them in its training."
   set333_intro: "A fixed set of tasks, run the same way each time, so that a later change to the agent can be compared with this one. Every run is a full run: the agent gets a plain-English request, a second model plays the customer in the interview, and the run goes as far as it can with no person in the loop."
   set333_what: "What counts as a success here is narrow and was fixed before the first run: a run passes the agent's own checks when it reaches the stage-9 pause (the point where it waits for a person to approve programming a board) with every stage gate, a check run by code, passing. These are the agent's own gates, with the independent specification tests switched off for this set. A benchmark development task is also graded by the benchmark's own hidden tests; that result is shown beside the outcome and is not part of the success count."
   set333_limit: "The set is small, so a success rate from it has a wide interval, and a change to the agent can only be confirmed if it moves the figures a long way. With one run per development task, the smallest change the {dev_made}-task set would see four times in five is about {det_share} points of hidden-test share and {det_both} points of the count passing both."
@@ -14,7 +15,7 @@ text:
   set333_faults: "Two scoring faults are disclosed. The runs' own records are left as they were recorded; the counts in use are the scored-again ones. One run (t2_qspi_sfdp) was not graded, because the grader and the design each supplied a module of the same name; with the duplicate removed on a copy, its hidden tests pass. One run (t1_bcd_updown) reached the stage-9 pause with its hidden tests passing and is still counted as not successful, because a gate was recorded as failed on its last visit."
   set333_none: "No run of the fixed set is recorded on the main branch yet. The runs are being made; their records appear here when they are merged."
 judgement:        # the planner's own judgement, shown first on the home page. It is reread whenever a figure in `basis` changes (site/stand.py refuses to build until it is) and at each weekly status.
-  reviewed: "2026-12-25"
+  reviewed: "2026-12-27"
   question: "Is an end-to-end FPGA service practical?"
   answer: "Plausible, but not shown yet. For small designs on the boards the agent supports, with an engineer who agrees the requirements and signs off the result, it looks within reach. For any request with no engineer, the evidence does not support it."
   nature: "This is a judgement from the evidence so far, not a measurement."
@@ -35,6 +36,21 @@ judgement:        # the planner's own judgement, shown first on the home page. I
   would_change_it: "What would change this view: the first score on tasks the agent has never seen, runs with an engineer in the loop, a trial on larger designs, and a finished design with its own software."
   basis: {r_ok: 24, r_total: 34, dev_ok: 11, dev_both: 5, dev_made: 16, bu_passed: 1, bu_n: 1, bu_checks_ok: 34, escapes: 6, sw_attempts: 3, sw3_ok: 15, sw3_tests: 15, rate_sets: 2, r2_own: 25, r2_was: 25, r2_both: 6, r2_both_was: 7,
           cgf_caught: 8, cg_plants: 10, p6_ok: 1, p6_made: 3, p6b_ok: 2, p6b_made: 3}      # the last six: the rows' plain lines
+first_measurement:  # brief 436: the next measurement's place on Results and Evaluation. Nothing is rendered while `show` is false.
+  # To publish: set `show`, one `outcome`, `record` (a public file) and `values`, each read from that record as in `values:` below: fm_ok (tasks that passed
+  # both kinds of check), fm_made (tasks run) and fm_date. site/stand.py stops the build when one of them is missing. The baseline is counted by code.
+  show: false
+  outcome: null
+  record: null
+  values: {}
+  heading: "The newest measurement"
+  result: "Of {fm_made} development tasks, {fm_ok} passed both the agent's own checks and every hidden test ({fm_date})."
+  baseline: "On the same corrected tests, the two earlier rounds stand at {a_all_was} and {a_all_now} of {dev_made}."
+  outcomes:
+    reached: "The mark set before the runs was reached."
+    not_separable: "No improvement was seen. The difference from the earlier rounds is smaller than a set of this size can separate from chance."
+    missed: "The mark set before the runs was not reached in this measurement. That does not show that the agent's true rate is below it."
+  limits: "The mark and the rules were written before the first run. The tasks are public, and faults seen on some of them were mended while the agent was built, so this is no rate for work it has not met. It is no proof of a gain over the earlier rounds either: they were run on other days, with many changes between."
 failures:         # brief 423: what went wrong in round two, on /results. The f_ figures are counted in site/stand.py from results/394_failure_kinds/round2.json
   question: "What went wrong in the second round?"
   answer: "Often the project's own tools."

@@ -1,0 +1,28 @@
+# The figures in short (brief 436), first on the Results page: the home page states the aim and links here. Every figure is counted from a committed
+# file by site/short.py; none is typed.
+heading: "The figures in short"
+intro: "Two rounds of one fixed set of small designs, run unattended by {model}. A model answered for the customer. The second round used a later version of the agent."
+figures:
+  - {n: "{own1} of {runs}", text: "runs reached a bitstream that meets timing, with every one of the agents' own checks passed. The second round gave {own2}.", href: "#set333"}
+  - {n: "{hid1}, then {hid2}", text: "of the {dev} benchmark designs passed every hidden test, which a run cannot reach. Of these, {both1} and {both2} had also passed the agents' own checks.", href: "#own-checks"}
+  - {n: "{h1} h, then {h2} h", text: "for a run, start to stop (median)", href: "#round2"}
+  - {n: "${usd1}, then ${usd2}", text: "for a run (median): the tool's own estimate at list prices, not a bill", href: "#round2"}
+corrected: "Some hidden tests were found wrong after the rounds and corrected. On the corrected tests, which are the fairer ones, the counts would be lower: {cor1} and {cor2} pass every hidden test, and {cboth1} and {cboth2} pass both kinds of check. The rounds themselves are not rescored."
+basis: "The time includes the vendor tools, the simulations and the questions to the customer, on one desktop computer. It leaves out the wait for a free machine before the run. The dollars add up what the agents' calls would have cost and leave out the model that played the customer. Runs that failed are in both."
+measure: "The measurement itself can be judged: the hidden tests are proved on planted bugs, the rules are written before the runs, the misses are published, and the project's own benchmark has been audited, and mended after the runs."
+built:
+  heading: "How much has been built and measured"
+  note: "These figures say how much was built, not how well it does."
+  values:                     # site/expertise.py's expressions; `runs`, `merged` and `checks` are counted in site/short.py
+    bugs: {source: site/data/catalogue.json, expr: 'get:counts.mutants'}
+    tasks: {source: site/data/catalogue.json, expr: 'get:counts.dev_pages'}
+    c_mut: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=mutant'}
+    c_tool: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=mutant,report_cdc_alone_flags=true'}
+    c_gate: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=mutant,gate_flags=true'}
+  figures:
+    - {n: runs, text: "full runs in the two rounds together, passed or not", href: "#set333"}
+    - {n: bugs, text: "bugs planted in the {tasks} public benchmark tasks, for the hidden tests to catch", href: "problems.html"}
+    - {n: merged, text: "changes merged into the project by {asof}", href: "changes.html"}
+    - {n: checks, text: "automatic checks on each proposed change", href: "how.html"}
+  catch: "One check flagged {c_gate} of {c_mut} planted clock-crossing faults; Vivado's own report, used alone, flagged {c_tool}. It was written after those faults were known."
+  catch_href: "verification.html#cdc"

@@ -338,6 +338,14 @@ groups:
     result: "One kept run had passed a build check on an old result; its end result did not rest on it. Each mend was taken out again to see its own test fail, and a replay of recorded checks changed no verdict."
     limits: "Whether an agent repairs more when it is told everything has not been measured."
     evidence: [docs/agent.md, docs/failure_kind.md]
+  - id: told_in_time
+    title: A right design is no longer stopped by the project's own checks
+    prs: [543]
+    changed: "Some checks refused designs that were right. The scan of a model's Python now reads it as a program, and not as a list of words, so an ordinary name no longer trips it. A role hears of a refusal when it writes the file, not stages later. A fault in the board test goes back to the author of that test, and the finished design is left alone. A run that ends because its budget ran out can no longer be recorded as done."
+    live: "No. It was tested with planted cases and by replaying recorded runs."
+    result: "Each stop that was mended is held by a test, and the papers a customer is given now say not shown where nothing was shown, and not passed."
+    limits: "Whether more runs finish because of this has not been measured."
+    evidence: [docs/agent.md, docs/agent_core.md]
   - id: whose_fault
     title: Whose fault a failure is, decided before it costs an attempt
     prs: [524, 528, 515, 512]
@@ -637,7 +645,7 @@ groups:
     result: "Most records today say verified except, and say what is missing: for example no requirement is yet agreed by a human, and the required method mix and the mutation floor are not yet measured by the collector."
     limits: "The label is a statement about evidence on file, not a proof the design is right."
     evidence: [arith/adder/VERIFIED.md, designs/b119_tcp_fast/VERIFIED.md, designs/b110_itch_ouch/VERIFIED.md]
-    pages: [{href: verified.html, label: "Verified by construction"}, {href: traceability.html, label: "Traceability"}]
+    pages: [{href: verified.html, label: "What verified has to mean here"}, {href: traceability.html, label: "Traceability"}]
   - id: assurance
     title: Verification profiles and reliability structures
     prs: [315, 316]
@@ -757,7 +765,7 @@ groups:
 smaller:
   intro: "Smaller changes that alter what the agent does or what it has shown. Each links to its pull request and, where there is one, its record."
   items:
-  - {prs: [506, 510, 517, 529, 534, 537, 539, 541], text: "The site and the README were rewritten for a reader with little time: a dated judgement of what works and what does not, one complete run on its own page, a page of ideas not yet tried, who built each design, and statements about the agent checked against its code and records. No agent behaviour changes, so no live run is involved.", evidence: [README.md, docs/status.md]}
+  - {prs: [506, 510, 517, 529, 534, 537, 539, 541, 544], text: "The site and the README were rewritten for a reader with little time: a dated judgement of what works and what does not, one complete run on its own page, a page of ideas not yet tried, who built each design, and statements about the agent checked against its code and records. No agent behaviour changes, so no live run is involved.", evidence: [README.md, docs/status.md]}
   - {prs: [532], text: "The project's Python tests run in separate parts at the same time, because together they had reached the time limit. Every test file is in exactly one part. No agent behaviour changes, so no live run is involved.", evidence: [tools/ci_shard.py]}
   - {prs: [503], text: "The note that tells every role how wide the board's ports are no longer names a port the board does not have. On one board it listed a display bus by a label from the project's own board file, as if it came from the board's pin file, where the same pins are single ports with other names. The first run of the second success-rate round used that label as a port name and failed hidden tests that look for the real names. The round was stopped after that one run and starts again from the beginning with the corrected note; the stopped run is kept and published. That the note caused it is inferred from one run, and the second round was then run with the correction in place.", evidence: [docs/board_pin_groups.md]}
   - {prs: [498], text: "A check that asks of each requirement whether its test can fail was built as a command and measured, and it is not reliable enough to use as a gate, so the customer gate is unchanged. It breaks the design on the names a requirement mentions and sees whether a linked test notices. On the kept designs without a planted fault it looked at {ct_checked} requirements: {ct_can} had a test that noticed, {ct_false} were reported as untestable by their linked tests without this having been predicted, and {ct_und} ({ct_und_pct} per cent) were left undecided, {ct_budget} of them because the time budget ended. The planted drops the gate already caught stay at {ct_before}; the check added none in a full run. No model was run and nothing was tried on a board.", evidence: [results/346_can_fail/README.md]}

@@ -30,7 +30,8 @@
    "2026-12-23",
    "2026-12-24",
    "2026-12-25",
-   "2026-12-26"
+   "2026-12-26",
+   "2026-12-27"
   ],
   "prs": [
    232,
@@ -270,7 +271,9 @@
    539,
    540,
    541,
-   542
+   542,
+   543,
+   544
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -301,7 +304,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 206,
+   "changes_n": 208,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -666,6 +669,32 @@
       ],
       "result": "One kept run had passed a build check on an old result; its end result did not rest on it. Each mend was taken out again to see its own test fail, and a replay of recorded checks changed no verdict.",
       "title": "A check that did not run is not a pass"
+     },
+     {
+      "changed": "Some checks refused designs that were right. The scan of a model's Python now reads it as a program, and not as a list of words, so an ordinary name no longer trips it. A role hears of a refusal when it writes the file, not stages later. A fault in the board test goes back to the author of that test, and the finished design is left alone. A run that ends because its budget ran out can no longer be recorded as done.",
+      "evidence": [
+       {
+        "path": "docs/agent.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+       },
+       {
+        "path": "docs/agent_core.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent_core.md"
+       }
+      ],
+      "id": "told_in_time",
+      "limits": "Whether more runs finish because of this has not been measured.",
+      "live": "No. It was tested with planted cases and by replaying recorded runs.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-12-26",
+        "n": 543,
+        "title": "420: right designs stopped by our own checks at stage 9"
+       }
+      ],
+      "result": "Each stop that was mended is held by a test, and the papers a customer is given now say not shown where nothing was shown, and not passed.",
+      "title": "A right design is no longer stopped by the project's own checks"
      },
      {
       "changed": "Every run record now names the kind of failure: the flow's own fault, a tool, missing evidence, the design, the agent's tests, or unknown. Code sets it from the evidence, and says unknown when it cannot tell. A fault of the flow or a tool no longer uses up one of the agent's attempts. Checks that refused what no design could satisfy were corrected, and everyday words such as \"space\" no longer raise the checking level.",
@@ -1854,7 +1883,7 @@
       "pages": [
        {
         "href": "verified.html",
-        "label": "Verified by construction"
+        "label": "What verified has to mean here"
        },
        {
         "href": "traceability.html",
@@ -2383,7 +2412,7 @@
     "pages": [
      {
       "href": "verified.html",
-      "label": "Verified by construction"
+      "label": "What verified has to mean here"
      },
      {
       "href": "traceability.html",
@@ -4243,6 +4272,20 @@
     ],
     "pr": 542,
     "title": "The benchmark, checked against its own requests"
+   },
+   {
+    "group": "newest",
+    "item": "told_in_time",
+    "pages": [],
+    "pr": 543,
+    "title": "A right design is no longer stopped by the project's own checks"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 544,
+    "title": "The site and the README were rewritten for a reader with little time"
    }
   ],
   "smaller": {
@@ -4299,6 +4342,11 @@
        "date": "2026-12-26",
        "n": 541,
        "title": "Site and README: say \"the vendor tools\" where the flow is described in general"
+      },
+      {
+       "date": "2026-12-27",
+       "n": 544,
+       "title": "423: the site before it is shared, and the benchmark audit"
       }
      ],
      "text": "The site and the README were rewritten for a reader with little time: a dated judgement of what works and what does not, one complete run on its own page, a page of ideas not yet tried, who built each design, and statements about the agent checked against its code and records. No agent behaviour changes, so no live run is involved."
@@ -6608,7 +6656,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 206 merged pull requests are covered. Nothing here is a held-out score: one held-out evaluation of FPGA Force was started and stopped, and nothing from it is reported.",
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 208 merged pull requests are covered. Nothing here is a held-out score: one held-out evaluation of FPGA Force was started and stopped, and nothing from it is reported.",
    "lede": "Since late November the agent has learned to ask when a requirement is unclear, to write its own clock constraints and to run on more boards. The newest changes make the project's own checks more truthful, and no measurement yet says whether they help. Nothing here is a score on unseen tasks: one attempt was started and stopped, and nothing from it is reported."
   },
   "values": {
@@ -6640,7 +6688,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 206,
+   "changes_n": 208,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,

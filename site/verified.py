@@ -1,6 +1,6 @@
 """Data for site/src/verified.html and the verification panels of site/src/traceability.html (brief 144).
 
-    site/data/verified.json   what the 'Verified by construction' page reads (written by site/export.py)
+    site/data/verified.json   what the 'What "verified" has to mean here' page reads (written by site/export.py)
 
 Nothing is typed here. Every label, count and criterion result is read from the committed verification records (`<dir>/verified.json`,
 written by `python -m flow.verified`), which are computed from the traceability collector. The page's own prose holds no number.

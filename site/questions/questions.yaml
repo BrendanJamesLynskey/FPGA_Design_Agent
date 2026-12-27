@@ -1,7 +1,7 @@
 # "Have you tried ...?" (brief 402): the ideas someone who builds agents would raise, and where each stands. Prose holds no typed figure: a {name} is read from a
 # committed file (site/questions.py). `state` is one of: running, not_tried, part, built, undecided. Change a row in the same pull request as the record that
-# moves it, and set `reviewed`. A trial whose results are not published is named only as far as "running" or "built".
-reviewed: "2026-12-26"
+# moves it, and set `reviewed`. A trial whose results are not published is named only as far as "running", "built" or, once it is over, "undecided", and no figure of it is given.
+reviewed: "2026-12-27"
 title: "Have you tried ...?"
 lede: "The ideas someone who builds agents would raise first, and where each stands. Several obvious ones have not been tried on this project yet."
 note: "\"The other project\" is the author's CVDP RTL Agent, a different agent on small RTL problems. Its results suggest what to expect here. They do not measure FPGA Force."
@@ -10,8 +10,8 @@ groups:
     rows:
       - id: models
         q: "Did you try better models?"
-        state: running
-        a: "Both rounds of the fixed set used Sonnet 5.5 for every role of the agent. A comparison with a stronger model is running. In the other project, a stronger model gave the largest gain measured: {model_points} points ({model_lo} to {model_hi})."
+        state: undecided
+        a: "Both rounds of the fixed set used Sonnet 5.5 for every role of the agent. A stronger model has since been tried on the same tasks. It made no difference that a set of this size can see, and the figures are not published. In the other project, a stronger model gave the largest gain measured: {model_points} points ({model_lo} to {model_hi})."
         other: model
       - id: effort
         q: "The newest Sonnet, or more thinking time?"
