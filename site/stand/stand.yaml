@@ -5,7 +5,7 @@
 # `as_of` is the date the row's figures were last read from their source, a date and not a figure.
 text:
   intro: "Open a row for the figures and records."
-  held: "{held_first} held-out tasks of the first benchmark and course tier and {held_v2} of the benchmark's second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version."
+  held: "{held_first} tasks of the first benchmark and course tier and {held_v2} of the benchmark's second version are kept aside (held-out tasks, never used while the agent is built). One attempt on the first group was started and stopped: nothing from it is reported, and it spent one of the two fair uses a held-out set has here."
   rescored: "The first round was first published as {r_ok} of {r_total} runs and {dev_both} of {dev_made} tasks. The {r_level} percent Wilson intervals on those counts (the range in which the true rate plausibly lies, given so few runs) are {r_lo} to {r_hi} percent for own checks and {both_lo} to {both_hi} percent for both. Two scoring faults were then mended, and scored again the round gives {r2_was} and {r2_both_was}."
   set333_intro: "A fixed set of tasks, run the same way each time, so that a later change to the agent can be compared with this one. Every run is a full run: the agent gets a plain-English request, a second model plays the customer in the interview, and the run goes as far as it can with no person in the loop."
   set333_what: "What counts as a success here is narrow and was fixed before the first run: a run passes the agent's own checks when it reaches the stage-9 pause (the point where it waits for a person to approve programming a board) with every stage gate, a check run by code, passing. These are the agent's own gates, with the independent specification tests switched off for this set. A benchmark development task is also graded by the benchmark's own hidden tests; that result is shown beside the outcome and is not part of the success count."
@@ -35,9 +35,42 @@ judgement:        # the planner's own judgement, shown first on the home page. I
   would_change_it: "What would change this view: the first score on tasks the agent has never seen, runs with an engineer in the loop, a trial on larger designs, and a finished design with its own software."
   basis: {r_ok: 24, r_total: 34, dev_ok: 11, dev_both: 5, dev_made: 16, bu_passed: 1, bu_n: 1, bu_checks_ok: 34, escapes: 6, sw_attempts: 3, sw3_ok: 15, sw3_tests: 15, rate_sets: 2, r2_own: 25, r2_was: 25, r2_both: 6, r2_both_was: 7,
           cgf_caught: 8, cg_plants: 10, p6_ok: 1, p6_made: 3, p6b_ok: 2, p6b_made: 3}      # the last six: the rows' plain lines
+failures:         # brief 423: what went wrong in round two, on /results. The f_ figures are counted in site/stand.py from results/394_failure_kinds/round2.json
+  question: "What went wrong in the second round?"
+  answer: "Often the project's own tools."
+  text: "Of the {f_own} runs that failed the agent's own checks, {f_flow} were stopped by faults in FPGA Force's own flow, not by the design. In the other {f_open} the records do not settle whether the design, its model or its tests were wrong."
+  detail:
+    - "{f_xdc} runs ran out of attempts on a timing constraint that the flow itself had written wrongly."
+    - "{f_refused} runs never reached a design: a check of the specification refused wording that a corrected version of the check accepts."
+    - "{f_hidden} more runs passed the agent's own checks and failed hidden tests. One of those failed only through an over-strict test, described under the next question. For the rest the records name no cause."
+  limits: "These labels were worked out afterwards by code, from the kept records. A run stopped by a flow fault would not necessarily have passed without it. Faults of these kinds have since been mended, and no later round has measured whether that helps."
+  evidence: [results/394_failure_kinds/README.md, results/394_failure_kinds/round2.md]
+audit:            # brief 423: the benchmark checked against its own requests, on /results
+  question: "Was the benchmark itself right?"
+  answer: "Not everywhere."
+  text: "Each task has a short public request and a hidden specification. The stand-in customer answers from the hidden one, and the hidden tests follow it. In {a_against} of {a_tasks} tasks it contradicted the request, so an agent could be told to build the wrong thing."
+  scored: "The files have since been corrected. Both rounds above were run and graded on the old ones, and they are not rescored."
+  summary: "What was wrong, how it was found and what was changed"
+  found: "The requirements of each task were listed from its public request before its hidden files were opened. Each line of the hidden specification was then compared with that list, and doubtful points were settled by simulating a variant of the design. This covered the development tasks and the small repeated designs, not the tasks kept aside."
+  rows:
+    - {task: "Memory test (p2_bram_rom)", asks: "The memory holds all zeros afterwards.", said: "An order of patterns that leaves all ones.", now: "The order is corrected."}
+    - {task: "Stepper (t1_gray_stepper)", asks: "A button press during automatic stepping gives a step of its own.", said: "A press on the same clock as an automatic step gives one step in all.", now: "Two steps, with a new test."}
+    - {task: "Dice (t1_lfsr_dice)", asks: "Each press rolls a number.", said: "A press during a burst of steps is lost.", now: "The press is held and then rolls; the test is rewritten."}
+    - {task: "Pattern sequencer (t1_pattern_sequencer)", asks: "Reset resets everything.", said: "The stored entries survive a reset.", now: "Reset clears them, with a new test."}
+    - {task: "I2C master (t2_i2c_cmd_master)", asks: "Equal high and low halves of the clock.", said: "A high half a few clocks longer.", now: "Left as it is: the test accepts both."}
+  effect: "In one first-round run the customer's wrong answer led to a memory design that ends with all ones, and it passed every one of the agent's own checks."
+  strict: "Separately, some hidden tests were stricter than the request. In the elevator task the car had to leave on the exact clock the door closed. The one run of that task in each round failed the hidden tests only for this. The rounds are not rescored: without that fault {a_was} and {a_now} of {dev_made} tasks would have passed both, not {r2_both_was} and {r2_both}, and with all the corrected tests, run on the kept designs in one simulator, it would be {a_all_was} and {a_all_now}."
+  both_ways: "The corrections cut both ways. The {k_n} designs kept from the two rounds for the tasks with changed tests were run through the corrected ones: {k_fail} fail a test that is new or rewritten. Taken together the corrections lower the counts, to {a_all_was} and {a_all_now} of {dev_made}."
+  evidence: [results/419_hidden_specs/README.md, benchmark/AMENDMENTS.md]
 fixed_set:        # the pre-registered shape of the set; the pilots and the development tasks are counted from committed files, the repeats are checked against queue.txt when present
   repeats: 3
 values:
+  a_against: {source: results/419_hidden_specs/README.md, expr: 're:contradicted the public request in (\d+) of \d+ tasks'}
+  a_tasks: {source: results/419_hidden_specs/README.md, expr: 're:contradicted the public request in \d+ of (\d+) tasks'}
+  a_was: {source: benchmark/AMENDMENTS.md, expr: 're:would read (\d+) and \d+ of 16'}
+  a_now: {source: benchmark/AMENDMENTS.md, expr: 're:would read \d+ and (\d+) of 16'}
+  k_fail: {source: results/419_hidden_specs/kept_designs.json, expr: 'get:fail_new_or_rewritten'}
+  k_n: {source: results/419_hidden_specs/kept_designs.json, expr: 'get:designs'}
   det_share: {source: results/394_detectable/README.md, expr: 're:\| share of hidden tests passed \| 16 development tasks \| 16 \| 1 \| ([\d.]+) \|'}
   det_both: {source: results/394_detectable/README.md, expr: 're:\| own gates and every hidden test \| 16 development tasks \| 16 \| 1 \| ([\d.]+) \|'}
   cg_runs: {source: results/343_customer_gate_letthrough/README.md, expr: 're:was run over (\d+) kept runs'}

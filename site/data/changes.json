@@ -27,7 +27,10 @@
    "2026-12-19",
    "2026-12-21",
    "2026-12-22",
-   "2026-12-23"
+   "2026-12-23",
+   "2026-12-24",
+   "2026-12-25",
+   "2026-12-26"
   ],
   "prs": [
    232,
@@ -222,15 +225,59 @@
    493,
    494,
    495,
+   496,
    497,
    498,
    499,
-   503
+   501,
+   502,
+   503,
+   504,
+   505,
+   506,
+   507,
+   508,
+   509,
+   510,
+   511,
+   512,
+   513,
+   514,
+   515,
+   516,
+   517,
+   518,
+   519,
+   520,
+   521,
+   522,
+   523,
+   524,
+   525,
+   526,
+   527,
+   528,
+   529,
+   530,
+   531,
+   532,
+   533,
+   534,
+   535,
+   536,
+   537,
+   538,
+   539,
+   540,
+   541,
+   542
   ],
   "values": {
    "at278_cost": 4.0777,
    "at278_rtl_reads": 1,
    "at278_turns": 103,
+   "ba_against": 5,
+   "ba_tasks": 22,
    "bu_asked": 200,
    "bu_checks": 34,
    "bu_checks_ok": 34,
@@ -254,7 +301,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 164,
+   "changes_n": 206,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -298,11 +345,14 @@
    "dma_faults": 23,
    "dsp_cap": 725.2,
    "dsp_setup": 837,
+   "dt_share": 24.4,
    "dw_f64": 0.084,
    "dw_f64_base": -0.189,
    "dw_fir": 0.017,
    "dw_udp": 0.002,
    "fc_sd": 3.12,
+   "fk_flow": 6,
+   "fk_unknown": 8,
    "gc_all": 5,
    "gc_clash": 1,
    "gc_designs": 20,
@@ -425,6 +475,10 @@
    "pv_ft": 1,
    "pv_paused": 19,
    "pv_runs": 29,
+   "r2n_both": 6,
+   "r2n_both_was": 7,
+   "r2n_own": 25,
+   "r2n_was": 25,
    "rec_guided": 0.14,
    "rec_menu": 0.152,
    "rec_random": 0.147,
@@ -500,6 +554,9 @@
    "seu_trials": 300,
    "seu_variants": 8,
    "soak_runs": 11,
+   "sp_attempts": 3,
+   "sp_ok": 15,
+   "sp_tests": 15,
    "sr_bench": 16,
    "sr_both": 5,
    "sr_found": 0,
@@ -529,6 +586,434 @@
  },
  "content": {
   "groups": [
+   {
+    "id": "newest",
+    "intro": "Most of these came from reading finished runs closely: the flow sometimes told an agent something untrue, or charged it for a fault that was the flow's own. The second success-rate round was run before them, so no measurement yet says whether they help. Each entry says whether a live run, one with a real model, has used it.",
+    "items": [
+     {
+      "changed": "A model that starts from nothing now reads the request against the finished design, and another reads it against the agent's own tests. The aim is the main weakness: a design and its tests that share one misreading pass every check. The readers pass and fail nothing. A doubt becomes a test, or goes to the person as an open question. Beside them, code now checks that a register or port the request names really exists, and stops a run whose tests could not fail.",
+      "evidence": [
+       {
+        "path": "docs/judge.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/judge.md"
+       },
+       {
+        "path": "docs/independent_check.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/independent_check.md"
+       }
+      ],
+      "id": "fresh_reader",
+      "limits": "Whether the readers find real misreadings often enough to raise the share of right designs is not known. They are models, so they can miss a fault or raise a false one.",
+      "live": "Yes, in a few trial runs, with no effect measured. The readers are off unless asked for; the checks by code are on.",
+      "pages": [
+       {
+        "href": "questions.html",
+        "label": "Have you tried ...?"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-12-25",
+        "n": 522,
+        "title": "390: a second read of the request behind --judge on|off (default off)"
+       },
+       {
+        "date": "2026-12-25",
+        "n": 527,
+        "title": "396: the rest of the independent check"
+       }
+      ],
+      "result": "Planted misreadings and scripted stand-ins for the models show that the parts do what they say. A run with an open doubt is reported as such, and not as a plain pass.",
+      "title": "A second reader that sees only the request and the design"
+     },
+     {
+      "changed": "When a simulation or build is refused, its earlier result is now removed, and the check says that it did not run. Before, an old result could be read as if it were new, and a whole stage could pass on it. The agent that has to repair a fault is now sent every failing line, not a list cut short. Reports say only what ran: a proof replaced by a simulation reads as not run.",
+      "evidence": [
+       {
+        "path": "docs/agent.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+       },
+       {
+        "path": "docs/failure_kind.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/failure_kind.md"
+       }
+      ],
+      "id": "did_not_run",
+      "limits": "Whether an agent repairs more when it is told everything has not been measured.",
+      "live": "Yes, in a few trial runs, with no effect measured. Two of these faults were found by reading such runs.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-12-26",
+        "n": 536,
+        "title": "A check that did not run has no result; one reading of the spec (briefs 412 and 413)"
+       },
+       {
+        "date": "2026-12-26",
+        "n": 538,
+        "title": "What the flow says about its own checks is what ran (brief 416)"
+       },
+       {
+        "date": "2026-12-26",
+        "n": 535,
+        "title": "What fails is what the role is told (brief 411)"
+       },
+       {
+        "date": "2026-12-26",
+        "n": 530,
+        "title": "399/400: build steps stop on failure; long requests; a role that cannot start still leaves a summary"
+       }
+      ],
+      "result": "One kept run had passed a build check on an old result; its end result did not rest on it. Each mend was taken out again to see its own test fail, and a replay of recorded checks changed no verdict.",
+      "title": "A check that did not run is not a pass"
+     },
+     {
+      "changed": "Every run record now names the kind of failure: the flow's own fault, a tool, missing evidence, the design, the agent's tests, or unknown. Code sets it from the evidence, and says unknown when it cannot tell. A fault of the flow or a tool no longer uses up one of the agent's attempts. Checks that refused what no design could satisfy were corrected, and everyday words such as \"space\" no longer raise the checking level.",
+      "evidence": [
+       {
+        "path": "docs/failure_kind.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/failure_kind.md"
+       },
+       {
+        "path": "results/394_failure_kinds/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/394_failure_kinds/README.md"
+       }
+      ],
+      "id": "whose_fault",
+      "limits": "Most failures of a simulation stay unknown, because the records do not say whether the design, the model or the tests were wrong. A run stopped by a flow fault would not necessarily have passed without it.",
+      "live": "Yes, in a few trial runs, with no effect measured.",
+      "pages": [
+       {
+        "href": "results.html#failures",
+        "label": "Results: what went wrong in the second round"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-12-25",
+        "n": 524,
+        "title": "Failure kind of each run, set by code, in every run record"
+       },
+       {
+        "date": "2026-12-25",
+        "n": 528,
+        "title": "Sort the failure before a visit is charged (brief 395, PR 2)"
+       },
+       {
+        "date": "2026-12-24",
+        "n": 515,
+        "title": "379: flow checks that refused what no design could satisfy"
+       },
+       {
+        "date": "2026-12-24",
+        "n": 512,
+        "title": "Everyday words must not raise the checking level"
+       }
+      ],
+      "result": "Applied afterwards to the second success-rate round, the labels put 6 of its failures down to the flow itself and left 8 unknown.",
+      "title": "Whose fault a failure is, decided before it costs an attempt"
+     },
+     {
+      "changed": "A run can no longer reach the hidden files of its own task, by any route found. Simulations started by a model run in a container, a tool with no permission rule is refused, the vendor tools start with a short list of folders they may open, and the run's history can be added to but not rewritten. A separate runner seals a whole graded run and checks everything before it starts.",
+      "evidence": [
+       {
+        "path": "docs/effects.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/effects.md"
+       },
+       {
+        "path": "tools/sealed_run/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/tools/sealed_run/README.md"
+       }
+      ],
+      "id": "sealed_runs",
+      "limits": "The vendor tools still run outside the container, under the list of folders and a check of the design's source. A route nobody thought of would not be found by the probes.",
+      "live": "Yes, in a few trial runs. Runs before these changes had open routes; an audit of their records found no sign that one had been used.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-12-24",
+        "n": 511,
+        "title": "374: close the routes to hidden files for every run"
+       },
+       {
+        "date": "2026-12-25",
+        "n": 520,
+        "title": "385: sealed, graded agent run (runner, seal, grader time limit, statistics)"
+       },
+       {
+        "date": "2026-12-25",
+        "n": 523,
+        "title": "Effects: default deny, sealed host tools, append-only history"
+       },
+       {
+        "date": "2026-12-24",
+        "n": 514,
+        "title": "377: a role deletes only files it may write"
+       }
+      ],
+      "result": "Markers planted along each known route were reached by none of the probes, and each probe was shown to work on an open route.",
+      "title": "What a run can reach is closed by default"
+     },
+     {
+      "changed": "Which design know-how an agent is given is now chosen by code, from facts such as the board, the stage and whether the design has more than one clock. Each piece is scanned, approved and pinned by its fingerprint. A difference stops the run before a model is called, so a record says exactly what the agent had read.",
+      "evidence": [
+       {
+        "path": "docs/skill_compiler.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/skill_compiler.md"
+       }
+      ],
+      "id": "pinned_know_how",
+      "limits": "No effect on success or cost is claimed. Whether the know-how helps at all has not been compared.",
+      "live": "Yes, in a few trial runs, with no effect measured. A run without the pinned know-how now stops at the start.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-12-25",
+        "n": 525,
+        "title": "Skills chosen by code from approved files, admitted and pinned (brief 393)"
+       },
+       {
+        "date": "2026-12-26",
+        "n": 531,
+        "title": "406: knowledge pin moved, skill registry required"
+       }
+      ],
+      "result": "A changed byte, a missing approval and a wrong version each stop a run in the tests.",
+      "title": "Know-how chosen by code, and fixed for the whole run"
+     },
+     {
+      "changed": "A design can be split into blocks, each with a written contract for its signals and timing. Every block is tested alone, by an agent that sees only the contract, before the whole is simulated. The architecture can also name a verified block from the library, which is copied in unchanged and tested again.",
+      "evidence": [
+       {
+        "path": "docs/hier_method.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/hier_method.md"
+       },
+       {
+        "path": "docs/reuse.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/reuse.md"
+       }
+      ],
+      "id": "blocks_and_reuse",
+      "limits": "Whether a model writes good contracts or picks the right library block is not known. No design made this way has been through the vendor's build.",
+      "live": "No. Both are off by default, and only scripted runs have used them.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-12-24",
+        "n": 516,
+        "title": "382: hierarchical design and verification behind --hier on (default off)"
+       },
+       {
+        "date": "2026-12-25",
+        "n": 521,
+        "title": "386: reuse a verified library block behind --reuse (default off)"
+       }
+      ],
+      "result": "Planted faults, such as a block that breaks its contract, are caught in simulation and blamed on the right block.",
+      "title": "Designs made of blocks, and reuse of proven ones"
+     },
+     {
+      "changed": "The agent can be given a small RISC-V processor and asked for the design around it and the program that runs on it. A new role writes the program. The grader builds everything from source and refuses a design that answers in logic what the program should answer.",
+      "evidence": [
+       {
+        "path": "docs/softcpu.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/softcpu.md"
+       },
+       {
+        "path": "results/337b3_first_attempt/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/337b3_first_attempt/README.md"
+       }
+      ],
+      "id": "soft_processor",
+      "limits": "The last attempt still counts as not passed, by the rule written before it. One design says nothing about a rate, and nothing here has run on a board.",
+      "live": "Yes: 3 recorded attempts, and none passed.",
+      "pages": [
+       {
+        "href": "results.html#stand-software",
+        "label": "Results: software the agent writes"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-12-23",
+        "n": 501,
+        "title": "Brief 337A: serial console on MicroBlaze V: spec, black-box tests, reference build, seeded faults"
+       },
+       {
+        "date": "2026-12-23",
+        "n": 504,
+        "title": "337B1: grader owns the build; soc: and firmware: flow path for soft-processor designs"
+       },
+       {
+        "date": "2026-12-24",
+        "n": 507,
+        "title": "337B2: the agent can be given a program to write for the supplied soft processor"
+       },
+       {
+        "date": "2026-12-24",
+        "n": 509,
+        "title": "337B3 part A: soft-processor console, scripted run, fixes and pre-registration"
+       },
+       {
+        "date": "2026-12-25",
+        "n": 513,
+        "title": "376: rehearse a whole run without a model; the tool server serves every role"
+       }
+      ],
+      "result": "Faults in the project's own tools stopped the first attempts. In the last one the agent wrote the program, but its own checks rejected the design. Graded afterwards, the same files passed 15 of 15 hidden tests.",
+      "title": "Designs with a processor, and the program for it"
+     },
+     {
+      "changed": "The Navigator, the project's control page, now takes a request typed in ordinary words. It queues the run, puts the agent's questions to you, and ends with a page that lists each check as passed, failed or not run, what was not checked and what was assumed. No board is loaded.",
+      "evidence": [
+       {
+        "path": "navigator/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/navigator/README.md"
+       }
+      ],
+      "id": "own_request",
+      "limits": "Nobody outside the project has used it, so how clear the questions are to another engineer is not known.",
+      "live": "No recorded run has. The path was rehearsed with a scripted stand-in for the model.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-12-25",
+        "n": 518,
+        "title": "Navigator: type your own request, queue, answer questions, bitstream and result page"
+       },
+       {
+        "date": "2026-12-25",
+        "n": 519,
+        "title": "Navigator: what of the command line it offers, with a test"
+       }
+      ],
+      "result": "The rehearsal goes from the typed request to the result page. A test fails when the command line gains an option that the page neither offers nor explains.",
+      "title": "Your own request, from the browser"
+     },
+     {
+      "changed": "The hidden specification of each development task was read against the public request it stands for, and corrected where the two disagreed. Tests that were stricter than the request were loosened, and missing ones were added. The stand-in customer also has two new options that let it answer part of a question and say what it cannot answer.",
+      "evidence": [
+       {
+        "path": "benchmark/AMENDMENTS.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/AMENDMENTS.md"
+       },
+       {
+        "path": "results/419_hidden_specs/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/419_hidden_specs/README.md"
+       },
+       {
+        "path": "docs/simulated_customer.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/simulated_customer.md"
+       }
+      ],
+      "id": "benchmark_audit",
+      "limits": "Both success-rate rounds were run and graded on the old files and are not rescored, so later figures cannot be compared with them directly.",
+      "live": "Partly. The corrected files have graded no recorded round, and the customer's new options are off by default and unused.",
+      "pages": [
+       {
+        "href": "results.html#benchmark-audit",
+        "label": "Results: was the benchmark itself right?"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-12-26",
+        "n": 540,
+        "title": "t1_gray_stepper: test a press that falls on an automatic step (brief 418)"
+       },
+       {
+        "date": "2026-12-26",
+        "n": 542,
+        "title": "419: hidden specs that disagreed with their public request"
+       },
+       {
+        "date": "2026-12-26",
+        "n": 533,
+        "title": "Simulated customer: two mends off by default (407); skill admission no switch removes, and a ledger of graded rounds (408)"
+       },
+       {
+        "date": "2026-12-23",
+        "n": 496,
+        "title": "Results 356 A: say where the clock low time requirement comes from"
+       }
+      ],
+      "result": "The hidden specification contradicted the request in 5 of 22 tasks. The corrected reference designs pass, and every planted bug is still caught.",
+      "title": "The benchmark, checked against its own requests"
+     },
+     {
+      "changed": "The whole fixed set was run again on a later version of the agent. The records of both rounds were then used to work out how large a change a set of this size could show.",
+      "evidence": [
+       {
+        "path": "results/361_rate_round2/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/361_rate_round2/README.md"
+       },
+       {
+        "path": "results/394_detectable/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/394_detectable/README.md"
+       },
+       {
+        "path": "results/394_reliability/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/394_reliability/README.md"
+       }
+      ],
+      "id": "second_round",
+      "limits": "The rounds were run on different days with many changes between them, so no cause can be named. The tasks are ones used while the agent was built.",
+      "live": "Yes: this is a measurement, made of live runs.",
+      "pages": [
+       {
+        "href": "results.html#round2",
+        "label": "Results: did the later version do better?"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-12-25",
+        "n": 502,
+        "title": "361: success-rate round 2 on one frozen main: 34 runs, neither measure separable from round 1"
+       },
+       {
+        "date": "2026-12-25",
+        "n": 526,
+        "title": "394 part 2: reliability figures, stage-level cases, what a set can detect"
+       }
+      ],
+      "result": "No gain was shown. The later version passed its own checks in 25 of 34 runs against 25, and passed both its own checks and the hidden tests on 6 development tasks against 7 (claude-sonnet-5-5). With one run a task, the smallest change the set would see four times in five is about 24.4 points of hidden-test share.",
+      "title": "A second success-rate round, and what such a round can detect"
+     },
+     {
+      "changed": "The flow for a second make of FPGA now stops when its tool silently ignores a constraint or an attribute, as the main flow already did. A small instrument can be set up to listen on a board's serial line, as a second witness of what the board sends. It is not allowed to drive anything.",
+      "evidence": [
+       {
+        "path": "docs/quartus_back_end.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/quartus_back_end.md"
+       },
+       {
+        "path": "docs/m2k_listen.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/m2k_listen.md"
+       }
+      ],
+      "id": "other_boards",
+      "limits": "No result of FPGA Force's agents is claimed for the second vendor's flow.",
+      "live": "No. No published run has used either, and the instrument has not been connected.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-12-24",
+        "n": 508,
+        "title": "Quartus: fail on silently lost constraints and attributes (brief 368)"
+       },
+       {
+        "date": "2026-12-23",
+        "n": 505,
+        "title": "M2K listen-only UART capture for the DE10-Lite: preparation, no hardware run (brief 365)"
+       }
+      ],
+      "result": "Each new check has a planted fault that it must stop. The instrument's decoding was tested on made-up waveforms only.",
+      "title": "A second vendor's flow, and a listening instrument"
+     }
+    ],
+    "title": "The newest changes, late December"
+   },
    {
     "id": "spec_return",
     "intro": "Before the build, the agent can now judge whether the requirements are ready, and during the build a role can report a requirement gap, pause the run for an answer, rewind only what the answer touches, and carry on. Each step below says what was planted and what was found.",
@@ -3252,7 +3737,7 @@
     "item": "",
     "pages": [],
     "pr": 473,
-    "title": "The first hardware bring-up of a design the agent built has been prepared for the owner to run"
+    "title": "The first hardware bring-up of a design the agent built was prepared for the owner to run; this change holds the preparation only"
    },
    {
     "group": "smaller",
@@ -3353,6 +3838,18 @@
     "title": "The agent's last stage can now be carried out on a board with a second make of FPGA"
    },
    {
+    "group": "newest",
+    "item": "benchmark_audit",
+    "pages": [
+     {
+      "href": "results.html#benchmark-audit",
+      "label": "Results: was the benchmark itself right?"
+     }
+    ],
+    "pr": 496,
+    "title": "The benchmark, checked against its own requests"
+   },
+   {
     "group": "smaller",
     "item": "",
     "pages": [],
@@ -3374,16 +3871,454 @@
     "title": "A failed assertion is no longer mistaken for code that would not compile. The simulator heads both with the same word"
    },
    {
+    "group": "newest",
+    "item": "soft_processor",
+    "pages": [
+     {
+      "href": "results.html#stand-software",
+      "label": "Results: software the agent writes"
+     }
+    ],
+    "pr": 501,
+    "title": "Designs with a processor, and the program for it"
+   },
+   {
+    "group": "newest",
+    "item": "second_round",
+    "pages": [
+     {
+      "href": "results.html#round2",
+      "label": "Results: did the later version do better?"
+     }
+    ],
+    "pr": 502,
+    "title": "A second success-rate round, and what such a round can detect"
+   },
+   {
     "group": "smaller",
     "item": "",
     "pages": [],
     "pr": 503,
-    "title": "The note that tells every role how wide the board's ports are no longer names a port the board does not have. On one board it listed a display bus by a label from our own board file"
+    "title": "The note that tells every role how wide the board's ports are no longer names a port the board does not have. On one board it listed a display bus by a label from the project's own board file"
+   },
+   {
+    "group": "newest",
+    "item": "soft_processor",
+    "pages": [
+     {
+      "href": "results.html#stand-software",
+      "label": "Results: software the agent writes"
+     }
+    ],
+    "pr": 504,
+    "title": "Designs with a processor, and the program for it"
+   },
+   {
+    "group": "newest",
+    "item": "other_boards",
+    "pages": [],
+    "pr": 505,
+    "title": "A second vendor's flow, and a listening instrument"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 506,
+    "title": "The site and the README were rewritten for a reader with little time"
+   },
+   {
+    "group": "newest",
+    "item": "soft_processor",
+    "pages": [
+     {
+      "href": "results.html#stand-software",
+      "label": "Results: software the agent writes"
+     }
+    ],
+    "pr": 507,
+    "title": "Designs with a processor, and the program for it"
+   },
+   {
+    "group": "newest",
+    "item": "other_boards",
+    "pages": [],
+    "pr": 508,
+    "title": "A second vendor's flow, and a listening instrument"
+   },
+   {
+    "group": "newest",
+    "item": "soft_processor",
+    "pages": [
+     {
+      "href": "results.html#stand-software",
+      "label": "Results: software the agent writes"
+     }
+    ],
+    "pr": 509,
+    "title": "Designs with a processor, and the program for it"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 510,
+    "title": "The site and the README were rewritten for a reader with little time"
+   },
+   {
+    "group": "newest",
+    "item": "sealed_runs",
+    "pages": [],
+    "pr": 511,
+    "title": "What a run can reach is closed by default"
+   },
+   {
+    "group": "newest",
+    "item": "whose_fault",
+    "pages": [
+     {
+      "href": "results.html#failures",
+      "label": "Results: what went wrong in the second round"
+     }
+    ],
+    "pr": 512,
+    "title": "Whose fault a failure is, decided before it costs an attempt"
+   },
+   {
+    "group": "newest",
+    "item": "soft_processor",
+    "pages": [
+     {
+      "href": "results.html#stand-software",
+      "label": "Results: software the agent writes"
+     }
+    ],
+    "pr": 513,
+    "title": "Designs with a processor, and the program for it"
+   },
+   {
+    "group": "newest",
+    "item": "sealed_runs",
+    "pages": [],
+    "pr": 514,
+    "title": "What a run can reach is closed by default"
+   },
+   {
+    "group": "newest",
+    "item": "whose_fault",
+    "pages": [
+     {
+      "href": "results.html#failures",
+      "label": "Results: what went wrong in the second round"
+     }
+    ],
+    "pr": 515,
+    "title": "Whose fault a failure is, decided before it costs an attempt"
+   },
+   {
+    "group": "newest",
+    "item": "blocks_and_reuse",
+    "pages": [],
+    "pr": 516,
+    "title": "Designs made of blocks, and reuse of proven ones"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 517,
+    "title": "The site and the README were rewritten for a reader with little time"
+   },
+   {
+    "group": "newest",
+    "item": "own_request",
+    "pages": [],
+    "pr": 518,
+    "title": "Your own request, from the browser"
+   },
+   {
+    "group": "newest",
+    "item": "own_request",
+    "pages": [],
+    "pr": 519,
+    "title": "Your own request, from the browser"
+   },
+   {
+    "group": "newest",
+    "item": "sealed_runs",
+    "pages": [],
+    "pr": 520,
+    "title": "What a run can reach is closed by default"
+   },
+   {
+    "group": "newest",
+    "item": "blocks_and_reuse",
+    "pages": [],
+    "pr": 521,
+    "title": "Designs made of blocks, and reuse of proven ones"
+   },
+   {
+    "group": "newest",
+    "item": "fresh_reader",
+    "pages": [
+     {
+      "href": "questions.html",
+      "label": "Have you tried ...?"
+     }
+    ],
+    "pr": 522,
+    "title": "A second reader that sees only the request and the design"
+   },
+   {
+    "group": "newest",
+    "item": "sealed_runs",
+    "pages": [],
+    "pr": 523,
+    "title": "What a run can reach is closed by default"
+   },
+   {
+    "group": "newest",
+    "item": "whose_fault",
+    "pages": [
+     {
+      "href": "results.html#failures",
+      "label": "Results: what went wrong in the second round"
+     }
+    ],
+    "pr": 524,
+    "title": "Whose fault a failure is, decided before it costs an attempt"
+   },
+   {
+    "group": "newest",
+    "item": "pinned_know_how",
+    "pages": [],
+    "pr": 525,
+    "title": "Know-how chosen by code, and fixed for the whole run"
+   },
+   {
+    "group": "newest",
+    "item": "second_round",
+    "pages": [
+     {
+      "href": "results.html#round2",
+      "label": "Results: did the later version do better?"
+     }
+    ],
+    "pr": 526,
+    "title": "A second success-rate round, and what such a round can detect"
+   },
+   {
+    "group": "newest",
+    "item": "fresh_reader",
+    "pages": [
+     {
+      "href": "questions.html",
+      "label": "Have you tried ...?"
+     }
+    ],
+    "pr": 527,
+    "title": "A second reader that sees only the request and the design"
+   },
+   {
+    "group": "newest",
+    "item": "whose_fault",
+    "pages": [
+     {
+      "href": "results.html#failures",
+      "label": "Results: what went wrong in the second round"
+     }
+    ],
+    "pr": 528,
+    "title": "Whose fault a failure is, decided before it costs an attempt"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 529,
+    "title": "The site and the README were rewritten for a reader with little time"
+   },
+   {
+    "group": "newest",
+    "item": "did_not_run",
+    "pages": [],
+    "pr": 530,
+    "title": "A check that did not run is not a pass"
+   },
+   {
+    "group": "newest",
+    "item": "pinned_know_how",
+    "pages": [],
+    "pr": 531,
+    "title": "Know-how chosen by code, and fixed for the whole run"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 532,
+    "title": "The project's Python tests run in separate parts at the same time"
+   },
+   {
+    "group": "newest",
+    "item": "benchmark_audit",
+    "pages": [
+     {
+      "href": "results.html#benchmark-audit",
+      "label": "Results: was the benchmark itself right?"
+     }
+    ],
+    "pr": 533,
+    "title": "The benchmark, checked against its own requests"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 534,
+    "title": "The site and the README were rewritten for a reader with little time"
+   },
+   {
+    "group": "newest",
+    "item": "did_not_run",
+    "pages": [],
+    "pr": 535,
+    "title": "A check that did not run is not a pass"
+   },
+   {
+    "group": "newest",
+    "item": "did_not_run",
+    "pages": [],
+    "pr": 536,
+    "title": "A check that did not run is not a pass"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 537,
+    "title": "The site and the README were rewritten for a reader with little time"
+   },
+   {
+    "group": "newest",
+    "item": "did_not_run",
+    "pages": [],
+    "pr": 538,
+    "title": "A check that did not run is not a pass"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 539,
+    "title": "The site and the README were rewritten for a reader with little time"
+   },
+   {
+    "group": "newest",
+    "item": "benchmark_audit",
+    "pages": [
+     {
+      "href": "results.html#benchmark-audit",
+      "label": "Results: was the benchmark itself right?"
+     }
+    ],
+    "pr": 540,
+    "title": "The benchmark, checked against its own requests"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 541,
+    "title": "The site and the README were rewritten for a reader with little time"
+   },
+   {
+    "group": "newest",
+    "item": "benchmark_audit",
+    "pages": [
+     {
+      "href": "results.html#benchmark-audit",
+      "label": "Results: was the benchmark itself right?"
+     }
+    ],
+    "pr": 542,
+    "title": "The benchmark, checked against its own requests"
    }
   ],
   "smaller": {
    "intro": "Smaller changes that alter what the agent does or what it has shown. Each links to its pull request and, where there is one, its record.",
    "items": [
+    {
+     "evidence": [
+      {
+       "path": "README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/README.md"
+      },
+      {
+       "path": "docs/status.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/status.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-23",
+       "n": 506,
+       "title": "Public pages and README: say what is true today (brief 370)"
+      },
+      {
+       "date": "2026-12-24",
+       "n": 510,
+       "title": "374A: state today's behaviour of the harness, the sandbox and the skills"
+      },
+      {
+       "date": "2026-12-25",
+       "n": 517,
+       "title": "387: a dated judgement at the top of the home page"
+      },
+      {
+       "date": "2026-12-25",
+       "n": 529,
+       "title": "Site: have you tried ...?, and what makes this worthwhile"
+      },
+      {
+       "date": "2026-12-26",
+       "n": 534,
+       "title": "Site and docs: truth fixes from the website review (brief 409)"
+      },
+      {
+       "date": "2026-12-26",
+       "n": 537,
+       "title": "Site: pictures and plain statements first; who built each design (brief 414)"
+      },
+      {
+       "date": "2026-12-26",
+       "n": 539,
+       "title": "Site: speaks to the person who leads AI in an FPGA team (brief 417)"
+      },
+      {
+       "date": "2026-12-26",
+       "n": 541,
+       "title": "Site and README: say \"the vendor tools\" where the flow is described in general"
+      }
+     ],
+     "text": "The site and the README were rewritten for a reader with little time: a dated judgement of what works and what does not, one complete run on its own page, a page of ideas not yet tried, who built each design, and statements about the agent checked against its code and records. No agent behaviour changes, so no live run is involved."
+    },
+    {
+     "evidence": [
+      {
+       "path": "tools/ci_shard.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/tools/ci_shard.py"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-26",
+       "n": 532,
+       "title": "CI: the Python suite runs in three parts"
+      }
+     ],
+     "text": "The project's Python tests run in separate parts at the same time, because together they had reached the time limit. Every test file is in exactly one part. No agent behaviour changes, so no live run is involved."
+    },
     {
      "evidence": [
       {
@@ -3398,7 +4333,7 @@
        "title": "362: a board-file label is not given to the agent as a port"
       }
      ],
-     "text": "The note that tells every role how wide the board's ports are no longer names a port the board does not have. On one board it listed a display bus by a label from our own board file, as if it came from the board's pin file, where the same pins are single ports with other names. The first run of the second success-rate round used that label as a port name and failed hidden tests that look for the real names. The round was stopped after that one run and starts again from the beginning with the corrected note; the stopped run is kept and published. That the note caused it is inferred from one run, and no agent run has yet been made with the correction."
+     "text": "The note that tells every role how wide the board's ports are no longer names a port the board does not have. On one board it listed a display bus by a label from the project's own board file, as if it came from the board's pin file, where the same pins are single ports with other names. The first run of the second success-rate round used that label as a port name and failed hidden tests that look for the real names. The round was stopped after that one run and starts again from the beginning with the corrected note; the stopped run is kept and published. That the note caused it is inferred from one run, and the second round was then run with the correction in place."
     },
     {
      "evidence": [
@@ -5375,7 +6310,7 @@
        "title": "332: every customer requirement reaches the spec and a test, or the run says so"
       }
      ],
-     "text": "The agent now keeps a numbered list of what the customer said and will not finish while any of it has been dropped unseen. At the start of a run the request is split into statements, each given an id and marked as a requirement, a piece of context (such as a fact about the board) or a question; the customer's interview answers join the list at the design stage's gate. Each requirement in the specification may name the statements it comes from, and a customer requirement that no specification requirement names has to be declined with a written reason. The design stage and the last stage now fail when a customer requirement is neither named nor declined, when a specification requirement has no test, proof or analysis (requirements proved only on the board are listed for the owner instead), or when a test that a customer requirement names did not pass; each failure line names the ids, and an unnamed statement goes back to the specification stage while the others are repaired where they are. Replayed offline on the five runs of the earlier trace, the link check alone would have stopped three of the five runs, on four statements; thirty-six more statements were lost or changed only after the specification, which the test and pass checks have to catch and which cannot be replayed from the kept records. A model-judged reading of the trace's fifty-two lost or changed statements found that about half were matching misses, eight were true losses and seventeen true changes. The prompt that asks for these links and for names kept as written is a private change, pinned. Code and prompt only: no agent run, no board, and no live run yet to show whether the agent fills the links as asked."
+     "text": "The agent now keeps a numbered list of what the customer said and will not finish while any of it has been dropped unseen. At the start of a run the request is split into statements, each given an id and marked as a requirement, a piece of context (such as a fact about the board) or a question; the customer's interview answers join the list at the design stage's gate. Each requirement in the specification may name the statements it comes from, and a customer requirement that no specification requirement names has to be declined with a written reason. The design stage and the last stage now fail when a customer requirement is neither named nor declined, when a specification requirement has no test, proof or analysis (requirements proved only on the board are listed for the owner instead), or when a test that a customer requirement names did not pass; each failure line names the ids, and an unnamed statement goes back to the specification stage while the others are repaired where they are. Replayed offline on the five runs of the earlier trace, the link check alone would have stopped three of the five runs, on four statements; thirty-six more statements were lost or changed only after the specification, which the test and pass checks have to catch and which cannot be replayed from the kept records. A model-judged reading of the trace's fifty-two lost or changed statements found that about half were matching misses, eight were true losses and seventeen true changes. The prompt that asks for these links and for names kept as written is a private change, pinned. Code and prompt only: no agent run, no board, and no live run in this change to show whether the agent fills the links as asked."
     },
     {
      "evidence": [
@@ -5567,7 +6502,7 @@
        "title": "341: hardware bring-up of an agent-built design prepared (p2 r1), p5 attempt 1 record"
       }
      ],
-     "text": "The first hardware bring-up of a design the agent built has been prepared for the owner to run, and it has not been run: the board result is not yet run. A pre-registered rebuild of the asynchronous FIFO design, run by the Claude Sonnet model through the Claude Code arm on the code before the latest fixes, stopped at the design stage for the same reason as the clock mux run: the customer-requirements gate counted timing requirements as failed on evidence that only exists after place and route. That is a known fault, so there was no second attempt on that code; the scope moved to a design from the success-rate run that had already reached the approval to program the board with every gate passing, a ROM, a RAM and an on-chip memory test. Its bitstream, power check and timing are recorded, and the plan lists what will be loaded (volatile configuration memory only), what each register check measures, what a failure looks like and how the single-use approval is tied to the bitstream. The checks were written by the agent and sample the memories, where the request asked for a full sweep and a long memory-test run, so a pass on the board is evidence for what is checked and not for the whole request. No agent change, no Vivado, nothing loaded on the board. Later note: the first board bring-up was run afterwards, in December, and passed; the home page has the record."
+     "text": "The first hardware bring-up of a design the agent built was prepared for the owner to run; this change holds the preparation only, and the run itself is a separate entry on this page. A pre-registered rebuild of the asynchronous FIFO design, run by the Claude Sonnet model through the Claude Code arm on the code before the latest fixes, stopped at the design stage for the same reason as the clock mux run: the customer-requirements gate counted timing requirements as failed on evidence that only exists after place and route. That is a known fault, so there was no second attempt on that code; the scope moved to a design from the success-rate run that had already reached the approval to program the board with every gate passing, a ROM, a RAM and an on-chip memory test. Its bitstream, power check and timing are recorded, and the plan lists what will be loaded (volatile configuration memory only), what each register check measures, what a failure looks like and how the single-use approval is tied to the bitstream. The checks were written by the agent and sample the memories, where the request asked for a full sweep and a long memory-test run, so a pass on the board is evidence for what is checked and not for the whole request. No agent change, no Vivado, nothing loaded on the board. Later note: the first board bring-up was run afterwards, in December, and passed; the home page has the record."
     },
     {
      "evidence": [
@@ -5673,13 +6608,15 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 164 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run.",
-   "lede": "Since late November the agent has learned to ask when a requirement is unclear, to write its own clock constraints and to run on more boards, and a person has more control over it. Nothing here is a score on unseen tasks: none has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 206 merged pull requests are covered. Nothing here is a held-out score: one held-out evaluation of FPGA Force was started and stopped, and nothing from it is reported.",
+   "lede": "Since late November the agent has learned to ask when a requirement is unclear, to write its own clock constraints and to run on more boards. The newest changes make the project's own checks more truthful, and no measurement yet says whether they help. Nothing here is a score on unseen tasks: one attempt was started and stopped, and nothing from it is reported."
   },
   "values": {
    "at278_cost": 4.0777,
    "at278_rtl_reads": 1,
    "at278_turns": 103,
+   "ba_against": 5,
+   "ba_tasks": 22,
    "bu_asked": 200,
    "bu_checks": 34,
    "bu_checks_ok": 34,
@@ -5703,7 +6640,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 164,
+   "changes_n": 206,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -5747,11 +6684,14 @@
    "dma_faults": 23,
    "dsp_cap": 725.2,
    "dsp_setup": 837,
+   "dt_share": 24.4,
    "dw_f64": 0.084,
    "dw_f64_base": -0.189,
    "dw_fir": 0.017,
    "dw_udp": 0.002,
    "fc_sd": 3.12,
+   "fk_flow": 6,
+   "fk_unknown": 8,
    "gc_all": 5,
    "gc_clash": 1,
    "gc_designs": 20,
@@ -5874,6 +6814,10 @@
    "pv_ft": 1,
    "pv_paused": 19,
    "pv_runs": 29,
+   "r2n_both": 6,
+   "r2n_both_was": 7,
+   "r2n_own": 25,
+   "r2n_was": 25,
    "rec_guided": 0.14,
    "rec_menu": 0.152,
    "rec_random": 0.147,
@@ -5949,6 +6893,9 @@
    "seu_trials": 300,
    "seu_variants": 8,
    "soak_runs": 11,
+   "sp_attempts": 3,
+   "sp_ok": 15,
+   "sp_tests": 15,
    "sr_bench": 16,
    "sr_both": 5,
    "sr_found": 0,

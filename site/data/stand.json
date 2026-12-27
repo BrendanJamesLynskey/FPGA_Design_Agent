@@ -401,6 +401,12 @@
    "r_total": 34
   },
   "values": {
+   "a_against": 5,
+   "a_all_now": 5,
+   "a_all_was": 6,
+   "a_now": 7,
+   "a_tasks": 22,
+   "a_was": 8,
    "both_hi": 55.6,
    "both_lo": 14.2,
    "bu_asked": 200,
@@ -425,10 +431,18 @@
    "dev_made": 16,
    "dev_ok": 11,
    "escapes": 6,
-   "held": "14 held-out tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version.",
+   "f_flow": 6,
+   "f_hidden": 5,
+   "f_open": 3,
+   "f_own": 9,
+   "f_refused": 3,
+   "f_xdc": 3,
+   "held": "14 tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (held-out tasks, never used while the agent is built). One attempt on the first group was started and stopped: nothing from it is reported, and it spent one of the two fair uses a held-out set has here.",
    "held_first": 14,
    "held_n": 8,
    "held_v2": 10,
+   "k_fail": 5,
+   "k_n": 8,
    "n_dev": 16,
    "n_pilots": 6,
    "now_both": 7,
@@ -570,7 +584,7 @@
      "label": "Results"
     },
     "more": "The first attempt was stopped before any result was analysed.",
-    "now": "No held-out result yet. 14 held-out tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version.",
+    "now": "No held-out result yet. 14 tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (held-out tasks, never used while the agent is built). One attempt on the first group was started and stopped: nothing from it is reported, and it spent one of the two fair uses a held-out set has here.",
     "requirement": "Scored on tasks the agent has never seen",
     "short": "Not yet."
    },
@@ -648,12 +662,86 @@
   ],
   "set333": {
    "as_of": "23 December 2026",
+   "audit": {
+    "answer": "Not everywhere.",
+    "both_ways": "The corrections cut both ways. The 8 designs kept from the two rounds for the tasks with changed tests were run through the corrected ones: 5 fail a test that is new or rewritten. Taken together the corrections lower the counts, to 6 and 5 of 16.",
+    "effect": "In one first-round run the customer's wrong answer led to a memory design that ends with all ones, and it passed every one of the agent's own checks.",
+    "evidence": [
+     {
+      "path": "results/419_hidden_specs/README.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/419_hidden_specs/README.md"
+     },
+     {
+      "path": "benchmark/AMENDMENTS.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/AMENDMENTS.md"
+     }
+    ],
+    "found": "The requirements of each task were listed from its public request before its hidden files were opened. Each line of the hidden specification was then compared with that list, and doubtful points were settled by simulating a variant of the design. This covered the development tasks and the small repeated designs, not the tasks kept aside.",
+    "question": "Was the benchmark itself right?",
+    "rows": [
+     {
+      "asks": "The memory holds all zeros afterwards.",
+      "now": "The order is corrected.",
+      "said": "An order of patterns that leaves all ones.",
+      "task": "Memory test (p2_bram_rom)"
+     },
+     {
+      "asks": "A button press during automatic stepping gives a step of its own.",
+      "now": "Two steps, with a new test.",
+      "said": "A press on the same clock as an automatic step gives one step in all.",
+      "task": "Stepper (t1_gray_stepper)"
+     },
+     {
+      "asks": "Each press rolls a number.",
+      "now": "The press is held and then rolls; the test is rewritten.",
+      "said": "A press during a burst of steps is lost.",
+      "task": "Dice (t1_lfsr_dice)"
+     },
+     {
+      "asks": "Reset resets everything.",
+      "now": "Reset clears them, with a new test.",
+      "said": "The stored entries survive a reset.",
+      "task": "Pattern sequencer (t1_pattern_sequencer)"
+     },
+     {
+      "asks": "Equal high and low halves of the clock.",
+      "now": "Left as it is: the test accepts both.",
+      "said": "A high half a few clocks longer.",
+      "task": "I2C master (t2_i2c_cmd_master)"
+     }
+    ],
+    "scored": "The files have since been corrected. Both rounds above were run and graded on the old ones, and they are not rescored.",
+    "strict": "Separately, some hidden tests were stricter than the request. In the elevator task the car had to leave on the exact clock the door closed. The one run of that task in each round failed the hidden tests only for this. The rounds are not rescored: without that fault 8 and 7 of 16 tasks would have passed both, not 7 and 6, and with all the corrected tests, run on the kept designs in one simulator, it would be 6 and 5.",
+    "summary": "What was wrong, how it was found and what was changed",
+    "text": "Each task has a short public request and a hidden specification. The stand-in customer answers from the hidden one, and the hidden tests follow it. In 5 of 22 tasks it contradicted the request, so an agent could be told to build the wrong thing."
+   },
    "evidence": [
     {
      "path": "results/333_rate_baseline/README.md",
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/333_rate_baseline/README.md"
     }
    ],
+   "failures": {
+    "answer": "Often the project's own tools.",
+    "detail": [
+     "3 runs ran out of attempts on a timing constraint that the flow itself had written wrongly.",
+     "3 runs never reached a design: a check of the specification refused wording that a corrected version of the check accepts.",
+     "5 more runs passed the agent's own checks and failed hidden tests. One of those failed only through an over-strict test, described under the next question. For the rest the records name no cause."
+    ],
+    "evidence": [
+     {
+      "path": "results/394_failure_kinds/README.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/394_failure_kinds/README.md"
+     },
+     {
+      "path": "results/394_failure_kinds/round2.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/394_failure_kinds/round2.md"
+     }
+    ],
+    "limits": "These labels were worked out afterwards by code, from the kept records. A run stopped by a flow fault would not necessarily have passed without it. Faults of these kinds have since been mended, and no later round has measured whether that helps.",
+    "question": "What went wrong in the second round?",
+    "text": "Of the 9 runs that failed the agent's own checks, 6 were stopped by faults in FPGA Force's own flow, not by the design. In the other 3 the records do not settle whether the design, its model or its tests were wrong."
+   },
    "n_dev": 16,
    "n_pilots": 6,
    "round2": {
@@ -1140,7 +1228,7 @@
     "r_total": 34
    },
    "text": {
-    "held": "14 held-out tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version.",
+    "held": "14 tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (held-out tasks, never used while the agent is built). One attempt on the first group was started and stopped: nothing from it is reported, and it spent one of the two fair uses a held-out set has here.",
     "intro": "Open a row for the figures and records.",
     "rescored": "The first round was first published as 24 of 34 runs and 5 of 16 tasks. The 95 percent Wilson intervals on those counts (the range in which the true rate plausibly lies, given so few runs) are 53.8 to 83.2 percent for own checks and 14.2 to 55.6 percent for both. Two scoring faults were then mended, and scored again the round gives 25 and 7.",
     "set333_both": "A stricter measure, passing both, was also fixed before the first run: the run's own checks passed, the benchmark's hidden tests (tests written beforehand that the agent never sees) passed, timing was met and a bitstream was made. These are development tasks, not held-out ones; the pilots, small designs written for this measurement, are run 3 times each and each benchmark task once.",
@@ -1152,7 +1240,7 @@
    }
   },
   "text": {
-   "held": "14 held-out tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version.",
+   "held": "14 tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (held-out tasks, never used while the agent is built). One attempt on the first group was started and stopped: nothing from it is reported, and it spent one of the two fair uses a held-out set has here.",
    "intro": "Open a row for the figures and records.",
    "rescored": "The first round was first published as 24 of 34 runs and 5 of 16 tasks. The 95 percent Wilson intervals on those counts (the range in which the true rate plausibly lies, given so few runs) are 53.8 to 83.2 percent for own checks and 14.2 to 55.6 percent for both. Two scoring faults were then mended, and scored again the round gives 25 and 7.",
    "set333_both": "A stricter measure, passing both, was also fixed before the first run: the run's own checks passed, the benchmark's hidden tests (tests written beforehand that the agent never sees) passed, timing was met and a bitstream was made. These are development tasks, not held-out ones; the pilots, small designs written for this measurement, are run 3 times each and each benchmark task once.",

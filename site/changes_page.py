@@ -27,6 +27,7 @@ def item(it):
     more = f'<p class="evl">Also on this site: <ul class="inl">{pages}</ul></p>' if pages else ""
     return (f'<details class="area" id="{e(it["id"])}"><summary><span class="an">{e(it["title"])}</span><span class="as">{e(_first(it["changed"]))}</span></summary>'
             f'<div class="abody"><h4>What changed</h4><p>{e(it["changed"])}</p><h4>What a record shows</h4><p>{e(it["result"])}</p>'
+            + (f'<h4>Has a live run used it?</h4><p>{e(it["live"])}</p>' if it.get("live") else "") +
             f'<h4>What it does not show</h4><p>{e(it["limits"])}</p>'
             f'<p class="evl">Pull request: {_prs(it["prs"])}. Evidence: {_ev(it["evidence"])}</p>{who.note(x["path"] for x in it["evidence"])}{more}</div></details>')
 

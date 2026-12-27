@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import re
 from pathlib import Path
 
@@ -19,7 +20,33 @@ import expertise
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 e = html.escape
+RUNS = ("results/333_rate_baseline/records", "results/361_rate_round2/records")        # the two rounds of the fixed set, one record for each run
 STATES = ("Shown", "Shown once", "Partly shown", "Built in", "Design aim")
+
+
+def ci_checks(workflow: Path) -> int:
+    """The jobs that a proposed change starts, with each matrix job counted once for each of its values."""
+    y = yaml.safe_load(workflow.read_text())
+    assert "pull_request" in (y.get(True) or y.get("on")), "the checks no longer run on a proposed change"
+    n = 0
+    for job in y["jobs"].values():
+        matrix = (job.get("strategy") or {}).get("matrix") or {}
+        assert not {"include", "exclude"} & set(matrix) and "if" not in job, "this job is not counted by the size of its lists"
+        n += math.prod(len(v) for v in matrix.values())
+    return n
+
+
+def exists(X: dict) -> dict:
+    """The strip under "Where it stands" (brief 423): what was built and measured, each figure from a committed file."""
+    v = {k: expertise.evaluate(x["expr"], {"source": x["source"]}) for k, x in X["values"].items()}
+    v["runs"] = sum(1 for r in RUNS for _ in (ROOT / r).glob("*/run_record.json"))
+    v["merged"] = len(json.loads((HERE / "home/merged_changes.json").read_text())["merged"])
+    v["checks"] = ci_checks(ROOT / ".github/workflows/ci.yml")
+    for t in [X["heading"], X["note"], X["catch"], *(f["text"] for f in X["figures"])]:
+        assert not re.search(r"\d", re.sub(r"\{\w+\}", "", t)), f"a figure typed in the prose: {t}"
+    assert v["c_gate"] > v["c_tool"], "the example says that the check flagged more than the tool's own report"
+    return {"heading": X["heading"], "note": X["note"], "values": v, "catch": X["catch"].format(**v), "catch_href": X["catch_href"],
+            "figures": [{"n": v[f["n"]], "text": f["text"].format(**v), "href": f["href"]} for f in X["figures"]]}
 
 
 def build() -> dict:
@@ -29,6 +56,7 @@ def build() -> dict:
         assert g["state"] == "Design aim" or g["records"], f"{g['id']}: {g['state']} without a record"
         assert not re.search(r"\d", " ".join(g[k] for k in ("title", "text", "how", "catch"))), f"{g['id']}: a figure typed in the prose"
         g["records"] = [expertise.link(r) for r in g["records"]]
+    y["exists"] = exists(y["exists"])
     j = lambda p: json.loads((ROOT / p).read_text())                                    # noqa: E731
     bring = j("site/data/board.json")["agent_bringups"]
     assert (bring["n"], bring["passed"]) == (1, 1), "the status says that one design has passed on a board"
@@ -51,7 +79,13 @@ def compare(H: dict) -> str:
 def status(H: dict) -> str:
     S = H["status"]
     return (f'<h2 id="judgement">Where it stands</h2><p class="answer"><strong>{e(S["answer"])}</strong></p><dl class="stand3">'
-            + "".join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["text"])}</dd></div>' for x in S["lines"]) + "</dl>")
+            + "".join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["text"])}</dd></div>' for x in S["lines"]) + "</dl>" + strip(H["exists"]))
+
+
+def strip(X: dict) -> str:
+    figures = "".join(f'<li><a href="{e(f["href"])}"><b>{f["n"]}</b> {e(f["text"])}</a></li>' for f in X["figures"])
+    return (f'<h3 id="exists">{e(X["heading"])}</h3><p>{e(X["note"])}</p><ul class="exists">{figures}</ul>'
+            f'<p>{e(X["catch"])} <a href="{e(X["catch_href"])}">How</a>.</p>')
 
 
 def next_step(H: dict, again: bool = False) -> str:
