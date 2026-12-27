@@ -11,6 +11,7 @@ behaviour below was proved with scripted stand-ins, real Icarus simulations and 
 | `vacuous_bench` | a bench that cannot fail stops stage 2 |
 | `answers_free` | a stage-0 visit that only waits for answers is not charged |
 | `record` | the requirements record: nice-to-have, exclusions, and what nobody has accepted yet |
+| `answers_kept` | the customer's answers are kept by the harness, put back into `spec.yaml` after every write, not asked twice, and sent to every role (brief 440: [agent.md](agent.md), Interview) |
 
 ## What a must-have statement names has to exist (`omission`)
 

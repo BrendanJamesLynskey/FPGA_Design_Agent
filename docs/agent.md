@@ -374,6 +374,23 @@ verbatim quote from the hidden spec, otherwise "not specified" and the default s
 The record (asked / answered / defaulted, by whom) goes into `spec.yaml` `resolved_questions`, the stage 0 review
 page and `summary.json`.
 
+**The answers are kept by the harness (brief 440, switch `answers_kept`, on by default; `--switch-off answers_kept` gives the behaviour before it).**
+`spec.yaml` is written whole by the Clarifier on every visit, and a later write dropped `resolved_questions` in the live checks: the register-map
+question was asked again, and the Modeller, the Verifier and the Designer read a specification without most answers. Now
+(`agent/graph/answers_kept.py`):
+
+- every interview's questions are written to `<run>/answers_kept.json`, outside the design directory, where no role can write;
+- at the clarify gate, after every write of `spec.yaml`, an answer that is missing, changed or repeated in `resolved_questions` is put back once, as
+  recorded (routing event `answers_put_back`). A default that nobody answered is put back too, unless the Clarifier has opened its question again;
+- a question the customer has answered (or whose default the user accepted on the record) is not put to the customer again: the interview takes the
+  recorded answer. A question in other words is a new question;
+- the request of the Clarifier, the Modeller, the Verifier and the Designer ends with the customer's request (`spec.md`) and every answered question
+  with its answer, word for word, from that record. Defaults are not in it: they are not the customer's words.
+
+Not given the note: the spec oracle, the judge's readers and the independent check (each is given one statement and nothing else, on purpose) and the
+firmware writer. What it does not do: it does not detect a line of the specification that contradicts an answer. Replay over kept runs, without a
+model: `tools/answers_kept_replay.py`; tests `agent/tests/test_440_answers_kept.py`. No live run yet.
+
 **New-protocol intake (brief 190).** When the request names an exchange or messaging protocol (market data, order entry, a feed handler, a binary
 wire format, sequence numbers, a datagram feed, or ITCH, OUCH, FIX or SBE in capitals; a bare "protocol" or "framing" does not count), the harness adds
 six standing questions the spec has not already asked, each with a default and the reason for it (`ensure_protocol_questions`, run beside the
