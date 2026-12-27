@@ -59,9 +59,10 @@ def merge(record: list[dict[str, Any]], questions: list[dict[str, Any]]) -> list
 
 
 def load(run_dir: Any) -> list[dict[str, Any]]:
+    """The record of a run; [] when there is none, it cannot be read, or the caller has no run folder (a unit test's stand-in runtime)."""
     try:
         return list(json.loads((Path(run_dir) / RECORD).read_text()).get("answers") or [])
-    except (OSError, ValueError, AttributeError):
+    except (OSError, ValueError, AttributeError, TypeError):
         return []
 
 
@@ -110,13 +111,13 @@ def settled(rt: Any) -> dict[str, dict[str, Any]]:
     """Question text -> its recorded entry, for the questions the customer has answered. Empty with the switch off."""
     if not on(rt.cfg):
         return {}
-    return {str(r.get("question")): r for r in load(rt.run_dir) if r.get("status") in SETTLED}
+    return {str(r.get("question")): r for r in load(getattr(rt, "run_dir", None)) if r.get("status") in SETTLED}
 
 
 def keep(rt: Any, questions: list[dict[str, Any]]) -> None:
     """An interview has ended: its questions join the record."""
     from agent.graph.run import log_routing_event
-    if not on(rt.cfg):
+    if not on(rt.cfg) or getattr(rt, "run_dir", None) is None:
         return
     try:
         was = load(rt.run_dir)
@@ -134,7 +135,7 @@ def put_back(rt: Any, spec: dict[str, Any]) -> dict[str, Any]:
     if not on(rt.cfg):
         return spec
     try:
-        new, back = restore(spec, load(rt.run_dir))
+        new, back = restore(spec, load(getattr(rt, "run_dir", None)))
         if back:
             (Path(rt.design) / "spec.yaml").write_text(yaml.safe_dump(new, sort_keys=False))
             log_routing_event(rt, "answers_put_back", count=len(back), questions=[b[:120] for b in back])
@@ -160,7 +161,7 @@ def note(rt: Any, role: str) -> str:
     try:
         if role not in ROLES or not on(rt.cfg):
             return ""
-        record = load(rt.run_dir)
+        record = load(getattr(rt, "run_dir", None))
         md = Path(rt.design) / "spec.md"
         return text(md.read_text(errors="replace") if md.is_file() else "", record) if record else ""
     except Exception:           # noqa: BLE001
