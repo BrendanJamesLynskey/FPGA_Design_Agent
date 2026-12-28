@@ -89,3 +89,17 @@ def test_a_false_path_that_the_designs_own_covers_counts(tmp_path, monkeypatch):
         ign.unlink() if other is None else ign.write_text(other)
         got = reuse.constraints_gate(tmp_path, tmp_path)
         assert got and "false path" in got[0]["why"] and "multicycle path between the stages (" not in got[0]["why"], got
+
+
+def test_the_exceptions_gate_lists_that_row_and_fails_every_other():
+    from flow import exceptions_check as ec
+    rows = reuse.exception_rows((ROOT / "flow" / "tests" / "fixtures" / "465_ce_sync" / "exceptions_ignored_synth.rpt").read_text())
+    assert len(rows) == 1
+    row = {**rows[0], "position": int(rows[0]["Position"])}
+    assert ec.is_ce_sync_first_stage(row, 5, {6})
+    for bad in ({**row, "Status": "Non-existent path"}, {**row, "Status": "Totally overridden path by CG 3"}, {**row, "From": "[get_ports {SW[*]}]"},
+                {**row, "To": row["To"].replace("gen_stage[0].g_first.st_reg[7]", "gen_stage[1].g_next.st_reg[7]")},
+                {**row, "To": "[get_pins {u_x/q_reg/D}]"}, {**row, "Setup": "cycles=2"}):
+        assert not ec.is_ce_sync_first_stage(bad, 5, {6}), bad
+    assert not ec.is_ce_sync_first_stage(row, 6, {6}), "a line of the design's own XDC"
+    assert not ec.is_ce_sync_first_stage(row, 5, {3, 6}), "the row that covers it is itself ignored"

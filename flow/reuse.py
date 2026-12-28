@@ -624,7 +624,7 @@ EXCEPTION_CHECKS = {"ce_sync": _ce_sync_missing}
 
 
 #: Vivado's words for a false path whose every path another false path takes ("FP": its position in the report)
-COVERED = re.compile(r"Totally overridden path by FP [\d, ]+")
+COVERED = re.compile(r"Totally overridden path by FP \d+(?:\s+-\s+FP \d+)*")
 
 
 def constraints_gate(design: Path, build: Path, stage: str = "synth", root: Path = ROOT) -> list[dict]:
