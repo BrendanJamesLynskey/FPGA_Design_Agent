@@ -8,6 +8,9 @@ lassign $argv top
 project_open $top
 create_timing_netlist
 read_sdc
+update_timing_netlist
+# before any set_operating_conditions: after one, partial_input_delay and io_min_max_delay_consistency found nothing on a seeded fault (brief 458)
+check_timing -include {no_clock multiple_clock generated_clock no_input_delay no_output_delay partial_input_delay partial_output_delay io_min_max_delay_consistency reference_pin latency_override loops latches pos_neg_clock_domain pll_cross_check uncertainty virtual_clock partial_multicycle multicycle_consistency partial_min_max_delay clock_assignments_on_output_ports input_delay_assigned_to_clock generated_io_delay} -file check_timing.rpt
 set n 0
 foreach c [get_available_operating_conditions] {
   set_operating_conditions $c
@@ -21,7 +24,6 @@ foreach c [get_available_operating_conditions] {
 # one path per exception: the status column is what is read. -npaths 0 asks for every path and did not return on a kept counter design.
 report_exceptions -npaths 1 -file exceptions.rpt
 report_clock_transfers -file clock_transfers.rpt
-check_timing -include {no_clock multiple_clock generated_clock no_input_delay no_output_delay partial_input_delay partial_output_delay io_min_max_delay_consistency reference_pin latency_override loops latches pos_neg_clock_domain pll_cross_check uncertainty virtual_clock partial_multicycle multicycle_consistency partial_min_max_delay clock_assignments_on_output_ports input_delay_assigned_to_clock generated_io_delay} -file check_timing.rpt
 # crossings.txt (brief 458), tab separated: CLOCK <name> <type> <master> <target>... / XING <from clock> <to clock> <cut|timed> <from register> <to node> <logic levels> /
 # FAN <node> <fan-out>... for each node a crossing ends at / FIN <node> <fan-in>... for it and the registers before it / FULL <from> <to> (more paths than were asked for) /
 # OUT <port> / IN <port> / END

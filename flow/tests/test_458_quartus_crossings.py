@@ -2,7 +2,7 @@
 
 The property: a crossing with no synchroniser, a synchroniser with too little time to settle, a clock relation nobody stated and a constraint that does nothing each fail
 the build by name; what the reports cannot answer is "not judged" and never a pass. The report texts are SYNTHETIC, in Quartus's layout, with typed figures (the licence does
-not allow publishing real ones). The seeded faults they stand for are ``flow/quartus/proof/faults/f20`` to ``f34``; the last test judges their local builds.
+not allow publishing real ones). The seeded faults they stand for are ``flow/quartus/proof/faults/f20`` to ``f37``; the last test judges their local builds.
 """
 from __future__ import annotations
 
@@ -250,8 +250,14 @@ def test_how_a_delay_bound_is_matched(tmp_path, args, verdict):
 def test_clocks_that_never_run_together_may_be_cut(tmp_path):
     a = crossing()
     a["lines"][1] = "CLOCK\tcb\tbase\t\tMAX10_CLK1_50"
+    a["metastability"] = (PASS / "metastability.rpt").read_text()
     assert failed(build(tmp_path, **a)) == {X.TRANSFERS}
     assert not failed(build(tmp_path / "b", sdc="set_clock_groups -logically_exclusive -group {ca} -group {cb}\n", **a))
+
+
+def test_paths_that_only_the_transfer_report_has_fail(tmp_path):
+    r = build(tmp_path, lines=TWO, clock_transfers=xfer(timed=(("ca", "cb"),)))
+    assert failed(r) == {X.TRANSFERS} and "ca to cb" in why(r, X.TRANSFERS)
 
 
 def test_clocks_of_one_source(tmp_path):
@@ -260,6 +266,8 @@ def test_clocks_of_one_source(tmp_path):
     assert not failed(build(tmp_path, **a))
     a = crossing()
     a["lines"][1] = "CLOCK\tcb\tgenerated\tca\tpll|clk[0]"
+    assert not failed(build(tmp_path / "c", **a))                                              # cut and synchronised: more than it needs, not wrong
+    a["metastability"] = (PASS / "metastability.rpt").read_text()
     r = build(tmp_path / "b", **a)
     assert failed(r) == {X.TRANSFERS} and "one source" in why(r, X.TRANSFERS)
 
@@ -275,10 +283,21 @@ def test_an_exception_that_changes_nothing(tmp_path, status, cmd, src, fails):
     assert failed(r) == ({X.EXCEPTIONS} if fails else set())
 
 
+def checks(item: str, reason: str) -> str:
+    title = {"multicycle_consistency": "Setup/Hold Multicycle Consistency"}.get(item, item.replace("_", " ").title())
+    return (PASS / "check_timing.rpt").read_text().replace(f"; {item} ; 0 ;", f"; {item} ; 1 ;") + "\n" + table(title, ["Port", "Reason"], ["x1", reason])
+
+
 @pytest.mark.parametrize("item", sorted(X.JUDGED_CHECKS))
 def test_each_judged_check_fails_with_its_fix(tmp_path, item):
-    r = build(tmp_path, check_timing=(PASS / "check_timing.rpt").read_text().replace(f"; {item} ; 0 ;", f"; {item} ; 2 ;"))
-    assert failed(r) == {X.CHECKS} and X.JUDGED_CHECKS[item] in why(r, X.CHECKS)
+    r = build(tmp_path, check_timing=checks(item, "wrong here"))
+    assert failed(r) == {X.CHECKS} and X.JUDGED_CHECKS[item] in why(r, X.CHECKS) and "x1 wrong here" in why(r, X.CHECKS)
+    assert failed(build(tmp_path / "b", check_timing=checks(item, "wrong here").rsplit("+---+\n; ", 2)[0])) == {X.CHECKS}    # counted, and no table
+
+
+def test_one_value_for_minimum_and_maximum_is_how_a_slow_pin_is_written(tmp_path):
+    r = build(tmp_path, check_timing=checks("io_min_max_delay_consistency", "Min rise delay is equal to max rise delay."))
+    assert not failed(r) and r["gates"][X.CHECKS] is True
 
 
 def test_a_recorded_check_does_not_fail(tmp_path):
@@ -342,7 +361,7 @@ def test_the_finding_reaches_the_role_that_mends_it(tmp_path, gate, cause):
     elif gate == X.EXCEPTIONS:
         a["exceptions"] = table("Report Exceptions Summary", ["Status", "Exception Command", "From", "To", "Value"], ["Invalid", "set_false_path", "[get_registers {a}]", "", ""])
     else:
-        a["check_timing"] = (PASS / "check_timing.rpt").read_text().replace("; partial_multicycle ; 0 ;", "; partial_multicycle ; 1 ;")
+        a["check_timing"] = checks("partial_multicycle", "wrong here")
     r = build(tmp_path, **a)
     ok, fails = ST._stage_pass(r, "post_route")
     assert not ok and len(fails) == 1 and why(r, gate)[:200] in fails[0]
@@ -355,11 +374,11 @@ def test_a_missing_report_is_sent_to_no_role(tmp_path):
     assert not ok and ST.classify(next(s for s in ST.MACHINE if s.n == 6), fails) is None
 
 
-#: seeded fault or twin -> the gate that must fail (None: must pass)
+#: seeded fault or twin -> the gate that must fail (None: must pass). f25 and f35 are harmless: Design Assistant's rule D101 fails them, a false alarm of an older gate
 EXPECT = {"f20_logic_between_stages": X.CROSSINGS, "f21_crossings_done_right": None, "f22_no_time_to_settle": X.MTBF, "f23_time_to_settle": None,
-          "f24_clocks_not_related": X.TRANSFERS, "f25_related_clocks_timed": None, "f26_related_clocks_cut": X.TRANSFERS, "f27_multicycle_hold_wrong": X.CHECKS,
+          "f24_clocks_not_related": X.TRANSFERS, "f25_related_clocks_timed": "post_synth_cdc_synchronised", "f26_related_clocks_cut": X.TRANSFERS, "f27_multicycle_hold_wrong": X.CHECKS,
           "f28_multicycle_right": None, "f29_exception_without_path": X.EXCEPTIONS, "f30_input_delay_swapped": X.CHECKS, "f31_input_delay_max_only": X.CHECKS,
-          "f32_input_delay_right": None, "f33_two_clocks_one_pin": X.CHECKS, "f34_logic_before_synchroniser": X.CROSSINGS}
+          "f32_input_delay_right": None, "f33_two_clocks_one_pin": X.CHECKS, "f34_logic_before_synchroniser": X.CROSSINGS, "f35_data_held_by_enable": "post_synth_cdc_synchronised", "f36_address_not_synchronised": X.CROSSINGS, "f37_synchroniser_not_identified": X.CROSSINGS}
 
 
 @pytest.mark.parametrize("name", sorted(EXPECT))
@@ -373,3 +392,5 @@ def test_local_fault_builds_meet_their_expectation(name):
         assert r["pass"], failed(r)
     else:
         assert EXPECT[name] in failed(r)
+    if name in ("f25_related_clocks_timed", "f35_data_held_by_enable"):
+        assert not set(X.GATES) & failed(r)

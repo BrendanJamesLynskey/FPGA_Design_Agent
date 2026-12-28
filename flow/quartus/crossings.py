@@ -99,11 +99,11 @@ def parse_checks(text: str) -> dict[str, int] | None:
 
 
 def check_rows(text: str, item: str) -> list[str]:
-    """The detail rows of one check_timing item (its table is headed by the item's name in capitals)."""
+    """The detail rows of one check_timing item (its table is headed by the item's name, with or without words before it)."""
     title = item.replace("_", " ").lower()
     out = []
     for m in re.finditer(r"(?m)^; ([^;\n]+?)\s*;\s*$", text):
-        if m.group(1).lower().replace("/", " ") == title:
+        if (" " + m.group(1).lower().replace("/", " ")).endswith(" " + title):       # "Setup/Hold Multicycle Consistency"
             out += [" ".join(x for x in r if x) for t in R._table(text, m.group(1)) for r in t[1:]]
             break
     return out
@@ -174,11 +174,11 @@ def synchronised_control(dst: str, srcs: list[str], fin: dict[str, list[str]], s
     return False
 
 
-def cut_pairs(text: str) -> set[tuple[str, str]] | None:
-    """The clock pairs ``clock_transfers.rpt`` marks "false path" as a whole; None when the report has no table."""
+def transfer_pairs(text: str) -> set[tuple[str, str]] | None:
+    """The pairs of different clocks that have paths, timed or cut, in ``clock_transfers.rpt``; None when the report has no whole table."""
     if not R.report_complete(text, "Setup Transfers"):
         return None
-    return {(r[0], r[1]) for r in (R._table(text, "Setup Transfers") or [[]])[0][1:] if len(r) > 2 and "false path" in r[2:]}
+    return {(r[0], r[1]) for r in (R._table(text, "Setup Transfers") or [[]])[0][1:] if len(r) > 2 and r[0] != r[1] and any(c not in ("", "0") for c in r[2:])}
 
 
 def _spec_limit(d: Path, prep: dict[str, Any]) -> tuple[float, str]:
@@ -205,7 +205,7 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
     tab = _table(texts["crossings.txt"]) if whole else {}
     if whole and not tab.get("CLOCK"):
         whole = False
-    pairs = cut_pairs(texts["clock_transfers.rpt"])
+    pairs = transfer_pairs(texts["clock_transfers.rpt"])
     if mt is None:
         missing("metastability.rpt", CROSSINGS, MTBF)
     if not whole:
@@ -289,6 +289,8 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
 
     if whole and pairs is not None:
         seen: set[tuple[str, str]] = set()
+        for a, b in sorted(pairs - {(x["from"], x["to"]) for x in every}):
+            findings[TRANSFERS].append(f"crossings.txt has no path from {a} to {b} and clock_transfers.rpt has some: rebuild")
         unread: set[str] = set()
         for x in xs:
             p = (x["from"], x["to"])
@@ -302,9 +304,9 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
                 seen.add(p)
                 findings[TRANSFERS].append(f"design.sdc: {p[0]} and {p[1]} come from different sources and are timed against each other as if their phase were fixed (for example "
                                            f"{x['src']} to {x['dst']}): add set_clock_groups -asynchronous for the two clocks, and synchronise every crossing")
-            elif x["how"] == "cut" and same and (p in pairs or x["dst"] not in chains) and not exclusive(cmds, *p):
+            elif x["how"] == "cut" and same and x["dst"] not in chains and not exclusive(cmds, *p):
                 seen.add(p)
-                findings[TRANSFERS].append(f"design.sdc: {p[0]} and {p[1]} come from one source ({root[p[0]]}) and are cut from each other, so {x['src']} to {x['dst']} is not timed: "
+                findings[TRANSFERS].append(f"design.sdc: {p[0]} and {p[1]} come from one source ({root[p[0]]}) and are cut from each other, so {x['src']} to {x['dst']} is neither timed nor synchronised: "
                                            "remove the set_clock_groups or false path between them")
         if len(root) < 2:
             dark[TRANSFERS] = "the design has one clock"
@@ -332,9 +334,12 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
         missing("check_timing.rpt", CHECKS)
     else:
         for item, fix in JUDGED_CHECKS.items():
-            if ct[item]:
-                rows_ = check_rows(texts["check_timing.rpt"], item)
-                findings[CHECKS].append(f"design.sdc: check_timing {item} ({ct[item]}): {fix}" + (f". {'; '.join(rows_[:4])}" if rows_ else ""))
+            rows_ = check_rows(texts["check_timing.rpt"], item) if ct[item] else []
+            if ct[item] and not rows_:
+                findings[CHECKS].append(f"check_timing.rpt counts {ct[item]} for {item} and has no table for it: rebuild")
+            bad = [x for x in rows_ if item != "io_min_max_delay_consistency" or not re.search(r"\bis equal to\b", x)]     # one value for both is how a slow pin is written
+            if bad:
+                findings[CHECKS].append(f"design.sdc: check_timing {item} ({len(bad)}): {fix}. {'; '.join(bad[:4])}")
         record["check_timing"] = {k: v for k, v in ct.items() if v}
     return {"gates": {g: not findings[g] for g in GATES if findings[g] or g not in dark}, "findings": {k: v for k, v in findings.items() if v},
             "not_judged": {k: v for k, v in dark.items() if not findings.get(k)}, "record": record}

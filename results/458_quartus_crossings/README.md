@@ -2,7 +2,7 @@
 
 No agent was run and no board was used. The gates and what each one judges are in
 [docs/quartus_back_end.md](../../docs/quartus_back_end.md#clock-crossings-on-the-devices-own-netlist-brief-458); the seeded faults and their
-harmless twins are under [flow/quartus/proof/faults](../../flow/quartus/proof/faults) (f20 to f34).
+harmless twins are under [flow/quartus/proof/faults](../../flow/quartus/proof/faults) (f20 to f37).
 
 No Quartus figures are published here (licence section 2.2.8).
 
@@ -28,5 +28,5 @@ builds one seeded fault with Quartus and is expected to fail its new gate.
 ```
 python -m pytest flow/tests/test_458_quartus_crossings.py
 python -m flow.gate_replay --expect results/458_quartus_crossings/expect.yaml
-flow/run_vivado.sh flow/quartus/proof/faults/f20_logic_between_stages
+flow/run_vivado.sh flow/quartus/proof/faults/f24_clocks_not_related
 ```

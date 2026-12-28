@@ -1,4 +1,4 @@
-# brief 458 harmless twin: a marked synchroniser, a dual-clock memory with Gray pointers, and data held behind a synchronised enable
+# brief 458 harmless twin: a marked synchroniser and a dual-clock memory with Gray pointers
 create_clock -name clk1 -period 20.000 [get_ports {MAX10_CLK1_50}]
 create_clock -name clk2 -period 20.000 [get_ports {MAX10_CLK2_50}]
 derive_clock_uncertainty

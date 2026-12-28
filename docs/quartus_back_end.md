@@ -99,7 +99,7 @@ missing fails the gate that reads it.
 | (none) | `constraints_honoured` | n/a | `<top>.sta.rpt` warnings 332049 and 332174: an SDC command or filter that was ignored |
 | (`post_route_bus_skew_met` is Vivado's skew gate) | `skew_and_net_delay_met` | n/a | `report_max_skew` and `report_net_delay` after the fit, every operating condition: no negative slack; a `set_max_skew` or `set_net_delay` with no result fails |
 | (none) | `delay_bounds_not_cut` | n/a | `report_exceptions`: a `set_max_delay` or `set_min_delay` that is fully overridden or invalid, or partly overridden while the SDC cuts registers or clocks; and warning 332182, a `set_max_skew` with no path left |
-| (none; TIMING-6, TIMING-7 and TIMING-47 are methodology rules) | `clock_transfers_declared` | n/a | `report_clock_transfers` and each clock's source: clocks from different sources timed against each other, or clocks from one source cut |
+| (none; TIMING-6, TIMING-7 and TIMING-47 are methodology rules) | `clock_transfers_declared` | n/a | `report_clock_transfers` and each clock's source: clocks from different sources timed against each other, or clocks from one source cut with no synchroniser |
 | (part of `cdc_no_critical`) | `crossings_have_synchronisers` | n/a | every register path between clocks of different sources must go straight to the first register of a chain in `report_metastability`, and that register may feed only the next one |
 | (an MTBF finding of `flow/cdc_margin.py`) | `synchroniser_mtbf_met` | n/a | `report_metastability`, every operating condition: each chain's worst-case figure against 1e9 years or the spec's `mtbf_requirement`. A chain with no figure makes the gate not judged, by name |
 | (part of `exceptions_clean`) | `exceptions_effective` | n/a | `report_exceptions`: a false path or multicycle that matches no path or is fully overridden. A false path on a port alone is exempt |
@@ -150,7 +150,7 @@ end node feeds and what feeds it. `flow/quartus/crossings.py` reads that list be
 | A crossing that ends at no chain the analyser identifies: no synchroniser, logic between its stages, or one that is not marked and not recognised | `crossings_have_synchronisers` | RTL stage |
 | A first stage that feeds more than the second stage, or logic before the first stage | `crossings_have_synchronisers` | RTL stage |
 | A chain whose MTBF is below the limit | `synchroniser_mtbf_met` | RTL stage |
-| Two unrelated clocks timed against each other, or two related clocks cut | `clock_transfers_declared` | constraints stage |
+| Two unrelated clocks timed against each other, or two related clocks cut and not synchronised | `clock_transfers_declared` | constraints stage |
 | A false path or multicycle that changes nothing | `exceptions_effective` | constraints stage |
 | A multicycle pair that does not match, swapped or half-given I/O delays, two clocks on one pin | `timing_checks_clean` | constraints stage |
 
@@ -177,7 +177,7 @@ Not judged, by name in `gates.json` `not_judged`:
 * **A reset that crosses into an asynchronous clear**: only paths into a register's data are listed. Design Assistant's reset rules judge the RTL's structure.
 * **The reset synchroniser's MTBF**: its registers are marked and the analyser lists no chain for them.
 * **`check_timing` items other than the six judged** are recorded with their counts. `virtual_clock` reports that there is none, and `no_output_delay`
-  reports the unused direction of a bidirectional pin.
+  reports the unused direction of a bidirectional pin. A minimum delay equal to the maximum is recorded too: it is how the flow writes a slow pin.
 
 ### Clock crossings, resets and structure: what is checked and on what (brief 352)
 
@@ -237,7 +237,9 @@ Seeded faults (each must fail the named gate): `faults/f1_unconstrained_clock` (
 Brief 368's faults are `faults/f4` to `f19`: each passed the gates that existed before it except `f8`, `f9`, `f13` and `f17`, which were
 already caught. `f7` (marked and unmarked synchronisers), `f14` (RAM read register) and `f19` (a bound refined by a tighter one, not a fault)
 must pass. `flow/tests/test_368_quartus_silent_loss.py` lists the expected gate of each.
-Brief 458's are `faults/f20` to `f34`, faults and their harmless twins; `flow/tests/test_458_quartus_crossings.py` lists the expected gate of each.
+Brief 458's are `faults/f20` to `f37`, faults and their harmless twins; `flow/tests/test_458_quartus_crossings.py` lists the expected gate of each.
+`f25` (clocks of one PLL, timed) and `f35` (data held behind a synchronised enable) are right designs that `post_synth_cdc_synchronised` fails, because Design
+Assistant's rule D101 sees two clocks and no synchroniser. That false alarm is known and open; the new gates pass the first and do not judge the second.
 
 `de10_all_pins` makes every board pin a port so that the fitter's pin report gives each pin's bank; it is not a proof design.
 
