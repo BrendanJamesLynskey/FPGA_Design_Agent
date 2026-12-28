@@ -160,18 +160,22 @@ def judge(da_log: str | None, net_text: str | None, asyncs: list[str], outputs: 
     return {"gates": gates, "findings": {k: v for k, v in findings.items() if v}, "advisories": advisories, "not_judged": dark}
 
 
-def from_build(d: Path, prep: dict[str, Any]) -> dict[str, Any]:
-    """:func:`judge` over a build directory's files."""
+def async_inputs_of(prep: dict[str, Any], inputs: Any) -> list[str]:
+    """:func:`async_ports` for a build: the SDC and the board's slow ports from its ``prepare.json``."""
     import yaml
-    root = Path(__file__).resolve().parents[2]
-    da, net = d / DA_LOG, d / NET_FILE
-    net_text = net.read_text(errors="replace") if net.is_file() else None
     sdc = "\n".join(f.read_text(errors="replace") for f in map(Path, prep.get("sdc") or []) if f.is_file())
-    bf = root / "boards" / str(prep.get("board")) / "board.yaml"
+    bf = Path(__file__).resolve().parents[2] / "boards" / str(prep.get("board")) / "board.yaml"
     slow = list((yaml.safe_load(bf.read_text()) or {}).get("slow_ports") or []) if bf.is_file() else []
     slow += [s.replace(r"\[", "").replace(r"\]", "") for s in slow]           # the scalar spelling of a connector bit
+    return async_ports(sdc, list(inputs), slow)
+
+
+def from_build(d: Path, prep: dict[str, Any]) -> dict[str, Any]:
+    """:func:`judge` over a build directory's files."""
+    da, net = d / DA_LOG, d / NET_FILE
+    net_text = net.read_text(errors="replace") if net.is_file() else None
     outputs = [x.split("\t")[1] for x in (net_text or "").splitlines() if x.startswith("OUT\t")]
-    return judge(da.read_text(errors="replace") if da.is_file() else None, net_text, async_ports(sdc, list(parse_net(net_text or "")[0]), slow), outputs)
+    return judge(da.read_text(errors="replace") if da.is_file() else None, net_text, async_inputs_of(prep, parse_net(net_text or "")[0]), outputs)
 
 
 def stand_in_qsf(qsf: str) -> str:

@@ -53,6 +53,7 @@ From `build.yaml` (the keys the Vivado flow reads: `top`, `part`, `board`, `sour
 | Port names | the top's ports must use the pin list's names (`MAX10_CLK1_50`, `KEY[1:0]`, `SW[9:0]`, `LEDR[9:0]`, `HEX0[7:0]`..`HEX5[7:0]`, `GPIO[35:0]`, `ARDUINO_IO[15:0]`, `ARDUINO_RESET_N`) | the port parser reads ANSI headers with integer ranges only; anything else stops with a message rather than leaving a port out |
 | Generics | build.yaml `generics` as `set_parameter`; `BUILD_STAMP` (when the top has it) as a **decimal** integer | Quartus 25.1std reads `32'h...` given to `set_parameter` as a string (a 96-bit value truncated to 32), so the hex form would not reach the register |
 | Build stamp | the first 8 hex digits of the SHA-256 over every source and constraint (path and content), the same formula as `flow/prepare.py` | |
+| Synchroniser marks | the shared shell's `sync2` and `reset_sync` registers get `SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS`, by entity, when the build uses those files | the shell's source is not changed: its hash is in frozen records. Quartus ignores the `ASYNC_REG` it carries. A design marks its own synchronisers in its RTL (below) |
 | Unused pins | `RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED WITH WEAK PULL-UP"` | written down so it is not a tool default nobody chose |
 | Timing corners | `TIMING_ANALYZER_MULTICORNER_ANALYSIS ON` | |
 | MAX 10 configuration mode | `INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE WITH ERAM"` (single image with memory initialisation) | in the default mode the assembler refuses a design with initialised memory (a ROM); the mode only shapes the configuration-flash image, which is never programmed here |
@@ -98,10 +99,15 @@ missing fails the gate that reads it.
 | (none) | `constraints_honoured` | n/a | `<top>.sta.rpt` warnings 332049 and 332174: an SDC command or filter that was ignored |
 | (`post_route_bus_skew_met` is Vivado's skew gate) | `skew_and_net_delay_met` | n/a | `report_max_skew` and `report_net_delay` after the fit, every operating condition: no negative slack; a `set_max_skew` or `set_net_delay` with no result fails |
 | (none) | `delay_bounds_not_cut` | n/a | `report_exceptions`: a `set_max_delay` or `set_min_delay` that is fully overridden or invalid, or partly overridden while the SDC cuts registers or clocks; and warning 332182, a `set_max_skew` with no path left |
+| (none; TIMING-6, TIMING-7 and TIMING-47 are methodology rules) | `clock_transfers_declared` | n/a | `report_clock_transfers` and each clock's source: clocks from different sources timed against each other, or clocks from one source cut |
+| (part of `cdc_no_critical`) | `crossings_have_synchronisers` | n/a | every register path between clocks of different sources must go straight to the first register of a chain in `report_metastability`, and that register may feed only the next one |
+| (an MTBF finding of `flow/cdc_margin.py`) | `synchroniser_mtbf_met` | n/a | `report_metastability`, every operating condition: each chain's worst-case figure against 1e9 years or the spec's `mtbf_requirement`. A chain with no figure makes the gate not judged, by name |
+| (part of `exceptions_clean`) | `exceptions_effective` | n/a | `report_exceptions`: a false path or multicycle that matches no path or is fully overridden. A false path on a port alone is exempt |
+| (part of `exceptions_clean` and `io_timing_clean`) | `timing_checks_clean` | n/a | `check_timing`, the items in `JUDGED_CHECKS`: multicycle setup and hold that do not pair, two clocks on one pin, I/O delays that are swapped or half given |
 | `drc_clean` | not judged | n/a | Design Assistant's structure rules are a gate of their own after synthesis (above); critical warnings and pins have their own gates |
 | (critical warnings are judged per report) | `no_critical_warnings` | n/a | no Critical Warning line in the map, fit, sta or asm report |
 | `methodology_no_critical` | not judged | n/a | no report_methodology counterpart |
-| `cdc_no_critical` | not judged | n/a | no report_cdc counterpart in Quartus Standard/Lite |
+| `cdc_no_critical` | not judged | n/a | no report_cdc counterpart in Quartus Standard/Lite. `crossings_have_synchronisers` answers its main question only (see "Clock crossings on the device's own netlist") |
 | `post_route_qor_assessment` | not judged | n/a | no report_qor_assessment counterpart |
 | `power_junction_ok` | not judged | n/a | the Power Analyzer (`quartus_pow`) is not run |
 | `exceptions_clean`, `io_timing_clean` | not judged | n/a | our checks read Vivado reports |
@@ -129,14 +135,49 @@ fails as a combinational loop (A101).
 
 Recorded and not judged, with the reason:
 
-* **Synchroniser marking and MTBF** (`report_metastability`): the build records the number of chains and the fraction with no MTBF. A chain the
-  analyser finds by itself gets no MTBF, and so does a pin behind a false path, which is legitimate; the shared shell's synchronisers carry AMD's
-  `ASYNC_REG`, which Quartus ignores. A gate would therefore fail every build. Marking the shell's chains (`altera_attribute`,
-  `SYNCHRONIZER_IDENTIFICATION`) is the step that would make one possible. A chain that fails timing already fails `setup`, and a second load on
-  the first stage already fails `post_synth_cdc_synchronised`.
 * **Power-up levels**: a level dropped against an asynchronous clear is already a Critical Warning (18010), which `no_critical_warnings` fails. A RAM
   read register with an initial 1, as seeded here, kept both the level and the memory block, so no rule was written for it.
 * **Attributes that are hints** (`ram_style` and others) and `ASYNC_REG` are recorded as warnings.
+
+### Clock crossings on the device's own netlist (brief 458)
+
+`constraint_checks.tcl` also lists every register-to-register path between two clocks after the fit (`crossings.txt`), cut or timed, with what the
+end node feeds and what feeds it. `flow/quartus/crossings.py` reads that list beside `report_metastability`, `report_clock_transfers`,
+`report_exceptions` and `check_timing`. A report that is missing, empty or cut off fails every gate that reads it.
+
+| Fault | Gate | Who repairs it |
+|---|---|---|
+| A crossing that ends at no chain the analyser identifies: no synchroniser, logic between its stages, or one that is not marked and not recognised | `crossings_have_synchronisers` | RTL stage |
+| A first stage that feeds more than the second stage, or logic before the first stage | `crossings_have_synchronisers` | RTL stage |
+| A chain whose MTBF is below the limit | `synchroniser_mtbf_met` | RTL stage |
+| Two unrelated clocks timed against each other, or two related clocks cut | `clock_transfers_declared` | constraints stage |
+| A false path or multicycle that changes nothing | `exceptions_effective` | constraints stage |
+| A multicycle pair that does not match, swapped or half-given I/O delays, two clocks on one pin | `timing_checks_clean` | constraints stage |
+
+A design marks its own synchronisers in the RTL, on every register of the chain and on nothing else:
+
+```systemverilog
+(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *) logic meta;
+```
+
+**The limit** is the one the Vivado flow uses: 1e9 years, or the spec's `mtbf_requirement`. Quartus prints no figure above "Greater than 1 Billion", so a
+longer requirement is reported as not judged. The two tools do not assume the same input activity, so equal limits are not equal evidence.
+
+Not judged, by name in `gates.json` `not_judged`:
+
+* **A chain with no figure** ("Not Calculated"): one the analyser found by itself and nobody marked, or one in a design that misses timing. Never a pass.
+* **A pin's synchroniser that is not identified**, for its MTBF only; `post_synth_async_inputs_synchronised` already judges that it exists.
+* **Data held by an enable**: one source register straight into a register that is no synchroniser, but whose other inputs follow a synchronised
+  signal. Whether that signal holds the data still cannot be read from the paths, so the crossing gate is not judged and each path is named. With no
+  synchronised signal behind it, the crossing fails.
+* **A path to or from a pin that another clock times**, for example a virtual clock: it is I/O timing.
+* **A delay bound the check cannot read** (`-through`, a variable) on clocks from different sources.
+* **More paths than are listed** (a very wide crossing, or a destination with 64 sources or more).
+* **Gray coding, and paths between bits that meet again** after separate synchronisers: nothing here looks at them. Vivado's report_cdc does.
+* **A reset that crosses into an asynchronous clear**: only paths into a register's data are listed. Design Assistant's reset rules judge the RTL's structure.
+* **The reset synchroniser's MTBF**: its registers are marked and the analyser lists no chain for them.
+* **`check_timing` items other than the six judged** are recorded with their counts. `virtual_clock` reports that there is none, and `no_output_delay`
+  reports the unused direction of a bidirectional pin.
 
 ### Clock crossings, resets and structure: what is checked and on what (brief 352)
 
@@ -196,6 +237,7 @@ Seeded faults (each must fail the named gate): `faults/f1_unconstrained_clock` (
 Brief 368's faults are `faults/f4` to `f19`: each passed the gates that existed before it except `f8`, `f9`, `f13` and `f17`, which were
 already caught. `f7` (marked and unmarked synchronisers), `f14` (RAM read register) and `f19` (a bound refined by a tighter one, not a fault)
 must pass. `flow/tests/test_368_quartus_silent_loss.py` lists the expected gate of each.
+Brief 458's are `faults/f20` to `f34`, faults and their harmless twins; `flow/tests/test_458_quartus_crossings.py` lists the expected gate of each.
 
 `de10_all_pins` makes every board pin a port so that the fitter's pin report gives each pin's bank; it is not a proof design.
 
@@ -278,10 +320,9 @@ the register map, is to read the device's JTAG USERCODE after loading: Quartus s
 - A result from a board: the path in "On the board" has been run against fakes only.
 - On the board: any reading of temperature or voltage, any capture from inside the FPGA, and any proof of the exact file after it is loaded (see "What the board can prove").
 - Debug: no Signal Tap variant.
-- Constraints: a `set_max_delay` removed by a more specific `set_max_delay` is not reported; a clock left out of the clock groups and a multicycle setup with no hold are not judged by the flow (the constraint stage's own checks report the multicycle pair).
+- Constraints: a `set_max_delay` removed by a more specific `set_max_delay` is not reported.
 - Attributes: only the four names above are judged.
-- CDC: Quartus has no report_cdc counterpart here, only the structure rules above; the RTL's `ASYNC_REG` attribute is not recognised by Quartus (warning 10335), so
-  synchroniser chains are not marked for the timing analyser's metastability analysis. A Quartus-side synchroniser marking is open.
+- CDC: Quartus has no report_cdc counterpart here; what the crossing gates do not answer is listed under "Clock crossings on the device's own netlist".
 - The power analyser, the methodology and QoR checks (see the gate table).
 - Cyclone IV/V families, VHDL tops, non-ANSI or parameterised port lists, IP generation, a build cache.
 - The board's VGA, SDRAM, accelerometer and ADC pins (not in `pins.yaml` yet).
