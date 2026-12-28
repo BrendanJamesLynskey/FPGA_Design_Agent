@@ -407,6 +407,13 @@ def test_no_answer_for_one_line_leaves_that_line_not_tried_and_it_is_tried_again
     assert marks(rt)["L02"] == ("yes", None)
 
 
+@pytest.mark.parametrize("what,said", [("usd", "cost"), ("tokens", "token")])
+def test_no_call_starts_past_the_runs_own_limit(what, said):
+    rt = SimpleNamespace(pages_llm=None, meter=SimpleNamespace(run_limits={what: 5}, run={"usd": 0, "tokens": 0, what: 5}))
+    with pytest.raises(fs.Limit, match=f"the run's {said} limit"):
+        fs.call(rt, "s", "u", "tag", {"tokens": 0})
+
+
 def test_two_silent_lines_in_a_row_end_the_step_and_nothing_is_called_void(go):
     m = Silent()
     m.silent = ("fault_",)

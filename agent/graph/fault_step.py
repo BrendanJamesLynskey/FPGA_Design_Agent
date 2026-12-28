@@ -411,9 +411,10 @@ def call(rt: Any, system: str, user: str, tag: str, used: dict, llm: Callable[[s
             return llm(system, user, tag)
         except Exception as e:                                # noqa: BLE001
             raise NoAnswer(f"{type(e).__name__}: {str(e)[:200]}") from None
-    cap = rt.meter.run_limits.get("usd")
-    if cap is not None and rt.meter.run["usd"] >= cap:
-        raise Limit("the run's cost limit was reached")
+    for k, name in (("usd", "cost"), ("tokens", "token")):    # the run's own limits: no call of the step starts past them
+        cap = rt.meter.run_limits.get(k)
+        if cap is not None and rt.meter.run.get(k, 0) >= cap:
+            raise Limit(f"the run's {name} limit was reached")
 
     def counted(r: Any) -> None:
         rt.meter.add(r)
