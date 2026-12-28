@@ -83,6 +83,7 @@ TABLE: dict[str, list[tuple[str, str, str]]] = {
         (OUT, "needs prompts that are not pinned yet; no live run", "--judge --reuse"),
         (OUT, "changes how the simulated customer of a scored run answers; a person's interview never uses it", "--customer"),
         (OUT, "off by default: changes what the Modeller and the Verifier are given; no live run", "--answers-note"),
+        (OUT, "off by default: a shorter form of each interview question; no person has tried it yet", "--question-form"),
         (OUT, "off by default: ends stage 2 at simulation, or adds a stop on tokens; used by experiments", "--sim-only --max-tokens"),
     ],
 }
