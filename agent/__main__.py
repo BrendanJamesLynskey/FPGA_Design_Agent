@@ -338,6 +338,7 @@ def config_from_json(c: dict):
                   oracle=c.get("oracle", "openrouter"), oracle_cc_model=c.get("oracle_cc_model", "claude-haiku-5-5"),
                   judge=c.get("judge", "off") or "off",        # brief 390
                   answers_note=c.get("answers_note", "off") or "off",   # brief 444
+                  customer_pages=c.get("customer_pages", "off") or "off", customer_pages_limits=tuple(_literal(c.get("customer_pages_limits")) or ()),   # brief 461
                   checks_off=switches.parse(c.get("checks_off")),     # brief 396
                   customer=__import__("agent.graph.customer", fromlist=["x"]).parse(c.get("customer")),     # brief 407
                   soc=c.get("soc", "off") or "off",        # brief 337B2
@@ -548,7 +549,7 @@ def pickup_cmd(a) -> int:
     (rt.run_dir / "resume.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1))
     replies = json.loads(a.replies.read_text()) if a.replies else []
-    graph = build_graph(checkpointer_for(rt.run_dir), routing=cfg.skill_routing != "off")
+    graph = build_graph(checkpointer_for(rt.run_dir), routing=cfg.skill_routing != "off", pages=cfg.customer_pages == "on")
     return drive_exit(_drive(graph, rt, {"configurable": {"thread_id": rt.run_id}}, state, replies))
 
 
@@ -852,6 +853,12 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--answers-note", choices=["on", "off"], default="off",
                    help="brief 444: end the request of the Clarifier, the Modeller, the Verifier and the Designer with the customer's request and answered "
                         "questions, word for word; needs the harness's record (switch answers_kept, on by default); default off")
+    r.add_argument("--customer-pages", choices=["on", "off"], default="off",
+                   help="brief 461: a page of requirement lines, each with your words, its check and what it must catch, before the build (with --interview on the run "
+                        "waits for your signature or changes); after stage 2 each line is broken on purpose in a copy and a second page says whether the design's own "
+                        "bench noticed (docs/customer_pages.md); not a gate; default off")
+    r.add_argument("--customer-pages-limit", action="append", default=[], metavar="NAME=N",
+                   help="a limit of the step that breaks each line (repeatable): calls, simulations or minutes, for the whole run")
     r.add_argument("--reuse", choices=["on", "off"], default="off",
                    help="brief 386: the architecture may name a verified library block; code checks its record, copies it in frozen and re-runs its "
                         "re-test list (docs/reuse.md); refused in scored runs; default off")
@@ -1079,6 +1086,11 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
         why += _hier.refusals(SimpleNamespace(hier=a.hier, services=svc_on, hdl=hdl_flag or "sv", concurrency=a.concurrency))
         from agent.graph import judge as _judge             # brief 390: among them, prompts the pinned commit does not have
         why += _judge.refusals(SimpleNamespace(judge=a.judge, services=svc_on, concurrency=a.concurrency))
+        from agent.graph import customer_pages as _pages     # brief 461
+        why += _pages.refusals(SimpleNamespace(customer_pages=a.customer_pages, customer_pages_limits=tuple(a.customer_pages_limit), services=svc_on, hdl=hdl_flag or "sv",
+                                               concurrency=a.concurrency, hier=a.hier, soc=a.soc))
+        if a.customer_pages_limit and a.customer_pages != "on":
+            why.append("--customer-pages-limit needs --customer-pages on")
         if why:
             ap.error("; ".join(w for w in why if w))
         if given.rtl is not None:
@@ -1131,6 +1143,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      hier=a.hier,                                                         # brief 382
                      judge=a.judge,                                                       # brief 390
                      answers_note=a.answers_note,                                         # brief 444
+                     customer_pages=a.customer_pages, customer_pages_limits=tuple(a.customer_pages_limit),          # brief 461
                      checks_off=tuple(sorted(set(a.switch_off))),                         # brief 396
                      customer=tuple(sorted(set(a.customer))),                             # brief 407
                      reuse=a.reuse,                                                       # brief 386
@@ -1160,7 +1173,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
         except NeverRefused as e:                             # brief 222: a cost cap above the hard cap, never allowed in any mode
             print(f"run: {e}", file=sys.stderr)
             return 2
-        graph = build_graph(checkpointer_for(rt.run_dir), routing=cfg.skill_routing != "off")
+        graph = build_graph(checkpointer_for(rt.run_dir), routing=cfg.skill_routing != "off", pages=cfg.customer_pages == "on")
         return drive_exit(_drive(graph, rt, {"configurable": {"thread_id": rt.run_id}},
                                  {"run_id": rt.run_id, "stage": 0, "visits": {}, "history": []}, replies))
     # resume
@@ -1205,7 +1218,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
     elif a.scope:
         print("resume: --scope is for a managed project; this run's design has no project.yaml", file=sys.stderr)
         return 2
-    graph = build_graph(checkpointer_for(run_dir), routing=cfg.skill_routing != "off")
+    graph = build_graph(checkpointer_for(run_dir), routing=cfg.skill_routing != "off", pages=cfg.customer_pages == "on")
     lg = {"configurable": {"thread_id": a.run_id}}
     from langgraph.types import Command
     first = Command(resume=replies.pop(0)) if replies else None

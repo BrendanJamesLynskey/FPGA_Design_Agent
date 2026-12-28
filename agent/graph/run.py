@@ -56,7 +56,7 @@ from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
-from agent.graph import answers_kept, customer, hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
+from agent.graph import answers_kept, customer, customer_pages, hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
 from agent.graph import visit_cost
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
@@ -197,6 +197,8 @@ class Config:
     answers_note: str = "off"        # brief 444: on = the request and the customer's answers are added to the request of four roles (agent.graph.answers_kept.note)
     customer: tuple = ()             # brief 407: --customer NAME, a mend of the simulated customer switched on (agent.graph.customer)
     judge: str = "off"               # brief 390: on = a fresh read of the request against the RTL and one against the agent's bench, in stage 2 (docs/judge.md)
+    customer_pages: str = "off"      # brief 461: on = page 1 before the build, and after stage 2 each line broken on purpose and page 2 (docs/customer_pages.md)
+    customer_pages_limits: tuple = ()   # brief 461: --customer-pages-limit NAME=N over the fault step's limits
     reuse: str = "off"                     # brief 386: on: a verified library block may be named in architecture.yaml, copied in frozen and re-tested (docs/reuse.md)
     services: tuple = ("req", "design", "verif")   # brief 261: the services that are ON (requirements capture, design, verification); a service that is off takes its given artefact below, locked for the whole run
     given_spec: Path | None = None  # brief 261: --given-spec (req off): frozen, no interview
@@ -275,6 +277,7 @@ class Runtime:
     spectest_llm: Callable[[str, str], str] | None = None   # 08f: the spec-test role's model call (None: a Claude Code call per cfg)
     spectest_triage_llm: Callable[[str, str], str] | None = None
     judge_llm: Callable[[str, str], str] | None = None      # brief 390: the judge's model call (None: the "judge" purpose of the model table)
+    pages_llm: Callable[[str, str, str], str] | None = None  # brief 461: the pages' and the fault step's model call (None: the "judge" purpose, medium effort)
     skill_shortlist: dict | None = None                     # brief 36: set by node_route_skills, read by run_role
     skill_notes: list = field(default_factory=list)
     compiler: Any = None                                    # brief 393: skill_compiler.Compiler, or None (off, or no registry in the bank)
@@ -4233,8 +4236,9 @@ def node_route_skills(state: State) -> dict:
     return {"skill_shortlist": sl, "skill_notes": notes}
 
 
-def build_graph(checkpointer, routing: bool = False):
-    """``routing`` (brief 36): a ``route_skills`` node before every ``work``; off, the graph is exactly the eval-1 one."""
+def build_graph(checkpointer, routing: bool = False, pages: bool = False):
+    """``routing`` (brief 36): a ``route_skills`` node before every ``work``; ``pages`` (brief 461): a ``pages`` node after every ``review``. With both off the
+    graph is exactly the eval-1 one."""
     from langgraph.graph import END, START, StateGraph
     g = StateGraph(State)
     g.add_node("work", node_work)
@@ -4250,7 +4254,10 @@ def build_graph(checkpointer, routing: bool = False):
     g.add_edge(START, first)
     g.add_edge("work", "gate")
     g.add_edge("gate", "review")
-    g.add_edge("review", "advance")
+    if pages:
+        g.add_node("pages", customer_pages.node)
+        g.add_edge("review", "pages")
+    g.add_edge("pages" if pages else "review", "advance")
     g.add_conditional_edges("advance", route, {"work": first, "end": "document"})
     g.add_edge("document", END)
     return g.compile(checkpointer=checkpointer)
@@ -4415,7 +4422,7 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
         prior = [*(pj.get("determinism_history") or []), *([pj["determinism"]] if pj.get("determinism") else [])] or None
     except (OSError, ValueError):
         pass
-    (run_dir / "config.json").write_text(json.dumps({**{k: str(v) for k, v in cfg.__dict__.items()},
+    (run_dir / "config.json").write_text(json.dumps({**{k: str(v) for k, v in cfg.__dict__.items() if not k.startswith("customer_pages") or customer_pages.on(cfg)},
                                                      **({"determinism_history": prior} if prior else {}),
                                                      "run_limits": cfg.run_limits, "profile": cfg.profile,
                                                      "roles": cfg.roles or {}, "role_models": cfg.role_models(),
@@ -4668,6 +4675,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "interview": rt.cfg.interview, "requirements": _requirements_summary(rt), "services": services_summary(rt), "documents": _documents_summary(rt),
             **({"hier": hier.summary(rt.design)} if hier.on(rt.cfg) else {}),      # brief 382
             **({"judge": judge.summary(rt)} if judge.on(rt.cfg) else {}),          # brief 390
+            **({"customer_pages": customer_pages.summary(rt)} if customer_pages.on(rt.cfg) else {}),      # brief 461
             **({"outcome_note": n} if (n := judge.outcome_note(rt)) else {}),
             **independent.summary(rt),                                              # brief 396
             **({"waiting_for_answers": True} if str(state.get("stop") or "").startswith("requirements") else {}),       # brief 396: never a plain pass
