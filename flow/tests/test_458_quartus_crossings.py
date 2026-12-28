@@ -44,8 +44,8 @@ def meta(*corners: dict[str, str], found: int | None = None) -> str:
 
 
 def xfer(*cut: tuple[str, str], timed: tuple = ()) -> str:
-    return table("Setup Transfers", ["From Clock", "To Clock", "RR Paths", "FR Paths", "RF Paths", "FF Paths"],
-                 *([a, b, "false path", "0", "0", "0"] for a, b in cut), *([a, b, "3", "0", "0", "0"] for a, b in timed))
+    return "\n".join(table(title, ["From Clock", "To Clock", "RR Paths", "FR Paths", "RF Paths", "FF Paths"],
+                           *([a, b, "false path", "0", "0", "0"] for a, b in cut), *([a, b, "3", "0", "0", "0"] for a, b in timed)) for title in ("Setup Transfers", "Hold Transfers"))
 
 
 def build(tmp: Path, lines: list[str] | None = None, sdc: str = "", spec: str = "", net: str | None = "END\n", **reports: str) -> dict:
@@ -374,11 +374,11 @@ def test_a_missing_report_is_sent_to_no_role(tmp_path):
     assert not ok and ST.classify(next(s for s in ST.MACHINE if s.n == 6), fails) is None
 
 
-#: seeded fault or twin -> the gate that must fail (None: must pass). f25 and f35 are harmless: Design Assistant's rule D101 fails them, a false alarm of an older gate
+#: seeded fault or twin -> the gate that must fail (None: must pass). rule D101 names f25 and f35 too; the routed netlist answers f25, and f35 is not judged (brief 460)
 EXPECT = {"f20_logic_between_stages": X.CROSSINGS, "f21_crossings_done_right": None, "f22_no_time_to_settle": X.MTBF, "f23_time_to_settle": None,
-          "f24_clocks_not_related": X.TRANSFERS, "f25_related_clocks_timed": "post_synth_cdc_synchronised", "f26_related_clocks_cut": X.TRANSFERS, "f27_multicycle_hold_wrong": X.CHECKS,
+          "f24_clocks_not_related": X.TRANSFERS, "f25_related_clocks_timed": None, "f26_related_clocks_cut": X.TRANSFERS, "f27_multicycle_hold_wrong": X.CHECKS,
           "f28_multicycle_right": None, "f29_exception_without_path": X.EXCEPTIONS, "f30_input_delay_swapped": X.CHECKS, "f31_input_delay_max_only": X.CHECKS,
-          "f32_input_delay_right": None, "f33_two_clocks_one_pin": X.CHECKS, "f34_logic_before_synchroniser": X.CROSSINGS, "f35_data_held_by_enable": "post_synth_cdc_synchronised", "f36_address_not_synchronised": X.CROSSINGS, "f37_synchroniser_not_identified": X.CROSSINGS, "f38_first_stage_drives_a_pin": X.CROSSINGS,
+          "f32_input_delay_right": None, "f33_two_clocks_one_pin": X.CHECKS, "f34_logic_before_synchroniser": X.CROSSINGS, "f35_data_held_by_enable": None, "f36_address_not_synchronised": X.CROSSINGS, "f37_synchroniser_not_identified": X.CROSSINGS, "f38_first_stage_drives_a_pin": X.CROSSINGS,
           "f39_first_stage_clears_a_register": X.CROSSINGS}
 
 
@@ -393,5 +393,5 @@ def test_local_fault_builds_meet_their_expectation(name):
         assert r["pass"], failed(r)
     else:
         assert EXPECT[name] in failed(r)
-    if name in ("f25_related_clocks_timed", "f35_data_held_by_enable"):
-        assert not set(X.GATES) & failed(r)
+    if EXPECT[name] == X.CROSSINGS:                                 # brief 460: the gate that reads the netlist is the one that says so
+        assert "post_synth_cdc_synchronised" not in failed(r)

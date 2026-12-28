@@ -81,7 +81,7 @@ missing fails the gate that reads it.
 | `rtl_methodology_no_critical` | not judged | n/a | Quartus Standard/Lite has no methodology check on the elaborated RTL |
 | (synthesis failure stops the flow) | `post_synth_analysis_ok` | n/a | `<top>.map.rpt` Analysis & Synthesis Status is Successful |
 | `post_synth_no_unconstrained_endpoints` | same name | partly | the Timing Analyzer's unconstrained-path report on the netlist after synthesis (`post_map.sta.rpt`), every count 0 |
-| `post_synth_cdc_no_critical`, `post_synth_cdc_structure_clean` | `post_synth_cdc_synchronised` | partly | Design Assistant's clock-crossing rules D101 and D103, on a stand-in family (below). It is a rule check on structure, not Vivado's CDC report, so the Vivado gates stay in `not_judged` by name |
+| `post_synth_cdc_no_critical`, `post_synth_cdc_structure_clean` | `post_synth_cdc_synchronised` | partly | Design Assistant's clock-crossing rules D101 and D103, on a stand-in family (below). A finding is open after synthesis and answered by the routed netlist ("The netlist decides", below). It is a rule check on structure, not Vivado's CDC report, so the Vivado gates stay in `not_judged` by name |
 | (part of the `resets` checks) | `post_synth_reset_synchronised` | partly | Design Assistant's reset rules R101 to R105, on the stand-in |
 | (latch, gated-clock and loop rules of `drc_clean`) | `post_synth_structure_rules_clean` | partly | Design Assistant's rules C101, C102, A101, A103, A104, A107 and A108, on the stand-in |
 | (none: stricter than the Vivado flow) | `post_synth_async_inputs_synchronised` | n/a | the design's own netlist: an input pin with a false path must reach a register that feeds only one more register (or the asynchronous clears of a reset synchroniser) |
@@ -169,7 +169,8 @@ Not judged, by name in `gates.json` `not_judged`:
 * **A pin's synchroniser that is not identified**, for its MTBF only; `post_synth_async_inputs_synchronised` already judges that it exists.
 * **Data held by an enable**: one source register straight into a register that is no synchroniser, but whose other inputs follow a synchronised
   signal. Whether that signal holds the data still cannot be read from the paths, so the crossing gate is not judged and each path is named. With no
-  synchronised signal behind it, the crossing fails.
+  synchronised signal behind it, the crossing fails. The seeded designs `f35` (held) and `f41` (the data changes on every clock of the sender) show why: the
+  receiving side is the same in both. Show that the data is held by a simulation or a proof with both clocks.
 * **A path to or from a pin that another clock times**, for example a virtual clock: it is I/O timing.
 * **A delay bound the check cannot read** (`-through`, a variable) on clocks from different sources.
 * **More paths than are listed** (a very wide crossing, or a destination with 64 sources or more).
@@ -178,6 +179,27 @@ Not judged, by name in `gates.json` `not_judged`:
 * **The reset synchroniser's MTBF**: its registers are marked and the analyser lists no chain for them.
 * **`check_timing` items other than the six judged** are recorded with their counts. `virtual_clock` reports that there is none, and `no_output_delay`
   reports the unused direction of a bidirectional pin. A minimum delay equal to the maximum is recorded too: it is how the flow writes a slow pin.
+
+### The netlist decides (brief 460)
+
+Design Assistant's rules D101 and D103 read the RTL's structure on a stand-in family, and also name crossings of right designs. So a finding of theirs is a question, and
+the routed netlist of the design's own device answers it (`structure.settle`). Each register a finding names is looked up in `crossings.txt`:
+
+| What the netlist gates made of the register's paths | `post_synth_cdc_synchronised` |
+|---|---|
+| after synthesis only, no routed netlist yet | not judged: "open until the design is routed", with the registers named |
+| every path is timed between clocks of one source, or ends at a right synchroniser | passes; the finding is kept in the record as not counted |
+| a path fails `crossings_have_synchronisers` or `clock_transfers_declared` | not judged, naming the gate that fails; the build fails there, and that gate's message goes to the role that mends it |
+| a path carries data beside a synchronised control | not judged, by name, as in `crossings_have_synchronisers` |
+| no path is listed for the register, or one that no gate judged | **fails**, naming the register |
+| `crossings.txt`, `metastability.rpt` or `clock_transfers.rpt` is missing, empty or cut off, or lists only part of the crossings | **fails**, naming the report |
+| the rule counts more crossings than it names | **fails**; the stand-in project raises the tool's limits on names so that this does not happen for a wide value |
+
+What this can surprise you with:
+
+* A missing synchroniser is now reported after the fit and no longer after synthesis, so a wrong crossing costs one fit more.
+* D101 and D103 look at data only. A register that crosses into an asynchronous clear is judged by the reset rules R101 to R105, which stay failures after synthesis.
+* The names are compared as they stand. A register that the device's own synthesis renamed or moved into a memory block has no answer and fails.
 
 ### Clock crossings, resets and structure: what is checked and on what (brief 352)
 
@@ -238,11 +260,10 @@ Brief 368's faults are `faults/f4` to `f19`: each passed the gates that existed 
 already caught. `f7` (marked and unmarked synchronisers), `f14` (RAM read register) and `f19` (a bound refined by a tighter one, not a fault)
 must pass. `flow/tests/test_368_quartus_silent_loss.py` lists the expected gate of each.
 Brief 458's are `faults/f20` to `f39`, faults and their harmless twins; `flow/tests/test_458_quartus_crossings.py` lists the expected gate of each.
-`f25` (clocks of one PLL, timed) and `f35` (data held behind a synchronised enable) are right designs that `post_synth_cdc_synchronised` fails, because Design
-Assistant's rule D101 sees two clocks and no synchroniser. That false alarm is known and open; the new gates pass the first and do not judge the second.
-The seeded faults of `crossings_have_synchronisers` (`f20`, `f34`, `f36` to `f39`) all fail that older gate too, so this gate has not yet caught a fault the
-flow would have missed: what it adds is the answer on the device's own routed netlist and the register to change. The seeded faults of the other four
-gates passed every older gate, except `f26`.
+D101 names `f25` (clocks of one PLL, timed) and `f35` (data held behind a synchronised enable), which are right designs: the first passes and the second is not
+judged, by name. Of the two gates on crossings, `crossings_have_synchronisers` alone fails the seeded faults `f20`, `f34` and `f36` to `f39`; `f39` also fails the reset rule R104.
+Brief 460's are `faults/f40` to `f43` (`flow/tests/test_460_quartus_settle.py`): an enable that is not synchronised, data that changes under a synchronised enable (a
+fault that is reported as not judged), a register that crosses twice, and a right design with a wide held value.
 
 `de10_all_pins` makes every board pin a port so that the fitter's pin report gives each pin's bank; it is not a proof design.
 

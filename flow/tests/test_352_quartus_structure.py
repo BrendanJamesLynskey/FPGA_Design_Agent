@@ -42,7 +42,7 @@ def test_a_refusal_is_not_a_clean_run():
     assert not r["analysed"] and "12595" in r["why"]
 
 
-@pytest.mark.parametrize("sev, rule, gate", [("High", "D101", S.CDC), ("High", "D103", S.CDC), ("Medium", "R105", S.RESET), ("High", "R103", S.RESET),
+@pytest.mark.parametrize("sev, rule, gate", [("Medium", "R105", S.RESET), ("High", "R103", S.RESET),
                                              ("Critical", "C101", S.STRUCTURE), ("Critical", "A101", S.STRUCTURE), ("High", "A108", S.STRUCTURE)])
 def test_each_judged_rule_fails_its_own_gate_only(sev, rule, gate):
     g = S.judge(da((sev, rule, "u_a|q")), net({}, {}), [])

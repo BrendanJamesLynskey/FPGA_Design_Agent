@@ -14,7 +14,8 @@ Gates (``MAPPING`` below is the table in docs/quartus_back_end.md; a test keeps 
     post_synth  post_synth_analysis_ok      Analysis & Synthesis Status is Successful (<top>.map.rpt)
                 post_synth_no_unconstrained_endpoints       the Unconstrained Paths Summary on the synthesised netlist is all 0
                 post_synth_cdc_synchronised, post_synth_reset_synchronised, post_synth_structure_rules_clean
-                                            Design Assistant's rules on a stand-in family (flow/quartus/structure.py, brief 352)
+                                            Design Assistant's rules on a stand-in family (flow/quartus/structure.py, brief 352). What D101 and D103 find is
+                                            open (not judged, by name) until the routed netlist answers it, and fails if it does not (brief 460)
                 post_synth_async_inputs_synchronised        every asynchronous input ends in a synchroniser chain
                 post_synth_attributes_honoured              no attribute of LOST_ATTRIBUTES was ignored (warning 10335)
     post_route  setup                       worst setup and recovery slack >= 0 and TNS 0 over every corner (<top>.sta.summary)
@@ -76,7 +77,7 @@ MAPPING: list[dict[str, Any]] = [
     {"vivado": None, "quartus": "rtl_elaboration_ok", "same_meaning": "n/a", "stage": "rtl",
      "quartus_source": "Analysis & Elaboration Status, on a build that stops there"},
     {"vivado": None, "quartus": S.CDC, "same_meaning": "n/a", "stage": "post_synth",
-     "quartus_source": "Design Assistant rules D101 and D103 on the sources mapped to a stand-in family (it does not support MAX 10)"},
+     "quartus_source": "Design Assistant rules D101 and D103 on the sources mapped to a stand-in family (it does not support MAX 10); each finding is open until the routed netlist answers it, and fails when it gives no answer"},
     {"vivado": None, "quartus": S.RESET, "same_meaning": "n/a", "stage": "post_synth",
      "quartus_source": "Design Assistant rules R101 to R105 on the stand-in; R102 counts only when the design's own netlist shows no synchroniser"},
     {"vivado": None, "quartus": S.STRUCTURE, "same_meaning": "n/a", "stage": "post_synth",
@@ -255,6 +256,7 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
                                                               if m["stage"] == s and m["vivado"] and not m["quartus"]}}
     crit: list[dict[str, str]] = []
     stop = (run or {}).get("stop_after") or "bitstream"
+    waiting: list[dict[str, Any]] = []         # brief 460: crossings Design Assistant named, to be answered by the routed netlist
 
     def dark(stage: str, gate: str, why: str) -> None:
         not_judged[gate] = stages[stage]["not_judged"][gate] = why
@@ -280,12 +282,13 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         else:
             dark("post_synth", "post_synth_no_unconstrained_endpoints", "the timing analyser was not run on the synthesised netlist of this build; no_unconstrained_endpoints judges it after the fitter")
         sx = S.from_build(d, prep)
+        waiting = sx["open"]
         stages["post_synth"]["gates"].update(sx["gates"])
         lost = lost_attributes(map_rpt)
         stages["post_synth"]["gates"][ATTRS] = not lost
         if lost:
             sx["findings"] = {**sx["findings"], ATTRS: lost}
-        stages["post_synth"]["structure"] = {"findings": sx["findings"], "advisories": sx["advisories"]}
+        stages["post_synth"]["structure"] = {"findings": sx["findings"], "advisories": sx["advisories"], **({"open": waiting} if waiting else {})}
         for g_, why in sx["not_judged"].items():
             dark("post_synth", g_, why)
     elif strict and stop != "rtl":
@@ -348,11 +351,13 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         missing = [n for n, t in ((f"{top}.fit.rpt", fit_rpt), (f"{top}.sta.summary", sta_sum), (f"{top}.sta.rpt", sta_rpt)) if t is None]
         g["no_critical_warnings"] = not crit and not missing
         meta = None
+        answers, unread = None, "this build has no constraint reports"
         if strict or (d / "constraint_checks.txt").is_file():
             cf = constraint_findings(d, top, sta_rpt, _sdc_text(prep))
             g.update({name: not v for name, v in cf.items()})
             cx = X.judge(d, prep, R.sdc_commands(_sdc_text(prep)))
             g.update(cx["gates"])
+            answers, unread = cx["answers"], cx["unread"]
             for name, why in cx["not_judged"].items():
                 dark("post_route", name, why)
             stages["post_route"]["findings"] = {**{k: v for k, v in cf.items() if v}, **cx["findings"]}
@@ -363,6 +368,19 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         else:
             for name in (HONOURED, BOUNDS_MET, BOUNDS_KEPT, *X.GATES):
                 dark("post_route", name, "this build was not made by the runner and has no constraint reports")
+        if waiting:
+            ps = stages["post_synth"]
+            done = S.settle(waiting, answers, unread)
+            not_judged.pop(S.CDC, None)
+            ps["not_judged"].pop(S.CDC, None)
+            ps["structure"].pop("open", None)
+            if done["ok"] is None:
+                dark("post_synth", S.CDC, done["not_judged"])
+            else:
+                ps["gates"][S.CDC] = done["ok"]
+            if done["findings"]:
+                ps["structure"]["findings"] = {**ps["structure"]["findings"], S.CDC: done["findings"]}
+            ps["structure"]["advisories"] = [*ps["structure"]["advisories"], *({**v, "note": "; ".join(done["notes"]) or done["not_judged"] or "fails"} for v in waiting)]
         stages["post_route"].update(ran=True, gates=g, timing=timing, utilization=util, fit_status=fit["status"], clocks=clocks_info,
                                     pins=pins_info, critical_warnings=crit, resources=fit["resources"],
                                     **({"missing_reports": missing} if missing else {}))
@@ -459,7 +477,7 @@ def main(argv: list[str] | None = None) -> int:
             for g, ok in st["gates"].items():
                 print(f"    {'ok  ' if ok else 'FAIL'} {g}")
         for g in st.get("not_judged", {}):
-            print(f"    n/a  {g} (not judged by the Quartus back end)")
+            print(f"    n/a  {g} " + (f"({st['not_judged'][g][:400]})" if g in (S.CDC, X.CROSSINGS) else "(not judged by the Quartus back end)"))
     for w in r["warnings"]:
         what = f"critical warning ({w['report']})" if w.get("report") else f"warning {w['name']}"
         print(f"  {what}: {w['note'][:160]} (recorded)" if not w.get("report") else f"  {what}: {w['note'][:160]}")

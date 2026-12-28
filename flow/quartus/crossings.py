@@ -15,6 +15,9 @@ nothing to judge, or with a chain the analyser gave no figure for, is there and 
 
 The MTBF limit is the one the Vivado flow uses (``flow/cdc_margin.py`` ``MTBF_TARGET_YEARS``, or the spec's ``mtbf_requirement``). The analyser's figure stops at
 "Greater than 1 Billion" years, which is that default limit, so a longer requirement cannot be judged here.
+
+``judge`` also says, for every register that launches a path to another clock, what these gates made of each path (``answers``). ``structure.settle`` uses it to answer the
+crossings that Design Assistant's rules named on the RTL's structure (brief 460).
 """
 
 from __future__ import annotations
@@ -175,8 +178,8 @@ def synchronised_control(dst: str, srcs: list[str], fin: dict[str, list[str]], s
 
 
 def transfer_pairs(text: str) -> set[tuple[str, str]] | None:
-    """The pairs of different clocks that have paths, timed or cut, in ``clock_transfers.rpt``; None when the report has no whole table."""
-    if not R.report_complete(text, "Setup Transfers"):
+    """The pairs of different clocks that have paths, timed or cut, in ``clock_transfers.rpt``; None when either of its two tables is not whole."""
+    if not (R.report_complete(text, "Setup Transfers") and R.report_complete(text, "Hold Transfers")):     # the last table too, so a report cut anywhere is seen
         return None
     return {(r[0], r[1]) for r in (R._table(text, "Setup Transfers") or [[]])[0][1:] if len(r) > 2 and r[0] != r[1] and any(c not in ("", "0") for c in r[2:])}
 
@@ -188,7 +191,8 @@ def _spec_limit(d: Path, prep: dict[str, Any]) -> tuple[float, str]:
 
 
 def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
-    """``{gates, findings, not_judged, record}`` for the five gates of a build directory."""
+    """``{gates, findings, not_judged, record, answers, unread}`` for the five gates of a build directory. ``answers``: ``{register: [{verdict, gate, text}]}`` for every path between
+    two clocks, or None when a report it needs cannot be read or the list is cut short (``unread`` says which)."""
     texts = {n: (d / n).read_text(errors="replace") if (d / n).is_file() else "" for n in
              ("crossings.txt", "metastability.rpt", "clock_transfers.rpt", "check_timing.rpt", "exceptions.rpt", "constraint_checks.txt", S.NET_FILE)}
     findings: dict[str, list[str]] = {g: [] for g in GATES}
@@ -220,6 +224,11 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
         dark[PIN_PATHS] = "I/O timing against another clock is not a crossing: whether the two clocks are related is not judged: " + "; ".join(
             sorted({f"{x['from']} to {x['to']}" for x in every if x not in xs})[:12])
     full = [" to ".join(f) for f in tab.get("FULL", [])]
+    answers: dict[str, list[dict[str, str]]] = {}
+
+    def answer(src: str, verdict: str, gate: str, text: str) -> None:
+        answers.setdefault(src, []).append({"verdict": verdict, "gate": gate, "text": text})
+
     heads: set[str] = set()                                    # first registers that should have an MTBF
 
     root = roots(tab.get("CLOCK", []))
@@ -238,6 +247,8 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
             users = [u for u in fan.get(dst, []) if u != dst]
             srcs = sorted({g["src"] for g in group})
             depth = max(int(g["levels"] or 0) for g in group)     # a direct path counts 0 or 1
+            before = len(findings[CROSSINGS])
+            kept = False
             if dst in chains:
                 heads.add(dst)
                 if len(users) != 1 or users[0] in outs:
@@ -247,16 +258,21 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
                                                "register the result on the sending clock and synchronise that register")
             elif len(srcs) == 1 and depth <= 1 and synchronised_control(dst, srcs, fin, seconds):
                 held.append(f"{x['src']} to {dst}")
+                kept = True
             else:
                 several = f" ({dst} feeds {len(users)} registers or pins; a first stage feeds only the second)" if len(users) > 1 else ""
                 findings[CROSSINGS].append(f"{what} ends at no synchroniser the timing analyser can identify{several}: pass it through two registers with nothing between them and "
                                            f"mark both with {MARK}; move a multi-bit value by Gray code, a handshake or an asynchronous FIFO")
+            verdict = "held" if kept else "fails" if len(findings[CROSSINGS]) > before else "good"
+            for s in srcs:
+                answer(s, verdict, CROSSINGS, f"{s} to {dst}")
         if not by_end and not findings[CROSSINGS]:
             dark[CROSSINGS] = "the design has no path between two clocks of different sources, so there is no crossing to judge"
         elif full or held:
             why = [f"more crossings than are read ({'; '.join(full)}): only part of them was judged"] if full else []
             if held:
-                why.append("these end at no synchroniser but share their destination with a synchronised control; whether it holds the data still is not read from the netlist: "
+                why.append("these end at no synchroniser but share their destination with a synchronised control. Whether the sending side keeps the data still until it has been taken "
+                           "cannot be read from the netlist: show it by a simulation or a proof with both clocks: "
                            + "; ".join(held[:12]) + (f" and {len(held) - 12} more" if len(held) > 12 else ""))
             dark[CROSSINGS] = ". ".join(why)
         record["crossings"] = {"asynchronous": len(by_end), "held": held, "timed": sum(x["how"] == "timed" for x in xs)}
@@ -308,6 +324,11 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
                 seen.add(p)
                 findings[TRANSFERS].append(f"design.sdc: {p[0]} and {p[1]} come from one source ({root[p[0]]}) and are cut from each other, so {x['src']} to {x['dst']} is neither timed nor synchronised: "
                                            "remove the set_clock_groups or false path between them")
+        for x in xs:                                           # clocks of one source: timed is the timing gates' to judge; cut is a fault of the SDC, or not judged at all
+            p = (x["from"], x["to"])
+            if root.get(p[0]) == root.get(p[1]):
+                verdict = "good" if x["how"] == "timed" or exclusive(cmds, *p) else "fails" if p in seen else "none"
+                answer(x["src"], verdict, TRANSFERS, f"{x['src']} to {x['dst']} is cut between two clocks of one source, where no gate judges a synchroniser")
         if len(root) < 2:
             dark[TRANSFERS] = "the design has one clock"
         elif unread or full:
@@ -341,5 +362,7 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
             if bad:
                 findings[CHECKS].append(f"design.sdc: check_timing {item} ({len(bad)}): {fix}. {'; '.join(bad[:4])}")
         record["check_timing"] = {k: v for k, v in ct.items() if v}
-    return {"gates": {g: not findings[g] for g in GATES if findings[g] or g not in dark}, "findings": {k: v for k, v in findings.items() if v},
+    unread_ = [n for n, bad in (("crossings.txt", not whole), ("metastability.rpt", mt is None), ("clock_transfers.rpt", pairs is None)) if bad]
+    unread_why = f"{', '.join(unread_)} is missing, empty or cut off: rebuild" if unread_ else f"more crossings than are listed ({'; '.join(full)})" if full else ""
+    return {"answers": None if unread_why else answers, "unread": unread_why, "gates": {g: not findings[g] for g in GATES if findings[g] or g not in dark}, "findings": {k: v for k, v in findings.items() if v},
             "not_judged": {k: v for k, v in dark.items() if not findings.get(k)}, "record": record}

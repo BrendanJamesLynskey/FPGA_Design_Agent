@@ -213,7 +213,7 @@ def test_the_runner_makes_the_reports_after_the_timing_analyser():
 
 #: seeded fault -> the gate that must fail (None: must pass)
 EXPECT = {"f4_bound_cut_by_group": "delay_bounds_not_cut", "f5_skew_tight": "skew_and_net_delay_met", "f6_net_delay_tight": "skew_and_net_delay_met",
-          "f7_sync_marking": None, "f8_sync_stage_timing": "setup", "f9_sync_second_load": "post_synth_cdc_synchronised", "f10_clock_no_port": "constraints_honoured",
+          "f7_sync_marking": None, "f8_sync_stage_timing": "setup", "f9_sync_second_load": "crossings_have_synchronisers", "f10_clock_no_port": "constraints_honoured",
           "f11_ignored_names": "constraints_honoured", "f12_amd_attributes": "post_synth_attributes_honoured", "f13_init_async_clear": "no_critical_warnings",
           "f14_ram_read_init": None, "f15_da_self_clear": "post_synth_structure_rules_clean", "f16_da_async_pulse": "post_synth_structure_rules_clean",
           "f17_da_multi_pulse": "post_synth_structure_rules_clean", "f18_bound_cut_partly": "delay_bounds_not_cut", "f19_bound_refined": None}
