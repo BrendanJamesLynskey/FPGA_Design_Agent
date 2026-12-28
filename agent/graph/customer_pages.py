@@ -267,8 +267,8 @@ def _behind(rt: Any, x: dict, kind: str) -> tuple[dict | None, str]:
 
 
 def shown(rt: Any, x: dict, kind: str, step: dict | None) -> dict[str, Any]:
-    """``{"mark": "yes"|"not shown"|"no fault made"|"not tried"|"void", "text", "tests", "fault"}`` for one fault of one line. "yes" is worked out here and
-    nowhere else: it needs, on disk, a witness that differs, the judge's yes, and a bench result of that very faulty copy with a failing test in it, beside a
+    """``{"mark": "yes"|"not shown"|"no fault made"|"not tried"|"void", "text", "tests", "fault"}`` for one fault of one line (``fault``: what was done to the
+    design, in the words of whoever made it). "yes" is worked out here and nowhere else: it needs, on disk, a witness that differs, the judge's yes, and a bench result of that very faulty copy with a failing test in it, beside a
     passing result of the same bench on the delivered design."""
     f, stale = _behind(rt, x, kind)
     if stale:
@@ -278,13 +278,13 @@ def shown(rt: Any, x: dict, kind: str, step: dict | None) -> dict[str, Any]:
             return {"mark": "not tried", "text": "not tried: the fault step failed (see below)", "tests": [], "fault": None}
         why = (step or {}).get("not_tried", {}).get(f"{x['id']}/{kind}") or ("the fault step has not run" if not step else "no record of a try: harness fault")
         return {"mark": "not tried", "text": f"not tried: {why}", "tests": [], "fault": None}
-    said = _short(f.get("fault") or "no description", 26)
+    said = " ".join(str(f.get("fault") or "no description").split()).rstrip(".")
     if f["status"] == "no fault made":
         return {"mark": "no fault made", "text": "no fault made: " + _short(str(f.get("why") or "").split("\n")[0], 14), "tests": [], "fault": None}
     base = folder(rt) / "faults" / x["id"] / kind
     t = base / f"try{f['try']}"
     if f["status"] == "uncounted":
-        return {"mark": "no fault made", "text": f"no fault that clearly breaks this line was made (tried: {said})", "tests": [], "fault": said}
+        return {"mark": "no fault made", "text": "no fault made that clearly breaks this line; tried", "tests": [], "fault": said}
     a, b, j = read(t / "delivered.json"), read(t / "changed.json"), read(t / "judge.json")
     from flow import witness
     if not a or not b or not witness.difference(a, b):
@@ -297,9 +297,9 @@ def shown(rt: Any, x: dict, kind: str, step: dict | None) -> dict[str, Any]:
     if not r or not r.get("status") or r.get("bench_sha") != f["bench_sha"] or r.get("rtl_sha") != f.get("changed_rtl_sha") or r["rtl_sha"] == f["rtl_sha"]:
         return {"mark": "not shown", "text": "not shown: the bench's result on the fault is missing, or is of another design (harness fault)", "tests": [], "fault": said}
     if r["status"] == "fail" and r.get("failed"):
-        return {"mark": "yes", "text": f"yes ({said})", "tests": r["failed"], "fault": said}
+        return {"mark": "yes", "text": "yes", "tests": r["failed"], "fault": said}
     if r["status"] == "pass":
-        return {"mark": "not shown", "text": f"NOT SHOWN: broken on purpose ({said}) and every test still passed", "tests": [], "fault": said}
+        return {"mark": "not shown", "text": "NOT SHOWN, every test still passed", "tests": [], "fault": said}
     return {"mark": "not shown", "text": f"not shown: the bench gave no verdict on the fault ({r['status']})", "tests": [], "fault": said}
 
 
@@ -333,7 +333,7 @@ def rows(rt: Any, st: dict, page: dict) -> list[dict]:
                 b = planned_fault.file_fault(x, rt.design, _top(rt.design))
                 fault_step._write(folder(rt) / "faults" / x["id"] / "files.json", {"line_sha": line_sha(x), "delivered": r, "changed": b})
                 row.update(result="pass (read in the design's files)", first={"tests": [], "mark": "yes" if b.get("caught") else "no fault made" if not b["made"] else "not shown",
-                           "text": f"yes ({b['edit']})" if b.get("caught") else f"no fault made: {b['why']}" if not b["made"] else "NOT SHOWN: the figure was changed and the comparison still passed"})
+                           "fault": b.get("edit"), "text": "yes" if b.get("caught") else f"no fault made: {b['why']}" if not b["made"] else "NOT SHOWN, the comparison still passed"})
         else:
             row["first"] = shown(rt, x, "first", step)
             if planned_fault.wants_small(x):
@@ -343,7 +343,7 @@ def rows(rt: Any, st: dict, page: dict) -> list[dict]:
             now = bool(d and d["status"] == "pass" and (d["rtl_sha"], d["bench_sha"]) == (fault_step.rtl_sha(rt.design), fault_step.bench_sha(rt.design)))
             row["tests"] = tests
             row["result"] = ("not run on the design as it is now" if not now else "pass: " + ", ".join(tests[:2]) + (f" and {len(tests) - 2} more" if len(tests) > 2 else "") if tests
-                             else "no test was shown to check this line; the bench as a whole passes")
+                             else "all tests pass; none was shown to check this line")
         out.append(row)
     return out
 
@@ -409,11 +409,15 @@ def print1(page: dict, st: dict) -> dict[str, Any]:
             "foot": [] if st.get("signed") else ["Signed: ____________________  Date: ____________"]}
 
 
-def print2(rt: Any, page: dict, st: dict, rs: list[dict], readings: list[dict]) -> dict[str, Any]:
+def cell(c: dict, words_: int) -> str:
+    """One answer of page 2 with the fault behind it, cut to ``words_`` words; the whole sentence is in the record."""
+    return c["text"] + (f": {_short(c['fault'], words_)}" if c.get("fault") else "")
+
+
+def print2(rt: Any, page: dict, st: dict, rs: list[dict], readings: list[dict], words_: int = 40) -> dict[str, Any]:
     step, table = st.get("step"), []
     for r in rs:
-        small = r["small"]["text"] if r["small"] else "-" if r["judge"] == "simulation" else ""
-        table.append([r["id"], r["line"], r["result"], r["first"]["text"], small])
+        table.append([r["id"], r["line"], r["result"], cell(r["first"], words_), cell(r["small"], words_) if r["small"] else "-"])
     by = {x["id"]: x for x in page["lines"]}
     said = [(y["id"], f"{by[y['id']]['line']} The design: {y['reading']}") for y in readings if y["id"] in by]
     unread = [x["id"] for x in page["lines"] if x["kind"] != "settled" and x["id"] not in {y["id"] for y in readings}]
@@ -446,6 +450,9 @@ def to_md(b: dict) -> str:
 
 #: type sizes in points, largest first: the first one whose estimated height fits one A4 sheet is taken
 SIZES = (9.0, 8.5, 8.0, 7.5, 7.0)
+SHEET_MM = 277
+#: words of a fault's description on page 2, tried in this order until the page fits
+FAULT_WORDS = (40, 24, 16, 12, 9)
 WIDTHS = {1: (5, 36, 7, 32, 20), 2: (5, 29, 18, 24, 24)}
 
 
@@ -462,9 +469,19 @@ def _height_mm(b: dict, pt: float, n: int) -> float:
     return h + sum(line * lines(f, 190) + 0.8 for f in b["foot"]) + 3
 
 
-def to_html(b: dict, n: int) -> str:
+def fit(makes: list[Callable[[], dict]], n: int) -> tuple[dict, float]:
+    """The first of several ways of printing a page, longest first, that fits one A4 sheet, and the type size it needs."""
+    for make in makes:
+        b = make()
+        for pt in SIZES if len(makes) == 1 or make is makes[-1] else SIZES[:-1]:
+            if _height_mm(b, pt, n) <= SHEET_MM:
+                return b, pt
+    return b, SIZES[-1]
+
+
+def to_html(b: dict, n: int, pt: float | None = None) -> str:
     """One A4 sheet, printable from a browser. The type gets smaller, down to 7 pt, until the page fits."""
-    pt = next((s for s in SIZES if _height_mm(b, s, n) <= 277), SIZES[-1])
+    pt = pt or fit([lambda: b], n)[1]
     e = html.escape
 
     def items(lists: list) -> str:
@@ -503,14 +520,17 @@ def write2(rt: Any, st: dict) -> dict:
         b = {"title": f"{rt.design.name}: what the checks showed", "head": f"Page 2. {why.strip()}", "lists": [], "columns": ["Line", "Requirement", "Result", "Shown to fail when broken", "The smallest fault noticed too"],
              "rows": [], "after": [], "foot": []}
         rs: list[dict] = []
+        short, pt = b, SIZES[0]
     else:
         rs = rows(rt, st, page)
         kept = read(folder(rt) / "readings.json") or {}
         fresh = kept.get("rtl_sha") == fault_step.rtl_sha(rt.design) and kept.get("page") == page["version"]
-        b = print2(rt, page, st, rs, kept.get("readings", []) if fresh else [])
+        said = kept.get("readings", []) if fresh else []
+        b = print2(rt, page, st, rs, said)
+        short, pt = fit([lambda w=w: print2(rt, page, st, rs, said, w) for w in FAULT_WORDS], 2)
     folder(rt).mkdir(parents=True, exist_ok=True)
     (folder(rt) / "page2.md").write_text(to_md(b))
-    (folder(rt) / "page2.html").write_text(to_html(b, 2))
+    (folder(rt) / "page2.html").write_text(to_html(short, 2, pt))
     fault_step._write(folder(rt) / "page2.json", {"page1_version": st["version"], "signed": st.get("signed"), "step": st.get("step"), "rows": rs, "counts": counts(rs), "used": st["used"]})
     return {"rows": rs, "counts": counts(rs)}
 

@@ -237,7 +237,7 @@ def test_page_2_says_yes_only_where_the_bench_noticed(finished):
     rt = finished
     assert marks(rt) == {"L02": ("yes", None), "L03": ("not shown", "not shown"), "L04": ("yes", None)}
     md = (cp.folder(rt) / "page2.md").read_text()
-    assert "| pass: stream | yes (a byte is passed on as it is) | - |" in md and "every test still passed" in md and "no test was shown to check this line" in md
+    assert "| pass: stream | yes: a byte is passed on as it is | - |" in md and "NOT SHOWN, every test still passed: the word shown while it waits" in md and "all tests pass; none was shown to check this line" in md
     assert "Not run: formal proof of these lines, the hardware." in md and "Not signed by a person." in md
     assert "**L01** What does the result number do after the largest one? The design: It starts again at 0." in md and "Not read from the design: L05." in md   # a fragment that is not in the RTL
     assert fs.rtl_sha(rt.design) == json.loads((cp.folder(rt) / "faults/delivered/bench.json").read_text())["rtl_sha"]
