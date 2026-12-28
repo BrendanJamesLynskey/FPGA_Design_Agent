@@ -57,6 +57,10 @@ data/ip/xpm/xpm_cdc/tcl/*.tcl), its Position is beyond our XDC files, and its st
 with that row not itself ignored (an exception does cover the endpoints). The flow's own copy of these rules (flow/xpm_cdc.tcl) is not applied beside
 AMD's, so it can no longer override them. An ignored AMD row of any other status, or any row with other text, fails as before.
 
+EXC-IGNORED-CE-SYNC (information only, brief 465): the same for the library's own synchroniser ce_sync: the build writes a false path to its first stage,
+and a design whose XDC has a false path from the input port already covers it. No edit of the design removes the library's row. Only a row with exactly
+that text, beyond our XDC files, whose paths are all taken by false paths that are not themselves ignored; its multicycle rows fail as before.
+
 Each failure names the exception's XDC file and line where it can be found: report_exceptions numbers exceptions by
 ``Position``, the order in which timing constraints were read (``xdc_positions``, checked against the fixtures of
 brief 20), and the log names file and line for its messages. Raw tool text only, no fix hints.
@@ -198,6 +202,22 @@ def is_xpm_scoped_exception(row: dict[str, Any], last_own_position: int, ignored
         return True
     m = _OVERRIDDEN.match(st)
     return bool(m) and int(m.group(1)) not in ignored_positions
+
+
+_CE_SYNC_FIRST = re.compile(r"\[get_pins-quiet-of_objects(?:\[list)?(?:[^\s{}\[\]]|[{}]|\[\d+\])*gen_stage\[0\]\.g_first\.st_reg\[\d+\][{}\]]*-filter\{REF_PIN_NAME==D\}\]")
+
+
+def is_ce_sync_first_stage(row: dict[str, Any], last_own_position: int, ignored_positions: set[int]) -> bool:
+    """Brief 465: an ignored row that is the library's own false path to the first stage of a ce_sync (written after synthesis by
+    ip_lib/ce_sync/constraints/ce_sync.tcl, so beyond our XDC files), every path of which other false paths, themselves not ignored, already take."""
+    if row["position"] <= last_own_position or (row.get("Setup"), row.get("Hold")) != ("false", "false"):
+        return False
+    frm, thr, to = (re.sub(r"\s+", "", row.get(c, "")) for c in ("From", "Through", "To"))
+    cells = re.findall(r"gen_stage\[(\d+)\]\.(\w+)\.st_reg", to)
+    if (frm, thr) != ("*", "*") or not _CE_SYNC_FIRST.fullmatch(to) or set(cells) != {("0", "g_first")}:
+        return False
+    m = re.fullmatch(r"Totally overridden path by (FP \d+(?:\s+-\s+FP \d+)*)", (row.get("Status") or "").strip())
+    return bool(m) and not {int(n) for n in re.findall(r"\d+", m.group(1))} & ignored_positions
 
 
 def _norm_obj(text: str) -> str:
@@ -540,6 +560,13 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
         info.append({"rule": "EXC-IGNORED-XPM-SCOPED", "position": r["position"], "status": r.get("Status"),
                      "vivado": {k: v for k, v in r.items() if k in ("From", "Through", "To", "Setup", "Hold")}})
     ign = [r for r in ign if r not in xpm_rows]
+    ce_rows = [r for r in ign if is_ce_sync_first_stage(r, last_own, ign_pos)]
+    for r in ce_rows:
+        info.append({"rule": "EXC-IGNORED-CE-SYNC", "position": r["position"], "status": r.get("Status"),
+                     "note": "the library's false path to the first stage of a ce_sync: other false paths already take all of it, so the crossing is excepted either way",
+                     "vivado": {k: v for k, v in r.items() if k in ("From", "Through", "To", "Setup", "Hold")}})
+    ign = [r for r in ign if r not in ce_rows]
+    debug_ip |= {r["position"] for r in ce_rows}
     debug_ip |= {r["position"] for r in xpm_rows}      # their coverage-0 entries are excused with the debug-core ones (same set below)
     has_wiz = any("gtwizard_ultrascale" in x.read_text(errors="replace")[:20000] for x in sorted((d / "ip").glob("*/*.xci"))) if (d / "ip").is_dir() else False
     gt_rows = [r for r in ign if has_wiz and is_gt_wizard_exception(r)]       # only in a build that has a GT Wizard core

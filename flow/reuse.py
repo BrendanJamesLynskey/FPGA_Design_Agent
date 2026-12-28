@@ -272,6 +272,7 @@ def section(entry: str) -> dict | None:
         "parameters_tested": [p["parameters"] for p in runs["points"] if p["passed"]],
         "simulator": runs["simulator"], "seeds": runs["seeds"],
         "faults": runs["faults"], "characterisation": characterisation(entry), "repeatability": runs["repeatability"],
+        **({"timing_exceptions": _say(cfg["constraints"]["says"])} if cfg.get("constraints") else {}),
         "known_limits": [" ".join(str(x).split()) for x in cfg.get("known_limits") or []] or NOT_RECORDED,
         "retest_on_reuse": [f"{x['module']}::{x['testcase']}" for x in cfg["bench"]["runs"]],
         "out_of_date_when": ("any file under 'files' changes, or the version in ip.yaml changes. A different simulator version is not "
@@ -409,6 +410,14 @@ def apply(design: Path, root: Path = ROOT) -> dict:
     return rec
 
 
+def library_paths(rec: dict) -> list[Path]:
+    """What of the library a check of this design's copies reads: each reused entry's folder and the extra sources of its bench (brief 465)."""
+    out: list[Path] = []
+    for e in dict.fromkeys(b["entry"] for b in rec.get("blocks") or []):
+        out += [IP / e, *(ROOT / x for x in (inputs(e).get("bench") or {}).get("extra_sources") or [])]
+    return [p for p in dict.fromkeys(out) if p.exists() and not any(q in p.parents for q in out)]
+
+
 def genuine_copies(design: Path) -> set[str]:
     """The design's files that are listed as copied library blocks AND are byte for byte a file of that library entry now. Only these
     are treated as library code by the standards check: an edited copy, or a hand-written list naming the design's own file, is not."""
@@ -486,12 +495,13 @@ def _params_of(entry: str, seen: dict) -> dict:
     return out
 
 
-def gate(design: Path, runner=None, root: Path = ROOT, python: str | None = None) -> dict:
+def gate(design: Path, runner=None, root: Path = ROOT, python: str | None = None, copies_only: bool = False) -> dict:
     """Before the whole design is simulated: the copies still match; the declarations are those approved; the build takes the
     copies in; each block is instantiated, at tested parameters; the re-test list passes at every parameter set used.
 
     ``{ok, fatal, problems: [{check, block, why}], retests: [...], not_run: [...]}``. ``fatal``: no role can repair it (the
-    block is frozen), so the run stops."""
+    block is frozen), so the run stops. ``copies_only``: just those checks (brief 465: for a design that does not lint, because a changed copy is itself
+    a reason why no tool runs, and nobody could mend it)."""
     design = Path(design)
     rec = load_record(design)
     problems: list[dict] = []
@@ -518,6 +528,8 @@ def gate(design: Path, runner=None, root: Path = ROOT, python: str | None = None
         bad("reuse-declaration", "architecture.yaml", "the reuse keys differ from those approved: " + json.dumps(declared)[:300], True)
     if fatal:
         return {"ok": False, "fatal": True, "problems": fatal, "retests": [], "not_run": [b["entry"] for b in rec["blocks"]]}
+    if copies_only:
+        return {"ok": True, "fatal": False, "problems": [], "retests": [], "not_run": [b["entry"] for b in rec["blocks"]]}
     have = set(build_files(design, root))
     for rel, f in rec["files"].items():
         if (design / rel).resolve() not in have:
@@ -557,6 +569,94 @@ def gate(design: Path, runner=None, root: Path = ROOT, python: str | None = None
         (design / RETESTS).write_text(json.dumps(cache, indent=1) + "\n")
     not_run = [f"{e}: no re-test (the checks before it failed)" for e in used] if problems else []
     return {"ok": not (problems or fatal), "fatal": bool(fatal), "problems": fatal + problems, "retests": retests, "not_run": not_run}
+
+
+# --- the timing exceptions a block needs (brief 465) ---------------------------------------------------------------------------------
+def exception_rows(text: str) -> list[dict[str, str]]:
+    """The rows of a Vivado ``report_exceptions``: {From, Through, To, Setup, Hold}. A long cell is wrapped anywhere, also inside a word, so its
+    pieces are joined with nothing between them."""
+    lines = text.splitlines()
+    at = next((i for i, x in enumerate(lines[:-1]) if x.startswith("Position") and re.fullmatch(r"-[- ]*", lines[i + 1].strip() or "x")), None)
+    if at is None:
+        return []
+    cols = [m.span() for m in re.finditer(r"-+", lines[at + 1])]
+    names = [lines[at][a:b].strip() for a, b in cols]
+    rows: list[dict[str, str]] = []
+    for x in lines[at + 2:]:
+        if not x.strip():
+            break
+        cells = {n: x[a:b].ljust(b - a) for n, (a, b) in zip(names, cols)}      # full width: a cell can break at a space
+        if cells["Position"].strip():
+            rows.append(cells)
+        elif rows:
+            rows[-1] = {n: rows[-1][n] + cells[n] for n in names}
+    rows = [{n: c.strip() for n, c in r.items()} for r in rows]
+    return rows
+
+
+_STAGE_REG = re.compile(r"([^\s{}]*?)gen_stage\[(\d+)\]\.\w+\.st_reg")
+
+
+def _ce_sync_missing(rows: list[dict[str, str]], used: list[dict]) -> str:
+    """ce_sync: a false path to the first stage of every instance and, for M > 1, a multicycle path of M (hold M - 1) between its stages."""
+    first, setup, hold = set(), set(), set()
+    for r in rows:
+        to = {(p, int(i)) for p, i in _STAGE_REG.findall(r["To"])}
+        if r["Setup"] == "false" and r["Hold"] == "false":
+            first |= {p for p, i in to if i == 0}
+        for cell, seen in ((r["Setup"], setup), (r["Hold"], hold)):
+            n = re.match(r"cycles=(\d+)", cell)
+            if n and _STAGE_REG.search(r["From"]):
+                seen |= {(p, int(n.group(1))) for p, i in to if i > 0}
+    out = []
+    if len(first) < len(used):
+        out.append(f"a false path to the D pins of the first stage: {len(first)} of {len(used)} instances have it")
+    for m in sorted({p["M"] for p in used if p["M"] > 1}):
+        want = sum(p["M"] == m for p in used)
+        got = len({p for p, n in setup if n == m} & {p for p, n in hold if n == m - 1})
+        if got < want:
+            out.append(f"a multicycle path between the stages (setup {m}, hold {m - 1}): {got} of {want} instances with M={m} have it")
+    return "; ".join(out)
+
+
+#: verif/reuse.yaml ``constraints.check`` -> what looks for the exceptions in the build's own report
+EXCEPTION_CHECKS = {"ce_sync": _ce_sync_missing}
+
+
+#: Vivado's words for a false path whose every path another false path takes ("FP": its position in the report)
+COVERED = re.compile(r"Totally overridden path by FP \d+(?:\s+-\s+FP \d+)*")
+
+
+def constraints_gate(design: Path, build: Path, stage: str = "synth", root: Path = ROOT) -> list[dict]:
+    """After synthesis: the timing exceptions that a reused block needs are in the build, read from the build's own exception report. A design without
+    them passes simulation and most build gates, and its settling time is one clock instead of the M the block is there to give."""
+    entries = [e for e in dict.fromkeys(b["entry"] for b in load_record(design).get("blocks") or []) if inputs(e).get("constraints")]
+    if not entries:
+        return []
+    report = Path(build) / f"exceptions_{stage}.rpt"
+    if not report.is_file():
+        return [{"check": "reuse-exceptions", "block": e, "why": f"the build wrote no {report.name}, so the timing exceptions {e} needs cannot be seen"} for e in entries]
+    rows = exception_rows(report.read_text(errors="replace"))
+    ignored = Path(build) / f"exceptions_ignored_{stage}.rpt"         # a false path that another false path covers whole is listed only there: the path is false all the same
+    rows += [r for r in exception_rows(ignored.read_text(errors="replace")) if r["Setup"] == r["Hold"] == "false" and COVERED.fullmatch(r["Status"])] if ignored.is_file() else []
+    seen, why = instances(design, root)
+    out = []
+    for e in entries:
+        c = inputs(e)["constraints"]
+        used = [_params_of(e, p) for _, mod, p in seen or [] if mod == iv._yaml(e)["top"]]
+        missing = f"the design does not elaborate, so its instances cannot be counted: {why}" if seen is None else EXCEPTION_CHECKS[c["check"]](rows, used)
+        if missing:
+            out.append({"check": "reuse-exceptions", "block": e, "why": f"{report.name} lacks what {e} needs: {missing}. {_say(c['says'])}"})
+    return out
+
+
+def _say(text: str) -> str:
+    return " ".join(str(text).split())
+
+
+def constraint_notes(entries: list[str]) -> list[str]:
+    """What the Designer is told about the timing exceptions of the reused blocks, one line an entry that needs any."""
+    return [f"{e}: {_say(inputs(e)['constraints']['says'])}" for e in dict.fromkeys(entries) if inputs(e).get("constraints")]
 
 
 def _retest(entry: str, srcs: list[Path], params: dict, build: Path, runner, root: Path, python: str | None) -> dict:

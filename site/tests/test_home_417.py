@@ -71,7 +71,6 @@ def test_amendment_2():
 
 def test_amendment_3():
     """One agreed line on the author's other project: word for word, last under "Where to go next", once on the whole site, no link."""
-    line = ("auto-FDE, by the same author, is an early prototype of a service that interviews an expert and builds a small, tested agent for one job. "
-            "It has not yet done an FPGA job.")
-    assert sum(f.read_text().lower().count("auto-fde") for f in PUB.rglob("*.html")) == 1
+    line = "auto-FDE, by the same author, is an early prototype of a service that interviews an expert and builds a small, tested agent for one job. It has tried one FPGA job, with invented teams, and is not yet good enough to use."
+    assert sum(f.read_text().lower().count(line.split(",")[0].lower()) for f in PUB.rglob("*.html")) == 1
     assert re.search(r"<li>" + re.escape(line) + r"</li>\s*</ul>", HOME[HOME.index('id="next"'):])

@@ -18,6 +18,11 @@ def policy(design: Path):
         return None
 
     class ReusePolicy(M.ManagedPolicy):
+        def mounts(self) -> list[Path]:
+            """Brief 465: what a container runner mounts read-only: the frozen copies, and the library entries they came from. Without the
+            entries the re-test has no bench there, and the standards scan cannot tell a genuine copy from the design's own file."""
+            return [*self.protected_files(), *reuse.library_paths(rec)]
+
         def check_build(self, cfg: dict) -> None:            # the build file is checked by the stage-2 gate, globs and all
             root = self.project.design.parent.parent
             frozen = {(self.project.design / r).resolve() for r in rec["files"]}

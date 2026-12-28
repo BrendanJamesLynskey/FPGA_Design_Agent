@@ -111,8 +111,10 @@ contract and a block bench), a Quartus board, VHDL, a design with its own `proje
 - **A wrapper harder than the block.** Adapting widths, reset polarity or handshake around a frozen block can cost more
   turns than writing it, and the Designer cannot edit the block out of trouble.
 - **The record is narrower than it looks.** "Verified" here means these tests passed at these points. Timing, resources
-  and constraints are not covered: `ce_sync` needs its timing exceptions written in the design's XDC, and this route does
-  not write them.
+  and constraints are not covered by the record. The timing exceptions of `ce_sync` are written by the build itself
+  (`flow/build.tcl`, by cell name after synthesis); the Designer is told so, and from stage 3 on the run stops when the
+  build's exception report lacks one for any instance (`reuse-exceptions`). An instance that synthesis removes also counts as
+  lacking them.
 - **A lint or standards finding inside a frozen block** would be unrepairable. CI lints the four blocks with the flow's
   own options.
 - **Wiring faults are not the record's business.** Wrong reset polarity or a stream wired to the wrong neighbour is found

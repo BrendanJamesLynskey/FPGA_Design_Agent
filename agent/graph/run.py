@@ -52,7 +52,7 @@ from agent.graph import specreturn as SR
 from agent.graph.interview import (apply_target_answer, ensure_target_question, apply_async_reset_answer, ensure_async_reset_question, ensure_mtbf_question, apply_mtbf_answer, ensure_pulse_spacing_question, apply_pulse_spacing_answer, Interview, Question, SpecOracle, apply_register_answer, ensure_clock_relation_question, ensure_dma_questions, ensure_protocol_questions, ensure_register_question, ensure_reset_model_question, merge_summaries,
                                    register_map_errors, register_map_notes)
 from agent.graph.llm import BudgetExceeded, Meter, chat_model
-from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
+from agent.graph.roles import ROLES, RoleJail, model_role, role_inputs, role_session
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
@@ -67,6 +67,7 @@ from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, 
 from agent.graph.stages import FINAL_STAGE, FINAL_STAGE_TURN_RESERVE, MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, route_lines, run_turn_cap, visit_limit, entry_limit, visits_after_arch_change, visits_after_route, visits_after_spec_return
 from flow import architecture as arch_mod
 from flow import srcorder
+from flow.softcpu.agent import is_soc
 
 RUNS = ROOT / "runs"
 HW_AWAITING = "hardware: awaiting approval before programming"       # the only failing line of a stage-9 visit whose own gates passed and which waits for the owner
@@ -1011,12 +1012,6 @@ def _last_ai_text(out: Any) -> str:
         return ""
 
 
-def model_role(role: str) -> str:
-    """Brief 337B2: the firmware writer is routed to the Designer's model; it has no model entry of its own.
-    Brief 382: the block-bench author to the Verifier's."""
-    return {"firmware": "rtl", "blocktests": "tests"}.get(role, role)
-
-
 def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (), repair: bool = False) -> dict[str, str]:
     """Run one sub-agent through the harness and model its role is routed to (05f), and account for it per role
     and stage (``role_usage.jsonl``): turns, tokens, wall time, reported cost / plan estimate. Brief 05g adds the turn
@@ -1395,22 +1390,30 @@ def stage2_plan(rt: Runtime, state: State) -> dict[str, list[str] | None]:
     return plan
 
 
+def soc_sheet(design: Path) -> str:
+    """The interface sheet and the header, from build.yaml as it is now; the reason when they cannot be made, else ""."""
+    from flow.softcpu import agent as soc_agent, config as soc_config
+    try:
+        cfg = soc_agent.build_cfg(design) or {}
+        soc_agent.write_sheet(design, soc_config.soc_params(cfg, cfg.get("part")))
+    except soc_config.ConfigError as e:
+        return str(e)[:300]
+    return ""
+
+
 def firmware_turn(rt: Runtime, state: State, one: Any) -> None:
     """Brief 337B2: on a design with ``soc:`` in build.yaml, the firmware writer runs after the other stage-2 roles: fresh when there is no program yet,
     as a repair when the failure is the program's (``owners["firmware"]``), else not at all. The interface sheet and the header are generated first, from
     build.yaml alone; a build.yaml they cannot be generated from leaves the role out (the gate refuses it and the Designer repairs it)."""
-    from flow.softcpu import agent as soc_agent, config as soc_config
-    if not soc_agent.is_soc(rt.design):
+    if not is_soc(rt.design):
         return
+    from flow.softcpu import agent as soc_agent
     own = (state.get("owners") or {}).get("firmware")
     have = any(p.is_file() for p in (rt.design / soc_agent.FW_DIR).rglob("*"))
     if have and not own:
         return
-    try:
-        cfg = soc_agent.build_cfg(rt.design) or {}
-        soc_agent.write_sheet(rt.design, soc_config.soc_params(cfg, cfg.get("part")))
-    except soc_config.ConfigError as e:
-        log_routing_event(rt, "firmware_role_skipped", why=str(e)[:300])
+    if why := soc_sheet(rt.design):
+        log_routing_event(rt, "firmware_role_skipped", why=why)
         return
     rt.route_reasons = list(own) if own and have else None
     one("firmware", rt.route_reasons)
@@ -2007,6 +2010,8 @@ def node_work(state: State) -> dict:
                                      + (note if repair else "") + prompt_note("rtl") + conv0 + stage2_rules_note(board_vendor(rt.cfg.board)) + FILE_BY_FILE_NOTE
                                      + (hier.rtl_note(rt.design) if hier.on(rt.cfg) else "")
                                      + (reuse_route.rtl_note(rt.design) if reuse_route.on(rt.cfg) else ""), role_allowed("rtl", 2), repair)
+            if is_soc(rt.design):
+                soc_sheet(rt.design)                         # brief 463: the bench's writer reads it too, and writes first; firmware_turn says why there is none
             plan2 = stage2_plan(rt, state)
             rt.to_run = set(plan2)                           # brief 416: who the turn reserve is held for
 
@@ -2030,7 +2035,7 @@ def node_work(state: State) -> dict:
                 run_stage2_lanes(rt, bus, plan2, stage2_role)         # brief 265: the verification lane and the design lane at the same time
             firmware_turn(rt, state, stage2_one)                     # brief 337B2: after the Designer, whose build.yaml says there is a processor
         else:           # stage 9 too: the model writes probes.yaml and BRINGUP.md BEFORE the builds and the hardware pause
-            run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + (hier.architect_note(rt.design) if n == 1 and hier.on(rt.cfg) else "") + (reuse_route.architect_note() if n == 1 and reuse_route.on(rt.cfg) else "") + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
+            run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + (hier.architect_note(rt.design) if n == 1 and hier.on(rt.cfg) else "") + (reuse_route.stage_note(rt.design, n) if reuse_route.on(rt.cfg) else "") + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
                          role_allowed("rtl", n))
             if n == 9:                                  # then the bring-up tests, which need the probe names (planner item, 05d)
                 from agent.core.tools import board_test_import_errors
@@ -2659,17 +2664,20 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     tests role when no seed finished, and a failure when a seed or a test failed or the simulation had stopped advancing."""
     from agent.core import cross_check as xc
     from agent.core.tools import set_sim_aside, sim_journal
+    soc = is_soc(session.design)                                       # brief 463: a cut run and the known-good program's verdict, on such a design only
     set_sim_aside(session.design, "the flow did not start it")         # brief 412: from here on no gate can read an earlier visit's simulation
     sr = d("simulate", _said_if_not_run(session.design, dispatch(session, "simulate", {"sim": "auto"})))
     used = sr.get("sim") or "icarus"
     if not (sr.get("ok") and used != "icarus"):
+        if soc and visit_cost.cut_while_running(sr.get("hang")):
+            return visit_cost.cut_evidence(sr["hang"], used)
         return {"ok": sr.get("ok"), "first_failure": sr.get("first_failure"), "sim": used,
                 "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:], "log": _sim_log(sr),
                 **({"not_run": sr["not_run"]} if sr.get("not_run") else {}),            # brief 412
                 **({"kind": "firmware"} if sr.get("kind") == "firmware" else {}),        # brief 337B2: the program did not compile: its writer's
                 **({"kind": "bench_build", "no_parameter": sr["no_parameter"]} if sr.get("no_parameter") else {}),      # brief 395
                 **({"cut": sr["hang"]} if sr.get("hang") else {}),                       # brief 395: what the watchdog saw: the bench's writer is told
-                **({"fault_owner": sr["fault_owner"]} if sr.get("fault_owner") else {})}
+                **{k: sr[k] for k in ("fault_owner", "self_test", "top_lacks", "bench_invents", "self_test_why") if sr.get(k)}}      # brief 337B2, 463
     verif = session.design / "build" / "verif"
     first, sim_dir, kept = xc.read_journal(sim_journal(session.design)), verif / "sim", verif / "sim_first"
     shutil.rmtree(kept, ignore_errors=True)
@@ -2680,6 +2688,7 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     out: dict[str, Any] = {"log": _sim_log(sr), **({"not_run": sr["not_run"]} if sr.get("not_run") else {})}
     if sr.get("no_parameter"):                                     # brief 395
         out.update(kind="bench_build", no_parameter=sr["no_parameter"])
+    out.update({k: sr[k] for k in ("fault_owner", "self_test", "top_lacks", "bench_invents", "self_test_why") if sr.get(k)})       # brief 463: only a design with a processor has them
     if sr.get("ok"):
         seeds = sorted({xc._seed(r["unit"]) for r in first if r["event"] == "end"})
         cc = {"status": "full", "sim": "icarus", "seeds_done": seeds, "seeds_not_done": [], "in_progress": None}
@@ -2701,6 +2710,11 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
               "frames": []}
         text = f"[simulate] {cc['why']}\n{cut.get('failed_text')}\n" + text[-1500:]
         out["log"] = f"[simulate] {cc['why']}\n{cut.get('failed_text')}\n" + out["log"]
+        if soc and visit_cost.cut_while_running(cut):              # brief 463
+            ff = None
+            ev = visit_cost.cut_evidence(cut, "icarus (cross-check)")
+            text = ev["text"]
+            out.update(kind=ev["kind"], log=ev["log"])
     shutil.rmtree(kept, ignore_errors=True)
     d("simulate [icarus cross-check]", {**sr, "first_failure": ff})
     try:
@@ -3363,8 +3377,8 @@ def _node_gate(state: State) -> dict:
             detail += [f"[block {r['block']}] {r['why']}" for r in ev["blocks"]["blocks"].values() if not r["ok"]]
         blocks_ok = (ev.get("blocks") or {}).get("ok", True)
         ev.pop("reuse", None)
-        if reuse_route.on(rt.cfg) and ev["lint"]["ok"]:                # brief 386: the copies, their use and their re-test list, before the whole design
-            ev["reuse"] = reuse_route.stage2_gate(rt)
+        if reuse_route.on(rt.cfg):                # brief 386: the copies, their use and their re-test list, before the whole design
+            ev["reuse"] = reuse_route.stage2_gate(rt, copies_only=not ev["lint"]["ok"])      # brief 465: a changed copy is why no tool would run
             detail += [f"[reuse] {x}" for x in reuse_route.lines(ev["reuse"])]
         reuse_ok = (ev.get("reuse") or {}).get("ok", True)
         if ev["contract"]["ok"] and blocks_ok and reuse_ok:         # fail fast: no simulate on a model the tests cannot load
@@ -3543,7 +3557,7 @@ def _node_gate(state: State) -> dict:
     if n == 9:
         ok, fails = bus_accept_bitstream(rt, ok, fails)                  # brief 265: no bitstream without a passing verification of its own snapshot
     if n > 2 and reuse_route.on(rt.cfg):                                # brief 386: a later stage cannot pass on a changed copy either
-        res = reuse_route.stage2_gate(rt)
+        res = reuse_route.later_gate(rt, ev.get("gates_base"), ok)
         if not res["ok"]:
             ok, fails = False, reuse_route.lines(res) + fails
             if res["fatal"]:
@@ -3775,6 +3789,8 @@ def node_review(state: State) -> dict:
     if decision["decision"] == "rewind" and decision.get("to") is not None:
         to = int(decision["to"])
         r = rt.snaps.rewind(to)
+        if reuse_route.on(rt.cfg):                                   # brief 465: the frozen files are those of the stage gone back to
+            reuse_route.install(rt)
         hist[-1]["rewind"] = {"to": to, "verified": r["verified"], "commit": r["commit"]}
         with (rt.design / "BUILD_NOTE.md").open("a") as f:        # the restored note predates this decision
             f.write(f"\n## review {n:02d} {st.name}\n\nrewind to stage {to} by {decision['by']}"

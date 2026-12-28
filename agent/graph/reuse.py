@@ -46,7 +46,19 @@ def refusals(cfg: Any, scored: bool, vendor: str, design: Path | None = None) ->
 
 
 def architect_note() -> str:
-    return _p("graph/reuse/architect_note") + "\n" + reuse.catalogue() + "\n"
+    return _p("graph/reuse/architect_note") + "\n" + reuse.catalogue() + "\n" + _exceptions_note(reuse.recorded_entries())
+
+
+def _exceptions_note(entries: list[str]) -> str:
+    notes = reuse.constraint_notes(entries)
+    return "\nTiming exceptions of the library's blocks (this holds where another note says otherwise):\n" + "".join(f"- {x}\n" for x in notes) if notes else ""
+
+
+def stage_note(design: Path, n: int) -> str:
+    """What the Designer is told at stage 1 (the entries and how to name one) and, once blocks are copied in, at the stages that write constraints."""
+    if n == 1:
+        return architect_note()
+    return _exceptions_note([b["entry"] for b in reuse.load_record(design).get("blocks") or []])
 
 
 def rtl_note(design: Path) -> str:
@@ -55,7 +67,7 @@ def rtl_note(design: Path) -> str:
         return ""
     lines = [f"- {b['block']}: module {b['top']} (library entry {b['entry']}), parameters "
              + ", ".join(f"{k}={v}" for k, v in b["parameters"].items()) for b in rec["blocks"]]
-    return _p("graph/reuse/rtl_note") + "\n" + "\n".join(lines) + "\nFrozen files: " + ", ".join(rec["files"]) + "\n"
+    return _p("graph/reuse/rtl_note") + "\n" + "\n".join(lines) + "\nFrozen files: " + ", ".join(rec["files"]) + "\n" + _exceptions_note([b["entry"] for b in rec["blocks"]])
 
 
 def approve(rt: Any, n: int, stage_name: str, visit_key: str) -> str | None:
@@ -81,15 +93,32 @@ def install(rt: Any) -> None:
     """Put the frozen-file policy of the design's copies on the session's path jail (or take it off when there are none)."""
     jail = rt.session.jail
     jail.policy = frozen_policy(rt.design)
-    if jail.policy is not None and hasattr(rt.session.runner, "ro_paths"):
-        rt.session.runner.ro_paths = jail.policy.protected_files
+    if hasattr(rt.session.runner, "ro_paths"):
+        rt.session.runner.ro_paths = jail.policy.mounts if jail.policy is not None else None
 
 
-def stage2_gate(rt: Any) -> dict:
+def stage2_gate(rt: Any, copies_only: bool = False) -> dict:
     """The stage-2 checks; run again at each later stage's gate (the re-tests are then cached, the digests are read anew)."""
-    res = reuse.gate(rt.design, rt.session.runner, rt.session.root)
+    res = reuse.gate(rt.design, rt.session.runner, rt.session.root, copies_only=copies_only)
     (rt.design / GATE).parent.mkdir(parents=True, exist_ok=True)
     (rt.design / GATE).write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
+def later_gate(rt: Any, build: dict | None, passed: bool = True) -> dict:
+    """Brief 465, stages 3 to 9: the stage-2 checks again, and the timing exceptions the reused blocks need, read from this stage's build. An exception
+    that is missing stops the run: the build writes them, so no role can put it right. A build that failed is the stage's own failure (``passed``
+    false) and is repaired as ever; only a stage that would pass is stopped for want of the report."""
+    res = stage2_gate(rt)
+    if not res["ok"] or not (build or {}).get("stages"):
+        return res
+    base = rt.design / "build" / "base"
+    synth = ((build or {})["stages"].get("post_synth") or {}).get("ran") and (base / "exceptions_synth.rpt").is_file()
+    if synth or passed:
+        missing = reuse.constraints_gate(rt.design, base, root=rt.session.root)
+        if missing:
+            res = {**res, "ok": False, "fatal": True, "problems": missing}
+            (rt.design / GATE).write_text(json.dumps(res, indent=1) + "\n")
     return res
 
 
