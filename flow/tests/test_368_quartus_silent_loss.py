@@ -174,8 +174,13 @@ def test_design_assistant_rules_a102_and_a105_are_judged():
     assert [a["rule"] for a in res["advisories"]] == ["A106"]
 
 
-def test_metastability_is_recorded_and_never_a_gate(tmp_path):
-    r = _build(tmp_path, metastability="Number of Synchronizer Chains Found: 2\nFraction of Chains for which MTBFs Could Not be Calculated: 0.500\n")
+def test_metastability_with_a_missing_figure_is_recorded_and_not_a_failure(tmp_path):
+    # brief 458: whole sections, one per operating condition; the gate on the chains' MTBF is tested in test_458_quartus_crossings.py
+    section = ("; Metastability Summary ;\nNumber of Synchronizer Chains Found: 2\nFraction of Chains for which MTBFs Could Not be Calculated: 0.500\n"
+               "; Synchronizer Summary ;\n+---+\n; Source Node ; Synchronization Node ; Worst-Case MTBF (Years) ; Typical MTBF (Years) ; Included in Design MTBF ;\n+---+\n"
+               "; a ; b ; Not Calculated ; Not Calculated ; No ;\n; c ; d ; Greater than 1 Billion ; Greater than 1 Billion ; Yes ;\n+---+\n"
+               "Synchronizer Chain #1: typed\nSynchronizer Chain #2: typed\n")
+    r = _build(tmp_path, metastability=section * 3)
     assert not _failed(r)
     assert r["stages"]["post_route"]["metastability"] == {"chains": 2, "uncomputed_fraction": 0.5}
     assert any(w["name"] == "synchroniser_mtbf_not_computed" for w in r["warnings"])

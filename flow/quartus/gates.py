@@ -31,6 +31,8 @@ Gates (``MAPPING`` below is the table in docs/quartus_back_end.md; a test keeps 
                 constraints_honoured        no SDC command or filter was ignored (332049, 332174) (brief 368)
                 skew_and_net_delay_met      every set_max_skew and set_net_delay slack >= 0 (their own reports, every operating condition)
                 delay_bounds_not_cut        no false path or clock group removes a set_max_delay (report_exceptions) or a set_max_skew (332182)
+                crossings_have_synchronisers, synchroniser_mtbf_met, clock_transfers_declared, exceptions_effective, timing_checks_clean
+                                            the routed netlist's clock crossings and the analyser's own checks (flow/quartus/crossings.py, brief 458)
     bitstream   assembler_ok                Assembler Status is Successful (<top>.asm.rpt)
                 bitstream_present           <top>.sof present and non-empty; its SHA-256 is recorded
 ``errors`` lists every Error line of the reports, so a flow that stopped early names its cause.
@@ -51,10 +53,12 @@ from pathlib import Path
 from typing import Any
 
 try:
+    from flow.quartus import crossings as X
     from flow.quartus import reports as R
     from flow.quartus import structure as S
 except ImportError:                      # run as a script
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from flow.quartus import crossings as X
     from flow.quartus import reports as R
     from flow.quartus import structure as S
 
@@ -119,6 +123,16 @@ MAPPING: list[dict[str, Any]] = [
      "quartus_source": "report_max_skew and report_net_delay after the fit, every operating condition (in Vivado, bus skew is post_route_bus_skew_met)"},
     {"vivado": None, "quartus": "delay_bounds_not_cut", "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "report_exceptions (a set_max_delay a false path or clock group overrides) and <top>.sta.rpt warning 332182 (a set_max_skew with no path left)"},
+    {"vivado": None, "quartus": X.CROSSINGS, "same_meaning": "n/a", "stage": "post_route",
+     "quartus_source": "every register path between clocks of different sources, cut or timed (get_timing_paths), must go straight to a chain report_metastability lists, whose first register feeds one other"},
+    {"vivado": None, "quartus": X.MTBF, "same_meaning": "n/a", "stage": "post_route",
+     "quartus_source": "report_metastability, every operating condition: each chain's worst-case MTBF against the limit; a chain with no figure makes it not judged (on the Vivado side, the MTBF findings of flow/cdc_margin.py)"},
+    {"vivado": None, "quartus": X.TRANSFERS, "same_meaning": "n/a", "stage": "post_route",
+     "quartus_source": "report_clock_transfers and the clocks' sources: unrelated clocks timed together, related clocks cut (in Vivado, TIMING-6, TIMING-7 and TIMING-47)"},
+    {"vivado": None, "quartus": X.EXCEPTIONS, "same_meaning": "n/a", "stage": "post_route",
+     "quartus_source": "report_exceptions: a false path or multicycle that is Invalid (no path) or Fully overridden (the EXC-IGNORED and EXC-NO-PATH part of exceptions_clean)"},
+    {"vivado": None, "quartus": X.CHECKS, "same_meaning": "n/a", "stage": "post_route",
+     "quartus_source": "check_timing items of JUDGED_CHECKS: multicycle pairs, clocks that share a pin, incomplete or swapped I/O delays"},
     {"vivado": "drc_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "none with this meaning: critical warnings are judged by no_critical_warnings, pins by pins_assigned, clock and latch structure by " + S.STRUCTURE},
     {"vivado": None, "quartus": "no_critical_warnings", "same_meaning": "n/a", "stage": "post_route",
@@ -337,12 +351,17 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         if strict or (d / "constraint_checks.txt").is_file():
             cf = constraint_findings(d, top, sta_rpt, _sdc_text(prep))
             g.update({name: not v for name, v in cf.items()})
-            stages["post_route"]["findings"] = {k: v for k, v in cf.items() if v}
+            cx = X.judge(d, prep, R.sdc_commands(_sdc_text(prep)))
+            g.update(cx["gates"])
+            for name, why in cx["not_judged"].items():
+                dark("post_route", name, why)
+            stages["post_route"]["findings"] = {**{k: v for k, v in cf.items() if v}, **cx["findings"]}
+            stages["post_route"]["crossings"] = cx["record"]
             meta = R.parse_metastability(_read(d, "metastability.rpt") or "")
             if meta:
                 stages["post_route"]["metastability"] = meta
         else:
-            for name in (HONOURED, BOUNDS_MET, BOUNDS_KEPT):
+            for name in (HONOURED, BOUNDS_MET, BOUNDS_KEPT, *X.GATES):
                 dark("post_route", name, "this build was not made by the runner and has no constraint reports")
         stages["post_route"].update(ran=True, gates=g, timing=timing, utilization=util, fit_status=fit["status"], clocks=clocks_info,
                                     pins=pins_info, critical_warnings=crit, resources=fit["resources"],
@@ -384,7 +403,7 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
                          "note": f"{len(io_warn)} pin(s) with an incomplete I/O assignment ({', '.join(reasons)}): "
                                  + ", ".join(w["pin"] for w in io_warn[:12]) + (" ..." if len(io_warn) > 12 else "")})
     meta = stages["post_route"].get("metastability") or {}
-    if meta.get("uncomputed_fraction"):        # brief 368: recorded, not a gate: an unmarked chain and a pin behind a false path look the same
+    if meta.get("uncomputed_fraction"):        # brief 368: recorded here; the gate is synchroniser_mtbf_met (brief 458)
         warnings.append({"name": "synchroniser_mtbf_not_computed", "stage": "post_route",
                          "note": f"{meta.get('chains')} synchroniser chain(s) found, no MTBF for a fraction {meta['uncomputed_fraction']} of them (not marked Forced If Asynchronous)"})
     for c in crit:
