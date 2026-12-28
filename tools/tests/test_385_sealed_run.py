@@ -233,6 +233,26 @@ def test_key_is_read_from_a_file_and_the_outcomes_follow_brief_361(tmp_path):
     assert runner.outcomes(run, run / "n", {"grade": "not graded", "tests": 0, "tests_passed": 0})["both"] is None
 
 
+def test_the_outcomes_of_a_quartus_build_are_read_from_its_own_files(tmp_path):
+    """Brief 460B: that back end writes no timing_summary.rpt and no .bit, so every one of its runs read as timing not met and no bitstream."""
+    base = tmp_path / "run" / "n" / "build" / "base"
+    base.mkdir(parents=True)
+    (tmp_path / "run" / "summary.json").write_text(json.dumps({"stop": runner.PAUSE_STOP, "gates_last": {"a": True}}))
+    passed = {"grade": "passed", "tests": 2, "tests_passed": 2}
+
+    def read(timing):
+        (base / "gates.json").write_text(json.dumps({"vendor": "quartus", "pass": True, "timing": timing}))
+        o = runner.outcomes(tmp_path / "run", tmp_path / "run" / "n", passed)
+        return o["timing_met"], o["bitstream"], o["both"]
+    (base / "n.bit").write_text("")                                         # another vendor's image is not this build's
+    assert read({"wns_ns": 1.0, "whs_ns": 0.5}) == (True, False, False)
+    (base / "n.sof").write_text("")
+    assert read({"wns_ns": 1.0, "whs_ns": 0.5}) == (True, True, True)
+    assert read({"wns_ns": -1.0, "whs_ns": 0.5}) == (False, True, False)
+    assert read({"wns_ns": 1.0, "whs_ns": -0.5}) == (False, True, False)
+    assert read(None) == (False, True, False)
+
+
 @sealed
 def test_preflight_does_every_step_and_leaves_nothing(tmp_path, capsys):
     repo, commit = _repo(tmp_path)

@@ -132,10 +132,14 @@ def outcomes(run: Path, design: Path, grade: dict) -> dict:
                 if len(v) > 4:
                     wns, whs = float(v[0]), float(v[4])
                 break
+    quartus = final.get("vendor") == "quartus"                                  # brief 460B: that back end writes no timing_summary.rpt and its image is a .sof
+    if quartus:
+        t = final.get("timing") or {}
+        wns, whs = t.get("wns_ns"), t.get("whs_ns")
     stop = str(s.get("stop") or "")
     own = bool(stop.startswith(PAUSE_STOP) and gates and all(gates.values()) and final.get("pass") is True and customer.get("ok", True) is not False)
     timing_met = wns is not None and wns >= 0 and (whs is None or whs >= 0)
-    bit = bool(list((design / "build").glob("base/*.bit")))
+    bit = bool(list((design / "build").glob("base/*.sof" if quartus else "base/*.bit")))
     hidden = None if grade["grade"] == "not graded" else bool(grade["grade"] == "passed" and grade["tests"] and grade["tests_passed"] == grade["tests"])
     if hidden is None:
         both = None if own else False
