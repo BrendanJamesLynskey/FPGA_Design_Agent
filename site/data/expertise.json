@@ -4771,8 +4771,8 @@
    "summary": "Separating control from datapath, choosing the clock and any multicycle ratio, registering inputs and outputs, encoding, reset, and coverage."
   },
   {
-   "about": "The agent writes its own tests, assertions and formal checks, and they must reach staged floors that it cannot lower: a plan, traced requirements, tests passing on every seed, then coverage and a mutation score. Formal proofs run where the test plan promises one. Even so, the agent's tests never decide a pass; the hidden tests do.",
-   "cap_reason": null,
+   "about": "The agent writes its own tests, assertions and formal checks, and the flow has staged floors that it cannot lower: a plan, traced requirements, tests passing on every seed, then coverage and a mutation score. Some development runs of November passed the last of these. The measured runs stopped a stage short of it, and no formal proof ran in them. Even so, the agent's tests never decide a pass; the hidden tests do.",
+   "cap_reason": "Coverage and mutation gates were passed in development runs of November. In the measured runs neither ran, and no formal proof did.",
    "cards": [
     {
      "href": "flow-notes.html#gates",
@@ -4828,7 +4828,7 @@
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/results/course"
       }
      ],
-     "text": "Of the development runs, 16 passed the coverage and mutation floors of the flow's last verification gate."
+     "text": "Of the development runs of November, 16 passed the coverage and mutation floors of the flow's last verification gate."
     }
    ],
    "family": {
@@ -4894,12 +4894,12 @@
    "figures": [],
    "gaps": [
     "The agent's own tests never count as a pass, and several runs passed every gate yet failed the hidden tests.",
-    "Formal checks are enforced only where the test plan promises a proof."
+    "A formal proof is required only where the test plan promises one and the proof tool is available. In the measured runs the agents did not have the tool."
    ],
    "id": "verification",
-   "level": "agent",
-   "level_label": "Shown in agent runs",
-   "level_n": 4,
+   "level": "checked",
+   "level_label": "Checked by the flow",
+   "level_n": 3,
    "name": "Verification",
    "skills": [
     {
@@ -26393,13 +26393,13 @@
    "means": "Committed results from Vivado runs (or the board) that the skills and checks rest on."
   },
   {
-   "areas": 5,
+   "areas": 6,
    "id": "checked",
    "label": "Checked by the flow",
    "means": "A stage gate of the flow enforces part of the area on every run that reaches it."
   },
   {
-   "areas": 8,
+   "areas": 7,
    "id": "agent",
    "label": "Shown in agent runs",
    "means": "Development-task runs of the agent, recorded in committed run files, exercised the area."
