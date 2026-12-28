@@ -1,4 +1,4 @@
-# brief 458 harmless twin: data held still behind a synchronised enable. post_synth_cdc_synchronised (D101) fails it all the same: a false alarm of that gate, kept here as a record
+# brief 458 harmless twin: data held still behind a synchronised enable. Rule D101 names it, and the build reports it as not judged (brief 460)
 create_clock -name clk1 -period 20.000 [get_ports {MAX10_CLK1_50}]
 create_clock -name clk2 -period 20.000 [get_ports {MAX10_CLK2_50}]
 derive_clock_uncertainty
