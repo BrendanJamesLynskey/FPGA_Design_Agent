@@ -40,7 +40,7 @@ PAGES = [  # file, nav label, title, description, data keys inlined
     ("how.html", "How it works", "How it works", "The stages, the verification stages, mutation testing, the knowledge bank and the tools, with a stage walk-through replayed from a real run record.", ["replay", "loop"]),
     ("verification.html", "Verification", "How the designs are verified", "Each verification technique the agent and the flow use, simulation, hidden tests, coverage, mutation testing, protocol checkers, formal proofs, clock-crossing checks, static checks, the board and traceability: what it finds and cannot find, where it runs, and the measured evidence, with every number read from a committed result file.", []),
     ("traceability.html", "Traceability", "What is specified, and what checks it", "Every requirement of a design against the checks that cover it, by method: simulation, formal, timing, the board. Each status is computed from the evidence files; gaps, stale evidence and requirements that only hardware can close are shown plainly.", []),
-    ("verified.html", "Verified", "Verified by construction", "What the verified label means: a generated, hash-pinned record of what is verified ships with every design, arithmetic function and IP-library entry, and the label is earned only when every criterion is met; otherwise it names what is missing.", []),
+    ("verified.html", "Verified", "What verified has to mean here", "What the verified label means: a generated, hash-pinned record of what is verified ships with every design, arithmetic function and IP-library entry, and the label is earned only when every criterion is met; otherwise it names what is missing.", []),
     ("flow-notes.html", "Beyond the flow", "Beyond the standard flow", "Where the agent's flow goes further than the standard Vivado flow: missing CDC constraints, crossings report_cdc cannot see, timing exceptions that hide failures, and more, each with its evidence and status.", ["flow_notes"]),
     ("expertise.html", "Expertise", "Areas of expertise", "What the agent knows, what its flow checks and what has been measured, area by area, in drawers; each area states how far its evidence goes.", []),
     ("run.html", "One complete run", "One complete run", "One run of FPGA Force laid out whole: the request, the questions and answers, the design, the checks, the reports, the board log, and what was not checked.", []),
@@ -244,21 +244,29 @@ def block(name, d):
         if name == "home_job":
             return home.job(H, d["journey"], pictures.journey(d["journey"]))
         if name == "home_checking":
-            return home.checking(H, pictures.rounds(d["journey"]))
-        if name == "home_again":
-            return home.next_step(H, again=True)
-        return {"home_compare": home.compare, "home_status": home.status, "home_next": home.next_step, "home_team": home.team}[name](H)
+            return home.checking(H)
+        if name == "home_aims":
+            import aims
+            return aims.section(d["aims"])
+        return {"home_about": home.about, "home_shown": home.shown, "home_status": home.status, "home_next": home.next_step, "home_team": home.team}[name](H)
+    if name == "short_figures":
+        import short
+        return short.section(d["short"])
     if name == "run_body":
         import runfull
         return runfull.page(d["fullrun"])
     if name == "why_body":
         import why_page
         import separation_page
+        import aims
         import gains
-        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), gains.section(d["gains"], long=True))
+        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), aims.section(d["aims"], long=True) + gains.section(d["gains"], long=True))
     if name == "questions_body":
         import questions_page
         return questions_page.body(d["questions"]["content"])
+    if name == "stand_newest":
+        import stand_page
+        return stand_page.first_measurement(d["stand"]["content"])
     if name == "stand_view":
         import stand_page
         return stand_page.home(d["stand"]["content"])
@@ -580,7 +588,7 @@ def build(outdir: Path, d, check_numbers=True):
     js = (SRC / "app.js").read_text()
     # the showcase projects' own text never enters the number check (it would vouch for its own numbers); the showcase
     # pages are checked against the shared data plus each project's resolved values and hero data
-    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes", "stand", "questions", "journey", "gains", "home", "fullrun")}
+    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes", "stand", "questions", "journey", "gains", "home", "fullrun", "aims", "short")}
     sc_values = {P["id"]: {"values": P["values"], "hero": P["hero"]["data"]}
                  for P in d.get("showcase", {}).get("projects", []) if P["status"] == "published"}
     if "catalogue" in d:
@@ -597,11 +605,11 @@ def build(outdir: Path, d, check_numbers=True):
                             else {"shared": shared, "story": d["story"]["check"]} if fname == "story.html"
                             else {"shared": shared, "verification": d["verification"]["check"]} if fname == "verification.html"
                             else {"shared": shared, "traceability": d["traceability"]["check"], "totals": traceability_page.state_totals(d["traceability"]["content"]["designs"])} if fname == "traceability.html"
-                            else {"shared": shared, "why": d["why"]["check"], "gains": d["gains"]} if fname == "why.html"
+                            else {"shared": shared, "why": d["why"]["check"], "gains": d["gains"], "aims": d["aims"]} if fname == "why.html"
                             else {"shared": shared, "run": d["fullrun"]} if fname == "run.html"
                             else {"shared": shared, "questions": d["questions"]["check"]} if fname == "questions.html"
                             else {"shared": shared, "changes": d["changes"]["check"]} if fname == "changes.html"
-                            else {"shared": shared, "stand": d["stand"]["check"], "held": d["stand"]["content"]["set333"]["text"]["held"], "journey": d["journey"]} if fname in ("index.html", "results.html", "evaluation.html") and "stand" in d
+                            else {"shared": shared, "stand": d["stand"]["check"], "held": d["stand"]["content"]["set333"]["text"]["held"], "journey": d["journey"], **({"short": [d["short"]["values"], d["short"]["built"]["values"]]} if fname == "results.html" else {})} if fname in ("index.html", "results.html", "evaluation.html") and "stand" in d
                             else {"shared": shared, "verified": d["verified"]["check"]} if fname == "verified.html" else shared)
     if "catalogue" in d:
         order = task_order(d)

@@ -1,8 +1,28 @@
 {
+ "adds": {
+  "gain": "The aim is a more dependable service: less work on the wrong design, and evidence to judge the right one by.",
+  "given": "Capable models can already write and build FPGA code. FPGA Force is meant to add what a good forward-deployed engineer adds, by working with the customer: the right thing gets built, and the customer can see that it was.",
+  "heading": "How this project can add value to a model",
+  "points": [
+   {
+    "label": "Requirements",
+    "text": "FPGA knowledge, used to question the request until the specification can be read only one way."
+   },
+   {
+    "label": "Verification",
+    "text": "Checks that test whether those requirements were met, kept with them throughout."
+   },
+   {
+    "label": "Validation",
+    "text": "You confirm that the checks test what you wanted."
+   }
+  ]
+ },
  "author": {
-  "by": "Designed by Brendan Lynskey.",
+  "built": "The author specified the project and judges what it shows. A general coding agent built the showcase designs; FPGA Force's own agents built the designs in its recorded runs.",
   "label": "Contact the author on LinkedIn",
-  "url": "https://www.linkedin.com/in/brendan-lynskey-a891705"
+  "url": "https://www.linkedin.com/in/brendan-lynskey-a891705",
+  "who": "Brendan Lynskey has worked for more than twenty-five years in hardware, FPGA, signal processing and software, lately mostly on software agents."
  },
  "checking": {
   "heading": "How the checking is built",
@@ -12,10 +32,14 @@
    "What code does not settle: models write the tests, and the check against the request only matches words."
   ]
  },
- "compare": [
-  "It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet.",
-  "What can be judged today is the way it checks: tests written by an agent that never sees the design, and a record of what ran."
- ],
+ "intent": {
+  "compare": "It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet.",
+  "figures": {
+   "href": "results.html#figures",
+   "label": "The measured results, with every figure"
+  },
+  "today": "It does not work reliably yet. A design that passes the agents' own checks can still be wrong."
+ },
  "job": {
   "heading": "You specify, verify and validate. The agent implements. The board closes the loop.",
   "intro": "Solid boxes are the engineer's.",
@@ -24,33 +48,36 @@
  "next": {
   "href": "run.html",
   "label": "Read one complete run",
-  "text": "Request, questions, design, checks, board log, and what was not checked."
+  "text": "From request to board."
+ },
+ "shown": {
+  "heading": "What has been shown",
+  "points": [
+   "It has taken small designs from a written request to a bitstream that meets timing, unattended, with a model answering for the customer.",
+   "One small design it built has passed its checks on a real board.",
+   "The measurement can be judged: hidden tests proved on planted bugs, rules written first, misses published, the benchmark audited and, after the runs, mended."
+  ]
  },
  "status": {
   "answer": "Plausible, but not shown yet.",
+  "cannot": "Larger designs of several blocks are unmeasured, and no design with its own software has passed.",
+  "heading": "What has not been shown",
   "lines": [
    {
-    "label": "Has worked",
-    "text": "Request to bitstream on small designs. One small design it built has passed its checks on a real board."
+    "label": "That it is reliable",
+    "text": "On benchmark tasks (set problems), fewer than half of the runs pass both the agents' own checks and the hidden tests. Those are public; a model may have seen them. The fixes have shown no gain. There is no score on unseen tasks."
    },
    {
-    "label": "Has not worked",
-    "text": "It is not reliable. On benchmark tasks (set problems), fewer than half of the runs pass both the agents' own checks and hidden tests, which the agents never see."
+    "label": "That it beats a general agent",
+    "text": "Nobody has given both the same tasks."
    },
    {
-    "label": "Not known",
+    "label": "That it saves anything",
     "text": "In every measured run a model stood in for the engineer. No saving of time or money has been measured."
    }
   ]
  },
  "team": {
-  "cannot": {
-   "items": [
-    "Larger designs with several dependent blocks are unmeasured.",
-    "No design with its own software has passed."
-   ],
-   "title": "What it cannot do yet"
-  },
   "gains": [
    {
     "catch": "No engineer has done that part in a measured run.",
@@ -76,7 +103,7 @@
      }
     ],
     "state": "Shown",
-    "text": "The record, reports and requirement table shown above.",
+    "text": "The run record, the tools' reports and a table of requirements against checks.",
     "title": "Evidence with each design"
    },
    {
@@ -111,7 +138,7 @@
     "catch": "A check refuses only what it looks for.",
     "how": "Vivado ignored a timing rule an agent wrote, and the check stopped the run before a bitstream.",
     "id": "tools",
-    "more": "Measured on AMD FPGAs with Vivado. The checks are not tied to one vendor: the public repository documents a second vendor's flow behind the same build step, with fewer checks. No result is claimed for it.",
+    "more": "Measured on AMD FPGAs with Vivado. The checks are not tied to one vendor: the public repository documents a second vendor's flow behind the same build step, with fewer checks. No result of FPGA Force's agents is claimed for it.",
     "records": [
      {
       "path": "results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json",

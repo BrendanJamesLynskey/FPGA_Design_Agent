@@ -398,7 +398,8 @@ It needs the record, so with `--switch-off answers_kept` it adds nothing. Off, e
 
 Not given the note: the spec oracle, the judge's readers and the independent check (each is given one statement and nothing else, on purpose) and the
 firmware writer. What it does not do: it does not detect a line of the specification that contradicts an answer. Replay over kept runs, without a
-model: `tools/answers_kept_replay.py`; tests `agent/tests/test_440_answers_kept.py`. No live run yet.
+model: `tools/answers_kept_replay.py`; tests `agent/tests/test_440_answers_kept.py`. In the one live run
+so far the Clarifier dropped no answer, so the putting back has not been seen live.
 
 **New-protocol intake (brief 190).** When the request names an exchange or messaging protocol (market data, order entry, a feed handler, a binary
 wire format, sequence numbers, a datagram feed, or ITCH, OUCH, FIX or SBE in capitals; a bare "protocol" or "framing" does not count), the harness adds

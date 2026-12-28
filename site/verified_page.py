@@ -1,4 +1,4 @@
-"""site/verified.html (brief 144): the body of the 'Verified by construction' page, drawn from site/data/verified.json."""
+"""site/verified.html (brief 144): the body of the 'What "verified" has to mean here' page, drawn from site/data/verified.json."""
 from __future__ import annotations
 
 import html
@@ -36,7 +36,7 @@ def body(S: dict) -> str:
     recs = C["records"]
     withplan = [r for r in recs if r["label_kind"] != "not_assessed"]
     without = [r for r in recs if r["label_kind"] == "not_assessed"]
-    out = ['<p class="eyebrow">The defining property</p><h1>Verified by construction</h1>',
+    out = ['<p class="eyebrow">The verified label</p><h1>What &ldquo;verified&rdquo; has to mean here</h1>',
            '<p class="lede">Each design here has a record of what was checked, who agreed the requirements and where the evidence stops. A general coding agent built them, except one recorded as written by hand; none is by FPGA Force\'s own agent. '
            'Code works out the label on top, and it says <i>verified</i> only when every criterion is met. Nothing here has earned that yet.</p>',
            _standing(C["by_label"]),

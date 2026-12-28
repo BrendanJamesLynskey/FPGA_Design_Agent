@@ -80,6 +80,35 @@ def round2(C: dict, shares: str = "") -> str:
               f'Records: {ev}</p>'))
 
 
+def first_measurement(C: dict) -> str:
+    M = C.get("first_measurement")
+    if not M:
+        return ""
+    return (f'<h2 id="newest-measurement">{e(M["heading"])}</h2><p><strong>{e(M["outcome"])}</strong> {e(M["result"])} {e(M["baseline"])}</p><p>{e(M["limits"])}</p>' + _records(M))
+
+
+def _records(x: dict) -> str:
+    return "<p>Records: " + " ".join(f'<a class="evsrc" href="{e(i["url"])}" title="{e(i["path"])}">{e(i["path"].split("/")[-1])}</a>' for i in x["evidence"]) + "</p>"
+
+
+def failures(C: dict) -> str:
+    F = C["set333"].get("failures")
+    if not F:
+        return ""
+    return (f'<h3 id="failures">{e(F["question"])}</h3><p><strong>{e(F["answer"])}</strong> {e(F["text"])}</p>'
+            + _more("The causes, and what the records cannot say", "<ul>" + "".join(f"<li>{e(x)}</li>" for x in F["detail"]) + f'</ul><p>{e(F["limits"])}</p>' + _records(F)))
+
+
+def audit(C: dict) -> str:
+    A = C["set333"].get("audit")
+    if not A:
+        return ""
+    table = _grid(["Task", "The request asks", "The hidden specification said", "Now"], [[r["task"], r["asks"], r["said"], r["now"]] for r in A["rows"]], num_from=9)
+    return (f'<h3 id="benchmark-audit">{e(A["question"])}</h3><p><strong>{e(A["answer"])}</strong> {e(A["text"])}</p><p>{e(A["scored"])}</p>'
+            + _more(A["summary"], f'<h4>How it was found</h4><p>{e(A["found"])}</p><h4>Where the two disagreed</h4>{table}<p>{e(A["effect"])}</p>'
+                    f'<h4>Tests that asked too much</h4><p>{e(A["strict"])}</p><p>{e(A["both_ways"])}</p>' + _records(A)))
+
+
 def results(C: dict, picture: str = "", shares: str = "") -> str:
     S, T = C["set333"], C["set333"]["text"]
     s = S["summary"]
@@ -115,7 +144,7 @@ def results(C: dict, picture: str = "", shares: str = "") -> str:
     lim = f'<p>{e(T["set333_limit"])} <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/394_detectable/README.md">How that was worked out</a>.</p>'
     if S["state"] != "done":
         return out + lim + '<p class="small muted">Records: ' + " ".join(f'<a class="evsrc" href="{e(x["url"])}">{e(x["path"])}</a>' for x in S["evidence"]) + "</p>"
-    out += round2(C, shares)
+    out += round2(C, shares) + failures(C) + audit(C)
     out += '<p><strong>The set is small.</strong> Only a large change in the agent could be confirmed with it.</p>' + _more("How large a change it could see", lim)
     if S["evidence"]:
         out += '<p class="small muted">Records: ' + " ".join(f'<a class="evsrc" href="{e(x["url"])}">{e(x["path"])}</a>' for x in S["evidence"]) + "</p>"

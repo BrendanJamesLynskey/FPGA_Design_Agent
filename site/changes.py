@@ -77,6 +77,7 @@ def build() -> dict:
             w = f"{g['id']}/{it['id']}"
             item = {"id": it["id"], "title": it["title"], "prs": prl(it["prs"], w),
                     **{k: _fill(f"{w} {k}", it[k], vals) for k in ("changed", "result", "limits")},
+                    **({"live": _fill(f"{w} live", it["live"], vals)} if "live" in it else {}),      # brief 423: whether a run with a real model has used it
                     "evidence": [expertise.link(p) for p in it["evidence"]],
                     "pages": [{"href": p["href"], "label": p["label"]} for p in it.get("pages", [])]}
             items.append(item)

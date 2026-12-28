@@ -1,25 +1,46 @@
 # The home page's words (brief 417), for the person who leads how an FPGA team uses agents. site/home.py lays them out and checks them against the
 # records. No figure is typed here. `state` says how far a gain is shown; a gain that is "Shown", "Shown once" or "Partly shown" names public records.
-author:                       # the one place for who made this and the one contact route
-  by: "Designed by Brendan Lynskey."
+author:                       # the one place for who made this and the one contact route; the facts are public under the author's name
+  who: "Brendan Lynskey has worked for more than twenty-five years in hardware, FPGA, signal processing and software, lately mostly on software agents."
+  built: "The author specified the project and judges what it shows. A general coding agent built the showcase designs; FPGA Force's own agents built the designs in its recorded runs."
   label: "Contact the author on LinkedIn"
   url: "https://www.linkedin.com/in/brendan-lynskey-a891705"
 next:
   label: "Read one complete run"
   href: "run.html"
-  text: "Request, questions, design, checks, board log, and what was not checked."
-compare:                      # first screen: the comparison not yet run, and what can be judged without it
-  - "It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet."
-  - "What can be judged today is the way it checks: tests written by an agent that never sees the design, and a record of what ran."
+  text: "From request to board."
+adds:                         # brief 449 (the owner, 28 December): what the project adds, said outright, before anything else. A purpose, not a result
+  heading: "How this project can add value to a model"
+  given: "Capable models can already write and build FPGA code. FPGA Force is meant to add what a good forward-deployed engineer adds, by working with the customer: the right thing gets built, and the customer can see that it was."
+  points:
+    - label: "Requirements"
+      text: "FPGA knowledge, used to question the request until the specification can be read only one way."
+    - label: "Verification"
+      text: "Checks that test whether those requirements were met, kept with them throughout."
+    - label: "Validation"
+      text: "You confirm that the checks test what you wanted."
+  gain: "The aim is a more dependable service: less work on the wrong design, and evidence to judge the right one by."
+intent:                       # brief 436: the first screen says how far the project is from its purpose. No figure stands on this page; they are on Results
+  today: "It does not work reliably yet. A design that passes the agents' own checks can still be wrong."
+  compare: "It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet."
+  figures: {label: "The measured results, with every figure", href: "results.html#figures"}
+shown:
+  heading: "What has been shown"
+  points:
+    - "It has taken small designs from a written request to a bitstream that meets timing, unattended, with a model answering for the customer."
+    - "One small design it built has passed its checks on a real board."
+    - "The measurement can be judged: hidden tests proved on planted bugs, rules written first, misses published, the benchmark audited and, after the runs, mended."
 status:
+  heading: "What has not been shown"
   answer: "Plausible, but not shown yet."
   lines:
-    - label: "Has worked"
-      text: "Request to bitstream on small designs. One small design it built has passed its checks on a real board."
-    - label: "Has not worked"
-      text: "It is not reliable. On benchmark tasks (set problems), fewer than half of the runs pass both the agents' own checks and hidden tests, which the agents never see."
-    - label: "Not known"
+    - label: "That it is reliable"
+      text: "On benchmark tasks (set problems), fewer than half of the runs pass both the agents' own checks and the hidden tests. Those are public; a model may have seen them. The fixes have shown no gain. There is no score on unseen tasks."
+    - label: "That it beats a general agent"
+      text: "Nobody has given both the same tasks."
+    - label: "That it saves anything"
       text: "In every measured run a model stood in for the engineer. No saving of time or money has been measured."
+  cannot: "Larger designs of several blocks are unmeasured, and no design with its own software has passed."
 team:
   heading: "What a team of FPGA engineers would get"
   know: "How would you know it is right? Read each requirement against its check. A design that misreads the request can still pass every check."
@@ -33,7 +54,7 @@ team:
       records: []
     - id: evidence
       title: "Evidence with each design"
-      text: "The record, reports and requirement table shown above."
+      text: "The run record, the tools' reports and a table of requirements against checks."
       state: "Shown"
       how: "on recorded runs."
       catch: "Nobody has approved those tables, and a run that stops early leaves less."
@@ -59,12 +80,7 @@ team:
       how: "Vivado ignored a timing rule an agent wrote, and the check stopped the run before a bitstream."
       catch: "A check refuses only what it looks for."
       records: [results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json]
-      more: "Measured on AMD FPGAs with Vivado. The checks are not tied to one vendor: the public repository documents a second vendor's flow behind the same build step, with fewer checks. No result is claimed for it."
-  cannot:
-    title: "What it cannot do yet"
-    items:
-      - "Larger designs with several dependent blocks are unmeasured."
-      - "No design with its own software has passed."
+      more: "Measured on AMD FPGAs with Vivado. The checks are not tied to one vendor: the public repository documents a second vendor's flow behind the same build step, with fewer checks. No result of FPGA Force's agents is claimed for it."
 job:
   heading: "You specify, verify and validate. The agent implements. The board closes the loop."     # the owner's line, word for word
   intro: "Solid boxes are the engineer's."

@@ -553,6 +553,9 @@ def main():
     emit({"stand": stand.build()})                                      # brief 347: "where we stand" and the fixed-set section, from site/stand/stand.yaml and the run records
     import journey
     emit({"journey": journey.build()})                                  # brief 414: the pictures, from the run records; reads board.json, written just above
+    import aims
+    import short
+    emit({"aims": aims.build(), "short": short.build()})             # brief 436: the aims (home and why.html) and the figures in short (Results)
     import gains
     emit({"gains": gains.build()})                                      # brief 414: what a business would gain (home and why.html)
     import home, runfull                                                # brief 417: the home page's words and the one complete run

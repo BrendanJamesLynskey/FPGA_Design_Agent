@@ -1,6 +1,6 @@
 # FPGA Force
 
-**A force multiplier: a whole team's work, from your spec to a checked bitstream.**
+**Agents write the FPGA design. Engineers keep the specification and the sign-off.**
 
 An agentic FPGA design environment: from a plain-English request to a checked bitstream. It was developed as the
 FPGA Design Agent; the repository and the Python package keep that name. Site: **[fpgaforce.vercel.app](https://fpgaforce.vercel.app)** (built from [site/](site)).
@@ -8,6 +8,16 @@ FPGA Design Agent; the repository and the Python package keep that name. Site: *
 Describe a block in plain English. FPGA Force interviews you about what you left out, writes the spec, a model, the tests and
 the SystemVerilog, and drives the simulators and the vendor tools to a bitstream for an AMD FPGA board, checking every stage with gates run by code. The models write the tests that several of those gates run, and a model has played
 the customer in every measured run.
+
+**How this project can add value to a model.** Capable models can already write and build FPGA code. FPGA Force is meant to add
+what a good forward-deployed engineer adds, by working with the customer: the right thing gets built, and the customer can see that it was.
+
+- **Requirements:** FPGA knowledge, used to question the request until the specification can be read only one way.
+- **Verification:** checks that test whether those requirements were met, kept with them throughout.
+- **Validation:** the customer confirms that the checks test what was wanted.
+
+That is the aim. It does not work reliably yet, and a design that passes the agents' own checks can still be wrong. [What it aims
+at](https://fpgaforce.vercel.app/why.html#aims) says what exists for each part and what is not shown. It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet.
 
 <details>
 <summary>More on what it does and how runs are checked</summary>
@@ -25,7 +35,7 @@ off in every recorded run), and otherwise the spec counts as signed off once no 
 
 ## How a run goes
 
-1. **Interview.** The agents ask what the request left out and write the spec; a person signs it off.
+1. **Interview.** The agents ask what the request left out and write the spec, for the engineer to agree. In every measured run a model stood in for the engineer.
 2. **Design.** An architecture, then a golden model (from the spec alone) and the SystemVerilog, written by separate agents.
 3. **Check.** Simulation against the model, lint, deliberate bugs that the tests must catch.
 4. **Build.** The vendor tools, in the stages of AMD's UltraFast methodology, each stage ending in a gate run by code.
@@ -36,16 +46,18 @@ The flow was proven first, by hand on one small design ([T1](designs/t1_dimmer_c
 
 ## What has been measured
 
-On a fixed set of 34 runs (finished 23 December 2026), 24 passed every one of the agent's own checks
-(70.6 %, 95 % Wilson interval 53.8 to 83.2). Of the 16 development tasks in the set, 5 passed both those checks and the
-benchmark's hidden tests, with timing met and a bitstream (31.2 %, 14.2 to 55.6). The set is six designs run three times
-and sixteen tasks run once; these are development tasks, not held-out ones, and two scoring faults are disclosed
-([record](results/333_rate_baseline/README.md), [results page](https://fpgaforce.vercel.app/results)).
+A fixed set of 34 runs, unattended, with Claude Sonnet 5.5: six designs run three times and sixteen benchmark tasks run once. These are development
+tasks, not held-out ones. The set has been run twice, the second time on a later version of the agent (finished 23 and 25 December 2026).
 
-A second round of the same runs on a later version (finished 25 December 2026) showed no gain: 25 passed the agent's own
-checks against 25, and 6 of the 16 development tasks passed both against 7. The first round was scored again after two scoring
-faults were mended, which gives 25 of 34 and 7 of 16 there; its published 24 and 5 stand
-([record](results/361_rate_round2/README.md)).
+| | First round | Second round |
+|---|---|---|
+| Passed every one of the agent's own checks, with a bitstream that meets timing | 25 of 34 | 25 of 34 |
+| Benchmark tasks that passed those checks and every hidden test | 7 of 16 | 6 of 16 |
+
+The second round showed no gain. The first is given as scored again after two scoring faults were mended; it was first published as 24 of 34 (95 %
+Wilson interval 53.8 to 83.2 %) and 5 of 16 (14.2 to 55.6 %) ([first round](results/333_rate_baseline/README.md), [second round](results/361_rate_round2/README.md)). Some hidden tests have since been corrected: with
+them the last row would be 6 and 5 ([what was corrected](results/419_hidden_specs/README.md)). The hidden tests have been public since 3 November 2026, so a
+model may have seen them in its training. Time, cost and every run are on the [results page](https://fpgaforce.vercel.app/results).
 
 On the board, a reference design built by a general coding agent (not by FPGA Force) passes all its tests ([bring-up on hardware](docs/project_details.md#bring-up-on-hardware)).
 One agent-built design passed its board checks on the KR260 on 21 December 2026: 34 of 34 register-bus checks. That is
@@ -71,8 +83,7 @@ LED-dimmer design) passed its serial-link tests (3 of 3) and failed its logic-an
 
 There is no held-out score. Development tasks are the ones used to find and fix faults,
 so their results are a record of the work, not a measure of how the agent does on new tasks. The first held-out
-evaluation (`eval-1`) was stopped on 2026-11-09 before any result was analysed and reports nothing; 14 held-out tasks of the first
-benchmark and course tier and 10 of the benchmark's second version are kept aside (tasks never used while the agent is built): none has been scored, and they wait for the next version.
+evaluation (`eval-1`) was stopped on 2026-11-09 before any result was analysed. 14 tasks of the first benchmark and course tier and 10 of the benchmark's second version are kept aside (held-out tasks, never used while the agent is built). One attempt on the first group was started and stopped: nothing from it is reported, and it spent one of the two fair uses a held-out set has here.
 
 ## Try it
 

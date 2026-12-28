@@ -49,9 +49,8 @@ def test_the_pictures_are_drawn_from_the_records():
         part = home.split(f'data-run="{r["id"]}"')[1].split("</ol>")[0]
         assert part.count('class="jdot"') >= 2 * len(r["steps"]) and part.count("<li>") == len(r["steps"])    # drawn wide and narrow; one line of words each
     runs = sum(len(x["pilots"]) + len(x["dev"]) for x in J["rounds"])
-    for p in (home, res):
-        fig = p.split('id="rounds-fig"')[1].split('class="rkey"')[0]
-        assert fig.count('class="sq3 ') == runs
+    fig = res.split('id="rounds-fig"')[1].split('class="rkey"')[0]             # on Results only: no result stands on the home page (brief 436)
+    assert fig.count('class="sq3 ') == runs and 'id="rounds-fig"' not in home
     assert 'id="share-fig"' in res
 
 

@@ -353,10 +353,12 @@ def test_readme_headline_numbers_are_the_data():
     t = " ".join((SITE.parent / "README.md").read_text().split())
     dev, ab = d["dev"], d["board"]["agent_board"]
     s = d["stand"]["content"]["set333"]["summary"]
-    assert f'On a fixed set of {s["r_total"]} runs' in t and f'{s["r_ok"]} passed every one of the agent\'s own checks' in t
-    assert f'{s["r_lo"]} to {s["r_hi"]}' in t and f'Of the {s["dev_made"]} development tasks in the set, {s["dev_both"]} passed both' in t
-    assert f'{s["both_lo"]} to {s["both_hi"]}' in t
-    assert t.index("On a fixed set of") < t.index(f'{dev["hidden_pass"]} of {dev["runs"]} runs')        # the newer figure leads
+    v = d["stand"]["check"]["values"]
+    n, m = s["r_total"], s["dev_made"]                                    # brief 436: the counts in use lead; the first-published ones follow once, with their ranges
+    assert f"A fixed set of {n} runs" in t and f'bitstream that meets timing | {v["r2_was"]} of {n} | {v["r2_own"]} of {n} |' in t
+    assert f'every hidden test | {v["r2_both_was"]} of {m} | {v["r2_both"]} of {m} |' in t and f'would be {v["a_all_was"]} and {v["a_all_now"]} ' in t
+    assert f'first published as {s["r_ok"]} of {n} (95 % Wilson interval {s["r_lo"]} to {s["r_hi"]} %) and {s["dev_both"]} of {m} ({s["both_lo"]} to {s["both_hi"]} %)' in t
+    assert t.index("A fixed set of") < t.index(f'{dev["hidden_pass"]} of {dev["runs"]} runs')        # the newer figure leads
     assert f'on {dev["tasks"]} development tasks, {dev["hidden_pass"]} of {dev["runs"]} runs with' in t
     assert f'In {dev["escapes"]} more' in t
     assert f'passed its serial-link tests ({ab["uart_passed"]} of {ab["uart_tests"]}) and failed its logic-analyser captures' in t and not ab["pass"]

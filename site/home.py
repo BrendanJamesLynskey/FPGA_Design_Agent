@@ -2,7 +2,8 @@
 
     site/data/home.json    what the page reads (written by site/export.py)
 
-Where it stands, the next step, what a team of FPGA engineers would get, one job as a picture and how the checking is built. A sentence that states
+What it is for, what has and has not been shown, in words (the figures are on the Results page: site/short.py), the next step, one job as a
+picture, how the checking is built and, in a drawer, what a team would get. A sentence that states
 a result is asserted against a record, so that the build stops when the record no longer says it."""
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ import yaml
 
 import agent_page
 import expertise
+import stand
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -29,11 +31,15 @@ def build() -> dict:
         assert g["state"] == "Design aim" or g["records"], f"{g['id']}: {g['state']} without a record"
         assert not re.search(r"\d", " ".join(g[k] for k in ("title", "text", "how", "catch"))), f"{g['id']}: a figure typed in the prose"
         g["records"] = [expertise.link(r) for r in g["records"]]
+    front = [*(y["adds"][k] for k in ("heading", "given", "gain")), *(x["text"] for x in y["adds"]["points"]), *(v for k, v in y["intent"].items() if k != "figures"), *y["shown"]["points"], y["author"]["who"], y["author"]["built"], y["status"]["cannot"], *(x["text"] for x in y["status"]["lines"])]
+    assert not any(re.search(r"\d", t) for t in front), "the home page states the aim and holds no figure (brief 436)"
     j = lambda p: json.loads((ROOT / p).read_text())                                    # noqa: E731
     bring = j("site/data/board.json")["agent_bringups"]
     assert (bring["n"], bring["passed"]) == (1, 1), "the status says that one design has passed on a board"
     for r in j("site/data/journey.json")["rounds"]:
         assert 2 * sum(x["state"] == "both" for x in r["dev"]) < len(r["dev"]), "the status says fewer than half pass both"
+    passed = {n: [r for r in rows if r[1]] for n, rows in stand.dev_runs().items()}
+    assert all(any(ok < tests for _, _, ok, tests in rows) for rows in passed.values()), "the first screen says that a design can pass its own checks and be wrong"
     assert not (ROOT / "site/data/eval1.json").exists(), "the status says there is no score on unseen tasks"
     stop = j("results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json")
     assert "EXC-IGNORED" in stop["stop_detail"]["failing_line"] and not stop["bitstream_built"], "the tools gain rests on this stop"
@@ -43,21 +49,31 @@ def build() -> dict:
 # ---- pieces ---------------------------------------------------------------------------------------------------------------------------------
 
 
-def compare(H: dict) -> str:
-    missing, can = H["compare"]
-    return f'<div class="compare"><p><strong>{e(missing)}</strong></p><p>{e(can)}</p></div>'
+def about(H: dict) -> str:
+    """Under the headline: what the project adds to a capable model, how far it is from that, and who made it."""
+    D, F, A, L = H["adds"], H["intent"], H["author"], H["intent"]["figures"]
+    points = "".join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["text"])}</dd></div>' for x in D["points"])
+    return (f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["given"])}</p><dl class="stand3">{points}</dl>'
+            f'<div class="compare"><p><strong>{e(D["gain"])}</strong></p>'
+            f'<p>{e(F["today"])} {e(F["compare"])} <a href="{e(L["href"])}">{e(L["label"])}</a>.</p></div>'
+            f'<p class="small">{e(A["who"])} {e(A["built"])}</p>')
+
+
+def shown(H: dict) -> str:
+    X = H["shown"]
+    return f'<h2 id="shown">{e(X["heading"])}</h2><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in X["points"]) + "</ul>"
 
 
 def status(H: dict) -> str:
     S = H["status"]
-    return (f'<h2 id="judgement">Where it stands</h2><p class="answer"><strong>{e(S["answer"])}</strong></p><dl class="stand3">'
-            + "".join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["text"])}</dd></div>' for x in S["lines"]) + "</dl>")
+    return (f'<h2 id="judgement">{e(S["heading"])}</h2><p class="answer"><strong>{e(S["answer"])}</strong></p><dl class="stand3">'
+            + "".join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["text"])}</dd></div>' for x in S["lines"]) + f'</dl><p>{e(S["cannot"])}</p>')
 
 
-def next_step(H: dict, again: bool = False) -> str:
+def next_step(H: dict) -> str:
     N, A = H["next"], H["author"]
-    return (f'<div class="nextstep"><p><a class="bigstep" href="{e(N["href"])}">{e(N["label"])} &rarr;</a></p>' + ("" if again else f'<p>{e(N["text"])}</p>') +
-            f'<p class="small">{"" if again else e(A["by"]) + " "}<a href="{e(A["url"])}" rel="me">{e(A["label"])}</a>.</p></div>')
+    return (f'<div class="nextstep"><p><a class="bigstep" href="{e(N["href"])}">{e(N["label"])} &rarr;</a></p>' + f'<p>{e(N["text"])}</p>' +
+            f'<p class="small"><a href="{e(A["url"])}" rel="me">{e(A["label"])}</a>.</p></div>')
 
 
 def _svg(ident: str, w: int, h: int, title: str, desc: str, body: str) -> str:
@@ -181,29 +197,27 @@ def team(H: dict) -> str:
     cards = "".join(f'<div class="gain" id="team-{e(g["id"])}"><h3>{e(g["title"])}</h3><p>{e(g["text"])}</p>'
                     f'<p><b>{e(g["state"])}:</b> {e(g["how"])}</p><p><b>The catch:</b> {e(g["catch"])}</p>'
                     + (f'<p class="small">{e(g["more"])}</p>' if g.get("more") else "") + "</div>" for g in T["gains"])
-    cards += (f'<div class="gain" id="team-cannot"><h3>{e(T["cannot"]["title"])}</h3><ul>' + "".join(f"<li>{e(x)}</li>" for x in T["cannot"]["items"]) + "</ul></div>")
     records = "".join(f'<li><b>{e(g["title"])}</b> ' + " ".join(f'<a class="evsrc" href="{e(r["url"])}">{e(r["path"])}</a>' for r in g["records"]) + "</li>"
                       for g in T["gains"] if g["records"])
-    return (f'<h2 id="gains">{e(T["heading"])}</h2>{desk_picture(T['know'])}<div class="gains">{cards}</div>'
-            f'<details class="more"><summary>The records behind each</summary><ul>{records}</ul></details>'
-            '<p><a href="why.html" id="why-cta">How the checking is done</a>, <a href="questions.html">what has not been tried</a> and '
+    return (f'<details class="more" id="gains"><summary>{e(T["heading"])}</summary>{desk_picture(T["know"])}<div class="gains">{cards}</div>'
+            f'<h4>The records behind each</h4><ul>{records}</ul></details>'
+            '<p><a href="why.html" id="why-cta">Why FPGA Force</a>, <a href="questions.html">what has not been tried</a> and '
             '<a href="story.html">what has not worked</a>.</p>')
 
 
 def job(H: dict, J: dict, replay: str) -> str:
     X = H["job"]
-    return (f'<h2 id="journey">{e(X["heading"])}</h2><p>{e(X["intro"])}</p>{job_picture(J)}<p class="small">{e(X["marker"])}</p>{strips(J)}'
+    return (f'<h2 id="journey">{e(X["heading"])}</h2><p>{e(X["intro"])}</p>{job_picture(J)}<p class="small">{e(X["marker"])}</p>'
             '<details class="more"><summary>Replay the two recorded runs</summary>'
-            '<p>The request: a small memory design, to &ldquo;prove that block RAM contents survive configuration exactly&rdquo;.</p>' + replay
+            '<p>The request: a small memory design, to &ldquo;prove that block RAM contents survive configuration exactly&rdquo;.</p>' + strips(J) + replay
             + '<p class="small">The board step was started separately, at the project owner\'s request; the run did not carry on by itself. '
               'The two runs used different versions of FPGA Force, so they are not a comparison. The one that reached the board is from an earlier set and is '
               'not counted in the results; the one that stopped is. The board run made one pass of the memory test, where the request asks for many more.</p></details>')
 
 
-def checking(H: dict, rounds: str) -> str:
+def checking(H: dict) -> str:
     C = H["checking"]
-    return (f'<h2 id="checking">{e(C["heading"])}</h2><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in C["points"]) + "</ul>"
-            '<p>Each square is one full run from a written request.</p>' + rounds
-            + '<ul class="limits3"><li><b>The fixes have shown no gain.</b> The rounds are too close to tell apart.</li>'
-              '<li><b>There is no score on unseen tasks.</b> Every result so far is on tasks used while building it.</li></ul>'
-              '<p>A first score on unseen tasks, and runs with an engineer in them, would change this view. <a href="results.html">All the results</a>.</p>')
+    return (f'<details class="more" id="checking"><summary>{e(C["heading"])}</summary><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in C["points"])
+            + "<li><b>No gain from the fixes.</b> Two rounds of the same tasks are too close to tell apart.</li>"
+              "<li><b>No score on unseen tasks.</b> Every result so far is on tasks used while building it.</li></ul>"
+              "<p>A first score on unseen tasks, and runs with an engineer in them, would change this view.</p></details>")
