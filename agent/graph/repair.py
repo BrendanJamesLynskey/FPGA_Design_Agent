@@ -195,15 +195,16 @@ def failing_test_names(verif: dict) -> str:
 SELF_TEST_BLIND = "the processor's input pins, its second output port, the timer and the interrupts"
 
 
-def self_test_note(verdict: str, role: str) -> str:
+def self_test_note(verdict: str, role: str, why: str = "") -> str:
     """Brief 463: why this failure is given to ``role`` (the program's writer or the RTL's) on a design with a supplied processor."""
     if verdict == "did not run":
         return ("The known-good program did not run on this RTL, so nothing says whether the program or the RTL is at fault: both writers are asked. "
                 "Change your own files only if the failure is theirs.\n")
     said = "passes" if verdict == "passed" else "fails"
     first = "firmware" if verdict == "passed" else "rtl"
-    if role == first:
-        return ""                                                 # the log says it already ([self-test])
+    if role == first:                                             # said here: the log, whose head says it, is cut to its last lines
+        return ("A known-good program passes on this RTL, so look at the program (fw/) first.\n" if verdict == "passed" else
+                f"A known-good program fails on this RTL{' (' + why + ')' if why else ''}, so look at how the top wires the processor first.\n")
     who = {"firmware": "the program", "rtl": "the RTL"}
     return (f"A known-good program {said} on this RTL, which points at {who[first]}, but the same failure came back after a repair there. That program does not "
             f"check {SELF_TEST_BLIND}, and it does not judge what the bench expects, so {who[role]} is asked too. Change your own files only if the failure is theirs.\n")
@@ -275,16 +276,20 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
                     "was simulated. Add them to the top.\n" + str(sim.get("log") or cut.log(str(sim.get("text") or ""))))
         if not sim.get("not_run") and (names := failing_test_names(ev.get("verif") or {})):
             text = "[simulate] " + names + text.removeprefix("[simulate] ")
-        if kind == "time_limit" and sim.get("cut"):                       # brief 463: everything the cut run had shown, once
+        whole = sim.get("kind") == "time_limit" and sim.get("cut")        # brief 463: only a design with a processor has both
+        if whole:                                                         #: everything the cut run had shown, once
             text = "[simulate] " + str(sim.get("log") or sim.get("text") or "")
         told, st = text, sim.get("self_test") if kind == "mismatch" else None
         if st:                                                            # brief 463: why this writer
-            told = "[simulate] " + self_test_note(st, role) + text.removeprefix("[simulate] ")
+            told = "[simulate] " + self_test_note(st, role, str(sim.get("self_test_why") or "")) + text.removeprefix("[simulate] ")
+        if names := sim.get("bench_invents"):                             # beside parameters that were asked for, some that were not
+            add("tests", f"[simulate] the bench also passes parameters that nothing asked for and the top does not have: {', '.join(names)}. Leave them out.", "sim:bench_invents")
+        if whole:                                                         # two cuts at different places are not the same failure
+            sig.append(f"tests:cut:{(whole.get('test') or {}).get('index')}:{len(whole.get('failed') or [])}")
         add(role, told, f"sim:{(ff or {}).get('test')}:{'|'.join((ff or {}).get('message', [])[:1])[:120]}")
         if st and (repeat >= 1 or st == "did not run"):                   # the rule cannot tell, or a repair by its first choice changed nothing: the other
             other = "rtl" if role == "firmware" else "firmware"           # writer is asked too (no signature, as the hint below: the count of repeats goes on)
             owners.setdefault(other, []).append("[simulate] " + self_test_note(st, other) + text.removeprefix("[simulate] "))
-        whole = sim.get("kind") == "time_limit" and sim.get("cut")        # brief 463: the text above is the cut's
         if not whole and (cut_said := visit_cost.cut_note(sim)):                          # brief 395: whoever else owns it, the bench's writer is told of the cut
             if "tests" in owners:
                 owners["tests"][-1] += "\n" + cut_said                    # after it: "[simulate]" at the start marks the text (brief 396)

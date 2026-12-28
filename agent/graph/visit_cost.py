@@ -153,8 +153,8 @@ def _whole_cut_note(cut: dict[str, Any], at: str) -> str:
             "act on this: a bench must finish inside the limit (fewer cycles per test, smaller waits, fewer seeds). Pass only parameters the top has.")
     if not failed:
         return head + " No test had failed."
-    rows = [f"* {t.rsplit('.', 1)[-1]}" + (f": {why[t]}" if why.get(t) else "") for t in failed]
-    if not why and cut.get("failed_text"):                     # a record made before each failure was kept
+    rows = [f"* {t.rsplit('.', 1)[-1]}" + (f": {why[t]}" if why.get(t) else ": no reason found in the log" if why else "") for t in failed]
+    if cut.get("failed_text"):
         rows.append("The log after the first failure:\n" + str(cut["failed_text"]))
     return (f"{head}\n{len(failed)} test(s) had already failed:\n" + "\n".join(rows) + "\nThey go to the program's or the RTL's writer when a bench finishes and they still "
             "fail. Until then check each against the requirements and the interface sheet: a limit that the requirements do not state may be the bench's own fault. Do not "

@@ -56,7 +56,7 @@ def failed_tests(text: str, limit: int = 3000) -> tuple[list[str], str]:
     return [t for _, t in hits], ("\n".join(lines[hits[0][0]:hits[0][0] + 30])[:limit] if hits else "")
 
 
-_REASON = re.compile(r"^\s*(\w*(?:Error|Exception|Failure|Timeout|Exit)\b.*)$")
+_REASON = re.compile(r"^\s*([\w.]*(?:Error|Exception|Failure|Timeout|Exit)\b.*)$")
 
 
 def each_failure(text: str) -> list[dict]:

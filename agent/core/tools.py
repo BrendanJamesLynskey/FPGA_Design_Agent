@@ -823,12 +823,13 @@ def _simulate_started(s: Session, sim: str, coverage: bool) -> dict:
     fault: dict[str, str] = {}
     no_parameter: list[str] = []
     if r.returncode not in (0, 124) and os.environ.get("FDA_SIM_REASONS") != "0":        # brief 395: the bench does not fit the top: nothing ran
-        from agent.core.bench_params import bench_parameter_error, missing_parameters
+        from agent.core.bench_params import asked_for, bench_parameter_error, missing_parameters
         no_parameter = bench_parameter_error(out, s.design)
         if no_parameter:
             fault = {"kind": "bench_build", "no_parameter": no_parameter}
         elif soc_agent.is_soc(s.design) and (lacks := missing_parameters(out)):     # brief 463: the request names it, so the top lacks it: no program can answer that
-            fault = {"top_lacks": lacks}
+            asked = asked_for(lacks, s.design)
+            fault = {"top_lacks": asked, "bench_invents": [x for x in lacks if x not in asked]}
     if r.returncode not in (0, 124) and not fault and soc_agent.is_soc(s.design):     # brief 337B2: is it the program or the hardware? Our own program on the same RTL
         st = s.runner.run("simulate", [PY, str(s.root / "flow" / "softcpu" / "selftest" / "run.py"), str(s.design), str(load_build_cfg(s)["top"])],
                           s.root, {"SIM": "icarus"}, timeout=600)
@@ -836,7 +837,7 @@ def _simulate_started(s: Session, sim: str, coverage: bool) -> dict:
             verdict = "firmware" if st.returncode == 0 else "rtl"
             line = next((x for x in _text_out(st).splitlines() if x.startswith("SELFTEST")), "")
             why = next((x.strip() for x in _text_out(st).splitlines() if "AssertionError:" in x and "cocotb run failed" not in x), "")
-            fault = {"fault_owner": verdict, "self_test": "passed" if verdict == "firmware" else "failed"}
+            fault = {"fault_owner": verdict, "self_test": "passed" if verdict == "firmware" else "failed", **({"self_test_why": why[:300]} if why else {})}
             out = (f"[self-test] a known-good program on this RTL {'passes: look at the program (fw/) first' if verdict == 'firmware' else 'FAILS: the RTL wiring is wrong'}"
                    f"{' (' + why[:300] + ')' if why else ''}\n" + out)
         else:                                    # brief 463: no verdict: the router asks both writers

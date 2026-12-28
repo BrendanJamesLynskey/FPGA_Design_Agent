@@ -2677,7 +2677,7 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
                 **({"kind": "firmware"} if sr.get("kind") == "firmware" else {}),        # brief 337B2: the program did not compile: its writer's
                 **({"kind": "bench_build", "no_parameter": sr["no_parameter"]} if sr.get("no_parameter") else {}),      # brief 395
                 **({"cut": sr["hang"]} if sr.get("hang") else {}),                       # brief 395: what the watchdog saw: the bench's writer is told
-                **{k: sr[k] for k in ("fault_owner", "self_test", "top_lacks") if sr.get(k)}}      # brief 337B2, 463
+                **{k: sr[k] for k in ("fault_owner", "self_test", "top_lacks", "bench_invents", "self_test_why") if sr.get(k)}}      # brief 337B2, 463
     verif = session.design / "build" / "verif"
     first, sim_dir, kept = xc.read_journal(sim_journal(session.design)), verif / "sim", verif / "sim_first"
     shutil.rmtree(kept, ignore_errors=True)
@@ -2688,7 +2688,7 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     out: dict[str, Any] = {"log": _sim_log(sr), **({"not_run": sr["not_run"]} if sr.get("not_run") else {})}
     if sr.get("no_parameter"):                                     # brief 395
         out.update(kind="bench_build", no_parameter=sr["no_parameter"])
-    out.update({k: sr[k] for k in ("fault_owner", "self_test", "top_lacks") if sr.get(k)})       # brief 463: only a design with a processor has them
+    out.update({k: sr[k] for k in ("fault_owner", "self_test", "top_lacks", "bench_invents", "self_test_why") if sr.get(k)})       # brief 463: only a design with a processor has them
     if sr.get("ok"):
         seeds = sorted({xc._seed(r["unit"]) for r in first if r["event"] == "end"})
         cc = {"status": "full", "sim": "icarus", "seeds_done": seeds, "seeds_not_done": [], "in_progress": None}

@@ -183,7 +183,8 @@ def sheet_md(p: dict[str, Any]) -> str:
     ports = "\n".join(f"| `{n}` | {d} | {w} |" for d, n, w in _ports(p))
     return f"""# Interface sheet of the supplied processor system
 
-Generated from build.yaml `soc:` with the values the hardware is built from.
+Generated from build.yaml `soc:` with the values the hardware is built from. The Designer chose them: where the requirements ask for another value (the baud rate, a
+width), the requirements hold and the design is wrong.
 
 * Processor: MicroBlaze V, `-march={ISA_MARCH} -mabi={ISA_MABI}` (multiply and divide; no compressed instructions, no floating point).
 * Clock: {CLOCK_HZ} Hz on `clk`. Reset: `ext_resetn`, active low, synchronised inside. Reset vector: 0x{RESET_VECTOR:08X}.

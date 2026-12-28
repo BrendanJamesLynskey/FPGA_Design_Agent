@@ -94,8 +94,8 @@ def model_role(role: str) -> str:
     return MODEL_OF.get(role, role)
 
 
-#: brief 463: on a design with a supplied processor the bench's writer reads the interface sheet, which holds the supplied system's own figures (its bit time) and
-#: nothing the Designer wrote. Kept out of ROLES, whose hash is in the request golden.
+#: brief 463: on a design with a supplied processor the bench's writer reads the interface sheet, which holds the supplied system's own figures (its bit time), made
+#: by code from the parameters the Designer chose in build.yaml; the sheet says that the requirements come first. Kept out of ROLES, whose hash is in the request golden.
 SOC_SHEET = "build/soc/interface.md"
 
 

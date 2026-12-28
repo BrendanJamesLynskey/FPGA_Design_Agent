@@ -143,7 +143,7 @@ def _asked(tmp_path: Path, calls: list[tuple[str, str]]) -> tuple[dict, list[dic
 FIRST = [(r, "write it") for r in ("model", "tests", "rtl", "firmware")]
 MENDS = [("tests", "the bench passes parameters the top module does not have: BAUD_DIV_CYCLES. Pass"),
          ("tests", "the simulation was cut at its 240 s wall-clock limit before it finished.\n* planted_failure: AssertionError"),
-         ("firmware", "a known-good program on this RTL passes: look at the program\nE  console_tb.commands_match_the_model failed")]
+         ("firmware", "A known-good program passes on this RTL, so look at the program\nE  console_tb.commands_match_the_model failed")]
 
 
 def test_three_planted_faults_mended_by_the_right_roles_is_a_pass(tmp_path):

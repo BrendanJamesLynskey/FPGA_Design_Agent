@@ -115,10 +115,12 @@ def test_a_cut_simulation_goes_to_the_benchs_writer_alone_with_what_it_had_seen(
 @pytest.mark.parametrize("where", ["both simulators", "the second one only"])
 def test_a_failed_check_goes_where_the_known_good_program_points(make, which, owner, where):
     st = (0, "SELFTEST passed\n") if owner == "firmware" else (1, "SELFTEST failed: AssertionError: LED is 0\n")
-    first = (1, FAILED_CHECK) if where == "both simulators" else (0, "1 passed")
-    owners, sim, _, _ = route(make(), verilator=first, icarus=(1, FAILED_CHECK), selftest=st)
+    check = FAILED_CHECK.replace("=== FAIL", "".join(f"line {i} of a long log\n" for i in range(400)) + "=== FAIL")       # what a real log's length does to its head
+    first = (1, check) if where == "both simulators" else (0, "1 passed")
+    owners, sim, _, _ = route(make(), verilator=first, icarus=(1, check), selftest=st)
     assert [r for r in owners if r != "tests"] == [owner], owners
     assert "change 1 at 101267, expected 100012" in owners[owner]
+    assert f"A known-good program {'passes' if owner == 'firmware' else 'fails'} on this RTL" in owners[owner], owners[owner]
 
 
 # ---- what the rule cannot tell --------------------------------------------------------------------------------------------------------------
@@ -142,7 +144,8 @@ def test_the_same_failure_after_a_repair_reaches_the_other_writer_too(make, st, 
 def test_a_parameter_the_request_names_is_the_designers_whatever_the_known_good_program_says(make):
     v = STORED["visit1"]
     owners, _, runner, _ = route(make(spec_md="The top has a parameter BAUD_DIV_CYCLES.\n"), verilator=(1, v["verilator"]), icarus=(1, v["icarus"]))
-    assert [r for r in owners if r != "tests"] == ["rtl"] and "BAUD_DIV_CYCLES" in owners["rtl"], owners
+    assert set(owners) == {"rtl", "tests"} and "BAUD_DIV_CYCLES. The bench passes them" in owners["rtl"], owners
+    assert "top does not have: HEARTBEAT_CYCLES, MS_CYCLES. Leave" in owners["tests"], owners      # what nothing asked for is not the top's to add
 
 
 # ---- a cut run: the rest of the record ------------------------------------------------------------------------------------------------------
@@ -168,6 +171,18 @@ def test_another_designs_cut_simulation_is_as_it_was(make):
     assert "--each-failure" not in runner.asked[0][1]
 
 
+def test_another_designs_cut_simulation_with_nothing_failed_keeps_its_text():
+    sim = {"ok": False, "text": "RAW", "log": "RAW", "cut": {"reason": "cap", "limit_s": 600, "quiet_s": 1.0, "longest_quiet_s": 9.0, "failed": []}}
+    checks = {"planned_tests_missing": {"pass": False, "value": ["seed1:t3"], "threshold": []}}
+    ev = {"lint": {"ok": True}, "contract": {"ok": True}, "simulate": sim, "verif": {"reached": "V1", "first_failed": "V2", "stages": {"V2": {"checks": checks}}}}
+    assert repair.stage2_owners(ev)[0]["tests"][0].startswith("[simulate] planned tests that did not run (1): t3 (seed1)\n")
+
+
+def test_two_cuts_at_different_places_are_not_the_same_failure(make):
+    sigs = [route(make(), verilator=(124, STORED["visit4"].replace('"index": 15', f'"index": {i}')))[3] for i in (15, 9)]
+    assert sigs[0] != sigs[1]
+
+
 LOG = "\n".join(
     [f"{100 * i}.00ns INFO     cocotb.regression                  running b.test_{i} ({i}/9)\n"
      + ("\n".join([f"{100 * i + 9}.00ns WARNING  ..b.test_{i}   value {i} at 7, expected 3", "      Traceback (most recent call last):",
@@ -178,6 +193,7 @@ LOG = "\n".join(
 def test_every_failure_before_the_cut_is_kept_with_its_own_reason():
     got = sim_watchdog.each_failure(LOG)
     assert [(f["test"], f["why"]) for f in got] == [(f"b.test_{i}", f"AssertionError: value {i} at 7, expected 3") for i in range(1, 9) if i != 4]
+    assert sim_watchdog.each_failure("     cocotb.triggers.SimTimeoutError: 3 ms\n1.00ns WARNING cocotb.regression b.x failed")[0]["why"] == "cocotb.triggers.SimTimeoutError: 3 ms"
     note = visit_cost.cut_note({"kind": "time_limit", "cut": {"reason": "cap", "limit_s": 60, "failed": [f["test"] for f in got], "each_failure": got}})
     assert all(f"value {i} at 7" in note for i in (1, 8)), note
 

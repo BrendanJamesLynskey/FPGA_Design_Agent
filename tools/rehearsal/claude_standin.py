@@ -129,7 +129,7 @@ class Turn:
 #: in order: the role that must be asked to mend it, and words its message must hold (a role that is not told cannot mend)
 FAULTS = (("bench_mismatch", "tests", r"parameters the top module does not have: BAUD_DIV_CYCLES"),
           ("bench_cut", "tests", r"cut at its \d+ s wall-clock limit.*planted_failure"),
-          ("program", "firmware", r"known-good program on this RTL passes.*console_tb\.|console_tb\..*known-good program on this RTL passes"))
+          ("program", "firmware", r"known-good program passes on this RTL.*console_tb\."))
 SLOW = '''
 
 # planted by the rehearsal: a check that fails, then a test that goes on (and says so) until the simulation is cut
