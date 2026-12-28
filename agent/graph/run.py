@@ -52,7 +52,7 @@ from agent.graph import specreturn as SR
 from agent.graph.interview import (apply_target_answer, ensure_target_question, apply_async_reset_answer, ensure_async_reset_question, ensure_mtbf_question, apply_mtbf_answer, ensure_pulse_spacing_question, apply_pulse_spacing_answer, Interview, Question, SpecOracle, apply_register_answer, ensure_clock_relation_question, ensure_dma_questions, ensure_protocol_questions, ensure_register_question, ensure_reset_model_question, merge_summaries,
                                    register_map_errors, register_map_notes)
 from agent.graph.llm import BudgetExceeded, Meter, chat_model
-from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
+from agent.graph.roles import ROLES, RoleJail, model_role, role_inputs, role_session
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
