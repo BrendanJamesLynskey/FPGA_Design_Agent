@@ -2,7 +2,7 @@
 
 The property: a crossing with no synchroniser, a synchroniser with too little time to settle, a clock relation nobody stated and a constraint that does nothing each fail
 the build by name; what the reports cannot answer is "not judged" and never a pass. The report texts are SYNTHETIC, in Quartus's layout, with typed figures (the licence does
-not allow publishing real ones). The seeded faults they stand for are ``flow/quartus/proof/faults/f20`` to ``f37``; the last test judges their local builds.
+not allow publishing real ones). The seeded faults they stand for are ``flow/quartus/proof/faults/f20`` to ``f39``; the last test judges their local builds.
 """
 from __future__ import annotations
 
@@ -378,7 +378,8 @@ def test_a_missing_report_is_sent_to_no_role(tmp_path):
 EXPECT = {"f20_logic_between_stages": X.CROSSINGS, "f21_crossings_done_right": None, "f22_no_time_to_settle": X.MTBF, "f23_time_to_settle": None,
           "f24_clocks_not_related": X.TRANSFERS, "f25_related_clocks_timed": "post_synth_cdc_synchronised", "f26_related_clocks_cut": X.TRANSFERS, "f27_multicycle_hold_wrong": X.CHECKS,
           "f28_multicycle_right": None, "f29_exception_without_path": X.EXCEPTIONS, "f30_input_delay_swapped": X.CHECKS, "f31_input_delay_max_only": X.CHECKS,
-          "f32_input_delay_right": None, "f33_two_clocks_one_pin": X.CHECKS, "f34_logic_before_synchroniser": X.CROSSINGS, "f35_data_held_by_enable": "post_synth_cdc_synchronised", "f36_address_not_synchronised": X.CROSSINGS, "f37_synchroniser_not_identified": X.CROSSINGS}
+          "f32_input_delay_right": None, "f33_two_clocks_one_pin": X.CHECKS, "f34_logic_before_synchroniser": X.CROSSINGS, "f35_data_held_by_enable": "post_synth_cdc_synchronised", "f36_address_not_synchronised": X.CROSSINGS, "f37_synchroniser_not_identified": X.CROSSINGS, "f38_first_stage_drives_a_pin": X.CROSSINGS,
+          "f39_first_stage_clears_a_register": X.CROSSINGS}
 
 
 @pytest.mark.parametrize("name", sorted(EXPECT))

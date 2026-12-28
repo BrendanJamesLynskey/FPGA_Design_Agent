@@ -237,9 +237,12 @@ Seeded faults (each must fail the named gate): `faults/f1_unconstrained_clock` (
 Brief 368's faults are `faults/f4` to `f19`: each passed the gates that existed before it except `f8`, `f9`, `f13` and `f17`, which were
 already caught. `f7` (marked and unmarked synchronisers), `f14` (RAM read register) and `f19` (a bound refined by a tighter one, not a fault)
 must pass. `flow/tests/test_368_quartus_silent_loss.py` lists the expected gate of each.
-Brief 458's are `faults/f20` to `f37`, faults and their harmless twins; `flow/tests/test_458_quartus_crossings.py` lists the expected gate of each.
+Brief 458's are `faults/f20` to `f39`, faults and their harmless twins; `flow/tests/test_458_quartus_crossings.py` lists the expected gate of each.
 `f25` (clocks of one PLL, timed) and `f35` (data held behind a synchronised enable) are right designs that `post_synth_cdc_synchronised` fails, because Design
 Assistant's rule D101 sees two clocks and no synchroniser. That false alarm is known and open; the new gates pass the first and do not judge the second.
+The seeded faults of `crossings_have_synchronisers` (`f20`, `f34`, `f36` to `f39`) all fail that older gate too, so this gate has not yet caught a fault the
+flow would have missed: what it adds is the answer on the device's own routed netlist and the register to change. The seeded faults of the other four
+gates passed every older gate, except `f26`.
 
 `de10_all_pins` makes every board pin a port so that the fitter's pin report gives each pin's bank; it is not a proof design.
 
