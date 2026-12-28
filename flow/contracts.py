@@ -322,7 +322,11 @@ def _rng(w: int) -> str:
     return f"[{w - 1}:0] " if w > 1 else ""
 
 
-def _monitor_module(iface: dict, side: str, block: str) -> str:
+#: clocks after which a monitor watches although it has seen no reset yet
+START_CLOCKS = 64
+
+
+def _monitor_module(iface: dict, side: str, block: str, has_reset: bool = True) -> str:
     """One monitor module: the contract's rules, watched at the pins of the ``side`` block, sampled at the rising clock edge."""
     name = f"fda_mon_{iface['name']}_{side}"
     sigs = iface["signals"]
@@ -355,8 +359,10 @@ def _monitor_module(iface: dict, side: str, block: str) -> str:
         rules.append(("ack_without_req", ans, f"{live} && p_live && {ans} === 1'b1 && {req} !== 1'b1 && p_{req} !== 1'b1"))
     if hs == "pulse":
         rules.append(("pulse_width", req, f"{live} && p_live && p_{req} === 1'b1 && {req} === 1'b1"))
-    out += ["  reg was_rst = 1'b0, p_live = 1'b0;", "  integer stalled = 0;",
-            f"  wire live = !rst && !was_rst;"]
+    # brief 455: a reset that comes through a synchroniser is low for the first clocks of a simulation, before the first reset has reached the block. Nothing is
+    # promised of that time, so the rules start with the first reset; START_CLOCKS bounds the wait, so a bench that never resets is still watched
+    out += ["  reg was_rst = 1'b0, p_live = 1'b0;", f"  reg armed = 1'b{int(not has_reset)};", "  integer stalled = 0, early = 0;",
+            "  wire live = armed && !rst && !was_rst;"]
     out += [f"  reg {_rng(s['width'])}p_{s['name']};" for s in sigs]
     out += [f"  reg said_{i} = 1'b0;" for i in range(len(rules))]
     out += ["  initial begin", f"    $display(\"FDA_CONTRACT on {head}\");"]
@@ -365,7 +371,8 @@ def _monitor_module(iface: dict, side: str, block: str) -> str:
     for i, (rule, sig, cond) in enumerate(rules):
         out.append(f"    if (!said_{i} && ({cond})) begin said_{i} <= 1'b1; "
                    f"$display(\"FDA_CONTRACT error: violation {head} rule={rule} signal={sig} time=%0t\", $time); end")
-    out += ["    was_rst <= (rst !== 1'b0);", "    p_live <= live;"]
+    out += ["    was_rst <= (rst !== 1'b0);", "    p_live <= live;", "    early <= early + 1;",
+            f"    if (rst === 1'b1 || early >= {START_CLOCKS}) armed <= 1'b1;"]
     if req and ans:
         out.append(f"    stalled <= (live && {req} === 1'b1 && {ans} !== 1'b1) ? stalled + 1 : 0;")
     out += [f"    p_{s['name']} <= {s['name']};" for s in sigs]
@@ -417,7 +424,7 @@ def monitor_text(data: dict, toplevel: str, simulator: str) -> tuple[str, list[s
     blocks = _blocks(data)
     whole = toplevel == data.get("top")
     parts = ["// Generated from contracts.yaml by flow/contracts.py; do not edit.", ""]
-    parts += [_monitor_module(f, s, b) for f, s, b in mons]
+    parts += [_monitor_module(f, s, b, bool(blocks[b].get("reset"))) for f, s, b in mons]
     parts += [_wire_module(f) for f in wires]
     inst: list[str] = []
     expect = [f"FDA_CONTRACT on iface={f['name']} side={s} at={b}" for f, s, b in mons]
