@@ -549,7 +549,7 @@ def pickup_cmd(a) -> int:
     (rt.run_dir / "resume.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1))
     replies = json.loads(a.replies.read_text()) if a.replies else []
-    graph = build_graph(checkpointer_for(rt.run_dir), routing=cfg.skill_routing != "off", pages=cfg.customer_pages == "on")
+    graph = build_graph(checkpointer_for(rt.run_dir), routing=cfg.skill_routing != "off", pages=getattr(cfg, "customer_pages", "off") == "on")
     return drive_exit(_drive(graph, rt, {"configurable": {"thread_id": rt.run_id}}, state, replies))
 
 
@@ -1173,7 +1173,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
         except NeverRefused as e:                             # brief 222: a cost cap above the hard cap, never allowed in any mode
             print(f"run: {e}", file=sys.stderr)
             return 2
-        graph = build_graph(checkpointer_for(rt.run_dir), routing=cfg.skill_routing != "off", pages=cfg.customer_pages == "on")
+        graph = build_graph(checkpointer_for(rt.run_dir), routing=cfg.skill_routing != "off", pages=getattr(cfg, "customer_pages", "off") == "on")
         return drive_exit(_drive(graph, rt, {"configurable": {"thread_id": rt.run_id}},
                                  {"run_id": rt.run_id, "stage": 0, "visits": {}, "history": []}, replies))
     # resume
@@ -1218,7 +1218,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
     elif a.scope:
         print("resume: --scope is for a managed project; this run's design has no project.yaml", file=sys.stderr)
         return 2
-    graph = build_graph(checkpointer_for(run_dir), routing=cfg.skill_routing != "off", pages=cfg.customer_pages == "on")
+    graph = build_graph(checkpointer_for(run_dir), routing=cfg.skill_routing != "off", pages=getattr(cfg, "customer_pages", "off") == "on")
     lg = {"configurable": {"thread_id": a.run_id}}
     from langgraph.types import Command
     first = Command(resume=replies.pop(0)) if replies else None

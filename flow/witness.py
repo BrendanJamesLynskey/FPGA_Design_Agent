@@ -22,7 +22,7 @@ import yaml
 if __package__ in (None, ""):                                 # run as a file, in the sandbox
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from flow import sources, srcorder  # noqa: E402
+from flow import sources, spec_read, srcorder  # noqa: E402
 
 #: the serial pins' names on the supported boards, the design's input first
 SERIAL = (("UART_TXD_IN", "UART_RXD_OUT"), ("uart_txd_in", "uart_rxd_out"), ("RsRx", "RsTx"), ("uart_rx", "uart_tx"), ("uart_rxd", "uart_txd"))
@@ -119,11 +119,11 @@ def interface(design: Path) -> dict[str, Any]:
     clock = next((c[k] for c in s.get("clocks") or [] if isinstance(c, dict) for k in ("port", "name") if c.get(k) in names), None)
     if clock is None:
         raise NoInterface("the specification names no clock that is a port")
-    r = s.get("reset") if isinstance(s.get("reset"), dict) else {}
-    reset = next((r[k] for k in ("port", "name") if r.get(k) in names), None)
-    low = "low" in str(r.get("polarity")) if r.get("polarity") else bool(reset and reset.upper().endswith("N"))
+    r = spec_read.reset(s)
+    if r.state == "unclear" or r.port and r.port not in names:
+        raise NoInterface(f"the specification does not say which port resets the design: {r.why or r.port}"[:200])
     serial = next(((a, b) for a, b in SERIAL if (a, "input", 1) in ports and (b, "output", 1) in ports), (None, None))
-    return {"top": top, "ports": ports, "uart_in": serial[0], "uart_out": serial[1], "clock": clock, "reset": reset, "reset_low": low, "params": params, "registers": s.get("registers") or {}}
+    return {"top": top, "ports": ports, "uart_in": serial[0], "uart_out": serial[1], "clock": clock, "reset": r.port, "reset_low": r.low, "params": params, "registers": s.get("registers") or {}}
 
 
 def _fields(bits: str) -> str:
