@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 import yaml                                  # noqa: E402
 
 from flow import cocotb_run                  # noqa: E402
+from flow.softcpu import config as C         # noqa: E402
 
 
 def main(design: Path, top: str) -> int:
@@ -28,7 +29,7 @@ def main(design: Path, top: str) -> int:
     try:
         shutil.copy(words, sim / "fw.words")
         cocotb_run.run("fda_selftest", top, srcs + [sim / "fda_mbv_model.sv", sim / "fda_mbv_soc.sv"], "test_selftest", Path(__file__).parent,
-                       extra_env={"FDA_SELFTEST_BAUD": str(cfg["soc"].get("uart", {}).get("baud", 115200))}, coverage=False)
+                       extra_env={"FDA_SELFTEST_BAUD": str(C.soc_params(cfg)["uart_baud"])}, coverage=False)
     except AssertionError as e:
         print(f"SELFTEST failed: {e}")
         return 1

@@ -26,6 +26,7 @@ ROOT = HERE.parents[1]
 MODULE = "fda_mbv_soc"                 # the module a design instantiates, once
 CLOCK_HZ = 100_000_000                 # the clock the component is built for (the design must give it this clock)
 RESET_VECTOR = 0x00000000
+MODEL_CPI = 3                          # clocks per instruction of the behavioural model (model/fda_mbv_model.sv), not of the core
 ISA_MARCH, ISA_MABI = "rv32im_zicsr", "ilp32"      # must match the core: multiply/divide on, no compressed (mbv_soc.tcl)
 PARTS = ("xc7a100tcsg324-1",)          # the parts the component has been built for; others are refused, not guessed
 MEMORY_KB = (8, 16, 32, 64, 128)
@@ -48,8 +49,12 @@ class ConfigError(ValueError):
 
 def baud_error(baud: int, clock_hz: int = CLOCK_HZ) -> float:
     """Relative error of the UART Lite's rate: it counts round(clock / (16 * baud)) clocks for each of 16 samples a bit."""
-    div = max(1, (clock_hz + 8 * baud) // (16 * baud))
-    return abs(clock_hz / (16 * div) - baud) / baud
+    return abs(clock_hz / bit_clocks(baud, clock_hz) - baud) / baud
+
+
+def bit_clocks(baud: int, clock_hz: int = CLOCK_HZ) -> int:
+    """Clocks of one serial bit as the UART Lite makes it: 16 samples of a whole number of clocks each."""
+    return 16 * max(1, (clock_hz + 8 * baud) // (16 * baud))
 
 
 def _int(key: str, value: Any, lo: int, hi: int) -> int:
@@ -173,15 +178,22 @@ def sheet_md(p: dict[str, Any]) -> str:
             "timer": "AXI timer: TCSR0 +0x0, TLR0 +0x4, TCR0 +0x8, TCSR1 +0x10, TLR1 +0x14, TCR1 +0x18"}
     irq = {"uart": "UART Lite (edge: receive FIFO no longer empty, or transmit FIFO empty)", "timer": "AXI timer (level)"}
     rows += [f"| 0x{b:08X} | {what[n]} | {q[n] if n in q else ''} |" for n, b in blocks(p)]
+    baud, bit = p["uart_baud"], bit_clocks(p["uart_baud"])
+    rate = CLOCK_HZ / bit
     ports = "\n".join(f"| `{n}` | {d} | {w} |" for d, n, w in _ports(p))
     return f"""# Interface sheet of the supplied processor system
 
-Generated from build.yaml `soc:` with the values the hardware is built from.
+Generated from build.yaml `soc:` with the values the hardware is built from. The Designer chose them: where the requirements ask for another value (the baud rate, a
+width), the requirements hold and the design is wrong.
 
 * Processor: MicroBlaze V, `-march={ISA_MARCH} -mabi={ISA_MABI}` (multiply and divide; no compressed instructions, no floating point).
 * Clock: {CLOCK_HZ} Hz on `clk`. Reset: `ext_resetn`, active low, synchronised inside. Reset vector: 0x{RESET_VECTOR:08X}.
 * Interrupts: one machine external interrupt (mie bit 11) from the interrupt controller; the input number is the bit in ISR, IER and IAR.
 * Memory: {p['memory_kb'] * 1024} bytes. It keeps its contents over a reset.
+* Serial bit: {bit} clocks a bit ({bit * 1e9 / CLOCK_HZ:.0f} ns), so {rate:.1f} baud, {100 * (rate / baud - 1):+.2f} % from {baud}. The exact bit at {baud} baud would be {CLOCK_HZ / baud:.2f} clocks: edges
+  move away from that grid by {abs(bit - CLOCK_HZ / baud):.2f} clocks a bit, {10 * abs(bit - CLOCK_HZ / baud):.1f} over a 10-bit character. The receiver takes 16 samples a bit, one every {bit // 16} clocks.
+* Program time: in the agent's own simulation (the behavioural model) every instruction takes {MODEL_CPI} clocks, a fixed figure that is not the core's. The exact
+  clock at which the program changes an output is therefore not the hardware's.
 * Not there: caches, a debug module. What an access to an unmapped address does has not been tested.
 
 | Base address | Block | Interrupt input |

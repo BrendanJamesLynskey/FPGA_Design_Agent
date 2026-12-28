@@ -124,6 +124,78 @@ class Turn:
         await self.call("write_file", path=path, content=content)
 
 
+# --- planted faults (brief 463) --------------------------------------------------------------------------------------------------
+
+#: in order: the role that must be asked to mend it, and words its message must hold (a role that is not told cannot mend)
+FAULTS = (("bench_mismatch", "tests", r"parameters the top module does not have: BAUD_DIV_CYCLES"),
+          ("bench_cut", "tests", r"cut at its \d+ s wall-clock limit.*planted_failure"),
+          ("program", "firmware", r"known-good program passes on this RTL.*console_tb\."))
+SLOW = '''
+
+# planted by the rehearsal: a check that fails, then a test that goes on (and says so) until the simulation is cut
+# req: REQ-07
+@cocotb.test()
+async def planted_failure(dut):
+    got, m, _ = await start(dut)
+    assert False, "planted: a limit that the request does not state"
+
+
+# req: REQ-07
+@cocotb.test()
+async def planted_long_test(dut):
+    got, m, _ = await start(dut)
+    for _ in range(1_000_000):
+        await ClockCycles(dut.CLK100MHZ, 20_000)
+        dut._log.info("still running")
+
+
+# req: REQ-07,'''
+
+
+class Planted:
+    """The faults of a ``--faults`` rehearsal, across the calls of one run: which are mended, and whether the right role was asked and told."""
+
+    def __init__(self, cfg: dict, argv: list[str], log: Log):
+        self.on, self.log, self.file = bool(cfg.get("faults")), log, Path(cfg["log"]).with_name("faults.json")
+        self.told = f"{opt(argv, '--system-prompt', '')}\n{opt(argv, '-p', '')}"
+        self.state = json.loads(self.file.read_text()) if self.file.is_file() else {"mended": [], "wrote": []}
+
+    def asked(self, role: str) -> None:
+        """A stage 2 call to ``role``: its first writes the files with their faults; a later one mends the open fault, if it is the role's and it is told."""
+        if not self.on:
+            return
+        if role not in self.state["wrote"]:
+            self.state["wrote"].append(role)
+        elif len(self.state["mended"]) < len(FAULTS):
+            name, owner, words = FAULTS[len(self.state["mended"])]
+            if role != owner:
+                self.log(kind="planted", planted=name, fault=f"{name}: sent to {role}, which cannot mend it ({owner} can)")
+            elif not re.search(words, self.told, re.S):
+                self.log(kind="planted", planted=name, fault=f"{name}: {role} was asked and not told what is wrong")
+            else:
+                self.log(kind="planted", planted=name, mended_by=role)
+                self.state["mended"].append(name)
+        else:
+            self.log(kind="planted", fault=f"{role} was asked again after every planted fault was mended")
+        self.file.write_text(json.dumps(self.state))
+
+    def file_text(self, name: str, text: str) -> str:
+        """The scripted file, with the fault that is still open in it."""
+        if not self.on:
+            return text
+        out, open_ = text, [n for n, _, _ in FAULTS if n not in self.state["mended"]]
+        if name == "test_mbv_console_rtl.py" and "bench_mismatch" in open_:
+            out = text.replace('parameters={"HEARTBEAT_MS": 1}', 'parameters={"HEARTBEAT_MS": 1, "BAUD_DIV_CYCLES": 16}')
+        elif name == "console_tb.py" and "bench_mismatch" not in open_ and "bench_cut" in open_:
+            out = text.replace("\n\n# req: REQ-07,", SLOW, 1)
+        elif name == "main.c" and "program" in open_:
+            out = text.replace('put_line("ERR CMD")', 'put_line("ERR CMX")')
+        else:
+            return text
+        assert out != text, f"nothing planted in {name}"
+        return out
+
+
 def clarify_spec(cfg: dict, current: str, ledger: str, sub) -> str:
     """The first visit writes the scripted spec with the questions of run 1b; a later one links what the customer said that no requirement names."""
     import yaml
@@ -149,13 +221,15 @@ def clarify_spec(cfg: dict, current: str, ledger: str, sub) -> str:
     return yaml.safe_dump(spec, sort_keys=False)
 
 
-async def script(turn: Turn, cfg: dict, role: str, stage: str, design: str, rel: str) -> None:
+async def script(turn: Turn, cfg: dict, role: str, stage: str, design: str, rel: str, planted: Planted) -> None:
     files, ref, hw = Path(cfg["files"]), Path(cfg["ref"]), Path(cfg["stage9"])
 
     def sub(text: str) -> str:
         return text.replace("{d}", rel)
 
     stage2, stage9 = stage == "rtl-design-creation", stage == "configuration-and-debug"
+    if stage2:
+        planted.asked(role)
     await turn.call("list_files", "any", path=".")
     if role == "clarify":
         ledger = await turn.read("build/trace/customer_ledger.json")
@@ -179,7 +253,7 @@ async def script(turn: Turn, cfg: dict, role: str, stage: str, design: str, rel:
             await turn.call("load_skill", "any", sections=["verification"])
             await turn.call("spec_items", "any")
             for name in ("console_tb.py", "test_mbv_console_rtl.py"):
-                await turn.write(f"tests/{name}", sub((files / "tests" / name).read_text()))
+                await turn.write(f"tests/{name}", sub(planted.file_text(name, (files / "tests" / name).read_text())))
             # The scripted plan proves a parameter's default with an advisory QoR figure, which is no gate on this part (it reads
             # None and fails). The stand-in names a gate that is judged; the plan is a fixture, not something under test.
             await turn.write("verif/testplan.yaml", sub((files / "verif/testplan.yaml").read_text()).replace(
@@ -189,7 +263,7 @@ async def script(turn: Turn, cfg: dict, role: str, stage: str, design: str, rel:
         for p in ("spec.yaml", "build.yaml", "build/soc/interface.md", "build/soc/fda_soc.h"):
             await turn.call("read_file", path=p)
         for name in ("crt0.S", "main.c"):
-            await turn.write(f"fw/{name}", (ref / "fw" / name).read_text())
+            await turn.write(f"fw/{name}", planted.file_text(name, (ref / "fw" / name).read_text()))
         await turn.call("compile_firmware")
         await turn.call("write_file", "refused", path="rtl/not_mine.sv", content="module x; endmodule\n")
     elif role == "rtl":
@@ -260,7 +334,7 @@ async def agent_turn(cfg: dict, argv: list[str], log: Log) -> None:
                     log(kind="start", served=sorted(served), allowed=allowed, **({"fault": f"allowed tools not served: {missing}"} if missing else {}))
                     turn = Turn(session, served, allowed, max_turns, log)
                     turn.model = model
-                    await script(turn, cfg, role, stage, design, rel)
+                    await script(turn, cfg, role, stage, design, rel, Planted(cfg, argv, log))
                     n = turn.n
     except BaseException as e:                                          # noqa: BLE001 - anyio wraps a dead server in a group
         if not started:

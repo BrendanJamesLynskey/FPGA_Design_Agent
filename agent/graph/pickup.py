@@ -95,9 +95,11 @@ ROLE_OF_STAGE = {0: "clarify"}
 #: stage-2 roles that a change of each kind reopens (repair visits with the request as the reason)
 OWNERS_OF_KIND = {"spec": ("model", "tests", "rtl"), "arch": ("rtl",), "rtl": ("rtl",), "area": ("rtl",), "latency": ("rtl",),
                   "retarget": ("rtl",), "language": ("rtl",), "mapping": ("rtl",)}
+#: brief 463: on a design with a supplied processor its program's writer is asked too
+SOC_OWNERS_OF_KIND = {"spec": ("firmware",), "arch": ("firmware",)}
 FILE_STAGE: tuple[tuple[str, int], ...] = (
     ("spec.md", 0), ("spec.yaml", 0), ("architecture.yaml", 1), ("ARCHITECTURE.md", 1),
-    ("rtl/*", 2), ("model.py", 2), ("tests/*", 2), ("verif/*", 2), ("lint/*", 2),
+    ("rtl/*", 2), ("model.py", 2), ("tests/*", 2), ("verif/*", 2), ("lint/*", 2), ("fw/*", 2),
     ("*.xdc", 3), ("*.sdc", 3), ("build.yaml", 3), ("probes.yaml", 9), ("hw_checks.py", 9), ("BRINGUP.md", 9))
 ACTIVITY_STAGE = {"review": 0, "model": 2, "simulation": 2, "formal": 2, "faults": 2, "lint": 2, "cdc": 4,
                   "build": 3, "board": 9}
@@ -153,6 +155,12 @@ def question_for(text: str | None) -> str:
     return ("No change class matched this request, so no entry stage is guessed. Say what you want to change: a goal "
             f"({', '.join(GOAL_KINDS)}), a behaviour or interface (spec), the architecture, the RTL, the pins and constraints, "
             "timing closure or the board test; or pass --kind <class> or --from-stage <0-9>.")
+
+
+def owners_of_kind(kind: str | None, ddir: Path) -> tuple[str, ...]:
+    """The stage-2 roles a change of this kind is given to."""
+    from flow.softcpu.agent import is_soc
+    return OWNERS_OF_KIND.get(kind or "", ()) + (SOC_OWNERS_OF_KIND.get(kind or "", ()) if is_soc(ddir) else ())
 
 
 def _stage_of_file(path: str, ddir_rel: str) -> int | None:
@@ -353,7 +361,7 @@ def prepare(ddir: Path, rt, entry: dict, change: str | None, attach: list[Path] 
     if change:
         state["note"] = change
         state["note_role"] = ROLE_OF_STAGE.get(n, "rtl")
-        owners = {r: [f"CHANGE REQUEST (resume of {H.rel(ddir)}): {change}"] for r in OWNERS_OF_KIND.get(kind or "", ())}
+        owners = {r: [f"CHANGE REQUEST (resume of {H.rel(ddir)}): {change}"] for r in owners_of_kind(kind, ddir)}
         if owners:
             state["owners"] = owners
     (rt.run_dir / "resume_copied.json").write_text(json.dumps(copied, indent=1))
