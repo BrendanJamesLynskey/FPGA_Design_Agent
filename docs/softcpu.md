@@ -58,6 +58,10 @@ variables and the black box come from one set of values ([config.py](../flow/sof
 the built address map and the core's settings back from the log and refuses the checkpoint if they differ
 ([synth.py](../flow/softcpu/synth.py)). Interrupt numbers are not read back: they follow the order the Tcl wires them.
 
+The sheet also gives what a bench needs and the request does not say (brief 463): the serial bit as the UART makes it, in clocks, with its error against the
+asked rate (864 clocks at 115200 baud, +0.47 %), and the fixed instruction time of the behavioural model. Both are computed from the configuration; a test
+holds them to the model's own expressions.
+
 ## What the flow does
 
 | Step | Where | What |
@@ -85,7 +89,8 @@ in a run started with `--soc on` (which needs the private prompts `graph/run/soc
 | Step | Who | What |
 |---|---|---|
 | Stage 1 and 2 | Designer | writes `soc:`, `firmware:` and the top; never `fw/` |
-| Stage 2, after the Designer | code | writes `build/soc/interface.md` and `fda_soc.h` from `soc:` |
+| Stage 2, first and again after the Designer | code | writes `build/soc/interface.md` and `fda_soc.h` from `soc:` |
+| Stage 2 | Verifier | reads the sheet beside the specification and the model; no other file of the processor, the program or the RTL |
 | Stage 2 | Firmware writer (the Designer's model) | reads the specification, the architecture and the sheet; writes `fw/` only; tool `compile_firmware` |
 | Every `simulate` | code | compiles the program again, builds the design with the behavioural model; a program that does not compile fails the simulation |
 | A failed comparison | code | runs the maintainers' known-good program on the same RTL to decide who repairs |
@@ -130,8 +135,20 @@ A pass on the model is not a pass of the grader, which simulates the synthesised
 ### Program or hardware?
 
 When a simulation comparison fails, [selftest](../flow/softcpu/selftest) (a polling program that sets a pattern on the outputs, sends `ST`, echoes
-a byte, and checks the reset button) runs on the design's own RTL, driven by the board's port names. If it fails the Designer repairs, if it passes
-the firmware writer does. It cannot see a fault in anything it does not use (a value the top feeds `gpio_i`, the timer, the interrupts), and it
+a byte, and checks the reset button) runs on the design's own RTL, driven by the board's port names. Who is asked to repair (brief 463):
+
+| The simulation | Asked |
+|---|---|
+| The bench passes a parameter the top does not have | the Verifier; the Designer when the request or the architecture names the parameter |
+| It was cut at the time limit and was still getting on | the Verifier alone, with the limit, how far it came and every failed test with its reason. What failed goes to another role when a bench finishes |
+| A check failed, the known-good program passes | the firmware writer |
+| A check failed, the known-good program fails | the Designer |
+| A check failed, the known-good program did not run | both, told so |
+| The same failure again after a repair | the other of the two as well, told what the known-good program does not check; and the Verifier, as in any design |
+
+A run whose log had been silent for more than twice its longest earlier silence counts as stopped, not as slow, and is routed as in any other design.
+The rule reads the known-good program's verdict, not the cause: a check that is itself wrong first goes to the firmware writer, and reaches the Verifier on
+the second visit. The known-good program cannot see a fault in anything it does not use (a value the top feeds `gpio_i`, the timer, the interrupts), and it
 assumes bit i of `gpio_o` drives bit i of `LED`.
 
 ## Limits
