@@ -24,7 +24,7 @@ def test_the_words_are_the_yaml_and_the_records():
 
 def test_order_and_headline():
     assert re.search(r"<h1>(.*?)</h1>", HOME)[1] == HEADLINE and OWNERS in HOME
-    ids = ['class="compare"', 'id="aims"', 'id="gains"', 'id="shown"', 'id="judgement"', 'id="next-step"', 'id="journey"', 'id="checking"', 'id="premise"']   # brief 436: the aim leads
+    ids = ['id="adds"', 'class="compare"', 'id="aims"', 'id="gains"', 'id="shown"', 'id="judgement"', 'id="next-step"', 'id="journey"', 'id="checking"', 'id="premise"']   # briefs 436 and 449: what it adds leads
     at = [HOME.index(i) for i in ids]
     assert at == sorted(at), at
 

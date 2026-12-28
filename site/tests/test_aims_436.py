@@ -34,11 +34,11 @@ def test_no_figure_is_in_view_on_the_home_page():
 
 def test_the_first_screen_says_that_it_does_not_work_reliably_yet():
     page = (PUB / "index.html").read_text()
-    hero = page[page.index('<section class="hero">'):page.index("</section>")]
-    F = home.build()["intent"]
-    for k in ("job", "aim", "today", "compare"):
-        assert html.escape(F[k]) in hero, k
-    assert "built to give a more dependable service" in F["aim"] and "That is the aim." in hero and "not work reliably yet" in F["today"]
+    hero = page[page.index('<section class="hero">'):page.index('id="aims"')]
+    F, D = home.build()["intent"], home.build()["adds"]
+    for t in (F["today"], F["compare"], D["heading"], D["given"], D["gain"], *(x["text"] for x in D["points"])):
+        assert html.escape(t) in hero, t
+    assert "meant to add" in D["given"] and "The aim is a more dependable service" in D["gain"] and "not work reliably yet" in F["today"]
     assert hero.count("results.html") == 1
     assert not re.search(r"frontier|open[- ]weights?|smaller model|\b(?:is|makes it) (?:more )?dependable", view("index.html"), re.I)
 
