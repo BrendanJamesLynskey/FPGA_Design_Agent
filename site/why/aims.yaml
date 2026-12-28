@@ -1,6 +1,6 @@
 # What FPGA Force aims at (brief 436): one source for the home page (short) and why.html (longer), so the two agree.
 # `short` is the home page's version of `text`. These are aims, not results. Each says what a team would gain, what is in the public repository today and what has not been shown, with the files behind
-# "today" in `records`. The prose holds no figure (site/aims.py refuses a digit).
+# "today" in `records`. The prose holds no figure (site/aims.py refuses a digit; MAX 10 is a family's name). The home page shows the title and `short` only.
 heading: "What it aims at"
 intro: "These are aims, not results."
 aims:
@@ -42,12 +42,21 @@ aims:
     records: [agent/graph/interview.py, docs/design_standards.md]
   - id: reuse
     title: "Using verified blocks again, and leaving choices open"
-    short: "Verified blocks are used again. A choice nobody has fixed stays open until a measurement can settle it."
+    short: "Use a verified block again, not a new one. Leave a choice open until a measurement can settle it."
     text: "A block that has been verified is picked up, not written again. An internal choice nobody has fixed, such as the type of memory, stays open until a measurement can settle it."
     gain: "work is paid for once, with no choice locked in by accident."
     today: "a library of measured blocks; the route that reuses them is off by default."
     not_shown: "any live run that reuses a block, or carries an open choice through."
     longer: "The library's blocks were built by a general coding agent, and each entry gives its interface, its variants and what they cost on a named part. With the route switched on, a chosen block is copied in unchanged, checked against its record and tested again inside the new design. Tools exist that build several variants of a block and compare them. Nothing yet records which choices are still open and hands them down from stage to stage."
     records: [ip_lib/README.md, docs/reuse.md, docs/ip_variants.md]
-next: "A new front end for the requirements is being built; no result of it is published."
+  - id: vendors
+    title: "More than one vendor's devices"
+    short: "The same request and the same checks should serve devices from more than one vendor."
+    text: "The same request, and the same checks on the result, should serve devices from more than one vendor. Each design should still follow its own vendor's advice."
+    gain: "a choice of device that does not mean starting again."
+    today: "a flow for a second vendor stands beside the first, with fewer checks."
+    not_shown: "any result of the agents on the second vendor's devices."
+    longer: "A board's description names its vendor, and the same starting command then runs that vendor's tools and writes its results in the same form. The second vendor's flow supports the MAX 10 family. Its checks are fewer, and the document lists what a run there is not judged on. No result of FPGA Force's agents is claimed for it."
+    records: [docs/quartus_back_end.md]
+next: "A new front end for the requirements is in progress; no result of it is published."
 picture: "The aim, not a result."

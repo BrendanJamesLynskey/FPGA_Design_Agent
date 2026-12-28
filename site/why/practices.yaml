@@ -1,0 +1,76 @@
+# The habits of a good engineering team (brief 457): what a good hardware team does, what FPGA Force does about it, and how far that has got. One source for the
+# picture on the home page and on why.html. Nothing here is a result. The prose holds no figure (site/practices.py refuses a digit).
+# `state`: used, built, doing (In progress) or idea; `means` is the key, shown once, in the picture. The labels match the author's other site. Each state that a file can show is asserted in
+# site/practices.py, so that the build stops when a record no longer agrees: change the row in the same pull request as the record that moves it.
+heading: "The habits of a good engineering team, and how far each has got"
+intro: "These habits keep a hardware team out of trouble. The aim is for the agents to work by the same ones."
+caption: "The further the line reaches, the nearer the habit is to use. The length is not a measurement."
+left: "What a good team does"
+right: "What FPGA Force does about it"
+states:
+  used: {label: "Used", means: "done in recorded runs, which does not say that it helped"}
+  built: {label: "Built", means: "the code exists, and no live run has used it"}
+  doing: {label: "In progress", means: "being tried now, with no result yet"}
+  idea: {label: "Idea", means: "nothing is built"}
+rows:
+  - id: requirements
+    state: used
+    practice: "Agree the requirements with the customer before designing"
+    does: "An interview asks what the request left out. So far a model has answered for the customer."
+    proof: "Every run of both measured rounds asked questions before the design was written."
+    records: [results/333_rate_baseline/README.md, results/361_rate_round2/README.md]
+  - id: separate
+    state: used
+    practice: "The person who verifies is not the person who designs"
+    does: "The agent that writes the tests cannot open the design. The designer cannot edit the tests."
+    proof: "File permissions for each role, in force in every recorded run."
+    records: [agent/graph/roles.py]
+  - id: change
+    state: used
+    practice: "Ask formally to change what was agreed"
+    does: "Changing the agreed architecture takes a written request. So far no person has reviewed one."
+    proof: "Runs in both measured rounds made such requests, mostly to correct how a clock was declared. The changes were approved automatically: no person reviewed them."
+    records: [docs/methodology.md, results/333_rate_baseline/records/p3_crc_engine_r1/summary.json, results/361_rate_round2/records/p4_fir_dsp_r1/summary.json]
+  - id: contracts
+    state: built
+    practice: "Agree and freeze the interfaces between blocks first"
+    does: "A written contract for each block's signals and timing, checked by code before any design."
+    proof: "Behind a switch that is off by default. Shown with scripted stand-ins for the models and planted faults only."
+    records: [docs/hier_method.md, flow/contracts.py]
+  - id: blocktests
+    state: built
+    practice: "Test each block alone, then the whole"
+    does: "Every block must pass its own tests before the whole design is simulated."
+    proof: "Part of the same switch, off by default, with the same limits."
+    records: [docs/hier_method.md, agent/graph/hier.py]
+  - id: reuse
+    state: built
+    practice: "Reuse proven blocks"
+    does: "A verified block can be taken from the library unchanged, then tested again in place."
+    proof: "Behind a switch that is off by default. No live run has chosen a block."
+    records: [docs/reuse.md]
+  - id: planted
+    state: doing
+    practice: "Prove that a check can fail before trusting it"
+    does: "Each check is to be shown catching a fault planted for it."
+    proof: "No result is published. Planted faults are already used to test the benchmark's hidden tests and the flow's own checks."
+    records: [docs/mutation_score.md]
+  - id: lessons
+    state: doing
+    practice: "Review the lessons after each project"
+    does: "Failed runs lead to changes in the flow and its checks. The agent does not make them itself."
+    proof: "People and AI planning sessions make the changes. No gain from the changes has been shown."
+    records: [docs/agent_lessons.md, results/309_pilot_stop_causes/README.md]
+  - id: risky
+    state: idea
+    practice: "Bring up the risky interfaces first"
+    does: "Prove them on the board with a small design before the rest is built."
+    proof: "The board step comes last today."
+    records: []
+  - id: engineers
+    state: idea
+    practice: "Give each block its own engineer"
+    does: "Different agents would design blocks in parallel. Today one agent writes them all."
+    proof: "Blocks are done one after another, by one design role."
+    records: [docs/hier_method.md]
+files: "The files behind each state"

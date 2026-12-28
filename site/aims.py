@@ -19,7 +19,7 @@ def build() -> dict:
     assert "not results" in y["intro"], "the section says that these are aims"
     for a in y["aims"]:
         assert all(a[k] for k in FIELDS) and a["records"], f"{a['id']}: an aim says what a team gains, what exists, what is not shown, and the files behind it"
-        assert not re.search(r"\d", " ".join(a[k] for k in FIELDS)), f"{a['id']}: a figure typed in the prose"
+        assert not re.search(r"\d", " ".join(a[k] for k in FIELDS).replace("MAX 10", "")), f"{a['id']}: a figure typed in the prose"
         a["records"] = [expertise.link(r) for r in a["records"]]
     return y
 
@@ -58,11 +58,14 @@ def picture(caption: str) -> str:
 def section(A: dict, long: bool = False) -> str:
     def files(a: dict) -> str:
         return " ".join(f'<a class="evsrc" href="{e(r["url"])}">{e(r["path"])}</a>' for r in a["records"])
+    if not long:                                                                       # brief 457: on the home page the picture under it says how far each has got
+        cards = "".join(f'<div class="gain" id="aim-{e(a["id"])}"><h3>{e(a["title"])}</h3><p>{e(a["short"])}</p></div>' for a in A["aims"])
+        return (f'<h2 id="aims">{e(A["heading"])}</h2><p>{e(A["intro"])}</p><div class="gains aims">{cards}</div>'
+                f'<p><a href="why.html#aims">What exists today for each, and what has not been shown</a>.</p>')
     cards = "".join(
-        f'<div class="gain" id="aim-{e(a["id"])}"><h3>{e(a["title"])}</h3><p>{e(a["text" if long else "short"])}</p>'
-        + (f'<p><b>A team would gain:</b> {e(a["gain"])}</p>' if long else "")          # brief 454: in full on why.html only, to make room on the home page
+        f'<div class="gain" id="aim-{e(a["id"])}"><h3>{e(a["title"])}</h3><p>{e(a["text"])}</p>'
+        + f'<p><b>A team would gain:</b> {e(a["gain"])}</p>'
         + f'<p><b>Today:</b> {e(a["today"])}</p><p><b>Not shown:</b> {e(a["not_shown"])}</p>'
-        + (f'<details class="more"><summary>What exists and what is missing, with the files</summary><p>{e(a["longer"])}</p><p class="evl">Files: {files(a)}</p></details>' if long else "")
+        + (f'<details class="more"><summary>What exists and what is missing, with the files</summary><p>{e(a["longer"])}</p><p class="evl">Files: {files(a)}</p></details>')
         + "</div>" for a in A["aims"])
-    link = "" if long else ' <a href="why.html#aims">What exists for each, with the files</a>.'
-    return (f'<h2 id="aims">{e(A["heading"])}</h2><p>{e(A["intro"])}</p>{picture(A["picture"])}<div class="gains aims">{cards}</div><p>{e(A["next"])}{link}</p>')
+    return (f'<h2 id="aims">{e(A["heading"])}</h2><p>{e(A["intro"])}</p>{picture(A["picture"])}<div class="gains aims">{cards}</div><p>{e(A["next"])}</p>')
