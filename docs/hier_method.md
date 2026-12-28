@@ -76,8 +76,17 @@ Run files, all under the design's `build/hier/`: `on` (the marker), `requirement
 
 ## Monitor rules
 
-`reset` (a signal with a reset value holds it from the second clock of reset), `known`, `held` and `payload_stable` (valid_ready, req_ack), `max_stall`,
-`ack_without_req`, `pulse_width`, `width`, and in the whole design `wiring` (the two ends of a block-to-block interface are equal on every clock). Each monitor
+| Rule | What it says |
+|---|---|
+| `reset` | From the second clock of reset, a signal has the value the contract gives it |
+| `known` | No unknown value where a value is promised |
+| `held`, `payload_stable` | An offer stays, and stays the same, until it is taken |
+| `max_stall` | No wait is longer than the bound in the contract |
+| `ack_without_req`, `pulse_width` | No answer without a question; a pulse lasts one clock |
+| `width` | Each port is as wide as the contract says |
+| `wiring` | In the whole design, both ends of an interface between blocks are equal on every clock |
+
+Each monitor
 prints an `on` line; a monitor that does not print it fails the run, so silence means "no violation", not "nothing watched". Each rule is reported once per run.
 The rules start with the first reset a block sees (brief 455): a reset that comes through a synchroniser is still low for the first clocks of a simulation. A bench that
 never resets is watched from the 64th clock, a block without a reset from the first.
