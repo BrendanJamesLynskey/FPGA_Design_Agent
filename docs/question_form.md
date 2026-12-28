@@ -9,7 +9,7 @@
 ```text
 The button is pressed again while the bell rings. What should happen?
   Taken as given: it rings while the button is held (you said: "for as long as the button is held")
-  A. Nothing changes. You would see: LED0 stays lit. (suggested: the request ties the ring to the button)
+  A. Nothing changes. You would see: LED0 stays lit. (our guess: the ring follows the button)
   B. The bell starts again. You would see: LED0 goes dark for a moment.
   C. none of these: write what you want
 ```
@@ -19,7 +19,7 @@ One model call a question (the `interpret` purpose, the prompt `graph/interview/
 | Rule | What code does |
 |---|---|
 | One point, one sentence, at most 25 words. | A question that holds two points becomes two. A point left out is named, shown as not asked and recorded as an assumption. |
-| Two to four choices, each with what is seen, one suggested with its reason. | "none of these: write what you want" is added by code as the last line. |
+| Two to four choices, each with what is seen, at most one suggested, with its reason. | A suggestion is marked "our guess", or carries its source by the rules below. With no reason but that the request is silent, nothing is suggested. "none of these: write what you want" is added by code as the last line. |
 | No choices can be listed. | An open question; the form says why. |
 | Every stated fact has a source. | "you said" stands only on three or more words that are in the request and that hold the fact's numbers and names. A standard is named and marked "not looked up". Anything else, and any number or signal name in the question or the reason that is neither in the request nor in a choice, is "our guess". The choices are proposals and carry no source. |
 | A drawing only for time, order or position. | Drawn by code from a small description (waves of `0`, `1`, `x`, or a row of cells). A description that cannot be drawn is dropped. |
@@ -31,7 +31,9 @@ A form that breaks a rule is not repaired: the question is put as the Clarifier 
 - **The question of record is the Clarifier's text.** `spec.yaml` keeps it with the answer in full words, never a letter. The form shown is in the
   run summary (`interview.questions[].form`) and in `<run>/question_forms.json`, with the reason when a question was put as written.
 - **A letter counts only alone or before a mark** (`B`, `(b)`, `B: ...`). "A write is ignored" is an answer in words.
-- **The default is the suggested choice.** "accept default", or no answer, records the default that was shown, not the Clarifier's longer wording.
+- **Where nothing is suggested, nothing can be accepted.** "accept default" then counts as no answer, and the Clarifier's default is recorded as the
+  agent's assumption (or stops the run, at the stricter requirements levels).
+- **Otherwise the default is the suggested choice.** "accept default", or no answer, records the default that was shown, not the Clarifier's longer wording.
 - **"None of these" without words is recorded as that**, not as the default. The customer has refused the choices; nobody may build one of them on it. The verification
   profile and the production-build question must have a value: there the agent's proposal still applies, and the refusal is in the record.
 - **Of two points, one may stay open.** The answer then says so, and the question has the `unsettled` field (as with `--customer partial`).

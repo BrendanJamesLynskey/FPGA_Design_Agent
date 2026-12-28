@@ -47,6 +47,10 @@ def _flat(t: Any) -> str:
     return " ".join(re.findall(r"\w+|[^\w\s]", _UNIT.sub(r"\1 ", str(t or "")).lower().replace("\u2019", "'")))
 
 
+#: a reason that only says the request is silent is no reason to prefer a choice
+_SILENT = re.compile(r"(?i)^\W*(?:the |your )?(?:request|you|it|not)\b[^,;.]*?\b(?:not|no|n't|only|nothing|silent|never|stated|given)\b[^,;]*$")
+
+
 def rewritable(text: str) -> bool:
     """A question the harness does not read back by its words. The register map is a table, not a choice; the standing questions about resets, clocks,
     targets, protocols, data movement, the lab and the shell's own parameters have answers that code reads (``apply_*_answer``,
@@ -75,7 +79,7 @@ def fixed(text: str, default: str) -> dict[str, Any] | None:
         ask, why = "Must this build be hard to copy, read back or debug?", "nothing in the request asks for it" if default != "yes" else "the request points to it"
     else:
         return None
-    return {"points": [{"ask": ask, "kind": "choices", "choices": [{"text": t, "see": s, "value": v} for v, t, s in rows], "suggested": 0, "reason": why,
+    return {"points": [{"ask": ask, "kind": "choices", "choices": [{"text": t, "see": s, "value": v} for v, t, s in rows], "suggested": 0, "reason": why, "basis": {"source": GUESS},
                         "states": [], "drawing": None}], "fixed": True}
 
 
@@ -106,9 +110,11 @@ def check(form: Any) -> list[str]:
             if any(re.match(r"(?i)\W*(none of (these|the above)|other|something else)\b", c["text"]) for c in ch):
                 bad.append(f"point {n}: 'none of these' is added by code")
             s = p.get("suggested")
-            if type(s) is not int or not 0 <= s < len(ch):
-                bad.append(f"point {n}: suggested is the position of one choice")
-            if not isinstance(p.get("reason"), str) or not p["reason"].strip() or _words(p["reason"]) > MAX_REASON:
+            if s is None:
+                pass
+            elif type(s) is not int or not 0 <= s < len(ch):
+                bad.append(f"point {n}: suggested is the position of one choice, or null")
+            elif not isinstance(p.get("reason"), str) or not p["reason"].strip() or _words(p["reason"]) > MAX_REASON:
                 bad.append(f"point {n}: a reason of at most {MAX_REASON} words")
         elif kind == "open":
             if ch:
@@ -150,13 +156,24 @@ def sourced(point: dict[str, Any], request: str) -> list[dict[str, str]]:
     return out
 
 
+def suggestion(p: dict[str, Any], request: str) -> dict[str, Any]:
+    """The suggested choice with its reason and where that comes from, by the rules of :func:`sourced`; none at all when the only reason is that the
+    request is silent. A suggestion never looks like a fact."""
+    why = " ".join(str(p.get("reason") or "").split())
+    if p.get("suggested") is None or not why or _SILENT.search(why):
+        return {"suggested": None, "reason": "", "basis": None}
+    b = p.get("basis") if isinstance(p.get("basis"), dict) else {}
+    src = sourced({"ask": "", "states": [{**b, "fact": why}]}, request)[0]
+    return {"suggested": p["suggested"], "reason": why, "basis": {k: v for k, v in src.items() if k != "fact"}}
+
+
 def settle(form: dict[str, Any], request: str) -> dict[str, Any]:
     """A checked reply in the shape that is shown and recorded: only the known fields, the sources by :func:`sourced`, a drawing only if it can be drawn."""
     pts = []
     for p in form["points"]:
         q: dict[str, Any] = {"ask": " ".join(p["ask"].split()), "kind": p["kind"], "states": sourced(p, request)}
         if p["kind"] == "choices":
-            q |= {"choices": [{k: " ".join(c[k].split()) for k in ("text", "see")} for c in p["choices"]], "suggested": p["suggested"], "reason": " ".join(p["reason"].split())}
+            q |= {"choices": [{k: " ".join(c[k].split()) for k in ("text", "see")} for c in p["choices"]], **suggestion(p, request)}
         else:
             q["why"] = " ".join(p["why"].split())
         d = p.get("drawing")
@@ -205,12 +222,19 @@ def source_text(s: dict[str, str]) -> str:
     return f"{s['fact']} ({'from ' + s['name'] + ', as we remember it: not looked up' if s['source'] == STANDARD else GUESS})"
 
 
+def suggested_text(p: dict[str, Any]) -> str:
+    b, why = p.get("basis") or {"source": GUESS}, p["reason"].rstrip(".")
+    if b["source"] == YOU:
+        return f'suggested, because you said "{b["quote"]}": {why}'
+    return f"suggested from {b['name']}, as we remember it, not looked up: {why}" if b["source"] == STANDARD else f"{GUESS}: {why}"
+
+
 def shown(p: dict[str, Any], left_out: str | None = None) -> str:
     """The point as plain text; ``left_out`` names what the question also held and is not asked."""
     out = [p["ask"]]
     out += [f"  Taken as given: {source_text(s)}" for s in p["states"]]
     for i, c in enumerate(p.get("choices") or []):
-        out.append(f"  {LETTERS[i]}. {c['text'].rstrip('.')}. You would see: {c['see'].rstrip('.')}." + (f" (suggested: {p['reason'].rstrip('.')})" if i == p["suggested"] else ""))
+        out.append(f"  {LETTERS[i]}. {c['text'].rstrip('.')}. You would see: {c['see'].rstrip('.')}." + (f" ({suggested_text(p)})" if i == p["suggested"] else ""))
     if p["kind"] == "choices":
         out.append(f"  {LETTERS[len(p['choices'])]}. {NONE}")
     if left_out:
@@ -220,7 +244,7 @@ def shown(p: dict[str, Any], left_out: str | None = None) -> str:
 
 def _default(form: dict[str, Any], p: dict[str, Any]) -> str:
     """What stands if the point is not answered: the suggested choice, else the default the Clarifier proposed (for the whole question)."""
-    if p["kind"] == "choices":
+    if p["kind"] == "choices" and p["suggested"] is not None:
         c = p["choices"][p["suggested"]]
         return c.get("value") or c["text"]
     return form["default"] if len(form["points"]) == 1 else f"as proposed for the whole question ({form['default']})"
@@ -266,6 +290,11 @@ def resolve(p: dict[str, Any], answer: str) -> str:
     return c["text"] + ("" if not rest or repeats else f" ({rest})")
 
 
+def _offered(form: dict[str, Any], p: dict[str, Any]) -> str:
+    """The default told to whoever answers: "" where the form suggests nothing."""
+    return "" if p["kind"] == "choices" and p["suggested"] is None else _default(form, p)
+
+
 def ask_points(form: dict[str, Any], put: Callable[[dict[str, Any], str, str], str]) -> tuple[str, str | None]:
     """Put each point with ``put(point, text, its default) -> reply``. (the answer of record, what was left to a default or not asked, or None);
     the answer is ``not specified`` when no point was answered."""
@@ -273,7 +302,7 @@ def ask_points(form: dict[str, Any], put: Callable[[dict[str, Any], str, str], s
     got = []
     for k, p in enumerate(pts, 1):
         d = _default(form, p)
-        got.append((p, d, resolve(p, put(p, shown(p, left if k == len(pts) else None), d))))
+        got.append((p, d, resolve(p, put(p, shown(p, left if k == len(pts) else None), _offered(form, p)))))
     open_ = [p["ask"] for p, _d, a in got if a.lower() == NOT_SPECIFIED]
     if len(open_) == len(got):
         return NOT_SPECIFIED, None
@@ -314,6 +343,9 @@ def ask_person(q: Question, put: Callable[..., Any]) -> tuple[Any, str | None]:
         a = put(q, text, default, form=p, **({"drawing": D.svg(p["drawing"])} if p.get("drawing") else {}))
         raw.append(a)
         if waiver_from_human(a, q) is not None:
+            if not default and not (isinstance(a, dict) and a.get("value")):       # nothing was suggested, so nothing was accepted
+                raw[-1] = NOT_SPECIFIED
+                return NOT_SPECIFIED
             return f"{(a.get('value') if isinstance(a, dict) else None) or default} (default accepted)"
         return str((a.get("answer") if isinstance(a, dict) else a) or NOT_SPECIFIED)
     answer, open_ = ask_points(q.form or {}, one)

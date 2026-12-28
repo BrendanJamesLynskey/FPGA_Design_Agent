@@ -154,6 +154,32 @@ def test_two_points_are_put_apart_and_one_left_open_is_an_assumption():
     assert q.unsettled == "What should the bell be called?" and iv.summary()["questions"][0]["form"] == q.form
 
 
+def test_a_suggestion_says_it_is_a_guess_or_where_it_comes_from():
+    line = lambda **k: F.shown(F.settle(_form(_point(**k)), REQ)["points"][0]).splitlines()[1]
+    assert "(our guess: " in line() and "suggested" not in line()
+    assert 'because you said "for as long as the button is held"' in line(basis={"source": "you said", "quote": "for as long as the button is held"})
+    assert "(our guess: " in line(basis={"source": "you said", "quote": "rings twice on every press"})
+    assert "not looked up" in line(basis={"source": "standard", "name": "I2C-bus specification"})
+
+
+@pytest.mark.parametrize("why, kept", [("the request does not say", False), ("You gave no value", False), ("not stated", False), ("The request gives no limit on the wait", False),
+                                       ("The request does not say, and opposite presses naturally cancel", True), ("a stuck bus is then seen", True)])
+def test_a_suggestion_with_no_reason_is_left_out(why, kept):
+    q = _q(default="the Clarifier's default")
+    q.form = _made(_point(reason=why), default=q.default)
+    who = _Who("B")
+    Interview().ask(q, who)
+    assert (F.GUESS in who.seen[0][0], who.seen[0][1]) == ((True, "Nothing changes") if kept else (False, ""))
+
+
+def test_nothing_suggested_and_nobody_answers_is_the_agents_assumption():
+    q = _q()
+    q.form = _made(_point(suggested=None, reason=None))
+    assert F.check(_form(_point(suggested=None, reason=None))) == [] and F.standing(q.form) == "Nothing changes"
+    assert F.ask_person(q, lambda *a, **k: "accept default") == (NOT_SPECIFIED, None)
+    assert F.ask_person(q, lambda *a, **k: {"waive": True, "value": "ring twice", "why": "x"})[0] == {"waive": True, "value": "ring twice", "why": "x"}
+
+
 def test_a_point_left_out_is_shown_and_recorded_as_an_assumption():
     q = _q()
     q.form = _made(left_out="the volume")
