@@ -57,7 +57,7 @@ def test_the_simulation_tells_a_right_sender_from_a_wrong_one(monkeypatch, name,
         assert "got[]" in e["rows"][0]["text"] and " ns of the simulation" in e["rows"][0]["text"]
 
 
-@pytest.mark.parametrize("ns,us,said", [("20 13.7", 2, "0 load(s)"), ("20 20", 110, "fixed whole ratio"), ("20 40", 110, "fixed whole ratio"), ("40 20", 110, "fixed whole ratio"),
+@pytest.mark.parametrize("ns,us,said", [("20 13.7", 2, "0 load(s)"), ("20 20", 110, "whole numbers"), ("20 40", 110, "whole numbers"), ("40 20", 110, "whole numbers"), ("20 30", 110, "whole numbers"), ("40 30", 110, "whole numbers"),
                                         ("20 0", 110, "0 load(s)"), ("0 20", 110, "0 load(s)"), ("20 13.7", 70, "3 load(s)")])
 def test_a_bench_that_does_not_exercise_the_crossing_is_the_test_authors(monkeypatch, ns, us, said):
     e = seeded("f35", BUS8, monkeypatch, ns, us)
@@ -139,9 +139,90 @@ def test_a_right_handshake_is_held(tmp_path, top, a, b):
     assert verdicts(e) == {"held"}, e["rows"]
 
 
+# ---- clocks that stop, resets in the middle, and the ways an always block is written ------------------------------------------------------------
+
+PAIR = """
+module pair (input logic ca, cb, rst, stop, output logic [3:0] q);
+  logic [3:0] d; logic req; logic [5:0] n; logic [2:0] s;
+  always_ff @(posedge ca) if (rst) begin d <= 0; req <= 0; n <= 0; end else begin n <= n + 1; if (n == 63) begin req <= ~req; d <= d + 4'd5; end MOVE end
+  always_ff @(posedge cb) if (rst) s <= 0; else s <= {s[1:0], req};
+  LOAD
+endmodule
+"""
+PAIR_BENCH = """
+import cocotb
+from cocotb.triggers import Timer
+from pathlib import Path
+
+async def clock(sig, half, dut=None):
+    while True:
+        await Timer(half, unit="ps")
+        if dut is None or not int(dut.stop.value):
+            sig.value = 1 - int(sig.value)
+
+@cocotb.test()
+async def go(dut):
+    dut.ca.value = dut.cb.value = dut.stop.value = 0
+    dut.rst.value = 1
+    cocotb.start_soon(clock(dut.ca, 10000, dut))
+    cocotb.start_soon(clock(dut.cb, 6850))
+    await Timer(200, unit="ns")
+    dut.rst.value = 0
+    {body}
+
+def test_go():
+    from flow import cocotb_run
+    d = Path(__file__).resolve().parents[1]
+    cocotb_run.run("held_pair", "pair", [d / "rtl" / "all.sv"], "test_pair_rtl", d / "tests")
+"""
+RUN = "await Timer(14, unit='us')"
+STOPS = "old = 0\n    for _ in range(1500):\n        await Timer(10, unit='ns')\n        if int(dut.req.value) != old: old = 1 - old; dut.stop.value = 1; await Timer(100, unit='ns'); dut.stop.value = 0"
+RESETS = "for k in range(40):\n        await Timer(1500 + 37 * k, unit='ns')\n        dut.rst.value = 1\n        await Timer(90, unit='ns')\n        dut.rst.value = 0"
+LOAD = "always_ff @(posedge cb) if (rst) q <= 0; else if (s[2] != s[1]) q <= d;"
+
+
+def pair(tmp: Path, load: str = LOAD, body: str = RUN, move: str = "", dst: str = "q") -> dict:
+    for d in ("rtl", "tests"):
+        (tmp / d).mkdir(parents=True)
+    (tmp / "rtl" / "all.sv").write_text(PAIR.replace("LOAD", load).replace("MOVE", move))
+    (tmp / "tests" / "test_pair_rtl.py").write_text(PAIR_BENCH.format(body=body))
+    return H.check([f"d[{i}] to {dst}[{i}]" for i in range(4)], prep("pair", tmp / "rtl" / "all.sv"), H.tests_of(tmp), 300)
+
+
+def test_loads_while_the_sending_clock_stands_still_do_not_count(tmp_path):
+    e = pair(tmp_path, body=STOPS, move="if (n != 63) d <= d + 4'd3;")
+    assert verdicts(e) == {"few"}, e["rows"]
+
+
+def test_a_reset_in_the_middle_of_a_right_design_is_not_a_fault(tmp_path):
+    e = pair(tmp_path, body=RESETS)
+    assert verdicts(e) == {"held"}, e["rows"]
+
+
+@pytest.mark.parametrize("load,dst", [
+    ("always_ff @(posedge cb) q <= (s[2] != s[1]) ? d : q;", "q"),
+    ("always @(posedge cb) #1 q <= (s[2] != s[1]) ? d : q;", "q"),
+    ("logic x; always_ff @(posedge cb) if (rst) {x, q} <= 0; else if (s[2] != s[1]) {x, q} <= {s[0], d};", "q"),
+    ("struct packed {logic v; logic [3:0] data;} r; assign q = r.data; always_ff @(posedge cb) if (rst) r <= 0; else if (s[2] != s[1]) r <= {1'b1, d};", "r.data"),
+    ("wire phy_rxc = cb; wire rst_n = ~rst; always_ff @(negedge rst_n or posedge phy_rxc) if (!rst_n) q <= 0; else if (s[2] != s[1]) q <= d;", "q"),
+    ("logic [1:0] st; always_ff @(posedge cb) begin st <= {1'b0, s[2] != s[1]}; case (st) 2'd1: q <= d; default: ; endcase if (rst) q <= 0; end", "q"),
+    ("for (genvar i = 0; i < 1; i++) begin : g logic [3:0] v; always_ff @(posedge cb) begin : w v <= (s[2] != s[1]) ? d : v; end end assign q = g[0].v;", "g[0].v"),
+])
+def test_the_ways_a_register_is_written(tmp_path, load, dst):
+    e = pair(tmp_path / "a", load, dst=dst)
+    assert verdicts(e) == {"held"}, e["rows"]
+    e = pair(tmp_path / "b", load, dst=dst, move="if (n != 63) d <= d + 4'd3;")
+    assert verdicts(e) == {"moved"}, e["rows"]
+
+
+def test_text_that_looks_like_a_monitors_does_not_count(tmp_path):
+    e = pair(tmp_path, body="print('FDA_HELD on 0'); print('FDA_HELD enough 0')")
+    assert verdicts(e) == {"few"}, e["rows"]
+
+
 def test_a_bench_of_another_module_shows_nothing(tmp_path):
     e = handshake(tmp_path, top="other", held=HS)
-    assert verdicts(e) == {"few"} and "no test simulates" in e["rows"][0]["text"]
+    assert verdicts(e) == {"few"} and "simulation top" in e["rows"][0]["text"]
 
 
 def test_tests_that_fail_are_no_evidence(tmp_path):
@@ -218,6 +299,21 @@ def test_the_failure_reaches_the_role_that_mends_it(tmp_path):
     r = judged(tmp_path / "c", "few", few)
     r["stages"]["post_route"]["findings"][X.CROSSINGS].insert(0, "the crossing from x to y ends at no synchroniser")
     assert list(plan(tmp_path / "c", r)) == ["tests", "rtl"]
+
+
+def test_a_bench_that_was_given_leaves_the_failure_with_the_rtl(tmp_path):
+    few = H._verdict({"pairs": ["bus to d"]}, 0, "FDA_HELD on 0\n")[1]
+    _, fails = ST._stage_pass(judged(tmp_path, "few", few), "post_route")
+    plan(tmp_path, judged(tmp_path / "b", "few", few))
+    rt = types.SimpleNamespace(design=tmp_path / "design", cfg=types.SimpleNamespace(services=("req", "design")))
+    assert list(GR.stage2_plan(rt, {"owners": {}, "fails": fails})) == ["rtl"]
+
+
+def test_a_runner_that_died_is_tried_again(tmp_path):
+    runner = types.SimpleNamespace(run=lambda *a, **k: types.SimpleNamespace(returncode=1))
+    rt = types.SimpleNamespace(design=tmp_path, run_dir=tmp_path, session=types.SimpleNamespace(runner=runner))
+    g = {"stages": {"post_route": {"crossings": {"held": ["bus to d"]}}}}
+    assert GR._held_data(rt, "base", g) and GR._held_data(rt, "base", g)
 
 
 def test_the_run_makes_the_evidence_itself_once_for_a_build_and_a_bench(tmp_path):

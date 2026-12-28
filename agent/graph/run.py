@@ -1388,7 +1388,7 @@ def stage2_plan(rt: Runtime, state: State) -> dict[str, list[str] | None]:
         elif not owners and role in ("rtl", "tests"):    # arrived from a later stage's failure: the RTL is the suspect, unless the line says the bench is (brief 460)
             detail = str(state.get("detail") or "").strip()
             reasons = [str(f) for f in state.get("fails") or []] + ([detail] if detail else [])      # brief 411: one line, one reason
-            reasons = [r for r in reasons if (BENCH in r if role == "tests" else f"({BENCH}" not in r)]
+            reasons = [r for r in reasons if (BENCH in r if role == "tests" else f"({BENCH}" not in r or "verif" not in svc)]
             if reasons:                                  # 05h: no reason, no repair visit (it only invites churn)
                 plan[role] = reasons
     return plan
@@ -2494,7 +2494,8 @@ def _held_data(rt: Runtime, variant: str, gates: dict) -> bool:
         return False
     (b / H.EVIDENCE).unlink(missing_ok=True)
     r = rt.session.runner.run("held_data", [sys.executable, str(ROOT / "flow" / "quartus" / "held_data.py"), str(rt.design), "--build", str(b)], ROOT, timeout=3600)
-    rt.held_data = {**getattr(rt, "held_data", {}), variant: now()}
+    if (b / H.EVIDENCE).is_file():                                      # a runner that died is tried again
+        rt.held_data = {**getattr(rt, "held_data", {}), variant: now()}
     _run_event(rt, "held_data", getattr(rt.session, "stage", None), variant=variant, paths=len(held), ok=r.returncode == 0)
     return True
 

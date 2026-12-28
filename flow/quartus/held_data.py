@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -33,32 +34,40 @@ NO_EVIDENCE = ("none", f"no simulation of this build has looked at it: {EVIDENCE
 LIMIT = "a simulation shows the held data for the cases run, no more"
 #: how a finding that the test author mends starts; agent/graph routes on it
 BENCH = "the bench does not show held data"
-NEED = ("at least 4 loads of at least 2 different values, each at a moment when both clocks have run for 8 edges in no fixed whole ratio and phase "
-        "(for example periods of 20 ns and 13.7 ns)")
+NEED = ("at least 4 loads of at least 2 different values, each at a moment when both clocks have run for 8 edges and their periods are in no ratio of small whole numbers "
+        "(20 ns and 13.7 ns will do, 20 ns and 30 ns will not)")
 
 _MONITOR = """\
 module fda_held_mon #(parameter W = 1, parameter I = 0) (input wire rclk, input wire sclk, input wire [W-1:0] d, input wire [W-1:0] q);
-  // times in ps: chg the last change of d and was the one before; e1, e2 the last two receiving edges; vr, vs edges in a row that met the other clock at a new phase
-  time now, chg = 0, was = 0, e1 = 0, e2 = 0, se = 0, pr = 0, ps = 0;
-  integer vr = 0, vs = 0, loads = 0;
+  // times in ps: chg the last change of d and was the one before; e1, e2 the last two receiving edges; se, sp the last sending edge and its period
+  // pr, ps the last 8 phases at which each clock met the other; vr, vs edges in a row at a phase that is not among them
+  time now, chg = 0, was = 0, e1 = 0, e2 = 0, se = 0, sp = 0, pr [0:7], ps [0:7];
+  integer vr = 0, vs = 0, loads = 0, k;
   reg [W-1:0] d0, q0, clr, first;
   reg known = 1'b0, other = 1'b0;
-  initial $display("FDA_HELD on %0d", I);
+  initial begin for (k = 0; k < 8; k = k + 1) begin pr[k] = 0; ps[k] = 0; end $display("FDA_HELD on %0d", I); end
   always @(d) begin was = chg; chg = $time; end
-  always @(posedge sclk) begin
-    vs = (($time - e1) != ps) ? vs + 1 : 0;
-    ps = $time - e1; se = $time;
+  always @(posedge sclk) begin : sending
+    integer i;
+    vs = vs + 1;
+    for (i = 0; i < 8; i = i + 1) if (ps[i] == $time - e1) vs = 0;
+    for (i = 7; i > 0; i = i - 1) ps[i] = ps[i-1];
+    ps[0] = $time - e1; sp = $time - se; se = $time;
   end
-  always @(posedge rclk) begin
+  always @(posedge rclk) begin : receiving
+    integer i;
     now = $time;
-    vr = ((now - se) != pr) ? vr + 1 : 0;
-    pr = now - se;
+    vr = vr + 1;
+    for (i = 0; i < 8; i = i + 1) if (pr[i] == now - se) vr = 0;
+    for (i = 7; i > 0; i = i - 1) pr[i] = pr[i-1];
+    pr[0] = now - se;
+    if (now - se > 2 * sp) vs = 0;                           // the sending clock stands still
     if (chg == now) chg = was;                               // a change at this edge comes after it
     if (!known) begin known = ((^q) !== 1'bx); clr = q; end
-    else if (q !== q0 && (q === d0 || q !== clr)) begin      // it loaded at e1; going back to its first value is a clear, unless the source held that value
-      if (chg > e2 && chg < now) $display("FDA_HELD moved %0d %0d %0d", I, e1, chg);
+    else if (q !== q0) begin                                 // it loaded at e1; a return to its first value may be a clear, so it can neither fail nor (but for one bit) count
+      if (chg > e2 && chg < now) begin if (q !== clr) $display("FDA_HELD moved %0d %0d %0d", I, e1, chg); end
       else if (vr < 8 || vs < 8) $display("FDA_HELD fixed %0d %0d", I, e1);
-      else begin
+      else if (q !== clr || (W == 1 && q === d0)) begin
         if (loads == 0) first = q; else if (q !== first) other = 1'b1;
         loads = loads + 1;
         if (loads <= 4) $display("FDA_HELD load %0d %0d", I, e1);
@@ -84,19 +93,20 @@ def _clock(node: str, top: str, text: str) -> tuple[str, str] | None:
     parts = node.split("|")
     module = parts[-2].split(":", 1)[0] if len(parts) > 1 else top
     names = re.sub(r"(\[\d+\]|~\w+)+$", "", parts[-1]).split(".")
-    reg = "|".join(re.escape(".".join(names[i:])) for i in range(len(names)))          # r.val, or val inside a generate block
-    body = re.search(rf"\bmodule\s+{re.escape(module)}\b(.*?)\bendmodule\b", text, re.S)
+    reg = "|".join(re.escape(".".join(names[i:])) for i in range(len(names))) + "|" + re.escape(names[0])     # r.val, val inside a generate block, or the whole of r
+    body = re.search(rf"\bmodule\s+(?:automatic\s+|static\s+)?{re.escape(module)}\b(.*?)\bendmodule\b", text, re.S)
     for m in re.finditer(r"\balways(?:_ff)?\s*@\s*\(([^)]*)\)(.*?)(?=\balways|\Z)", body[1] if body else "", re.S):
-        if re.search(rf"(?:[;)]|\bbegin(?:\s*:\s*\w+)?|\belse|\bend|\s[\w']+\s*:)\s*(?:{reg})\s*(?:\[[^;=<]*\]\s*)*<=", m[2]):
+        if re.search(rf"\{{[^{{}};]*(?<![\w.])(?:{reg})\b[^{{}};]*\}}\s*<=|(?:[;)]|\bbegin(?:\s*:\s*\w+)?|\belse|\bend|\s[\w']+\s*:)\s*(?:#\s*\S+\s+)?(?:{reg})\s*(?:\[[^;=<]*\]\s*)*<=", ";" + m[2]):
             edges = re.findall(r"(pos|neg)edge\s+(\w+)", m[1])
-            edges.sort(key=lambda e: not re.search(r"cl(?:oc)?k|^ck|ck$", e[1], re.I))        # the clock first, then a reset
+            asked = re.search(r"\bif\s*\(([^)]*)\)", m[2])
+            edges = sorted(edges, key=lambda e: bool(asked and re.search(rf"\b{e[1]}\b", asked[1])))      # the first "if" asks for the reset, never for the clock
             if edges:
                 return "|".join([*parts[:-1], edges[0][1]]), "~" if edges[0][0] == "neg" else ""
     return None
 
 
 def groups(held: list[str], top: str, sources: list[Path]) -> tuple[list[dict[str, Any]], list[str]]:
-    """``(groups, unnamed)``: the pairs ("src to dst") by receiving register, sending clock and receiving clock; and the pairs with no clock in the RTL."""
+    """``(groups, unnamed)``: the pairs ("src to dst") by sending and receiving register; and the pairs with no clock in the RTL."""
     from flow.sources import strip_comments
     text = "\n".join(strip_comments(Path(p).read_text(errors="replace")) for p in sources if Path(p).suffix in (".v", ".sv"))
     out: dict[tuple, dict[str, Any]] = {}
@@ -107,7 +117,7 @@ def groups(held: list[str], top: str, sources: list[Path]) -> tuple[list[dict[st
         if not cs or not cd:
             lost.append(pair)
             continue
-        g = out.setdefault((re.sub(r"\[\d+\](~\w+)?$", "", dst), cs, cd), {"pairs": [], "sclk": cs, "rclk": cd})
+        g = out.setdefault((*(re.sub(r"\[\d+\](~\w+)?$", "", n) for n in (src, dst)), cs, cd), {"pairs": [], "sclk": cs, "rclk": cd})
         g["pairs"].append(pair)
     return list(out.values()), lost
 
@@ -131,15 +141,16 @@ def monitor_sources(sources: list[Path], toplevel: str, simulator: str, out_dir:
         return [], []
     out_dir.mkdir(parents=True, exist_ok=True)
     f = out_dir / "fda_held_monitors.sv"
-    f.write_text("`timescale 1ps/1ps\n" + contracts._no_coverage([_MONITOR, "module fda_held_root;", *inst, "endmodule"]))
+    f.write_text("`timescale 1ps/1ps\n" + contracts._no_coverage([_MONITOR.replace("FDA_HELD", cfg["mark"]), "module fda_held_root;", *inst, "endmodule"]))
     return [f], ["fda_held_root"]
 
 
 def collect(log: Path) -> None:
     """Keep the monitors' lines of one finished run for the runner."""
     if os.environ.get(ENV) and log.is_file():
+        mark = json.loads(Path(os.environ[ENV]).read_text())["mark"]             # new for every run, so that no text of the design's or the bench's is taken for a monitor's
         with Path(os.environ[ENV]).with_suffix(".log").open("a") as f:
-            f.writelines(x[x.index("FDA_HELD "):] + "\n" for x in log.read_text(errors="replace").splitlines() if "FDA_HELD " in x)
+            f.writelines("FDA_HELD" + x.split(mark, 1)[1] + "\n" for x in log.read_text(errors="replace").splitlines() if mark in x)
 
 
 def _verdict(g: dict[str, Any], i: int, log: str) -> tuple[str, str]:
@@ -153,8 +164,8 @@ def _verdict(g: dict[str, Any], i: int, log: str) -> tuple[str, str]:
     if said("enough"):
         return "held", f"{src} to {dst}"
     n, fixed = len(said("load")), said("fixed")
-    seen = "no test simulates a module that holds both registers" if not said("on") else f"{n} load(s) of {dst} counted" + (
-        f", and {len(fixed)} not counted because one clock stood still or the two ran in a fixed whole ratio and phase" if fixed else "")
+    seen = "no test has as its simulation top the design's top module, or one below it that holds both registers" if not said("on") else f"{n} load(s) of {dst} counted" + (
+        f", and {len(fixed)} not counted because one clock stood still or the two ran in a ratio of small whole numbers" if fixed else "")
     return "few", f"{BENCH}: {src} to {dst}: {seen}; it must run {NEED}"
 
 
@@ -169,7 +180,7 @@ def check(held: list[str], prep: dict[str, Any], tests: list[Path], timeout_s: i
     none = lambda pairs, why: {**out, "rows": out["rows"] + [{"pairs": pairs, "verdict": "none", "text": why}]}     # noqa: E731
     files = [ROOT / f for f in prep["files"]]
     if sources_sha256(files) != prep["sources_sha256"]:
-        return none(held, "the design's files are not those of this build: rebuild")
+        return none(held, f"the design's files are not those of this build, so {EVIDENCE} is missing, empty or cut off: rebuild")
     gs, lost = groups(held, prep["top"], files)
     if lost:
         out = none(lost, "no monitor can be put on this path: its registers, or the always block that clocks them, are not in the RTL under these names. Write each in one "
@@ -179,7 +190,7 @@ def check(held: list[str], prep: dict[str, Any], tests: list[Path], timeout_s: i
         return out
     with tempfile.TemporaryDirectory() as t:
         cfg = Path(t) / "held.json"
-        cfg.write_text(json.dumps({"top": prep["top"], "groups": gs}))
+        cfg.write_text(json.dumps({"top": prep["top"], "groups": gs, "mark": "FDA_HELD_" + secrets.token_hex(8)}))
         env = {**os.environ, ENV: str(cfg), "SIM": "icarus", "FDA_SIM_BUILD_ROOT": t + "/sim"}
         env.pop("FDA_COVERAGE", None)
         try:
@@ -194,6 +205,8 @@ def check(held: list[str], prep: dict[str, Any], tests: list[Path], timeout_s: i
         v, text = _verdict(g, i, log)
         if v != "moved" and unbound:
             v, text = "none", f"no monitor can be put on this path: the RTL has no register or clock of the name {', '.join(unbound[:4])}"
+        elif v != "moved" and rc == -9:
+            v, text = "few", f"{BENCH}: with the monitors attached the tests did not end within {timeout_s} s: make them shorter"
         elif v != "moved" and rc:
             v, text = "none", "the design's own tests do not pass with the monitors attached: " + " ".join(said.split())[-300:]
         out["rows"].append({"pairs": g["pairs"], "verdict": v, "text": text})

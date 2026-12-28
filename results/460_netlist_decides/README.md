@@ -16,7 +16,7 @@ No Quartus figures are published here (licence section 2.2.8).
 * For held data, a simulation shows the cases the bench runs, no more. The page of a run that passes says so.
 * A load is seen when the receiving register changes, so loading the value that is already there is not seen.
 * A right design fails until its bench runs the two clocks at unrelated periods and takes at least four values.
-* A held register in VHDL, or one assigned in a concatenation, has no monitor and fails.
+* A held register in VHDL has no monitor and fails.
 * A wrong crossing is reported after the fit, not after synthesis.
 * A register that the device's synthesis renamed has no answer and fails, even in a right design.
 * A register of a clock that launches more crossings than are listed (64 or more registers into one, or 20000 paths) fails too, even in a right design.

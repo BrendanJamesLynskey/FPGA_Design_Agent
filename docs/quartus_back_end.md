@@ -188,15 +188,17 @@ the reports; an agent run does this itself. `crossings_have_synchronisers` reads
 |---|---|
 | at least 4 loads of at least 2 different values, and at each the sending register had not changed within the last receiving clock period and did not change before the next receiving edge | passes; the list of what the run was not judged on says that a simulation shows the held data for the cases run, no more |
 | one load that was not held | **fails**, to the RTL, with the register and the time |
-| too few loads, one clock only, or two clocks in a fixed whole ratio and phase (20 ns and 20 ns, or 20 ns and 40 ns) | **fails**, to the test author, with what the bench must run |
+| too few loads, one clock only, or two clocks whose periods are in a ratio of small whole numbers (20 ns and 20 ns, 40 ns or 30 ns) | **fails**, to the test author, with what the bench must run |
 | a register or its clock has no name in the RTL, the design's tests fail, there is no evidence, or it is of other files | **fails** |
 
 What this can surprise you with:
 
 * A bench whose two clocks have the same period shows nothing, even when the board's two oscillators have the same nominal frequency. Use periods such as 20 ns and 13.7 ns.
-* A load is seen when the receiving register changes. Loading the value that is already there is not seen. A return to the first value is taken as a clear, unless the sender
-  held that value.
-* The clock is read from the `always` block that assigns the register. A register assigned in a concatenation, or kept inside VHDL, has no monitor and fails.
+* A load is seen when the receiving register changes. Loading the value that is already there is not seen. A return to its first value may be a clear, so it
+  neither fails nor counts (a single bit counts it).
+* The bench's simulation top must be the design's top module or one below it that holds both registers. A bench of a lower module shows the data held for what the bench drives,
+  not for what the module above it does.
+* The clock is read from the `always` block that assigns the register. A register kept inside VHDL has no monitor and fails.
 * With no synchronised signal behind the path, no simulation is asked for: the crossing fails.
 
 ### The netlist decides (brief 460)
