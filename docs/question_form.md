@@ -21,7 +21,7 @@ One model call for the whole interview (the `interpret` purpose, the prompt `gra
 | Each point says in one line what simple picture would show it, drawn or not. | One that has no such picture is demanding. At most two demanding points are put. |
 | At most ten points in an interview, by harm if wrong and by how unsure the agent is. | The rest are recorded as the agent's assumptions; nobody is asked to read them. |
 | Every statement says where it comes from. | "our guess", a named standard ("not looked up"), or "our reading of your words" with the words. The customer's words are shown only if they are in the request. A statement is never marked "you said". |
-| Choices only where several answers are equally live; an open question last. | Two to four choices, each with what is seen, and the last line "none of these: write what you want". A suggestion is marked as a guess or names its source; with no reason but that the request is silent, nothing is suggested. |
+| Choices only where a yes or no would not find the answer; an open question last. | Two to four choices, each with what is seen, and the last line "none of these: write what you want". A suggestion is marked as a guess or names its source; with no reason but that the request is silent, nothing is suggested. |
 | A drawing only for time, order, position, or before and after. | Drawn by code from a small description. One that cannot be drawn is dropped. |
 
 A form that breaks a rule is not repaired: that question is put as the Clarifier wrote it. Only stray or missing brackets in the reply are put right.
