@@ -1,4 +1,4 @@
-// f41_data_changes_under_enable_top.sv: brief 460 seeded fault. the enable is synchronised as in f35, but the data changes on every clock of the sender. The netlist's paths are those of f35, so the build reports it as not judged.
+// f41_data_changes_under_enable_top.sv: brief 460 seeded fault. the enable is synchronised as in f35, but the data changes on every clock of the sender. The netlist's paths are those of f35; the simulation of its bench tells them apart.
 module f41_data_changes_under_enable_top (
     input  logic       MAX10_CLK1_50,
     input  logic       MAX10_CLK2_50,

@@ -1,4 +1,4 @@
-# brief 460 seeded fault: the enable is synchronised as in f35, but the data changes on every clock of the sender. The netlist's paths are those of f35, so the build reports it as not judged
+# brief 460 seeded fault: the enable is synchronised as in f35, but the data changes on every clock of the sender. The netlist's paths are those of f35; the simulation of its bench tells them apart
 create_clock -name clk1 -period 20.000 [get_ports {MAX10_CLK1_50}]
 create_clock -name clk2 -period 20.000 [get_ports {MAX10_CLK2_50}]
 derive_clock_uncertainty

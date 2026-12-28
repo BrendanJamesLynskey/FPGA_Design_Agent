@@ -124,12 +124,13 @@ def test_a_bounded_crossing_still_needs_a_synchroniser(tmp_path):
 HELD = [*TWO, "XING\tca\tcb\tcut\treq\ts1\t1", "FAN\ts1\ts2", "FIN\ts1\treq", "XING\tca\tcb\tcut\tbus\td\t1", "FAN\td\tnext", "FIN\td\tbus\ten", "FIN\ten\ts2\tother"]
 
 
-def test_data_held_by_a_synchronised_enable_is_not_judged_by_name(tmp_path):
+def test_data_held_by_a_synchronised_enable_needs_a_simulation(tmp_path):
     a = {**crossing(), "lines": HELD}
     r = build(tmp_path, **a)
-    assert not failed(r) and X.CROSSINGS not in r["gates"] and "bus to d" in r["not_judged"][X.CROSSINGS]
+    assert failed(r) == {X.CROSSINGS} and "bus (ca) to d" in why(r, X.CROSSINGS) and "simulation" in why(r, X.CROSSINGS)      # test_460_held_data.py: with one
     a["lines"] = [x.replace("\tbus\td\t1", "\tbus\td\t3") for x in HELD]                    # logic on the way: not a held value
-    assert failed(build(tmp_path / "b", **a)) == {X.CROSSINGS}
+    r = build(tmp_path / "b", **a)
+    assert failed(r) == {X.CROSSINGS} and "simulation" not in why(r, X.CROSSINGS)
 
 
 @pytest.mark.parametrize("local", ["b_q", "state[0]\tstate[1]", "SW[0]"])
@@ -374,7 +375,7 @@ def test_a_missing_report_is_sent_to_no_role(tmp_path):
     assert not ok and ST.classify(next(s for s in ST.MACHINE if s.n == 6), fails) is None
 
 
-#: seeded fault or twin -> the gate that must fail (None: must pass). rule D101 names f25 and f35 too; the routed netlist answers f25, and f35 is not judged (brief 460)
+#: seeded fault or twin -> the gate that must fail (None: must pass). rule D101 names f25 and f35 too; the routed netlist answers f25, and a simulation f35 (brief 460)
 EXPECT = {"f20_logic_between_stages": X.CROSSINGS, "f21_crossings_done_right": None, "f22_no_time_to_settle": X.MTBF, "f23_time_to_settle": None,
           "f24_clocks_not_related": X.TRANSFERS, "f25_related_clocks_timed": None, "f26_related_clocks_cut": X.TRANSFERS, "f27_multicycle_hold_wrong": X.CHECKS,
           "f28_multicycle_right": None, "f29_exception_without_path": X.EXCEPTIONS, "f30_input_delay_swapped": X.CHECKS, "f31_input_delay_max_only": X.CHECKS,
@@ -388,6 +389,8 @@ def test_local_fault_builds_meet_their_expectation(name):
     d = FAULTS / name / "build" / "base"
     if not (d / "crossings.txt").is_file():
         pytest.skip("no local build")
+    if name.startswith("f35") and not (d / "held_data.json").is_file():
+        pytest.skip("flow/quartus/held_data.py has not run on the local build")
     r = QG.evaluate(d)
     if EXPECT[name] is None:
         assert r["pass"], failed(r)

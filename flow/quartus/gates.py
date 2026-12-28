@@ -481,7 +481,7 @@ def main(argv: list[str] | None = None) -> int:
             for g, ok in st["gates"].items():
                 print(f"    {'ok  ' if ok else 'FAIL'} {g}")
         for g in st.get("not_judged", {}):
-            print(f"    n/a  {g} " + (f"({st['not_judged'][g][:400]})" if g in (S.CDC, X.CROSSINGS) else "(not judged by the Quartus back end)"))
+            print(f"    n/a  {g} " + (f"({st['not_judged'][g][:400]})" if g in (S.CDC, X.CROSSINGS, X.HELD_LIMIT) else "(not judged by the Quartus back end)"))
     for w in r["warnings"]:
         what = f"critical warning ({w['report']})" if w.get("report") else f"warning {w['name']}"
         print(f"  {what}: {w['note'][:160]} (recorded)" if not w.get("report") else f"  {what}: {w['note'][:160]}")

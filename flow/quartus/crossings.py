@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from flow import cdc_margin
+from flow.quartus import held_data as H
 from flow.quartus import reports as R
 from flow.quartus import structure as S
 
@@ -35,6 +36,7 @@ CROSSINGS, MTBF, TRANSFERS, EXCEPTIONS, CHECKS = ("crossings_have_synchronisers"
                                                   "exceptions_effective", "timing_checks_clean")
 GATES = (CROSSINGS, MTBF, TRANSFERS, EXCEPTIONS, CHECKS)
 PIN_PATHS = "pins timed by another clock"
+HELD_LIMIT = "held data beyond the cases simulated"
 MTBF_LIMIT_YEARS = cdc_margin.MTBF_TARGET_YEARS
 REPORT_CAP_YEARS = 1e9             # "Greater than 1 Billion": the largest figure report_metastability prints
 MARK = '(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *)'
@@ -236,6 +238,7 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
         fan, fin = ({r[0]: r[1:] for r in tab.get(k, [])} for k in ("FAN", "FIN"))
         outs = {r[0] for r in tab.get("OUT", [])}
         held: list[str] = []
+        shown, told = H.answers(d, prep), set()                # what a simulation with monitors said of each (brief 460)
         seconds = {u for x in xs if x["dst"] in chains and root.get(x["from"]) != root.get(x["to"]) for u in fan.get(x["dst"], [])}
         by_end: dict[str, list[dict[str, str]]] = {}
         # what else reaches a first stage at any moment: an input pin with no timing, and a register of a related clock whose path is cut
@@ -258,7 +261,6 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
             srcs = sorted({g["src"] for g in group})
             depth = max(int(g["levels"] or 0) for g in group)     # a direct path counts 0 or 1
             before = len(findings[CROSSINGS])
-            kept = False
             if dst in chains:
                 heads.add(dst)
                 if len(users) != 1 or users[0] in outs:
@@ -269,23 +271,27 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
                                                "register the result on the sending clock and synchronise that register")
             elif len(srcs) == 1 and depth <= 1 and synchronised_control(dst, srcs, fin, seconds):
                 held.append(f"{x['src']} to {dst}")
-                kept = True
+                said, text = shown.get(held[-1], H.NO_EVIDENCE)
+                if said != "held":
+                    before = -1
+                    if text not in told:                       # one finding stands for every bit of a value
+                        told.add(text)
+                        findings[CROSSINGS].append(f"{what} has no synchroniser of its own, beside a synchronised control: {text}" if said == "none" else text)
             else:
                 several = f" ({dst} feeds {len(users)} registers or pins; a first stage feeds only the second)" if len(users) > 1 else ""
                 findings[CROSSINGS].append(f"{what} ends at no synchroniser the timing analyser can identify{several}: pass it through two registers with nothing between them and "
                                            f"mark both with {MARK}; move a multi-bit value by Gray code, a handshake or an asynchronous FIFO")
-            verdict = "held" if kept else "fails" if len(findings[CROSSINGS]) > before else "good"
+            verdict = "fails" if len(findings[CROSSINGS]) > before else "good"
             for s in srcs:
                 answer(s, verdict, CROSSINGS, f"{s} to {dst}")
         if not by_end and not findings[CROSSINGS]:
             dark[CROSSINGS] = "the design has no path between two clocks of different sources, so there is no crossing to judge"
-        elif full or held:
-            why = [f"more crossings than are read ({'; '.join(full)}): only part of them was judged"] if full else []
-            if held:
-                why.append("these end at no synchroniser but share their destination with a synchronised control. Whether the sending side keeps the data still until it has been taken "
-                           "cannot be read from the netlist: show it by a simulation or a proof with both clocks: "
-                           + "; ".join(held[:12]) + (f" and {len(held) - 12} more" if len(held) > 12 else ""))
-            dark[CROSSINGS] = ". ".join(why)
+        elif full:
+            dark[CROSSINGS] = f"more crossings than are read ({'; '.join(full)}): only part of them was judged"
+        findings[CROSSINGS].sort(key=lambda f: f.startswith(H.BENCH))     # the test author's last: agent/graph reads the first
+        if held and not findings[CROSSINGS]:
+            dark[HELD_LIMIT] = (f"{H.LIMIT}. {CROSSINGS} rests on such a simulation for these paths, which end at no synchroniser and share their destination with a "
+                                f"synchronised control: {'; '.join(held[:12])}" + (f" and {len(held) - 12} more" if len(held) > 12 else ""))
         record["crossings"] = {"asynchronous": len(by_end), "held": held, "timed": sum(x["how"] == "timed" for x in xs)}
 
         net = texts[S.NET_FILE]

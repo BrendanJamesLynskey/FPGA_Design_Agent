@@ -1,10 +1,11 @@
 """Brief 460: what Design Assistant's crossing rules find on the RTL's structure is answered by the design's own routed netlist.
 
-The property: a finding of D101 or D103 is open after synthesis, and once the design is routed it either is answered by a gate that looked at that register's paths, or is
-"not judged" by name, or fails. It never becomes a pass because nothing looked. The report texts are SYNTHETIC, in Quartus's layout.
+The property: a finding of D101 or D103 is open after synthesis, and once the design is routed it either is answered by a gate that looked at that register's paths, or
+fails. It never becomes a pass because nothing looked. The report texts are SYNTHETIC, in Quartus's layout.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -26,9 +27,12 @@ TWO, HELD, PASS = T458.TWO, T458.HELD, T458.PASS
 PLL = [TWO[0], "CLOCK\tcb\tgenerated\tca\tpll|clk[0]"]
 
 
-def run(tmp: Path, *found: tuple[str, str], **kw) -> dict:
-    """A routed build whose Design Assistant log holds ``(rule, register)`` findings."""
+def run(tmp: Path, *found: tuple[str, str], shown: str = "", **kw) -> dict:
+    """A routed build whose Design Assistant log holds ``(rule, register)`` findings; ``shown``: what a simulation said of ``bus to d``."""
     T458.build(tmp, **kw)
+    if shown:
+        sha = json.loads((tmp / "build" / "prepare.json").read_text())["sources_sha256"]
+        (tmp / "build" / "held_data.json").write_text(json.dumps({"sources_sha256": sha, "rows": [{"pairs": ["bus to d"], "verdict": shown, "text": "said"}]}))
     (tmp / "build" / S.DA_LOG).write_text(T352.da(*(("High", rule, node) for rule, node in found)))
     return QG.evaluate(tmp / "build")
 
@@ -81,12 +85,15 @@ def test_related_clocks_that_are_cut_fail_as_an_undeclared_relation(tmp_path):
     assert T458.failed(r) == {X.TRANSFERS} and X.TRANSFERS in r["not_judged"][S.CDC]
 
 
-def test_data_behind_a_synchronised_enable_is_not_judged_and_the_customer_sees_it(tmp_path):
-    r = run(tmp_path, ("D101", "bus"), **{**T458.crossing(), "lines": HELD})
-    assert not T458.failed(r) and not {S.CDC, X.CROSSINGS} & set(r["gates"])
-    assert "not judged by any check" in r["not_judged"][S.CDC] and "bus" in r["not_judged"][S.CDC]
+def test_data_behind_a_synchronised_enable_is_answered_by_a_simulation(tmp_path):
+    a = {**T458.crossing(), "lines": HELD}
+    r = run(tmp_path / "a", ("D101", "bus"), shown="held", **a)
+    assert not T458.failed(r) and r["gates"][S.CDC] is r["gates"][X.CROSSINGS] is True
     page = RV.not_judged_html(ST.not_judged_lines({"gates_base": r}))
-    assert "bus to d" in page and "simulation or a proof with both clocks" in page
+    assert "bus to d" in page and "for the cases run, no more" in page
+    for n, said in enumerate(("", "moved", "few", "none")):
+        r = run(tmp_path / str(n), ("D101", "bus"), shown=said, **a)
+        assert T458.failed(r) == {X.CROSSINGS} and "crossings_have_synchronisers fails for it: bus" in r["not_judged"][S.CDC]
 
 
 # ---- no answer is a failure ---------------------------------------------------------------------------------------------------------------
@@ -143,7 +150,7 @@ def test_one_good_path_does_not_answer_for_another(tmp_path):
 @pytest.mark.parametrize("how", ["gone", "empty", "cut off"])
 @pytest.mark.parametrize("case", ["related", "held"])
 def test_a_report_that_cannot_be_read_answers_nothing(tmp_path, name, how, case):
-    node, kw = ("c[19]", related()) if case == "related" else ("bus", {**T458.crossing(), "lines": HELD})
+    node, kw = ("c[19]", related()) if case == "related" else ("bus", {**T458.crossing(), "lines": HELD, "shown": "held"})
     assert not T458.failed(run(tmp_path, ("D101", node), **kw))
     f = tmp_path / "build" / name
     text = f.read_text()
@@ -203,8 +210,9 @@ def test_only_the_register_named_is_answered():
 
 # ---- local builds of the seeded designs ---------------------------------------------------------------------------------------------------
 
-#: design -> the gate that must fail; None: nothing may fail, and the crossing is not judged by name
-EXPECT = {"f35_data_held_by_enable": None, "f40_enable_not_synchronised": X.CROSSINGS, "f41_data_changes_under_enable": None, "f42_crosses_twice": S.RESET, "f43_wide_value_held": None}
+#: design -> the gate that must fail; None: nothing may fail, once flow/quartus/held_data.py has run on the build
+EXPECT = {"f35_data_held_by_enable": None, "f40_enable_not_synchronised": X.CROSSINGS, "f41_data_changes_under_enable": X.CROSSINGS, "f42_crosses_twice": S.RESET, "f43_wide_value_held": None,
+          "f44_data_changes_early": X.CROSSINGS}
 
 
 @pytest.mark.parametrize("name", sorted(EXPECT))
@@ -213,8 +221,10 @@ def test_local_builds_meet_their_expectation(name):
     d = FAULTS / name / "build" / "base"
     if not (d / "crossings.txt").is_file():
         pytest.skip("no local build")
+    if EXPECT[name] is None and not (d / "held_data.json").is_file():
+        pytest.skip("flow/quartus/held_data.py has not run on the local build")
     r = QG.evaluate(d)
     if EXPECT[name]:
         assert EXPECT[name] in T458.failed(r)
     else:
-        assert r["pass"] and {S.CDC, X.CROSSINGS} <= set(r["not_judged"])
+        assert r["pass"] and X.HELD_LIMIT in r["not_judged"]

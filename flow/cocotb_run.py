@@ -19,6 +19,7 @@ from pathlib import Path
 from cocotb_tools.runner import get_results, get_runner
 
 from flow import cdc_inject, contracts, fsm_coverage, srcorder, vhdl
+from flow.quartus import held_data
 
 ROOT = Path(__file__).resolve().parents[1]
 SHELL_RTL = sorted((ROOT / "shell" / "rtl").glob("*.sv"))
@@ -223,7 +224,9 @@ def run(name: str, toplevel: str, sources: list[Path], test_module: str, test_di
                 args += ["-s", "fsm_trace_dump"]
     mon, roots, expect = contracts.monitor_sources(design, toplevel, simname, (build_root or SIM_ROOT) / f"{name}_hier")    # brief 382
     sources = list(sources) + mon                                        # nothing for a design without --hier on
-    for r in roots:
+    hmon, hroots = held_data.monitor_sources(sources, toplevel, simname, (build_root or SIM_ROOT) / f"{name}_held")      # brief 460
+    sources += hmon                                                      # nothing outside a run that flow/quartus/held_data.py started
+    for r in [*roots, *hroots]:
         args += ["-s", r]
     args += [f"-I{d}" for d in sorted({str(Path(s).parent) for s in sources})]     # `include "x.svh" next to a source
     sim.build(sources=[str(s) for s in sources], hdl_toplevel=toplevel, parameters=parameters or {},
@@ -252,6 +255,7 @@ def run(name: str, toplevel: str, sources: list[Path], test_module: str, test_di
     except SystemExit:
         if lockstep:
             raise LockstepDone() from None
+        held_data.collect(build_dir / "sim.log")
         collect_results(build_dir, seed)         # a failing run is evidence too: the gate reads the failures
         broke = _contract_lines(design, toplevel, simname, expect, build_dir / "sim.log")
         # cocotb's runner exits with only "Failed n of m tests"; the failing assertions and tracebacks are in the
@@ -260,6 +264,7 @@ def run(name: str, toplevel: str, sources: list[Path], test_module: str, test_di
                              + "".join(x + "\n" for x in broke) + failure_excerpt(build_dir / "sim.log")) from None
     if lockstep:
         raise LockstepDone()
+    held_data.collect(build_dir / "sim.log")
     collect_results(build_dir, seed)
     broke = _contract_lines(design, toplevel, simname, expect, build_dir / "sim.log")
     n_tests, n_fail = get_results(results)

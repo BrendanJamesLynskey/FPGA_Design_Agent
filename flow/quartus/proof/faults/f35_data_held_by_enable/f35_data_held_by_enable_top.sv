@@ -1,4 +1,4 @@
-// f35_data_held_by_enable_top.sv: brief 458 harmless twin. data held still behind a synchronised enable. Rule D101 names it, and the build reports it as not judged (brief 460)
+// f35_data_held_by_enable_top.sv: brief 458 harmless twin. data held still behind a synchronised enable. Rule D101 names it; the simulation of its bench shows the data held (brief 460)
 module f35_data_held_by_enable_top (
     input  logic       MAX10_CLK1_50,
     input  logic       MAX10_CLK2_50,
