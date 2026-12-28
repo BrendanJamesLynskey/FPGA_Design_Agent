@@ -381,10 +381,15 @@ question was asked again, and the Modeller, the Verifier and the Designer read a
 
 - every interview's questions are written to `<run>/answers_kept.json`, outside the design directory, where no role can write;
 - at the clarify gate, after every write of `spec.yaml`, an answer that is missing, changed or repeated in `resolved_questions` is put back once, as
-  recorded (routing event `answers_put_back`). A default that nobody answered is put back too, unless the Clarifier has opened its question again;
+  recorded (routing event `answers_put_back`), and the answered register map is applied again to `registers.map`. A default that nobody answered is
+  **not** put back: it behaves as before the mend (the harness may ask it again);
 - a question the customer has answered (or whose default the user accepted on the record) is not put to the customer again: the interview takes the
   recorded answer. A question in other words is a new question;
 - the readiness rounds (`--readiness on`) and a spec return amend requirement rows only; their answers are not added to the record.
+
+Known limit (`--interview on` only, not mended): a kept answer cannot be changed by the person later in the run, and if the process is killed after
+`answers_kept.json` is written and before the checkpoint, the re-run does not pause again for the kept questions, so replies replayed in order can shift
+to the questions that are still asked.
 
 **The note to the roles (brief 444, `--answers-note on`, off by default).** With it, the request of the Clarifier, the Modeller, the Verifier and the
 Designer ends with the customer's request (`spec.md`) and every answered question with its answer, word for word, from the record. Defaults are not in it:

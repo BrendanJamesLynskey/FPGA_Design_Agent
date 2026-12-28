@@ -22,6 +22,7 @@ from typing import Any
 import yaml
 
 from agent.graph import switches
+from agent.graph.interview import apply_register_answer
 
 RECORD = "answers_kept.json"
 SCHEMA = "fpga-design-agent/answers-kept/v1"
@@ -69,14 +70,13 @@ def load(run_dir: Any) -> list[dict[str, Any]]:
 
 
 def restore(spec: dict[str, Any], record: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
-    """``spec`` with every recorded answer in ``resolved_questions`` once, as recorded, and the questions put back (missing, changed or repeated). A recorded
-    default whose question the Clarifier has opened again is left open (it may be asked again). With nothing to put back the same object is returned."""
+    """``spec`` with every answer of the customer (``SETTLED``) in ``resolved_questions`` once, as recorded, and the questions put back (missing, changed or
+    repeated). A default nobody answered is never put back: the interview may ask it again. With nothing to put back the same object is returned."""
     res = list(spec.get("resolved_questions") or [])
-    opened = {o.get("question") for o in spec.get("open_questions") or [] if isinstance(o, dict)}
     back: list[str] = []
     for r in record:
         text = r.get("question")
-        if r.get("status") not in SETTLED and text in opened:
+        if r.get("status") not in SETTLED:
             continue
         at = [i for i, x in enumerate(res) if isinstance(x, dict) and x.get("question") == text]
         if len(at) == 1 and (res[at[0]].get("answer"), res[at[0]].get("status")) == (r.get("answer"), r.get("status")):
@@ -93,19 +93,14 @@ def restore(spec: dict[str, Any], record: list[dict[str, Any]]) -> tuple[dict[st
 
 
 def once(cfg: Any, spec: dict[str, Any]) -> dict[str, Any]:
-    """After the interview has written its questions: one ``resolved_questions`` entry per question text, the latest, at the place of the first."""
+    """After the interview has written its questions: one ``resolved_questions`` entry per question and answer, the latest, at the place of the first. Two
+    answers to one question text both stay (``links.lost_answers`` looks for each), and an entry without a question is left as it is."""
     if not on(cfg):
         return spec
     res = spec.get("resolved_questions") or []
-    last = {x.get("question"): x for x in res if isinstance(x, dict)}
-    seen: set = set()
-    out = []
-    for x in res:
-        if not isinstance(x, dict):
-            out.append(x)
-        elif x.get("question") not in seen:
-            seen.add(x.get("question"))
-            out.append(last[x.get("question")])
+    keys = [(repr(x["question"]), repr(x.get("answer"))) if isinstance(x, dict) and "question" in x else None for x in res]
+    last = {k: x for k, x in zip(keys, res) if k}
+    out = [x if k is None else last.pop(k) for k, x in zip(keys, res) if k is None or k in last]
     return spec if len(out) == len(res) else {**spec, "resolved_questions": out}
 
 
@@ -139,6 +134,7 @@ def put_back(rt: Any, spec: dict[str, Any]) -> dict[str, Any]:
     try:
         new, back = restore(spec, load(getattr(rt, "run_dir", None)))
         if back:
+            new = apply_register_answer(new)         # the write that lost the answers may have moved the map: the answered one stands, as when it was asked again
             (Path(rt.design) / "spec.yaml").write_text(yaml.safe_dump(new, sort_keys=False))
             log_routing_event(rt, "answers_put_back", count=len(back), questions=[b[:120] for b in back])
         return new

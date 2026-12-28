@@ -205,3 +205,58 @@ def test_the_later_writers_of_spec_yaml_keep_the_answers(tmp_path):
     spec2, rec = SR.apply_answer(tmp_path, after, gap, "They are ignored.", lambda s, u: json.dumps(am | {"upsert": [{"id": "REQ-98", "text": "A write ignores bits [31:16] of RATE."}]}),
                                  by="user")
     assert not rec["problems"] and yaml.safe_load((tmp_path / "spec.yaml").read_text())["resolved_questions"] == res
+
+
+def _map(rate_offset: int) -> dict:
+    return {"map": [{"name": "ID", "offset": 0, "access": "RO", "reset": 0x47524159}, {"name": "RATE", "offset": rate_offset, "access": "RW", "reset": 250}]}
+
+
+def test_a_later_write_that_drops_the_answers_and_moves_a_register_does_not_lose_the_visit(monkeypatch):
+    """Review of 440, finding 1: through ``_node_gate``. The answered map is applied again after the answers are put back, before the map is checked."""
+    rt, who, runs = _rt(monkeypatch, off=False)
+    try:
+        monkeypatch.setattr(gr, "_rt", lambda state: rt)
+        (rt.design / "spec.md").write_text(REQUEST)
+        spec = yaml.safe_load((T1 / "spec.yaml").read_text())
+        spec.pop("resolved_questions", None)
+        state = {"stage": 0, "visits": {"0": 1}, "design": str(rt.design)}
+        (rt.design / "spec.yaml").write_text(yaml.safe_dump({**spec, "registers": _map(4), "open_questions": _opened(ANSWERS)}, sort_keys=False))
+        gr._node_gate(state)
+        (rt.design / "spec.yaml").write_text(yaml.safe_dump({**spec, "registers": _map(8), "open_questions": []}, sort_keys=False))
+        out = gr._node_gate(state)
+        assert not [e for e in out["evidence"]["spec_errors"] if "register" in e.lower() and not e.startswith("omission")], out["evidence"]["spec_errors"]
+        doc = yaml.safe_load((rt.design / "spec.yaml").read_text())
+        assert [(r["name"], r["offset"]) for r in doc["registers"]["map"]] == [("ID", 0), ("RATE", 4)]
+    finally:
+        shutil.rmtree(runs, ignore_errors=True)
+
+
+def test_a_default_nobody_answered_is_not_put_back():
+    """Review of 440, finding 2: a default is the agent's own proposal; it behaves as before the mend."""
+    rec = ak.merge([], [{"text": "Q1", "answer": "A1", "status": "answered"}, {"text": "Q2", "answer": "d", "status": "defaulted"},
+                        {"text": "Q3", "answer": "w", "status": "waived"}])
+    new, back = ak.restore({"open_questions": []}, rec)
+    assert back == ["Q1", "Q3"] and [r["question"] for r in new["resolved_questions"]] == ["Q1", "Q3"]
+
+
+@pytest.mark.parametrize("answered", [False, True])
+def test_the_same_question_twice_in_one_interview_is_no_harness_fault(monkeypatch, answered):
+    """Review of 440, finding 3: one entry per question and answer; two different answers to one text both stay."""
+    rt, who, runs = _rt(monkeypatch, off=False)
+    try:
+        text = "Does the reset clear RATE?" if answered else "Which colour is the lamp?"
+        spec = {**gr._spec(rt), "resolved_questions": [],
+                "open_questions": [{"question": text, "default": d, "reason": "r"} for d in ("red", "green")]}
+        _spec, summ = gr._interview(rt, spec, {})
+        assert "requirements_stop" not in summ, summ["requirements_stop"]
+        got = [r["answer"] for r in yaml.safe_load((rt.design / "spec.yaml").read_text())["resolved_questions"] if r["question"] == text]
+        assert got == (["No. RATE resets to 250."] if answered else ["red", "green"])
+    finally:
+        shutil.rmtree(runs, ignore_errors=True)
+
+
+def test_once_leaves_entries_without_a_question_alone():
+    class C:
+        checks_off = ()
+    res = [{"text": "a", "answer": 1}, {"text": "b", "answer": 2}, {"question": "Q", "answer": ["x"]}, {"question": "Q", "answer": ["x"]}]
+    assert ak.once(C(), {"resolved_questions": res})["resolved_questions"] == res[:3]
