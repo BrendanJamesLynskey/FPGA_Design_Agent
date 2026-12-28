@@ -14,6 +14,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 LIST = Path(os.environ.get("FDA_PRIVATE_NAMES") or Path.home() / ".config" / "fpga_design_agent" / "private_names.txt")
 RUN = re.compile(r"[a-z]+")
+#: the one public sentence the author has agreed to; only these exact words are passed over, so any other mention is still a hit
+AGREED = "auto-FDE, by the same author, is an early prototype of a service that interviews an expert and builds a small, tested agent for one job. It has tried one FPGA job, with invented teams, and is not yet good enough to use."
 
 
 def phrases(text: str) -> set[tuple[str, ...]]:
@@ -23,7 +25,7 @@ def phrases(text: str) -> set[tuple[str, ...]]:
 
 def hits(text: str, banned: set[tuple[str, ...]]) -> list[int]:
     """Line numbers on which a banned phrase stands, whatever joins its words (a space, an underscore, a dash, a slash)."""
-    low = text.lower()
+    low = text.replace(AGREED, "").lower()               # the sentence stands on one line, so line numbers do not move
     out = set()
     for p in banned:
         if all(w in low for w in p):          # a plain search first: most files hold no phrase, and the expression is slow
@@ -37,6 +39,13 @@ def test_the_scan_finds_a_planted_phrase():
     assert banned == {("zebra", "quince", "lantern"), ("qzx",)}
     assert hits("one\nsee Zebra_Quince-Lantern/x.py here\nthe QZX lane\n", banned) == [2, 3]
     assert hits("zebra quince\nlantern\nqzxy\n", banned) == []
+
+
+def test_only_the_agreed_sentence_is_passed_over():
+    banned = {("fde",)}
+    assert hits(f"one\n<li>{AGREED}</li>\n", banned) == []
+    assert hits(f"one\n{AGREED}\nthe " + "FD" + "E lane\n", banned) == [3]
+    assert hits(AGREED.replace("invented", "real"), banned) == [1]
 
 
 @pytest.mark.skipif(not LIST.is_file(), reason="the private list of names is not on this machine")
