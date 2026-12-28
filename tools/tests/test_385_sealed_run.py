@@ -311,3 +311,23 @@ def test_the_runner_refuses_the_unpinned_waiver(cmd, tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="FDA_SKILLS_UNPINNED is set"):
         runner.prelaunch(a, tmp_path / "work")
     assert not (tmp_path / "work").exists()
+
+
+def test_a_run_told_to_end_after_a_stage_has_its_own_gates_judged(tmp_path):
+    """Brief 460B: such a run ends with "done", never at the programming approval, so a full pass read as own gates failed."""
+    run, base = tmp_path / "run", tmp_path / "run" / "n" / "build" / "base"
+    base.mkdir(parents=True)
+    (base / "gates.json").write_text(json.dumps({"vendor": "quartus", "pass": True, "timing": {"wns_ns": 1.0, "whs_ns": 0.1}}))
+    (base / "n.sof").write_text("")
+
+    def own(stop="done", visited=(0, 0, 1, 6), asked="6", gate=True, final=True):
+        (run / "summary.json").write_text(json.dumps({"stop": stop, "stages_visited": list(visited), "gates_last": {"a": True, "b": gate}}))
+        (run / "config.json").write_text(json.dumps({"stop_after": asked}))
+        (base / "gates.json").write_text(json.dumps({"vendor": "quartus", "pass": final, "timing": {"wns_ns": 1.0, "whs_ns": 0.1}}))
+        o = runner.outcomes(run, run / "n", {"grade": "passed", "tests": 1, "tests_passed": 1})
+        assert o["both"] is o["own_gates"]
+        return o["own_gates"]
+    assert own() is True and own(asked=6) is True                             # the run's config.json keeps the stage as text
+    assert not own(gate=False) and not own(final=False)
+    assert not own(visited=(0, 1, 5)) and not own(visited=()) and not own(asked=None)
+    assert not own(stop="stage 6 visited more than 4 times") and not own(stop="")
