@@ -233,6 +233,21 @@ def test_key_is_read_from_a_file_and_the_outcomes_follow_brief_361(tmp_path):
     assert runner.outcomes(run, run / "n", {"grade": "not graded", "tests": 0, "tests_passed": 0})["both"] is None
 
 
+@pytest.mark.parametrize("change,own", [({}, True), ({"stop": "stage 2 visited more than 5 times"}, False), ({"stages_visited": [0, 1]}, False),
+                                        ({"gates_last": {"clarify": True, "rtl-design-creation": False}}, False), ({"gates_last": {}}, False)])
+def test_a_simulation_only_run_is_judged_without_a_build(tmp_path, change, own):
+    """Brief 465: it writes no build/base/gates.json, so its own gates read false however well it ended."""
+    run = tmp_path / "run"
+    (run / "n").mkdir(parents=True)
+    (run / "config.json").write_text(json.dumps({"stop_after": "2"}))
+    (run / "summary.json").write_text(json.dumps({"sim_only": True, "stop": "done", "stages_visited": [0, 0, 1, 2],
+                                                  "gates_last": {"clarify": True, "rtl-design-creation": True}, **change}))
+    o = runner.outcomes(run, run / "n", {"grade": "passed", "tests": 2, "tests_passed": 2})
+    assert (o["own_gates"], o["both"], o["bitstream"], o["timing_met"]) == (own, own, None, None)
+    o = runner.outcomes(run, run / "n", {"grade": "failed", "tests": 2, "tests_passed": 1})
+    assert (o["own_gates"], o["both"]) == (own, False)
+
+
 @sealed
 def test_preflight_does_every_step_and_leaves_nothing(tmp_path, capsys):
     repo, commit = _repo(tmp_path)

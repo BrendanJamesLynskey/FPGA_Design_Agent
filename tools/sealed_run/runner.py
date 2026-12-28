@@ -110,6 +110,18 @@ def key_from(env_file: Path) -> str:
     raise SystemExit(f"{env_file}: no FDA_ACCESS_KEY line")
 
 
+def _simulation_only(run: Path, s: dict, gates: dict, customer: dict, grade: dict, load) -> dict:
+    """Brief 465: a ``--sim-only`` run has no build, so no build gates, timing or bitstream to judge. Its own gates pass when it ended by itself ("done")
+    after the stage it was told to end at, that stage passed and every gate it ran passed. ``both`` is then own gates and hidden tests; the build's fields are None."""
+    last = (s.get("stages_visited") or [None])[-1]
+    asked = load(run / "config.json").get("stop_after")                         # the config keeps it as text
+    own = bool(s.get("stop") == "done" and str(last) == str(asked) == "2" and gates and all(gates.values()) and customer.get("ok", True) is not False)
+    hidden = None if grade["grade"] == "not graded" else bool(grade["grade"] == "passed" and grade["tests"] and grade["tests_passed"] == grade["tests"])
+    both = (None if own else False) if hidden is None else own and hidden
+    return {"stop": s.get("stop"), "sim_only": True, "own_gates": own, "hidden_tests": hidden, "both": both, "timing_met": None, "wns_ns": None, "whs_ns": None,
+            "bitstream": None, "stages_visited": s.get("stages_visited"), "wall_s_agent": s.get("wall_s"), "harness_fault": s.get("harness_fault")}
+
+
 def outcomes(run: Path, design: Path, grade: dict) -> dict:
     """The measures of brief 361: own gates (paused at the programming approval, every gate passing), hidden tests, and both. Hold slack counts as
     met when the timing report gives none, as brief 361's recorder does."""
@@ -122,6 +134,8 @@ def outcomes(run: Path, design: Path, grade: dict) -> dict:
     s = load(run / "summary.json")
     gates, final = s.get("gates_last") or {}, load(design / "build" / "base" / "gates.json")
     customer = load(design / "build" / "trace" / "customer_gate.json")
+    if s.get("sim_only") is True:
+        return _simulation_only(run, s, gates, customer, grade, load)
     timing = design / "build" / "base" / "timing_summary.rpt"
     wns, whs = None, None
     if timing.is_file():
