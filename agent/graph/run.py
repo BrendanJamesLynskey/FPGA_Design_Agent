@@ -2484,7 +2484,7 @@ def _held_data(rt: Runtime, variant: str, gates: dict) -> bool:
     the gates must be read again. Run once for one build and one bench; what an earlier process or a model's own command left is not used."""
     import hashlib
     from flow.quartus import held_data as H
-    held = (((gates.get("stages") or {}).get("post_route") or {}).get("crossings") or {}).get("held")
+    held = ((((gates.get("stages") or {}).get("post_route") or {}).get("crossings") or {}).get("crossings") or {}).get("held")     # the gates' record: {crossings: {held}, mtbf, ...}
     if not held:
         return False
     b = rt.design / "build" / variant
