@@ -849,8 +849,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="take out one behaviour of the independent check (repeatable): " + ", ".join(sorted(__import__("agent.graph.switches", fromlist=["x"]).SWITCHES))
                         + " (docs/independent_check.md)")
     r.add_argument("--question-form", choices=["on", "off"], default="off",
-                   help="brief 464: on, each interview question is put in a shorter form: one point, choices where they can be listed, where a stated fact "
-                        "comes from, a small drawing where it helps (docs/question_form.md); one model call a question; off by default")
+                   help="brief 464: on, the interview questions are broken into small statements to confirm or deny, with where each comes from and a small "
+                        "drawing where it helps (docs/question_form.md); one model call an interview; off by default")
     r.add_argument("--customer", action="append", default=[], choices=sorted(__import__("agent.graph.customer", fromlist=["x"]).SWITCHES), metavar="NAME",
                    help="brief 407: switch on a mend of the simulated customer (--interview oracle; repeatable): "
                         + ", ".join(sorted(__import__("agent.graph.customer", fromlist=["x"]).SWITCHES)) + " (docs/simulated_customer.md); off by default")

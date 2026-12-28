@@ -24,15 +24,23 @@ T1 = ROOT / "designs" / "t1_dimmer_counter"
 def _point(**k):
     return {"ask": "The button is pressed again while the bell rings. What should happen?", "kind": "choices",
             "choices": [{"text": "Nothing changes", "see": "LED0 stays lit"}, {"text": "The bell starts again", "see": "LED0 goes dark for a moment"}],
-            "suggested": 0, "reason": "the request ties the ring to the button", "states": [], "drawing": None, **k}
+            "suggested": 0, "reason": "the request ties the ring to the button", "states": [], "drawing": None, "part": 0, "harm": 2, "unsure": 2, "picture": "one lamp, lit", **k}
 
 
 def _open(**k):
-    return {"ask": "What should the bell be called?", "kind": "open", "why": "any name will do", "states": [], **k}
+    return {"ask": "What should the bell be called?", "kind": "open", "why": "any name will do", "states": [], "part": 0, "harm": 1, "unsure": 2, "picture": "one lamp, lit", **k}
 
 
 def _form(*pts, **k):
-    return {"points": list(pts) or [_point()], **k}
+    return {"parts": ["what is asked"], "points": list(pts) or [_point()], **k}
+
+
+def _say(ask="LED0 goes dark when BTNC is let go.", **k):
+    return {"ask": ask, "kind": "statement", "part": 0, "harm": 2, "unsure": 2, "picture": "one lamp, lit", **k}
+
+
+def _make(q, request, llm):
+    return F.make_all([q], request, llm)[0]
 
 
 def _made(*pts, default="Nothing changes", **k):
@@ -70,8 +78,114 @@ def test_a_form_that_breaks_a_rule_is_refused_and_its_clean_twin_is_not(bad, wor
     assert F.check(_form(_point(), _open())) == []
 
 
-def test_three_points_or_no_list_are_refused():
-    assert F.check(_form(_point(), _point(), _point())) and F.check({}) and F.check(None) and F.check({"points": ["x"]})
+def test_nine_points_or_no_list_are_refused():
+    assert F.check(_form(*[_say()] * 9)) and not F.check(_form(*[_say()] * 8)) and F.check({}) and F.check(None) and F.check({"points": ["x"]})
+
+
+# ---- the statement: one small definite thing to confirm or deny ----
+@pytest.mark.parametrize("bad, word", [
+    ("Is LED0 lit?", "one sentence"), ("LED0 is lit. LED1 is dark.", "one sentence"), ("LED0 " + "is " * 21 + "lit.", "at most 22")])
+def test_a_statement_is_one_short_sentence(bad, word):
+    assert any(word in p for p in F.check(_form(_say(bad)))), F.check(_form(_say(bad)))
+    assert F.check(_form(_say("After 0.5 s, LED[3:0] shows 4."))) == []
+
+
+@pytest.mark.parametrize("t", ["The bell rings for a suitable time.", "The bell should ring.", "The bell rings; LED0 is lit.", "The bell rings unless BTNC is held.", "LED0 is lit (while it rings)."])
+def test_a_statement_that_leaves_something_to_interpret_counts_as_demanding(t):
+    assert "interpret" in F.settle(_form(_say(t)), REQ)["points"][0]["demanding"]
+    assert F.settle(_form(_say("After 0.5 s, LED[3:0] shows 4.")), REQ)["points"][0]["demanding"] is None
+
+
+def test_a_part_of_the_question_cannot_be_dropped_in_silence():
+    two = {"parts": ["when it starts", "how loud it is"]}
+    assert any("how loud it is" in p for p in F.check(_form(_say(), **two)))
+    assert F.check(_form(_say(), _say("The bell reaches 70 dB.", part=1), **two)) == [] == F.check(_form(_say(), left_out="how loud it is", **two))
+    assert F.check({"points": [_say()]}) and F.check(_form(_say(harm=4))) and F.check(_form(_say(unsure=None)))
+
+
+@pytest.mark.parametrize("reply, want", [
+    ("Yes", "LED0 goes dark when BTNC is let go."), ("yes.", "LED0 goes dark when BTNC is let go."), ("Yes, after 1 s", "LED0 goes dark when BTNC is let go. (after 1 s)"),
+    ("Yes. LED0 goes dark when BTNC is let go.", "LED0 goes dark when BTNC is let go."),
+    ("No, instead: it stays lit for 1 s", 'Not so: "LED0 goes dark when BTNC is let go." Instead: it stays lit for 1 s'), ("No", 'Not so: "LED0 goes dark when BTNC is let go." What is wanted instead was not said.'),
+    ("Not sure: you decide", NOT_SPECIFIED), ("not sure", NOT_SPECIFIED), ("You decide.", NOT_SPECIFIED), (NOT_SPECIFIED, NOT_SPECIFIED),
+    ("Nothing is said on this", 'On "LED0 goes dark when BTNC is let go.": Nothing is said on this')])
+def test_a_reply_to_a_statement_is_recorded_in_full_words(reply, want):
+    assert F.resolve(F.settle(_form(_say()), REQ)["points"][0], reply) == want
+
+
+def test_a_statement_says_where_it_comes_from_and_how_to_answer():
+    show = lambda **k: F.shown(F.settle(_form(_say(**k)), REQ)["points"][0]).splitlines()
+    assert show() == ["LED0 goes dark when BTNC is let go. (our guess)", f"  {F.REPLIES}"]
+    assert show(ask="LED0 is lit while it rings.", basis={"source": "you said", "quote": "LED0 is lit while it rings"})[:2] == [
+        "LED0 is lit while it rings. (our reading of your words)", '  You wrote: "LED0 is lit while it rings"']
+    assert "(our guess)" in show(basis={"source": "you said", "quote": "goes dark at once"})[0] and "not looked up" in show(basis={"source": "standard", "name": "EN 62080"})[0]
+
+
+def test_you_decide_is_the_agents_assumption_and_never_the_customers_word():
+    q = _q()
+    q.form = _made(_say(), _say("The bell reaches 70 dB."))
+    Interview().ask(q, _Who("No, instead: after 1 s", "Not sure: you decide"))
+    assert q.answer.endswith("Not answered; still an assumption: The bell reaches 70 dB.") and q.unsettled == "The bell reaches 70 dB."
+    q = _q()
+    q.form = _made(_say())
+    Interview().ask(q, _Who("Not sure: you decide"))
+    assert q.status == "defaulted"
+
+
+def test_at_most_ten_are_put_the_most_harmful_and_least_sure_first(prompt):
+    qs = [_q("What happens first?"), _q("What happens next?")]
+    forms = {"Q1": _form(*[_say(f"Press {i} rings once.", harm=1, unsure=1) for i in range(8)]), "Q2": _form(_say("The bell stops after 9 s.", harm=3, unsure=3), *[_say(f"Lamp {i} is red.") for i in range(6)])}
+    got = [f for f, _ in F.make_all(qs, REQ, lambda s, u: json.dumps(forms))]
+    pts = [p for f in got for p in f["points"]]
+    assert sum(p["put"] for p in pts) == F.PAGE and got[1]["points"][0]["rank"] == 1 and all(p["put"] for p in got[1]["points"])
+    seen = []
+    a, left = F.ask_points(got[0], lambda p, t, d: seen.append(t) or "Yes")
+    assert len(seen) == 3 and "Not answered; still an assumption: Press 7 rings once." in a and "Press 7" in left
+    text, default, _r = assurance.profile_question({"summary": "a counter"})
+    got = [f for f, _ in F.make_all([*qs, _q(text, default)], REQ, lambda s, u: json.dumps(forms))]
+    assert sum(p["put"] for f in got[:2] for p in f["points"]) == F.PAGE - 1
+
+
+def test_two_demanding_points_at_most_and_they_come_first(prompt):
+    hard = [_say(f"Bell {i} rings once.", harm=1, unsure=1, picture=None, demanding="two clocks at once") for i in range(3)]
+    f, _ = _make(_q(), REQ, lambda s, u: json.dumps({"Q1": _form(_say(harm=3, unsure=3), *hard)}))
+    assert [(p["ask"][:6], p["put"]) for p in f["points"]] == [("Bell 0", True), ("Bell 1", True), ("LED0 g", True), ("Bell 2", False)]
+    assert any("picture" in p for p in F.check(_form(_say(picture=" ")))) and F.check(_form(_say(picture=None, demanding="why"))) == []
+
+
+def test_the_customers_own_words_stand_beside_the_statement_only_if_they_are_theirs():
+    show = lambda w, **k: F.shown(F.settle(_form(_say(words=w, **k)), REQ)["points"][0])
+    assert '\n  You wrote: "LED0 is lit while it rings."\n' in show("LED0 is lit while it rings.") and "You wrote" not in show("LED0 is dark at night") + show("LED0 is") + show(None)
+    assert "You wrote" in F.shown(F.settle(_form(_point(words="for as long as the button is held")), REQ)["points"][0])
+
+
+def test_the_most_important_question_is_put_first(monkeypatch, runs, prompt):
+    who = _Who("Yes", "Yes")
+    rt, _c = _run(monkeypatch, who, interview="oracle", question_form="on")
+    rt.question_form_llm = lambda s, u: json.dumps({"Q1": _form(_say(harm=1)), "Q2": _form(_say("The bell stops after 9 s.", harm=3))})
+    spec = {"name": "bell", "open_questions": [{"question": t, "default": "x", "reason": "y"} for t in ("What about the lamp?", "What about the bell?")]}
+    _spec, summ = gr._interview(rt, spec, {})
+    assert [q["id"] for q in summ["questions"]] == ["q2", "q1"] and who.seen[0][0].startswith("The bell stops")
+
+
+def test_one_bad_form_costs_only_its_own_question(prompt):
+    got = F.make_all([_q("First?"), _q("Second?")], REQ, lambda s, u: json.dumps({"Q1": _form(_say("Does it ring?")), "Q2": _form(_say())}))
+    assert got[0][0] is None and got[0][1] and got[1][0]
+
+
+def test_a_slip_in_the_json_of_one_form_leaves_the_others_readable(prompt):
+    text = json.dumps({"Q1": _form(_say()), "Q2": _form(_say("The bell stops after 9 s."))}).replace("LED0 goes", 'LED0 "goes')
+    got = F.make_all([_q("First?"), _q("Second?")], REQ, lambda s, u: text)
+    assert got[0][0] is None and got[1][0]["points"][0]["ask"] == "The bell stops after 9 s."
+
+
+def test_a_bracket_too_many_or_too_few_is_put_right_and_no_word_is_touched(prompt):
+    good = json.dumps({"Q1": _form(_say("The bell plays ]} twice."), _say())})
+    for text in (good.replace('"unsure": 2, "picture": "one lamp, lit"}', '"unsure": 2, "picture": "one lamp, lit"}}', 1), good.replace('lit"}]', 'lit"]')):
+        assert text != good
+        with pytest.raises(ValueError):
+            json.loads(text)
+        assert F._reply(text) == json.loads(good) and F._brackets(good) == good
 
 
 # ---- where a stated fact comes from ----
@@ -213,35 +327,35 @@ def test_what_code_reads_back_is_put_as_written():
     for t in (reg, I.RESET_MODEL_QUESTION, I.ASYNC_RESET_QUESTION, I.TARGET_QUESTION, I.RESET_STYLE_QUESTION, I.PROTOCOL_QUESTIONS[0].text, I.DMA_QUESTIONS[0].text,
               "[lab:record] Which instruments?", "What value does TIMEOUT_CYCLES take?", "What MTBF is needed?"):
         assert not F.rewritable(t), t
-        assert F.make(_q(t), REQ, lambda s, u: pytest.fail("a call was made"))[0] is None
+        assert _make(_q(t), REQ, lambda s, u: pytest.fail("a call was made"))[0] is None
     assert F.rewritable(_q().text) and MTBF_SEEN
 
 
 def test_the_two_standing_questions_have_a_fixed_form_that_their_readers_understand():
     text, default, _r = assurance.profile_question({"summary": "a counter"})
-    f, _ = F.make(_q(text, default), REQ, lambda s, u: pytest.fail("a call was made"))
+    f, _ = _make(_q(text, default), REQ, lambda s, u: pytest.fail("a call was made"))
     names = [F.ask_points(f, lambda p, t, d, c=c: c)[0] for c in "ABC"]
     assert names[0] == default and [assurance.profile_from_answer(n, "?") for n in names] == names
     sec, d, _r = assurance.security_question({"summary": "a counter"})
-    f, _ = F.make(_q(sec, d), REQ, lambda s, u: pytest.fail("a call was made"))
+    f, _ = _make(_q(sec, d), REQ, lambda s, u: pytest.fail("a call was made"))
     assert [assurance.security_from_answer(F.ask_points(f, lambda p, t, _d, c=c: c)[0], d) for c in "AB"] == [False, True]
     # a refusal names no profile, so the reader keeps the proposal and does not pick the first name it finds
     text, default, _r = assurance.profile_question({"summary": "a counter"})
-    f, _ = F.make(_q(text, default), REQ, lambda s, u: pytest.fail("a call was made"))
+    f, _ = _make(_q(text, default), REQ, lambda s, u: pytest.fail("a call was made"))
     said = F.ask_points(f, lambda p, t, d: "D")[0]
     assert said.startswith("None of the choices") and assurance.profile_from_answer(said, default) == default
 
 
 def test_the_model_is_given_the_prompt_and_only_the_request_and_the_question(prompt):
     seen = []
-    form, why = F.make(_q(), REQ, lambda s, u: seen.append((s, json.loads(u))) or json.dumps(_form()))
-    assert form and not why and len(seen) == 1 and seen[0][0] == prompt and set(seen[0][1]) == {"request", "question", "default", "reason"}
+    form, why = _make(_q(), REQ, lambda s, u: seen.append((s, json.loads(u))) or json.dumps({"Q1": _form()}))
+    assert form and not why and len(seen) == 1 and seen[0][0] == prompt and set(seen[0][1]) == {"request", "questions"} and set(seen[0][1]["questions"][0]) == {"id", "question", "default", "reason"}
 
 
-@pytest.mark.parametrize("reply", ["I would keep the default.", "{not json}", json.dumps({"points": []})])
+@pytest.mark.parametrize("reply", ["I would keep the default.", "{not json}", json.dumps({"Q1": {"points": []}}), "{}", "[]"])
 def test_a_bad_reply_leaves_the_question_as_written_without_a_second_call(prompt, reply):
     n = []
-    form, why = F.make(_q(), REQ, lambda s, u: n.append(1) or reply)
+    form, why = _make(_q(), REQ, lambda s, u: n.append(1) or reply)
     assert form is None and why and len(n) == 1
 
 
@@ -293,7 +407,7 @@ def _run(monkeypatch, who, **cfg):
     rt = gr.new_runtime(gr.Config(spec_md=T1 / "spec.md", name="t1_dimmer_counter", review="off", docs="off", **cfg), lambda *a, **k: None, runner=_Runner())
     monkeypatch.setattr(gr, "_spec_oracle", lambda rt: who)
     calls = []
-    rt.question_form_llm = lambda s, u: calls.append(u) or json.dumps(_form(_point(), _open()))
+    rt.question_form_llm = lambda s, u: calls.append(u) or json.dumps({"Q1": _form(_point(unsure=3), _open())})
     return rt, calls
 
 
@@ -342,13 +456,25 @@ def test_a_person_sees_the_same_form_when_the_interview_is_replayed(monkeypatch,
     assert len(calls) == 1 and shown[0] == shown[1] == shown[3] and shown[0]["form"]["choices"] and "Ding" in spec["resolved_questions"][0]["answer"]
 
 
+def test_a_question_with_nothing_put_is_the_agents_assumption_and_nobody_is_asked(monkeypatch, runs, prompt):
+    import langgraph.types as lt
+    monkeypatch.setattr(F, "PAGE", 0)
+    monkeypatch.setattr(lt, "interrupt", lambda v: pytest.fail("somebody was asked"))
+    for mode, who in (("on", None), ("oracle", _Who())):
+        rt, _c = _run(monkeypatch, who, interview=mode, question_form="on")
+        rt.question_form_llm = lambda s, u: json.dumps({"Q1": _form(_say())})
+        _spec, summ = gr._interview(rt, dict(SPEC), {})
+        q = summ["questions"][0]
+        assert (q["answer"], q["status"], q["by"]) == ("LED0 goes dark when BTNC is let go.", "defaulted", "default")
+
+
 @pytest.mark.parametrize("reply, pts, want", [("accept default", 1, "The bell starts again"), ({"waive": True, "why": "fine"}, 1, "The bell starts again"),
                                               ("not specified", 1, "The bell starts again"), ("accept default", 2, "again? The bell starts again")])
 def test_the_default_a_person_accepts_is_the_one_shown(monkeypatch, runs, prompt, reply, pts, want):
     import langgraph.types as lt
     rt, _c = _run(monkeypatch, None, interview="on", question_form="on")
     ps = [_point(suggested=1, ask="Pressed again?" if pts == 1 else "And again?"), _open()][:pts]
-    rt.question_form_llm = lambda s, u: json.dumps(_form(*ps))
+    rt.question_form_llm = lambda s, u: json.dumps({"Q1": _form(*ps)})
     shown = []
     monkeypatch.setattr(lt, "interrupt", lambda v: shown.append(v) or reply)
     spec, summ = gr._interview(rt, dict(SPEC), {})

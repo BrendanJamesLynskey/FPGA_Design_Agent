@@ -1,12 +1,19 @@
 """Brief 464: a second form for an interview question, easier for a person to answer. Switch ``--question-form on`` (``Config.question_form``),
 **off by default**: off, nothing here runs and every prompt, question and record is as before (docs/question_form.md).
 
-On, one model call a question (:func:`make`) rewrites what the Clarifier asked: one point, short; the choices where they can be listed, one of them
-suggested; where each stated fact comes from; and a small drawing for a question of timing, sequence or place. Code owns the rest:
+On, one model call an interview (:func:`prepare`) breaks what the Clarifier asked into small, definite statements that a person confirms or denies
+("At level 16, one LED is lit." Yes / No, instead: ... / Not sure: you decide). Choices are for a point with several live answers; an open question is
+the last resort. Code owns the rest:
 
-- :func:`check` refuses a form that breaks a rule. A refused form is not repaired: the question is put as it was written.
+- :func:`check` refuses a form that breaks a rule or leaves a part of the question without a point. A refused form is not repaired: the question is put
+  as it was written.
+- :func:`rank` orders all points of the interview by harm if wrong and by how unsure the agent is. At most :data:`PAGE` are put; the rest are recorded
+  as the agent's assumptions.
+- the drawing test: each point says in one line what simple picture would show it, drawn or not. One that has no such picture is ``demanding``, and so is a statement with a word that leaves something to interpret: at most
+  :data:`DEMANDING` of these are put, and they come first, while the person is fresh.
+- :func:`words_of` puts the customer's own words beside each point that rests on them, only if they are in the request.
 - :func:`sourced` decides the sources. "you said" stands only on words that are in the request; anything else becomes "our guess".
-- the last line, "none of these: write what you want", is added here and cannot be left out.
+- the ways to answer are added here and cannot be left out. "Not sure: you decide" is never recorded as the customer's word.
 - :func:`svg` draws from a small description (:mod:`agent.graph.question_drawing`); no model writes SVG.
 
 The question of record keeps the Clarifier's text (the harness finds its questions by it); the form shown and the answer are recorded beside it."""
@@ -29,8 +36,10 @@ PROMPT = "graph/interview/question_form"
 RECORD = "question_forms.json"
 NONE = "none of these: write what you want"
 LETTERS = "ABCDE"
-MAX_ASK, MAX_CHOICE, MAX_REASON, MAX_POINTS = 25, 30, 14, 2
+MAX_ASK, MAX_CHOICE, MAX_REASON, MAX_POINTS, MAX_STATEMENT, PAGE, DEMANDING = 25, 30, 14, 8, 22, 10, 2
+REPLIES = "Yes / No, instead: ... / Not sure: you decide"
 YOU, STANDARD, GUESS = "you said", "standard", "our guess"
+READING = "our reading of your words"      # a statement says more than its quote, however exact the quote is: it is never "you said"
 _TOKEN = re.compile(r"(?<![\w.])(?:0x[0-9a-fA-F]+|\d[\d_]*(?:\.\d+)?|[A-Za-z]\w*_\w+|[A-Z]{3,}[A-Z0-9]*)(?![\w])")
 _UNIT = re.compile(r"(?i)(?<![\w.])(\d[\d_.]*)(?=(?:[munp]?s|[kmg]?hz|m?v|bits?|bytes?)\b)")
 
@@ -49,6 +58,11 @@ def _flat(t: Any) -> str:
 
 #: a reason that only says the request is silent is no reason to prefer a choice
 _SILENT = re.compile(r"(?i)^\W*(?:the |your )?(?:request|you|it|not)\b[^,;.]*?\b(?:not|no|n't|only|nothing|silent|never|stated|given)\b[^,;]*$")
+
+
+#: words that leave the reader to decide what is meant
+_VAGUE = re.compile(r"(?i)\b(?:sensibl[ey]|appropriate(?:ly)?|suitabl[ey]|proper(?:ly)?|correctly|normal(?:ly)?|usual(?:ly)?|reasonabl[ey]|as expected|as needed|if needed|etc|and/or|"
+                    r"should|may|might|could|or so|about|roughly|unless|except)\b|[;?()]")
 
 
 def rewritable(text: str) -> bool:
@@ -89,9 +103,25 @@ def check(form: Any) -> list[str]:
     pts = form.get("points") if isinstance(form, dict) else None
     if not isinstance(pts, list) or not 1 <= len(pts) <= MAX_POINTS or not all(isinstance(p, dict) for p in pts):
         return [f"points must be a list of 1 to {MAX_POINTS}"]
+    parts, left = form.get("parts"), form.get("left_out")
+    if not isinstance(parts, list) or not parts or not all(isinstance(x, str) and x.strip() for x in parts):
+        return ["parts must list what the question asks"]
     bad: list[str] = []
+    lost = [x for k, x in enumerate(parts) if k not in {p.get("part") for p in pts if type(p.get("part")) is int}]
+    if lost and not (isinstance(left, str) and left.strip()):
+        bad.append("a part of the question has no point and is not named as left out: " + "; ".join(lost)[:120])
     for n, p in enumerate(pts, 1):
         ask = p.get("ask")
+        if any(type(p.get(k)) is not int or not 1 <= p[k] <= 3 for k in ("harm", "unsure")):
+            bad.append(f"point {n}: harm and unsure are 1, 2 or 3")
+        if not any(isinstance(p.get(k), str) and p[k].strip() for k in ("picture", "demanding")):
+            bad.append(f"point {n}: say what simple picture shows it, or why none does")
+        if p.get("kind") == "statement":
+            if not isinstance(ask, str) or not ask.strip().endswith(".") or "\n" in ask or re.search(r"[.!]\s+[A-Z]", ask.strip()):
+                bad.append(f"point {n}: a statement is one sentence that ends with a full stop")
+            elif _words(ask) > MAX_STATEMENT:
+                bad.append(f"point {n}: the statement has {_words(ask)} words, at most {MAX_STATEMENT}")
+            continue
         if not isinstance(ask, str) or not ask.strip().endswith("?") or ask.count("?") != 1 or "\n" in ask:
             bad.append(f"point {n}: ask is one question that ends with a question mark")
             continue
@@ -122,7 +152,7 @@ def check(form: Any) -> list[str]:
             if not isinstance(p.get("why"), str) or not p["why"].strip():
                 bad.append(f"point {n}: say why the choices cannot be listed")
         else:
-            bad.append(f"point {n}: kind is choices or open")
+            bad.append(f"point {n}: kind is statement, choices or open")
         st = p.get("states") or []
         if not isinstance(st, list) or not all(isinstance(x, dict) and isinstance(x.get("fact"), str) and x["fact"].strip() for x in st):
             bad.append(f"point {n}: states is a list of facts with a source")
@@ -156,6 +186,12 @@ def sourced(point: dict[str, Any], request: str) -> list[dict[str, str]]:
     return out
 
 
+def words_of(p: dict[str, Any], request: str) -> str | None:
+    """The customer's words the point rests on, when they are three words or more, at most 25, and in the request."""
+    w = " ".join(str(p.get("words") or "").split()).strip('"')
+    return w if 3 <= _words(w) <= 25 and f" {_flat(w)} " in f" {_flat(request)} " else None
+
+
 def suggestion(p: dict[str, Any], request: str) -> dict[str, Any]:
     """The suggested choice with its reason and where that comes from, by the rules of :func:`sourced`; none at all when the only reason is that the
     request is silent. A suggestion never looks like a fact."""
@@ -171,48 +207,147 @@ def settle(form: dict[str, Any], request: str) -> dict[str, Any]:
     """A checked reply in the shape that is shown and recorded: only the known fields, the sources by :func:`sourced`, a drawing only if it can be drawn."""
     pts = []
     for p in form["points"]:
+        extra = {"part": p.get("part"), "harm": p["harm"], "unsure": p["unsure"], "words": words_of(p, request),
+                 **{k: " ".join(p[k].split()) if isinstance(p.get(k), str) and p[k].strip() else None for k in ("picture", "demanding")}}
+        d = p.get("drawing")
+        if p["kind"] == "statement":
+            if (m := _VAGUE.search(p["ask"])) and not extra["demanding"]:
+                extra["demanding"] = f"the wording leaves something to interpret: {m.group()}"
+            b = p.get("basis") if isinstance(p.get("basis"), dict) else {}
+            fact = " ".join(p["ask"].split())
+            src = sourced({"ask": "", "states": [{**b, "fact": fact}]}, request)[0]
+            pts.append({"ask": fact, "kind": "statement", "states": [], "basis": {k: v for k, v in src.items() if k != "fact"},
+                        "drawing": d if d and not D.problems(d) else None, **extra})
+            continue
         q: dict[str, Any] = {"ask": " ".join(p["ask"].split()), "kind": p["kind"], "states": sourced(p, request)}
         if p["kind"] == "choices":
             q |= {"choices": [{k: " ".join(c[k].split()) for k in ("text", "see")} for c in p["choices"]], **suggestion(p, request)}
         else:
             q["why"] = " ".join(p["why"].split())
-        d = p.get("drawing")
         q["drawing"] = d if d and not D.problems(d) else None
-        pts.append(q)
+        pts.append(q | extra)
     left = form.get("left_out")
     return {"points": pts, **({"left_out": " ".join(left.split())[:200]} if isinstance(left, str) and left.strip() else {})}
 
 
-def make(q: Question, request: str, llm: Callable[[str, str], str]) -> tuple[dict[str, Any] | None, list[str]]:
-    """(the form, []) or (None, why the question is put as it was written). One call at most."""
-    if (f := fixed(q.text, q.default)) is not None:
-        return {**f, "default": q.default}, []
-    if not rewritable(q.text):
-        return None, ["not rewritten: the harness reads this answer, or it is a table"]
-    try:
-        reply = llm(_p(PROMPT), json.dumps({"request": request, "question": q.text, "default": q.default, "reason": q.reason}))
-        m = re.search(r"\{.*\}", reply, re.S)
-        form = json.loads(m.group()) if m else None
-    except ValueError as e:
-        return None, [f"no usable reply: {type(e).__name__} {str(e)[:60]}"]
-    bad = check(form)
-    return (None, bad) if bad else ({**settle(form, request), "default": q.default}, [])
+def _brackets(text: str) -> str:
+    """The text with brackets that cannot be there put right: a "}" too many inside a list is dropped, a missing one before "]" is added. Nothing in a
+    string is touched, and no word changes: a form that is still not JSON is refused."""
+    out, stack, quoted, skip = [], [], False, False
+    for c in text:
+        if quoted:
+            quoted, skip = (c != '"' or skip), (c == "\\" and not skip)
+        elif c == '"':
+            quoted = True
+        elif c in "{[":
+            stack.append(c)
+        elif c == "}" and stack and stack[-1] == "[":
+            continue
+        elif c == "]" and stack and stack[-1] == "{" and "[" in stack:
+            while stack[-1] == "{":
+                out.append("}")
+                stack.pop()
+            stack.pop()
+        elif c in "}]" and stack:
+            stack.pop()
+        out.append(c)
+    return "".join(out)
 
 
-def cached(run_dir: Path, q: Question, request: str, llm: Callable[[str, str], str]) -> dict[str, Any] | None:
-    """:func:`make`, once per question in a run. An interview with a person is replayed from its start after every answer, so the form shown must be the
-    one on file, not a new one."""
-    f = Path(run_dir) / RECORD
+def _reply(text: str) -> dict[str, Any]:
+    """The forms by id. A slip in one form (a stray quote) costs only that form: the others are read one by one."""
+    m = re.search(r"\{.*\}", text, re.S)
+    for t in ((m.group(), _brackets(m.group())) if m else ()):
+        try:
+            whole = json.loads(t)
+            return whole if isinstance(whole, dict) else {}
+        except ValueError:
+            pass
+    out: dict[str, Any] = {}
+    for k in re.finditer(r'"(Q\d+)"\s*:\s*(?=\{)', text):
+        try:
+            out.setdefault(k.group(1), json.JSONDecoder().raw_decode(_brackets(text[k.end():]))[0])
+        except ValueError:
+            pass
+    if not out:
+        raise ValueError("the reply is not JSON")
+    return out
+
+
+def make_all(qs: list[Question], request: str, llm: Callable[[str, str], str]) -> list[tuple[dict[str, Any] | None, list[str]]]:
+    """For each question (the form, []) or (None, why it is put as it was written). One call at most for all of them; one bad form costs only its own
+    question. The points are ranked over all questions together."""
+    out: list[tuple[dict[str, Any] | None, list[str]]] = []
+    ask = [q for q in qs if fixed(q.text, q.default) is None and rewritable(q.text)]
+    reply: Any = {}
+    why = "no form in the reply"
+    if ask:
+        try:
+            reply = _reply(llm(_p(PROMPT), json.dumps({"request": request, "questions": [
+                {"id": f"Q{i}", "question": q.text, "default": q.default, "reason": q.reason} for i, q in enumerate(ask, 1)]})))
+        except ValueError as e:
+            why = f"no usable reply: {type(e).__name__} {str(e)[:60]}"
+    for q in qs:
+        if (f := fixed(q.text, q.default)) is not None:
+            out.append(({**f, "default": q.default}, []))
+        elif q not in ask:
+            out.append((None, ["not rewritten: the harness reads this answer, or it is a table"]))
+        else:
+            form = reply.get(f"Q{ask.index(q) + 1}")
+            bad = check(form) if form is not None else [why]
+            out.append((None, bad) if bad else ({**settle(form, request), "default": q.default}, []))
+    rank([f for f, _ in out if f])
+    return out
+
+
+def rank(forms: list[dict[str, Any]]) -> None:
+    """Marks the points that are put: the most harmful if wrong and the least sure first, at most :data:`PAGE` over all questions, the standing questions
+    of fixed form counted first. The others keep ``put: False`` and are assumptions that nobody has to read."""
+    room = max(0, PAGE - sum(bool(f.get("fixed")) for f in forms))
+    pts = [p for f in forms if not f.get("fixed") for p in f["points"]]
+    order = sorted(range(len(pts)), key=lambda i: (-pts[i]["harm"] * pts[i]["unsure"], -pts[i]["harm"], i))
+    hard = [i for i in order if pts[i].get("demanding")]
+    order = [*hard[:DEMANDING], *(i for i in order if i not in hard), *hard[DEMANDING:]]
+    for n, i in enumerate(order):
+        pts[i]["put"], pts[i]["rank"] = n < room and i not in hard[DEMANDING:], n + 1
+    for f in forms:
+        if not f.get("fixed"):
+            f["points"].sort(key=lambda p: p["rank"])
+
+
+def ordered(run_dir: Path, qs: list[Question]) -> list[Question]:
+    """The questions in the order they are put: those with a form by their most important point, then the ones put as written, then the fixed ones."""
+    rec = _record(run_dir)
+
+    def place(q: Question) -> tuple[int, int]:
+        f = (rec.get(_key(q)) or {}).get("form")
+        return (1, 0) if not f else (2, 0) if f.get("fixed") else (0, min(p["rank"] for p in f["points"]))
+    return sorted(qs, key=place)
+
+
+def _key(q: Question) -> str:
+    return hashlib.sha256(json.dumps([q.text, q.default]).encode()).hexdigest()[:16]
+
+
+def _record(run_dir: Path) -> dict[str, Any]:
     try:
-        rec = json.loads(f.read_text())
+        return json.loads((Path(run_dir) / RECORD).read_text())
     except (OSError, ValueError):
-        rec = {}
-    key = hashlib.sha256(json.dumps([q.text, q.default]).encode()).hexdigest()[:16]
-    if key not in rec:
-        form, why = make(q, request, llm)
-        rec[key] = {"question": q.text, "form": form, **({"kept_as_written": why} if why else {})}
-        f.write_text(json.dumps(rec, indent=1) + "\n")
-    return rec[key]["form"]
+        return {}
+
+
+def cached(run_dir: Path, qs: list[Question], request: str, llm: Callable[[str, str], str]) -> None:
+    """:func:`make_all`, once in a run. An interview with a person is replayed from its start after every answer, so the form shown must be the one on
+    file, not a new one."""
+    rec = _record(run_dir)
+    if new := [q for q in qs if _key(q) not in rec]:
+        for q, (form, why) in zip(new, make_all(new, request, llm)):
+            rec[_key(q)] = {"question": q.text, "form": form, **({"kept_as_written": why} if why else {})}
+        (Path(run_dir) / RECORD).write_text(json.dumps(rec, indent=1) + "\n")
+
+
+def of(run_dir: Path, q: Question) -> dict[str, Any] | None:
+    return (_record(run_dir).get(_key(q)) or {}).get("form")
 
 
 # ---- shown, answered ------------------------------------------------------------------------------------------------------------------------------
@@ -229,9 +364,19 @@ def suggested_text(p: dict[str, Any]) -> str:
     return f"suggested from {b['name']}, as we remember it, not looked up: {why}" if b["source"] == STANDARD else f"{GUESS}: {why}"
 
 
+def _wrote(p: dict[str, Any]) -> list[str]:
+    b = p.get("basis") or {}
+    w = b["quote"] if p["kind"] == "statement" and b.get("source") == YOU else p.get("words") if b.get("source") != YOU else None
+    return [f'  You wrote: "{w}"'] if w else []
+
+
 def shown(p: dict[str, Any], left_out: str | None = None) -> str:
     """The point as plain text; ``left_out`` names what the question also held and is not asked."""
-    out = [p["ask"]]
+    if p["kind"] == "statement":
+        b = p["basis"]
+        said = {YOU: READING, STANDARD: f"from {b.get('name')}, as we remember it: not looked up"}.get(b["source"], GUESS)
+        return "\n".join([f"{p['ask']} ({said})", *_wrote(p), f"  {REPLIES}", *([f"  Not asked here, the agent will assume it: {left_out}"] if left_out else [])])
+    out = [p["ask"], *_wrote(p)]
     out += [f"  Taken as given: {source_text(s)}" for s in p["states"]]
     for i, c in enumerate(p.get("choices") or []):
         out.append(f"  {LETTERS[i]}. {c['text'].rstrip('.')}. You would see: {c['see'].rstrip('.')}." + (f" ({suggested_text(p)})" if i == p["suggested"] else ""))
@@ -244,6 +389,8 @@ def shown(p: dict[str, Any], left_out: str | None = None) -> str:
 
 def _default(form: dict[str, Any], p: dict[str, Any]) -> str:
     """What stands if the point is not answered: the suggested choice, else the default the Clarifier proposed (for the whole question)."""
+    if p["kind"] == "statement":
+        return p["ask"]
     if p["kind"] == "choices" and p["suggested"] is not None:
         c = p["choices"][p["suggested"]]
         return c.get("value") or c["text"]
@@ -253,7 +400,7 @@ def _default(form: dict[str, Any], p: dict[str, Any]) -> str:
 def standing(form: dict[str, Any]) -> str:
     """The default of the whole question as the form showed it: what is recorded when nobody answers or the default is accepted."""
     pts = form["points"]
-    text = _default(form, pts[0]) if len(pts) == 1 else "\n".join(f"{p['ask']} {_default(form, p)}" for p in pts)
+    text = _default(form, pts[0]) if len(pts) == 1 else "\n".join(_default(form, p) if p["kind"] == "statement" else f"{p['ask']} {_default(form, p)}" for p in pts)
     return text + (f"\nNot asked, assumed: {form['left_out']}" if form.get("left_out") else "")
 
 
@@ -261,6 +408,17 @@ def resolve(p: dict[str, Any], answer: str) -> str:
     """The reply in full words. A letter counts only alone, before a mark or before a note in brackets (``B``, ``(b)``, ``B: ...``, ``B, but ...``):
     "A write is ignored" is not choice A."""
     a = " ".join(str(answer).split())
+    if re.fullmatch(r"(?i)not sure\b.{0,20}|you decide\W*", a):
+        return NOT_SPECIFIED                               # the agent's assumption, never the customer's word
+    if p["kind"] == "statement" and a.lower().rstrip(".") != NOT_SPECIFIED:
+        m = re.match(r"(?i)^(yes|no)\b\s*(.*)$", a)
+        if not m:
+            return f'On "{p["ask"]}": {a}'
+        rest = re.sub(r"(?i)^[\s,.:;\u2013\u2014-]*(?:instead\b[\s:,]*)?[\s.]*", "", m.group(2))
+        if m.group(1).lower() == "yes":
+            repeats = not rest or _flat(rest).rstrip(" .") == _flat(p["ask"]).rstrip(" .")
+            return p["ask"] + ("" if repeats else f" ({rest})")
+        return f'Not so: "{p["ask"]}" ' + (f"Instead: {rest}" if rest else "What is wanted instead was not said.")
     if p["kind"] != "choices" or a.lower() == NOT_SPECIFIED:
         return a
     n = len(p["choices"])
@@ -300,25 +458,30 @@ def ask_points(form: dict[str, Any], put: Callable[[dict[str, Any], str, str], s
     the answer is ``not specified`` when no point was answered."""
     pts, left = form["points"], form.get("left_out")
     got = []
+    put_ = [k for k, p in enumerate(pts, 1) if p.get("put", True)]
     for k, p in enumerate(pts, 1):
         d = _default(form, p)
-        got.append((p, d, resolve(p, put(p, shown(p, left if k == len(pts) else None), _offered(form, p)))))
+        if k not in put_:
+            got.append((p, d, NOT_SPECIFIED))
+            continue
+        got.append((p, d, resolve(p, put(p, shown(p, left if k == put_[-1] else None), _offered(form, p)))))
     open_ = [p["ask"] for p, _d, a in got if a.lower() == NOT_SPECIFIED]
     if len(open_) == len(got):
         return NOT_SPECIFIED, None
     if len(got) == 1:                                    # the question of record says what was asked
         lines = [got[0][2]]
     else:
-        lines = [f"{p['ask']} {a}" if a.lower() != NOT_SPECIFIED else f"{p['ask']} Not answered; still an assumption: {d}" for p, d, a in got]
+        lines = [(a if p["kind"] == "statement" else f"{p['ask']} {a}") if a.lower() != NOT_SPECIFIED else
+                 f"Not answered; still an assumption: {d}" if p["kind"] == "statement" else f"{p['ask']} Not answered; still an assumption: {d}" for p, d, a in got]
     if left:
         lines.append(f"Not asked, still an assumption: {left}")
         open_.append(left)
     return "\n".join(lines), " ".join(open_) or None
 
 
-def for_run(rt: Any, q: Question) -> dict[str, Any] | None:
-    """The form of one question in a run, on file in the run folder. A model call that fails leaves the question as it was written and says so on
-    file; a prompt that is not in the pinned set stops the run, as every missing prompt does."""
+def prepare(rt: Any, qs: list[Question]) -> None:
+    """The forms of all questions the interview is about to put, on file in the run folder. A model call that fails leaves the questions as they were
+    written and says so on file; a prompt that is not in the pinned set stops the run, as every missing prompt does."""
     from agent.core.prompts import PromptUnavailable
     md = Path(rt.design) / "spec.md"
 
@@ -330,7 +493,7 @@ def for_run(rt: Any, q: Question) -> dict[str, Any] | None:
             raise
         except Exception as e:      # noqa: BLE001 - a timeout, no login, a budget: the question can still be asked
             raise ValueError(type(e).__name__) from e
-    return cached(rt.run_dir, q, md.read_text(errors="replace") if md.is_file() else "", llm)
+    cached(rt.run_dir, qs, md.read_text(errors="replace") if md.is_file() else "", llm)
 
 
 def ask_person(q: Question, put: Callable[..., Any]) -> tuple[Any, str | None]:
@@ -349,7 +512,7 @@ def ask_person(q: Question, put: Callable[..., Any]) -> tuple[Any, str | None]:
             return f"{(a.get('value') if isinstance(a, dict) else None) or default} (default accepted)"
         return str((a.get("answer") if isinstance(a, dict) else a) or NOT_SPECIFIED)
     answer, open_ = ask_points(q.form or {}, one)
-    return (raw[0], None) if all(waiver_from_human(a, q) is not None for a in raw) else (answer, open_)
+    return (raw[0], None) if raw and all(waiver_from_human(a, q) is not None for a in raw) else (answer, open_)
 
 
 class Formed:

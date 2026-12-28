@@ -2273,18 +2273,21 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         o.get("question", "").startswith(_assur.SECURITY_QUESTION) for o in spec.get("resolved_questions") or [])
     if sec_ask:                                                   # brief 196: production_secure, with a default and a reason
         asks.append((*_assur.security_question(spec), None))
-    formed, plain = question_form.on(rt.cfg) and rt.cfg.interview != "off", {str(o.get("question", "")) for o in spec.get("open_questions") or []}
+    formed = question_form.on(rt.cfg) and rt.cfg.interview != "off"
 
     def put(q: Question, text: str, default: str, **more: Any) -> Any:
         return interrupt({"kind": "question", "id": q.id, "question": text, "default": default,
                           "reason": q.reason, "risk": RQ.classify(q.text, q.default, q.reason, q.clarifier_risk).cls, "requirements": level, **more})
 
     def ask_one(q: Question) -> None:
-        if formed and q.text not in iv.kept and iv.lookup(q) is None and (q.text in plain or question_form.fixed(q.text, q.default)) and (
-                rt.cfg.interview == "on" or len(iv.questions) < iv.max_questions):      # brief 464, off by default: not for a question that will not be put
-            q.form = question_form.for_run(rt, q)
+        if formed and q.text not in iv.kept and iv.lookup(q) is None and (rt.cfg.interview == "on" or len(iv.questions) < iv.max_questions):      # brief 464, off by default
+            q.form = question_form.of(rt.run_dir, q)
             q.default = question_form.standing(q.form) if q.form else q.default      # the default that is shown is the one that is recorded
-        if rt.cfg.interview == "on" and iv.lookup(q) is None and q.text not in iv.kept:         # one question at a time, to the human (not a package fact)
+        if q.form and not any(p.get("put", True) for p in q.form["points"]):      # ranked below the page: nobody is asked
+            form, q.form = q.form, None
+            iv.ask(q, None)
+            q.form = form
+        elif rt.cfg.interview == "on" and iv.lookup(q) is None and q.text not in iv.kept:         # one question at a time, to the human (not a package fact)
             ans, left = question_form.ask_person(q, put) if q.form else (put(q, q.text, q.default), None)
             waived = RQ.waiver_from_human(ans, q)                    # brief 210: "accept default" / {waive: true, why} is a recorded decision
             if waived is not None:
@@ -2304,8 +2307,13 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         else:
             iv.ask(q, who)
 
-    for i, (qt, qd, qr, qk) in enumerate(asks):
-        ask_one(Question(id=f"q{i + 1}", text=qt, default=qd, reason=qr, clarifier_risk=qk if qk in RQ.RANK else None))
+    todo = [Question(id=f"q{i + 1}", text=qt, default=qd, reason=qr, clarifier_risk=qk if qk in RQ.RANK else None) for i, (qt, qd, qr, qk) in enumerate(asks)]
+    if formed:                                                    # one call for all: the points are ranked over the whole interview
+        plain = {str(o.get("question", "")) for o in spec.get("open_questions") or []}
+        question_form.prepare(rt, [q for q in todo if q.text not in iv.kept and iv.lookup(q) is None and (q.text in plain or question_form.fixed(q.text, q.default))])
+        todo = question_form.ordered(rt.run_dir, todo)
+    for q in todo:
+        ask_one(q)
 
     pending = iv.unresolved()
     spec = apply_target_answer(apply_pulse_spacing_answer(apply_mtbf_answer(apply_async_reset_answer(apply_register_answer(answers_kept.once(rt.cfg, iv.resolve_into(spec)))))), getattr(rt.cfg, 'target', ''))

@@ -348,7 +348,7 @@ cross-check profiles) are in [independent_check.md](independent_check.md); each 
 The simulated customer of an oracle interview has two mends, off by default (`--customer quote_mend|partial`), and every run lists and counts the
 high-risk questions that rest on an assumption: [simulated_customer.md](simulated_customer.md).
 
-A question can be put in a shorter form, with choices where they can be listed (`--question-form on`, off by default): [question_form.md](question_form.md).
+The questions can be broken into small statements to confirm or deny (`--question-form on`, off by default): [question_form.md](question_form.md).
 
 ## Hierarchical design and verification (brief 382, `--hier on`, off by default)
 

@@ -1,47 +1,48 @@
-# A shorter form for an interview question
+# Statements to confirm, in place of interview questions
 
-`--question-form on` puts each question of the interview (`--interview on` or `oracle`) in a form that is meant to be quicker to answer. It is
-**off** by default; off, no call is made and every question, prompt and record is as before. Code: `agent/graph/question_form.py` and
-`agent/graph/question_drawing.py`. Whether a person finds the form easier has not been measured.
+`--question-form on` breaks each question of the interview (`--interview on` or `oracle`) into small, definite statements that a person confirms or
+denies. It is **off** by default; off, no call is made and every question, prompt and record is as before. Code: `agent/graph/question_form.py` and
+`agent/graph/question_drawing.py`. Whether a person finds it easier has not been measured.
 
 ## What changes
 
 ```text
-The button is pressed again while the bell rings. What should happen?
-  Taken as given: it rings while the button is held (you said: "for as long as the button is held")
-  A. Nothing changes. You would see: LED0 stays lit. (our guess: the ring follows the button)
-  B. The bell starts again. You would see: LED0 goes dark for a moment.
-  C. none of these: write what you want
+LED0 goes dark as soon as BTNC is let go. (our guess)
+  You wrote: "for as long as the button is held"
+  Yes / No, instead: ... / Not sure: you decide
 ```
 
-One model call a question (the `interpret` purpose, the prompt `graph/interview/question_form`, private) proposes the form. Code checks it:
+One model call for the whole interview (the `interpret` purpose, the prompt `graph/interview/question_form`, private) proposes the forms. Code checks them:
 
 | Rule | What code does |
 |---|---|
-| One point, one sentence, at most 25 words. | A question that holds two points becomes two. A point left out is named, shown as not asked and recorded as an assumption. |
-| Two to four choices, each with what is seen, at most one suggested, with its reason. | A suggestion is marked "our guess", or carries its source by the rules below. With no reason but that the request is silent, nothing is suggested. "none of these: write what you want" is added by code as the last line. |
-| No choices can be listed. | An open question; the form says why. |
-| Every stated fact has a source. | "you said" stands only on three or more words that are in the request and that hold the fact's numbers and names. A standard is named and marked "not looked up". Anything else, and any number or signal name in the question or the reason that is neither in the request nor in a choice, is "our guess". The choices are proposals and carry no source. |
-| A drawing only for time, order or position. | Drawn by code from a small description (waves of `0`, `1`, `x`, or a row of cells). A description that cannot be drawn is dropped. |
+| Nothing asked may be lost. | The form lists the parts of the question. A form in which a part has no point, and is not named as left out, is refused. |
+| One sentence, at most 22 words. | A statement with a word that leaves something to interpret ("suitable", "should", "unless") counts as demanding. |
+| Each point says in one line what simple picture would show it, drawn or not. | One that has no such picture is demanding. At most two demanding points are put. |
+| At most ten points in an interview, by harm if wrong and by how unsure the agent is. | The rest are recorded as the agent's assumptions; nobody is asked to read them. |
+| Every statement says where it comes from. | "our guess", a named standard ("not looked up"), or "our reading of your words" with the words. The customer's words are shown only if they are in the request. A statement is never marked "you said". |
+| Choices only where several answers are equally live; an open question last. | Two to four choices, each with what is seen, and the last line "none of these: write what you want". A suggestion is marked as a guess or names its source; with no reason but that the request is silent, nothing is suggested. |
+| A drawing only for time, order, position, or before and after. | Drawn by code from a small description. One that cannot be drawn is dropped. |
 
-A form that breaks a rule is not repaired: the question is put as the Clarifier wrote it.
+A form that breaks a rule is not repaired: that question is put as the Clarifier wrote it. Only stray or missing brackets in the reply are put right.
 
 ## What a user could guess wrong
 
-- **The question of record is the Clarifier's text.** `spec.yaml` keeps it with the answer in full words, never a letter. The form shown is in the
+- **The question of record is the Clarifier's text.** `spec.yaml` keeps it with the answers in full words, never "yes" or a letter. The forms are in the
   run summary (`interview.questions[].form`) and in `<run>/question_forms.json`, with the reason when a question was put as written.
-- **A letter counts only alone or before a mark** (`B`, `(b)`, `B: ...`). "A write is ignored" is an answer in words.
-- **Where nothing is suggested, nothing can be accepted.** "accept default" then counts as no answer, and the Clarifier's default is recorded as the
-  agent's assumption (or stops the run, at the stricter requirements levels).
-- **Otherwise the default is the suggested choice.** "accept default", or no answer, records the default that was shown, not the Clarifier's longer wording.
-- **"None of these" without words is recorded as that**, not as the default. The customer has refused the choices; nobody may build one of them on it. The verification
-  profile and the production-build question must have a value: there the agent's proposal still applies, and the refusal is in the record.
-- **Of two points, one may stay open.** The answer then says so, and the question has the `unsettled` field (as with `--customer partial`).
+- **"Not sure: you decide" is not an answer.** The statement is recorded as the agent's assumption. So is one that was not put (`put: false`).
+- **"No" without words is recorded as that**, and the statement does not stand. So is "none of these" without words. The verification profile and the
+  production-build question must have a value: there the agent's proposal still applies, and the refusal is in the record.
+- **A reply that is neither yes nor no is kept in the customer's words** beside the statement.
+- **"accept default" accepts what was shown**, not the Clarifier's longer wording. Where nothing was suggested it counts as no answer.
+- **The order changes.** The question that holds the most important point comes first; its points stay together, so in the sequential interview a
+  second demanding point can come after simple ones. Question ids are unchanged.
+- **The limit of ten counts the rewritten questions and the two fixed ones.** A question put as written is not counted.
 - **Not rewritten:** the register map (a table), and questions whose answer the harness reads by its words: resets, clock relations, failure rates,
   pulse spacing, the target, protocols, data movement, the lab, the shell's own parameters, rates, proof methods and settings.
 - The verification profile and the production-build question have a fixed short form in code, with no model call.
-- A failed call leaves the question as written. A prompt that the pin does not hold stops the run with `PromptUnavailable`.
-- With a person, the pause carries `form` (the point) and, where there is one, `drawing` (an SVG). The form on file is shown again when the interview
+- A failed call leaves all questions as written. A prompt that the pin does not hold stops the run with `PromptUnavailable`.
+- With a person, the pause carries `form` (the point) and, where there is one, `drawing` (an SVG). The forms on file are shown again when the interview
   is replayed. The Navigator shows the text only, and cuts it at 400 characters.
 
 Tests: `agent/tests/test_464_question_form.py` (made-up requests, stubs for the models).
