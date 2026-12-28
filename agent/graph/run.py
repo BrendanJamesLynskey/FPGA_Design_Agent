@@ -1359,6 +1359,7 @@ def stage2_plan(rt: Runtime, state: State) -> dict[str, list[str] | None]:
     """Which stage-2 roles run this visit, in order. ``None``: a fresh write (the artefact does not exist yet); a list:
     a repair of that role's own output, with the failures that role owns. Roles not listed are frozen."""
     from flow import sources
+    from flow.quartus.held_data import BENCH
     d = rt.design
     have = {"model": (d / "model.py").is_file(),
             "tests": bool(list((d / "tests").glob("test_*_rtl.py"))) if (d / "tests").is_dir() else False,
@@ -1380,9 +1381,10 @@ def stage2_plan(rt: Runtime, state: State) -> dict[str, list[str] | None]:
             plan[role] = None                            # nothing to repair: write it
         elif role in owners:
             plan[role] = list(owners[role])
-        elif not owners and role == "rtl":               # arrived from a later stage's failure: the RTL is the suspect
+        elif not owners and role in ("rtl", "tests"):    # arrived from a later stage's failure: the RTL is the suspect, unless the line says the bench is (brief 460)
             detail = str(state.get("detail") or "").strip()
             reasons = [str(f) for f in state.get("fails") or []] + ([detail] if detail else [])      # brief 411: one line, one reason
+            reasons = [r for r in reasons if (BENCH in r if role == "tests" else f"({BENCH}" not in r or "verif" not in svc)]
             if reasons:                                  # 05h: no reason, no repair visit (it only invites churn)
                 plan[role] = reasons
     return plan
@@ -2477,7 +2479,31 @@ def _build(rt: Runtime, until: str, variant: str = "base") -> dict:
         if not built and board_vendor(rt.cfg.board) != "quartus":       # (Quartus's own gate already fails a build that is not of the current files, brief 352)
             return {"build": {k: b.get(k) for k in ("ok", "refused", "returncode", "cached")}, "gates": _not_built(rt.design, variant, str(b.get("output", "")))}
     g = dispatch(rt.session, "gates", {"kind": "stages", "variant": variant})
+    if _held_data(rt, variant, g.get("gates") or {}):
+        g = dispatch(rt.session, "gates", {"kind": "stages", "variant": variant})
     return {"build": {k: b.get(k) for k in ("ok", "refused", "returncode", "cached")}, "gates": g.get("gates")}
+
+
+def _held_data(rt: Runtime, variant: str, gates: dict) -> bool:
+    """Brief 460: the routed netlist (Quartus) names values that cross without a synchroniser of their own: simulate the design's own bench with monitors on them, and say whether
+    the gates must be read again. Run once for one build and one bench; what an earlier process or a model's own command left is not used."""
+    import hashlib
+    from flow.quartus import held_data as H
+    held = (((gates.get("stages") or {}).get("post_route") or {}).get("crossings") or {}).get("held")
+    if not held:
+        return False
+    b = rt.design / "build" / variant
+    bench = [p for r in ("tests", "verif", "model.py") for p in ([rt.design / r] if (rt.design / r).is_file() else sorted((rt.design / r).rglob("*.*")))
+             if p.is_file() and "__pycache__" not in p.parts]
+    now = lambda: (gates.get("sources_sha256"), held, [hashlib.sha256(p.read_bytes()).hexdigest() for p in [*bench, *b.glob(H.EVIDENCE)]])     # noqa: E731
+    if getattr(rt, "held_data", {}).get(variant) == now():
+        return False
+    (b / H.EVIDENCE).unlink(missing_ok=True)
+    r = rt.session.runner.run("held_data", [sys.executable, str(ROOT / "flow" / "quartus" / "held_data.py"), str(rt.design), "--build", str(b)], ROOT, timeout=3600)
+    if (b / H.EVIDENCE).is_file():                                      # a runner that died is tried again
+        rt.held_data = {**getattr(rt, "held_data", {}), variant: now()}
+    _run_event(rt, "held_data", getattr(rt.session, "stage", None), variant=variant, paths=len(held), ok=r.returncode == 0)
+    return True
 
 
 def ensure_rtl_record(rt: Runtime, ev: dict, no_build: bool) -> None:

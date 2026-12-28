@@ -1,4 +1,4 @@
-// f35_data_held_by_enable_top.sv: brief 458 harmless twin. data held still behind a synchronised enable. post_synth_cdc_synchronised (D101) fails it all the same: a false alarm of that gate, kept here as a record.
+// f35_data_held_by_enable_top.sv: brief 458 harmless twin. data held still behind a synchronised enable. Rule D101 names it; the simulation of its bench shows the data held (brief 460)
 module f35_data_held_by_enable_top (
     input  logic       MAX10_CLK1_50,
     input  logic       MAX10_CLK2_50,

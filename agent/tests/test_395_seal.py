@@ -159,7 +159,7 @@ SPAWNS = {
     # the model's own command line, which is the thing the harness runs, with its own permission settings
     "model": ("agent/models/claude_cli.py", "agent/models/determinism.py", "agent/models/tape.py"),
     # reached only inside a program a runner started (so already sealed): a bring-up, a programming step, a transport
-    "child": ("flow/bringup.py", "flow/host_transport.py", "flow/program.py", "flow/quartus/program_sof.py", "flow/sim_watchdog.py",
+    "child": ("flow/bringup.py", "flow/host_transport.py", "flow/program.py", "flow/quartus/held_data.py", "flow/quartus/program_sof.py", "flow/sim_watchdog.py",
               "flow/call_hints.py"),
     # commands a person or CI runs, not reached by a run
     "person": ("flow/arith_pareto.py", "flow/assurance.py", "flow/assurance_profiles.py", "flow/blockdesign/annotate.py", "flow/can_fail.py",

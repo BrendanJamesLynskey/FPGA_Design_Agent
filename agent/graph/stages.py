@@ -569,8 +569,8 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
     if stage.n == 6:
         if fails and all("missing, empty or cut off: rebuild" in f for f in fails):
             return None                      # brief 458: a report the build did not write is no role's to mend: another attempt here
-        if any(k in text for k in ("crossings_have_synchronisers", "synchroniser_mtbf_met")):
-            return "rtl"                     # brief 458: a missing or slow synchroniser is mended in the RTL
+        if any(k in text for k in ("crossings_have_synchronisers", "synchroniser_mtbf_met", "post_synth_cdc_synchronised")):
+            return "rtl"                     # briefs 458, 460: a missing or slow synchroniser is mended in the RTL
         if any(k in text for k in ("post_route_clocks_defined", "pins_assigned", "io_rules_clean",
                                    "constraints_honoured", "skew_and_net_delay_met", "delay_bounds_not_cut",
                                    "clock_transfers_declared", "exceptions_effective", "timing_checks_clean")):

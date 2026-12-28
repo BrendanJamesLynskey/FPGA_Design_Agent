@@ -231,7 +231,7 @@ def not_judged_html(rows: list[dict[str, str]] | None) -> str:
     """Brief 352: the checks this run was not judged on, by name; empty for a Vivado run."""
     if not rows:
         return ""
-    return ("<h3>Not judged on this board</h3><p>This board is built by Quartus. The checks below exist for a Vivado board and were <strong>not judged</strong> here, "
+    return ("<h3>Not judged on this board</h3><p>This board is built by Quartus. The checks below were <strong>not judged</strong> here: most exist only for a Vivado board, and the others could not answer for this design, "
             "so a pass on this page covers less than a Vivado pass.</p>" + _table([[r["check"], r["why"]] for r in rows], ["check", "why it was not judged"]))
 
 
