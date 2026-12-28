@@ -399,7 +399,10 @@ def _scan_body(mod: Module) -> None:
             cm = re.match(r"\s*\.\s*([A-Za-z_]\w*)\s*\((.*)\)\s*$", c, re.S)
             if cm:
                 conns[cm.group(1)] = cm.group(2).strip()
-        mod.instances.append({"type": typ, "name": mm.group(1), "conns": conns, "line": _line_of(b, m.start(), l0)})
+            elif im := re.match(r"\s*\.\s*([A-Za-z_]\w*)\s*$", c):         # brief 460B: `.clk` is `.clk(clk)` (SystemVerilog implicit named connection)
+                conns[im.group(1)] = im.group(1)
+        star = any(re.fullmatch(r"\s*\.\s*\*\s*", c) for c in _split_top(b[k + 1:e - 1]))
+        mod.instances.append({"type": typ, "name": mm.group(1), "conns": conns, "line": _line_of(b, m.start(), l0), **({"star": True} if star else {})})
 
 
 #: system functions that are constants or pure maths, so an initial block that uses them still only computes power-up values
@@ -552,6 +555,9 @@ class Check:
         for f in sorted(glob.glob(str(self.design / "data" / "*.sv")) + glob.glob(str(self.design / "data" / "*.v"))):
             self.supplied |= {m.name for m in parse_modules(Path(f).read_text(errors="replace"), f)}
         self.by_name = {**self.lib, **{m.name: m for m in self.modules}}
+        for inst in (i for m in self.by_name.values() for i in m.instances if i.get("star")):      # brief 460B: `.*` connects every port not named to the signal of its name
+            for p in getattr(self.by_name.get(inst["type"]), "ports", {}):
+                inst["conns"].setdefault(p, p)
         # brief 337B3: build.yaml `soc:`: the supplied processor system (a black box with no source) synchronises its own reset (ext_resetn) and serial input
         try:
             self.soc = "soc" in (yaml.safe_load((self.design / "build.yaml").read_text()) or {})
