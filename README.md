@@ -9,9 +9,14 @@ Describe a block in plain English. FPGA Force interviews you about what you left
 the SystemVerilog, and drives the simulators and the vendor tools to a bitstream for an AMD FPGA board, checking every stage with gates run by code. The models write the tests that several of those gates run, and a model has played
 the customer in every measured run.
 
-The aim is an agent that works as a forward-deployed engineer does: someone who learns a customer's job, settles what is really required,
-builds and tests it, and hands it over with its limits stated. It is built to give a more dependable service, by making the steps an engineer must
-not skip hard to skip. That is the aim: it does not work reliably yet, and a design that passes the agents' own checks can still be wrong. [What it aims
+**How this project can add value to a model.** Capable models can already write and build FPGA code. FPGA Force is meant to add
+what a good forward-deployed engineer adds, by working with the customer: the right thing gets built, and the customer can see that it was.
+
+- **Requirements:** FPGA knowledge, used to question the request until the specification can be read only one way.
+- **Verification:** checks that test whether those requirements were met, kept with them throughout.
+- **Validation:** the customer confirms that the checks test what was wanted.
+
+That is the aim. It does not work reliably yet, and a design that passes the agents' own checks can still be wrong. [What it aims
 at](https://fpgaforce.vercel.app/why.html#aims) says what exists for each part and what is not shown. It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet.
 
 <details>

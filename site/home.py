@@ -31,7 +31,7 @@ def build() -> dict:
         assert g["state"] == "Design aim" or g["records"], f"{g['id']}: {g['state']} without a record"
         assert not re.search(r"\d", " ".join(g[k] for k in ("title", "text", "how", "catch"))), f"{g['id']}: a figure typed in the prose"
         g["records"] = [expertise.link(r) for r in g["records"]]
-    front = [*(v for k, v in y["intent"].items() if k != "figures"), *y["shown"]["points"], y["author"]["who"], y["author"]["built"], y["status"]["cannot"], *(x["text"] for x in y["status"]["lines"])]
+    front = [*(y["adds"][k] for k in ("heading", "given", "gain")), *(x["text"] for x in y["adds"]["points"]), *(v for k, v in y["intent"].items() if k != "figures"), *y["shown"]["points"], y["author"]["who"], y["author"]["built"], y["status"]["cannot"], *(x["text"] for x in y["status"]["lines"])]
     assert not any(re.search(r"\d", t) for t in front), "the home page states the aim and holds no figure (brief 436)"
     j = lambda p: json.loads((ROOT / p).read_text())                                    # noqa: E731
     bring = j("site/data/board.json")["agent_bringups"]
@@ -50,10 +50,12 @@ def build() -> dict:
 
 
 def about(H: dict) -> str:
-    """Under the headline: the kind of engineer it is meant to work as, what that is for, how far it is from that, and who made it."""
-    F, A, L = H["intent"], H["author"], H["intent"]["figures"]
-    return (f'<p>{e(F["job"])}</p><div class="compare"><p><strong>{e(F["aim"])}</strong></p>'
-            f'<p>That is the aim. {e(F["today"])} {e(F["compare"])} <a href="{e(L["href"])}">{e(L["label"])}</a>.</p></div>'
+    """Under the headline: what the project adds to a capable model, how far it is from that, and who made it."""
+    D, F, A, L = H["adds"], H["intent"], H["author"], H["intent"]["figures"]
+    points = "".join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["text"])}</dd></div>' for x in D["points"])
+    return (f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["given"])}</p><dl class="stand3">{points}</dl>'
+            f'<div class="compare"><p><strong>{e(D["gain"])}</strong></p>'
+            f'<p>{e(F["today"])} {e(F["compare"])} <a href="{e(L["href"])}">{e(L["label"])}</a>.</p></div>'
             f'<p class="small">{e(A["who"])} {e(A["built"])}</p>')
 
 
