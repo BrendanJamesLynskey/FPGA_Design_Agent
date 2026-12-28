@@ -121,11 +121,20 @@ def test_ce_sync_a_missing_timing_exception(switchled, monkeypatch, have, says):
     if have is not None:
         (switchled / "build" / "base" / "exceptions_synth.rpt").write_text(_table([_of(["u_sync"])[i] for i in have]))
     assert route.later_gate(rt, {})["ok"], "without a build there is nothing to read"
-    res = route.later_gate(rt, {"stages": {"synth": {}}})
+    res = route.later_gate(rt, {"stages": {"post_synth": {"ran": have is not None}}})
     if says is None:
         assert res["ok"], res
     else:
         assert res["fatal"] and says in route.lines(res)[0] and route.lines(res)[0].startswith("reuse-exceptions: ce_sync"), res
+
+
+def test_ce_sync_a_failed_build_is_left_to_the_stage(switchled, monkeypatch):
+    """No report because the synthesis failed: the stage's own failure, which a role can repair; the run is not stopped."""
+    from types import SimpleNamespace
+    monkeypatch.setattr(route, "stage2_gate", lambda rt: {"ok": True, "problems": [], "fatal": False})
+    rt = SimpleNamespace(design=switchled, session=SimpleNamespace(root=ROOT))
+    assert route.later_gate(rt, {"stages": {"post_synth": {"ran": False}}}, passed=False)["ok"]
+    assert route.later_gate(rt, {"stages": {"post_synth": {"ran": False}}}, passed=True)["fatal"]
 
 
 # ---- resume and rewind ------------------------------------------------------------------------------------------------------------------------------

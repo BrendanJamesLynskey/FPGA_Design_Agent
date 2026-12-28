@@ -395,10 +395,13 @@ def _scan_body(mod: Module) -> None:
         k = j + b[j:].find("(", mm.start())
         e = _balanced(b, k)
         conns, star = {}, False
-        for c in _split_top(re.sub(r"(?m)^\s*`(?:ifdef|ifndef|elsif|else|endif)\b.*$", "", b[k + 1:e - 1])):      # both branches of a conditional are read
+        for c in _split_top(re.sub(r"`(?:(?:ifdef|ifndef|elsif)\s+\w+|(?:else|endif)\b)", ",", b[k + 1:e - 1])):      # both branches of a conditional are read
             cm = re.match(r"\s*\.\s*([A-Za-z_]\w*)\s*(?:\((.*)\)\s*)?$", c, re.S)
             if cm:                                   # brief 465: ``.clk`` is ``.clk(clk)``
-                conns[cm.group(1)] = cm.group(1) if cm.group(2) is None else cm.group(2).strip()
+                to = cm.group(1) if cm.group(2) is None else cm.group(2).strip()
+                if not re.fullmatch(r"\w+", conns.get(cm.group(1), "x")):
+                    continue                         # another branch leaves it open or gives an expression: that one is judged
+                conns[cm.group(1)] = to
             star = star or re.fullmatch(r"\s*\.\s*\*\s*", c) is not None
         mod.instances.append({"type": typ, "name": mm.group(1), "conns": conns, "line": _line_of(b, m.start(), l0), **({"star": True} if star else {})})
 

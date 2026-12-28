@@ -3543,7 +3543,7 @@ def _node_gate(state: State) -> dict:
     if n == 9:
         ok, fails = bus_accept_bitstream(rt, ok, fails)                  # brief 265: no bitstream without a passing verification of its own snapshot
     if n > 2 and reuse_route.on(rt.cfg):                                # brief 386: a later stage cannot pass on a changed copy either
-        res = reuse_route.later_gate(rt, ev.get("gates_base"))
+        res = reuse_route.later_gate(rt, ev.get("gates_base"), ok)
         if not res["ok"]:
             ok, fails = False, reuse_route.lines(res) + fails
             if res["fatal"]:

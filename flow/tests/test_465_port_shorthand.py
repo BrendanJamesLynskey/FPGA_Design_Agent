@@ -54,3 +54,15 @@ def test_a_top_clock_reached_only_by_shorthand_must_be_declared(tmp_path):
 def test_the_connections_as_read():
     mods = sc.parse_modules(top(".clk, .d(d), .q()"), "x.sv")
     assert mods[1].instances[0]["conns"] == {"clk": "clk", "d": "d", "q": ""}
+
+
+@pytest.mark.parametrize("conns", [".q(),\n`ifdef S\n .clk(),\n`else\n .clk(clk),\n`endif\n .d(d)", ".q(), .d(d),\n`ifdef S\n .clk()\n`else\n .clk(clk)\n`endif\n",
+                                   ".q(), .d(d),\n`ifdef S\n .clk(clk)\n`else\n .clk()\n`endif\n"])
+def test_a_clock_left_open_in_one_branch_is_seen(tmp_path, conns):
+    said = run(tmp_path, top(conns))["STD-CLK-01"]["findings"]
+    assert said and "nothing" in said[0]["message"], said
+
+
+@pytest.mark.parametrize("conns", [".q(),\n`ifdef S .clk(clk), `else .clk(clk), `endif\n .d(d)", ".q(), .d(d),\n`ifdef S\n .clk(clk)\n`else\n .clk\n`endif\n"])
+def test_a_clock_connected_in_both_branches_passes(tmp_path, conns):
+    assert "STD-CLK-01" not in failing(run(tmp_path, top(conns)))

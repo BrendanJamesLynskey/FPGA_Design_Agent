@@ -105,12 +105,17 @@ def stage2_gate(rt: Any, copies_only: bool = False) -> dict:
     return res
 
 
-def later_gate(rt: Any, build: dict | None) -> dict:
+def later_gate(rt: Any, build: dict | None, passed: bool = True) -> dict:
     """Brief 465, stages 3 to 9: the stage-2 checks again, and the timing exceptions the reused blocks need, read from this stage's build. An exception
-    that is missing stops the run: the build writes them, so no role can put it right."""
+    that is missing stops the run: the build writes them, so no role can put it right. A build that failed is the stage's own failure (``passed``
+    false) and is repaired as ever; only a stage that would pass is stopped for want of the report."""
     res = stage2_gate(rt)
-    if res["ok"] and (build or {}).get("stages"):                 # no build, no reports: the stage's own gate says that
-        missing = reuse.constraints_gate(rt.design, rt.design / "build" / "base", root=rt.session.root)
+    if not res["ok"] or not (build or {}).get("stages"):
+        return res
+    base = rt.design / "build" / "base"
+    synth = ((build or {})["stages"].get("post_synth") or {}).get("ran") and (base / "exceptions_synth.rpt").is_file()
+    if synth or passed:
+        missing = reuse.constraints_gate(rt.design, base, root=rt.session.root)
         if missing:
             res = {**res, "ok": False, "fatal": True, "problems": missing}
             (rt.design / GATE).write_text(json.dumps(res, indent=1) + "\n")
