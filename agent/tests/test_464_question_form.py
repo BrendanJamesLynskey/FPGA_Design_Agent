@@ -226,10 +226,10 @@ def test_a_drawing_that_cannot_be_drawn_is_dropped_and_the_question_stays():
 # ---- the drawing ----
 def test_timing_and_boxes_are_drawn_and_names_are_escaped():
     t = D.svg({"type": "timing", "rows": [{"name": "BTNC", "wave": "0011.00x"}, {"name": "A: <LED&0>", "wave": "00001111"}], "note": "a \"note\" <b>"})
-    b = D.svg({"type": "boxes", "ordered": True, "rows": [{"name": "A", "cells": ["floor 1", "floor 3"]}]})
+    b = D.svg({"type": "boxes", "rows": [{"name": "first", "cells": ["ring", "stop"]}], "ordered": True})
     for s in (t, b):
         ET.fromstring(s)
-    assert "<b>" not in t and "<LED" not in t and "floor 3" in b
+    assert "<b>" not in t and "<LED" not in t and "stop" in b
     # a low step is drawn below a high one, and `.` keeps the level: one move, then steps right, up, right ...
     path = [e.get("d") for e in ET.fromstring(t).iter() if e.tag.endswith("path")][0]
     ys = [float(x.split("H")[0].split()[-1]) for x in path.replace("M", "V").split("V")[1:]]

@@ -1,7 +1,7 @@
 """Brief 464: the small drawing beside an interview question, made by code from a description. Plain black-on-white SVG that prints.
 
 A description is ``{"type": "timing", "rows": [{"name": "BTNC", "wave": "00111000"}]}``: each character of a wave is one equal step, ``0`` low, ``1`` high,
-``x`` not known, ``.`` as before. Or ``{"type": "boxes", "ordered": true, "rows": [{"name": "A", "cells": ["floor 1", "floor 3"]}]}``: cells side by side, for an
+``x`` not known, ``.`` as before. Or ``{"type": "boxes", "rows": [{"name": "digits", "cells": ["7", "", ""]}], "ordered": false}``: cells side by side, for an
 order (arrows between them) or a position (none). ``note`` is one line below. A row that belongs to a choice begins with its letter ("A: LED[0]")."""
 
 from __future__ import annotations

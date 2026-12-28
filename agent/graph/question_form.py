@@ -2,7 +2,7 @@
 **off by default**: off, nothing here runs and every prompt, question and record is as before (docs/question_form.md).
 
 On, one model call a question (:func:`make`) rewrites what the Clarifier asked: one point, short; the choices where they can be listed, one of them
-suggested; where each stated fact comes from; and, only where the point is about time, order or position, a small drawing. Code owns the rest:
+suggested; where each stated fact comes from; and a small drawing for a question of timing, sequence or place. Code owns the rest:
 
 - :func:`check` refuses a form that breaks a rule. A refused form is not repaired: the question is put as it was written.
 - :func:`sourced` decides the sources. "you said" stands only on words that are in the request; anything else becomes "our guess".
