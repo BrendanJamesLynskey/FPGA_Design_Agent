@@ -194,6 +194,7 @@ class Config:
     soak: str = "off"               # brief 259: on = stage 9 also writes the soak pieces (flow/soak_gen.py: wrapper, soak top, host script, SOAK.md); no model call; JTAG-bus boards only
     hier: str = "off"                      # brief 382: on: interface contracts, block benches, block gate and contract monitors (docs/hier_method.md)
     checks_off: tuple = ()           # brief 396: --switch-off NAME, a behaviour of the independent check taken out (agent.graph.switches)
+    answers_note: str = "off"        # brief 444: on = the request and the customer's answers are added to the request of four roles (agent.graph.answers_kept.note)
     customer: tuple = ()             # brief 407: --customer NAME, a mend of the simulated customer switched on (agent.graph.customer)
     judge: str = "off"               # brief 390: on = a fresh read of the request against the RTL and one against the agent's bench, in stage 2 (docs/judge.md)
     reuse: str = "off"                     # brief 386: on: a verified library block may be named in architecture.yaml, copied in frozen and re-tested (docs/reuse.md)
@@ -1213,7 +1214,7 @@ def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (),
     allowed, prompt = with_skill_routing(rt, allowed, prompt)
     prompt += left_to_right_note(getattr(rt.cfg, "board", None))             # brief 356: here, not at each call, so no role, repair or later stage can miss it
     prompt += widths_note(getattr(rt.cfg, "board", None))                    # brief 358: the board's port widths, the same way
-    prompt += answers_kept.note(rt, role)                                    # brief 440: the customer's request and answers, word for word, from the harness's record
+    prompt += answers_kept.note(rt, role)                                    # brief 440/444, --answers-note on (default off): the customer's request and answers, word for word
     required_facts.check(rt.cfg, getattr(rt, "design", None), role, n, prompt)     # brief 393: they are there, or the run stops before the call
     skill_compiler.prepare(rt, role, n, allowed)                              # brief 393: the skills this call is sent, chosen by code
     if getattr(rt.cfg, "concurrency", "off") == "on" and n == 2 and role in ("model", "tests", "rtl"):
@@ -4672,6 +4673,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             **({"waiting_for_answers": True} if str(state.get("stop") or "").startswith("requirements") else {}),       # brief 396: never a plain pass
             **({"checks_off": list(rt.cfg.checks_off)} if rt.cfg.checks_off else {}),
             **({"customer": list(rt.cfg.customer)} if rt.cfg.customer else {}),     # brief 407
+            **({"answers_note": "on"} if rt.cfg.answers_note == "on" else {}),      # brief 444
             **({"reuse": reuse_route.summary(rt.design)} if reuse_route.on(rt.cfg) else {}),      # brief 386
             "user_requests": __import__("agent.graph.requests", fromlist=["x"]).counts(rt.run_dir),     # brief 182: mid-run requests and questions
             "review": rt.cfg.review, "stages_visited": [h["n"] for h in hist],

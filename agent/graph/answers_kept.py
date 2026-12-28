@@ -7,7 +7,9 @@ specification without most of what the customer had said.
 - :func:`keep` writes every interview's questions to ``<run>/answers_kept.json``, which no role can reach (it is outside the design directory).
 - :func:`put_back` runs at the clarify gate, after every write of ``spec.yaml`` by the Clarifier: an answer that is missing or changed is put back, once.
 - :func:`settled` gives the interview the questions the customer has already answered; it takes the recorded answer and does not ask again.
-- :func:`note` is added to the request of the Clarifier, the Modeller, the Verifier and the Designer: the request and the answers, word for word.
+- :func:`note` is added to the request of the Clarifier, the Modeller, the Verifier and the Designer: the request and the answers, word for word. It is a
+  change of method (the Modeller and the Verifier were never given the customer's text), so it has its own setting, ``--answers-note on``, **off by default**
+  (brief 444): off, every role's request is as before brief 440.
 
 Switch ``answers_kept`` (``--switch-off answers_kept``): off, nothing here writes, reads or adds anything. Never raises into a run."""
 
@@ -157,9 +159,10 @@ def text(request: str, record: list[dict[str, Any]]) -> str:
 
 
 def note(rt: Any, role: str) -> str:
-    """What ``run_role`` adds to the request of ``role``. "" with the switch off, for another role, or with no answer on record."""
+    """What ``run_role`` adds to the request of ``role``. "" unless ``--answers-note on``; "" with the switch off, for another role, or with no answer on
+    record."""
     try:
-        if role not in ROLES or not on(rt.cfg):
+        if getattr(rt.cfg, "answers_note", "off") != "on" or role not in ROLES or not on(rt.cfg):
             return ""
         record = load(getattr(rt, "run_dir", None))
         md = Path(rt.design) / "spec.md"

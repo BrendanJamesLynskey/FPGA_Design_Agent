@@ -44,10 +44,10 @@ class _Customer:
         return ANSWERS.get(q.text, "not specified"), None
 
 
-def _rt(monkeypatch, off: bool):
+def _rt(monkeypatch, off: bool, **more):
     runs = ROOT / "runs" / f"_pytest_{uuid.uuid4().hex[:8]}"
     monkeypatch.setattr(gr, "RUNS", runs)
-    cfg = gr.Config(spec_md=T1 / "spec.md", name="t1_dimmer_counter", interview="oracle", review="off", docs="off", checks_off=("answers_kept",) if off else ())
+    cfg = gr.Config(spec_md=T1 / "spec.md", name="t1_dimmer_counter", interview="oracle", review="off", docs="off", checks_off=("answers_kept",) if off else (), **more)
     rt = gr.new_runtime(cfg, lambda *a, **k: None, runner=_Runner())
     who = _Customer()
     monkeypatch.setattr(gr, "_spec_oracle", lambda rt: who)
@@ -87,7 +87,7 @@ def test_the_loss_with_the_switch_off(monkeypatch):
 
 
 def test_the_answers_are_put_back_and_not_asked_again(monkeypatch):
-    rt, who, runs = _rt(monkeypatch, off=False)
+    rt, who, runs = _rt(monkeypatch, off=False, answers_note="on")
     try:
         doc, added, asked_again = _two_visits(rt, who)
         res = doc["resolved_questions"]
@@ -125,3 +125,83 @@ def test_the_interview_takes_a_kept_answer_without_asking():
     q = iv.ask(Question(id="q1", text="Q1", default="d", reason="r"), who)
     assert (q.answer, q.status, q.by) == ("A1", "answered", "oracle") and who.asked == []
     assert ak.text("the request", [{"question": "Q2", "answer": "d", "status": "defaulted"}]) == ""       # a default is not the customer's answer
+
+
+def _request_sent(rt, monkeypatch, role: str, stage: str) -> str:
+    """The request ``run_role`` hands to the role, whole."""
+    seen: list[str] = []
+    monkeypatch.setattr(gr, "run_subagent", lambda rt_, role_, prompt, allowed, repair: seen.append(prompt) or {})
+    rt.session.stage = stage
+    gr.run_role(rt, role, "PROMPT")
+    return seen[0]
+
+
+def test_the_note_is_off_by_default_and_the_request_is_as_before(monkeypatch):
+    """Brief 444: restoring the answers is on by default; adding them to four roles' requests is a setting of its own, off."""
+    assert gr.Config(spec_md=T1 / "spec.md", name="x").answers_note == "off"
+    rt, who, runs = _rt(monkeypatch, off=False)
+    try:
+        _two_visits(rt, who)
+        assert ak.load(rt.run_dir)                                      # part A still records and puts back
+        for role in ak.ROLES:
+            assert ak.note(rt, role) == ""
+        stage = gr.MACHINE[2].name
+        default = _request_sent(rt, monkeypatch, "rtl", stage)
+        rt.cfg.checks_off = ("answers_kept",)                           # nothing of brief 440 at all
+        assert _request_sent(rt, monkeypatch, "rtl", stage) == default
+        rt.cfg.checks_off, rt.cfg.answers_note = (), "on"
+        with_note = _request_sent(rt, monkeypatch, "rtl", stage)
+        assert with_note == default + ak.note(rt, "rtl") and ak.HEAD in with_note
+    finally:
+        shutil.rmtree(runs, ignore_errors=True)
+
+
+def test_the_setting_reaches_the_run_s_config_and_resume(monkeypatch):
+    from agent.__main__ import config_from_json
+    rt, _who, runs = _rt(monkeypatch, off=False, answers_note="on")
+    try:
+        c = json.loads((rt.run_dir / "config.json").read_text())
+        assert c["answers_note"] == "on" and config_from_json(c).answers_note == "on"
+        c.pop("answers_note")                                           # a run from before brief 444
+        assert config_from_json(c).answers_note == "off"
+    finally:
+        shutil.rmtree(runs, ignore_errors=True)
+
+
+def test_the_answers_are_there_after_the_gate_s_own_writes(monkeypatch):
+    """Brief 444: through ``_node_gate`` itself. The gate puts the answers back before its own questions and before the interview writes spec.yaml."""
+    rt, who, runs = _rt(monkeypatch, off=False)
+    try:
+        monkeypatch.setattr(gr, "_rt", lambda state: rt)
+        spec = yaml.safe_load((T1 / "spec.yaml").read_text())
+        spec.pop("resolved_questions", None)
+        spec["open_questions"] = _opened(ANSWERS)
+        state = {"stage": 0, "visits": {"0": 1}, "design": str(rt.design)}
+        for later in (spec, {**spec, "open_questions": _opened([LATER_Q])}):     # each time the Clarifier writes the file whole, without answers
+            (rt.design / "spec.yaml").write_text(yaml.safe_dump(later, sort_keys=False))
+            gr._node_gate(state)
+        res = yaml.safe_load((rt.design / "spec.yaml").read_text())["resolved_questions"]
+        assert {r["question"]: r["answer"] for r in res if r["question"] in ANSWERS} == ANSWERS
+        assert len(res) == len({r["question"] for r in res})
+        assert sorted(q for q in who.asked if q in ANSWERS) == sorted(ANSWERS)    # each asked once
+    finally:
+        shutil.rmtree(runs, ignore_errors=True)
+
+
+def test_the_later_writers_of_spec_yaml_keep_the_answers(tmp_path):
+    """Brief 444: the two other writers of spec.yaml (the readiness rounds and a spec return) change requirement rows only."""
+    from agent.graph import readiness as RD
+    from agent.graph import specreturn as SR
+    res = [{"question": q, "answer": a, "status": "answered", "by": "oracle"} for q, a in ANSWERS.items()]
+    spec = {**yaml.safe_load((T1 / "spec.yaml").read_text()), "resolved_questions": res}
+    am = {"upsert": [{"id": "REQ-99", "text": "RATE bits [31:16] read 0."}], "delete": []}
+    after = RD.apply_amendment(spec, {"ids": {}}, am)[0]
+    after = RD.apply_formalisation(after, {"rows": [{"id": "REQ-99", "kind": "behaviour"}]})[0]
+    after = RD.mark_derived(after, REQUEST)
+    RD.write_records(tmp_path, RD.Result(spec=after, frozen=True, stop=None, state={"rounds": []}))
+    assert yaml.safe_load((tmp_path / "spec.yaml").read_text())["resolved_questions"] == res
+    gap = SR.Gap(id="G1", stage=2, raised_by="rtl", kind="not_covered", ids=[], situation="bits [31:16] of RATE are written", why_blocks="no rule",
+                 proposed="they are ignored", evidence="the request is silent")
+    spec2, rec = SR.apply_answer(tmp_path, after, gap, "They are ignored.", lambda s, u: json.dumps(am | {"upsert": [{"id": "REQ-98", "text": "A write ignores bits [31:16] of RATE."}]}),
+                                 by="user")
+    assert not rec["problems"] and yaml.safe_load((tmp_path / "spec.yaml").read_text())["resolved_questions"] == res

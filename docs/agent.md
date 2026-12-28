@@ -384,8 +384,12 @@ question was asked again, and the Modeller, the Verifier and the Designer read a
   recorded (routing event `answers_put_back`). A default that nobody answered is put back too, unless the Clarifier has opened its question again;
 - a question the customer has answered (or whose default the user accepted on the record) is not put to the customer again: the interview takes the
   recorded answer. A question in other words is a new question;
-- the request of the Clarifier, the Modeller, the Verifier and the Designer ends with the customer's request (`spec.md`) and every answered question
-  with its answer, word for word, from that record. Defaults are not in it: they are not the customer's words.
+- the readiness rounds (`--readiness on`) and a spec return amend requirement rows only; their answers are not added to the record.
+
+**The note to the roles (brief 444, `--answers-note on`, off by default).** With it, the request of the Clarifier, the Modeller, the Verifier and the
+Designer ends with the customer's request (`spec.md`) and every answered question with its answer, word for word, from the record. Defaults are not in it:
+they are not the customer's words. It is off because it changes what the Modeller and the Verifier are given (they have never had the customer's text).
+It needs the record, so with `--switch-off answers_kept` it adds nothing. Off, every role's request is what it was before brief 440.
 
 Not given the note: the spec oracle, the judge's readers and the independent check (each is given one statement and nothing else, on purpose) and the
 firmware writer. What it does not do: it does not detect a line of the specification that contradicts an answer. Replay over kept runs, without a
