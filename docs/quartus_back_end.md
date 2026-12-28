@@ -148,7 +148,7 @@ end node feeds and what feeds it. `flow/quartus/crossings.py` reads that list be
 | Fault | Gate | Who repairs it |
 |---|---|---|
 | A crossing that ends at no chain the analyser identifies: no synchroniser, logic between its stages, or one that is not marked and not recognised | `crossings_have_synchronisers` | RTL stage |
-| A first stage that feeds more than the second stage, or logic before the first stage | `crossings_have_synchronisers` | RTL stage |
+| A first stage that feeds more than the second stage, or logic before the first stage that joins two signals which can change at any moment (an input pin counts) | `crossings_have_synchronisers` | RTL stage |
 | A chain whose MTBF is below the limit | `synchroniser_mtbf_met` | RTL stage |
 | Two unrelated clocks timed against each other, or two related clocks cut and not synchronised | `clock_transfers_declared` | constraints stage |
 | A false path or multicycle that changes nothing | `exceptions_effective` | constraints stage |
@@ -187,17 +187,21 @@ the routed netlist of the design's own device answers it (`structure.settle`). E
 
 | What the netlist gates made of the register's paths | `post_synth_cdc_synchronised` |
 |---|---|
-| after synthesis only, no routed netlist yet | not judged: "open until the design is routed", with the registers named |
+| after synthesis only, or the fitter did not finish: no routed netlist | not judged: "open until the design is routed", with the registers named |
 | every path is timed between clocks of one source, or ends at a right synchroniser | passes; the finding is kept in the record as not counted |
 | a path fails `crossings_have_synchronisers` or `clock_transfers_declared` | not judged, naming the gate that fails; the build fails there, and that gate's message goes to the role that mends it |
 | a path carries data beside a synchronised control | not judged, by name, as in `crossings_have_synchronisers` |
 | no path is listed for the register, or one that no gate judged | **fails**, naming the register |
-| `crossings.txt`, `metastability.rpt` or `clock_transfers.rpt` is missing, empty or cut off, or lists only part of the crossings | **fails**, naming the report |
+| `crossings.txt`, `metastability.rpt` or `clock_transfers.rpt` is missing, empty or cut off | **fails**, naming the report; no role is asked to mend it, the build is made again |
+| the register's clock launches more crossings than are listed | **fails**, naming the clocks |
 | the rule counts more crossings than it names | **fails**; the stand-in project raises the tool's limits on names so that this does not happen for a wide value |
 
 What this can surprise you with:
 
 * A missing synchroniser is now reported after the fit and no longer after synthesis, so a wrong crossing costs one fit more.
+* A failure of this gate is written in the routed stage as well as in the synthesis stage, because it becomes known there.
+* A crossing list is cut short when one register is reached by 64 or more registers of another clock, or a pair of clocks has 20000 paths. A design with so wide a
+  path between two related clocks fails here although nothing in it is wrong.
 * D101 and D103 look at data only. A register that crosses into an asynchronous clear is judged by the reset rules R101 to R105, which stay failures after synthesis.
 * The names are compared as they stand. A register that the device's own synthesis renamed or moved into a memory block has no answer and fails.
 

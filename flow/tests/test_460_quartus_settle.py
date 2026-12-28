@@ -94,8 +94,40 @@ def test_data_behind_a_synchronised_enable_is_not_judged_and_the_customer_sees_i
 def test_a_register_the_netlist_does_not_list_fails_and_goes_to_the_rtl(tmp_path):
     r = run(tmp_path, ("D101", "t_q"), ("D101", "other"), **T458.crossing())
     assert T458.failed(r) == {S.CDC} and "names other" in named(r) and "names t_q" not in named(r)
-    _, fails = ST._stage_pass(r, "post_synth")
-    assert "other" in fails[0] and ST.classify(next(s for s in ST.MACHINE if s.n == 8), fails) == "rtl"
+    for n, stage in ((8, "post_synth"), (6, "post_route")):                            # stages 5 and 6 read the routed stage, stage 8 the other
+        _, fails = ST._stage_pass(r, stage)
+        assert "other" in fails[0] and ST.classify(next(s for s in ST.MACHINE if s.n == n), fails) == "rtl"
+    notes = [a["note"] for a in r["stages"]["post_synth"]["structure"]["advisories"]]
+    assert notes[0].startswith("not counted") and notes[1] == "fails: no answer"
+
+
+@pytest.mark.parametrize("extra", ["XING\tca2\tcb\tcut\tz\ts1\t1", "XING\tvclk\tcb\ttimed\tSW[0]\ts1\t1", None])
+def test_anything_else_that_reaches_the_first_stage_at_any_moment_fails(tmp_path, extra):
+    a = T458.crossing(levels=1)
+    a["lines"] += ["IN\tSW[0]", "CLOCK\tvclk\tbase\t", "CLOCK\tca2\tgenerated\tcb\tpll|clk[0]"] + ([extra] if extra else [])
+    a["clock_transfers"] = T458.xfer(("ca", "cb"), ("ca2", "cb"))
+    if extra is None:
+        a.update(sdc="set_false_path -from [get_ports {SW[0]}]\n", net="PIN\tSW[0]\ts1\nREG\ts1\ts2\nEND\n")
+    r = run(tmp_path, ("D103", "t_q"), **a)
+    assert r["gates"][X.CROSSINGS] is False and "logic stands before" in T458.why(r, X.CROSSINGS) and r["gates"].get(S.CDC) is not True
+
+
+def test_a_fit_that_failed_leaves_the_finding_open(tmp_path):
+    run(tmp_path, ("D101", "c[19]"), **related())
+    f = next((tmp_path / "build").glob("*.fit.summary"))
+    f.write_text(f.read_text().replace("Successful", "Failed", 1))
+    for n in ("crossings.txt", "metastability.rpt", "clock_transfers.rpt"):
+        (tmp_path / "build" / n).unlink()
+    r = QG.evaluate(tmp_path / "build")
+    assert not r["pass"] and S.CDC not in r["gates"] and "fitter did not finish" in r["not_judged"][S.CDC] and "c[19]" in r["not_judged"][S.CDC]
+    assert r["first_failed_stage"] == "post_route"
+
+
+def test_a_missing_report_is_sent_to_no_role(tmp_path):
+    run(tmp_path, ("D101", "c[19]"), **related())
+    (tmp_path / "build" / "crossings.txt").unlink()
+    _, fails = ST._stage_pass(QG.evaluate(tmp_path / "build"), "post_route")
+    assert any(S.CDC in f for f in fails) and ST.classify(next(s for s in ST.MACHINE if s.n == 6), fails) is None
 
 
 def test_one_good_path_does_not_answer_for_another(tmp_path):
@@ -134,7 +166,14 @@ def test_a_list_cut_short_answers_nothing(tmp_path):
     a = T458.crossing()
     a["lines"].append("FULL\tca\tcb")
     r = run(tmp_path, ("D101", "t_q"), **a)
-    assert T458.failed(r) == {S.CDC} and "more crossings than are listed" in named(r)
+    assert T458.failed(r) == {S.CDC} and "more crossings from ca to cb than are listed" in named(r)
+
+
+def test_a_full_list_of_one_clock_does_not_touch_the_registers_of_another(tmp_path):
+    a = T458.crossing()
+    a["lines"] += ["CLOCK\tcc\tgenerated\tcb\tpll|clk[1]", "FULL\tcc\tcb"]
+    r = run(tmp_path, ("D101", "t_q"), **a)
+    assert not T458.failed(r) and r["gates"][S.CDC] is True
 
 
 def test_a_finding_that_counts_more_than_it_names_fails(tmp_path):
@@ -152,12 +191,13 @@ def test_the_rule_checker_is_told_to_name_every_register():
     assert "DRC_DETAIL_MESSAGE_LIMIT 10000" in q and "DRC_VIOLATION_MESSAGE_LIMIT 10000" in q
 
 
-def test_a_bus_name_stands_for_its_bits():
-    v = [{"rule": "D101", "severity": "High", "text": "", "nodes": ["g (Bus)"]}]
+def test_only_the_register_named_is_answered():
+    v = [{"rule": "D101", "severity": "High", "text": "", "nodes": ["g[0]", "g[1]"]}]
     good = {"verdict": "good", "gate": X.CROSSINGS, "text": "x"}
     assert S.settle(v, {"g[0]": [good], "g[1]": [good]})["ok"] is True
     assert S.settle(v, {"g[0]": [good], "g[1]": [{**good, "verdict": "none"}]})["ok"] is False
-    assert S.settle(v, {"gg[0]": [good]})["ok"] is False
+    assert S.settle(v, {"g[0]": [good]})["ok"] is False
+    assert S.settle([{**v[0], "nodes": ["g (Bus)"]}], {"g[0]": [good]})["ok"] is False
     assert S.settle([{**v[0], "nodes": []}], {"g[0]": [good]})["ok"] is False
 
 

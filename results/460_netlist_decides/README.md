@@ -13,6 +13,7 @@ No Quartus figures are published here (licence section 2.2.8).
   crossing can pass with that line in its list of checks not judged.
 * A wrong crossing is reported after the fit, not after synthesis.
 * A register that the device's synthesis renamed has no answer and fails, even in a right design.
+* A register of a clock that launches more crossings than are listed (64 or more registers into one, or 20000 paths) fails too, even in a right design.
 * Gray coding, and bits that meet again after separate synchronisers, are still judged by nothing on this flow.
 * No agent run has used the change.
 * The gate replay exits 2: one kept run (`333a2_p2_bram_rom_r1`) has had files rewritten since the manifest was made. Verdicts changed against its baseline: 0.

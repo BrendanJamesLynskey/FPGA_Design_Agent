@@ -192,7 +192,7 @@ def _spec_limit(d: Path, prep: dict[str, Any]) -> tuple[float, str]:
 
 def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
     """``{gates, findings, not_judged, record, answers, unread}`` for the five gates of a build directory. ``answers``: ``{register: [{verdict, gate, text}]}`` for every path between
-    two clocks, or None when a report it needs cannot be read or the list is cut short (``unread`` says which)."""
+    two clocks, or None when a report it needs cannot be read (``unread`` says which). A register whose clock launches more paths than are listed has the verdict ``none``."""
     texts = {n: (d / n).read_text(errors="replace") if (d / n).is_file() else "" for n in
              ("crossings.txt", "metastability.rpt", "clock_transfers.rpt", "check_timing.rpt", "exceptions.rpt", "constraint_checks.txt", S.NET_FILE)}
     findings: dict[str, list[str]] = {g: [] for g in GATES}
@@ -238,6 +238,16 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
         held: list[str] = []
         seconds = {u for x in xs if x["dst"] in chains and root.get(x["from"]) != root.get(x["to"]) for u in fan.get(x["dst"], [])}
         by_end: dict[str, list[dict[str, str]]] = {}
+        # what else reaches a first stage at any moment: an input pin with no timing, and a register of a related clock whose path is cut
+        loose: dict[str, set[str]] = {}
+        pins, _, _ = S.parse_net(texts[S.NET_FILE])
+        for p in S.async_inputs_of(prep, pins):
+            for r in pins.get(p, []):
+                loose.setdefault(r, set()).add(p)
+        for x in every:
+            unrelated = root.get(x["from"]) != root.get(x["to"])
+            if (x["src"] in ports and (unrelated or x["how"] == "cut")) or (x["src"] not in ports and not unrelated and x["how"] == "cut" and not exclusive(cmds, x["from"], x["to"])):
+                loose.setdefault(x["dst"], set()).add(x["src"])
         for x in xs:                                           # clocks of one source: clock_transfers_declared judges a cut between them
             if root.get(x["from"]) != root.get(x["to"]):
                 by_end.setdefault(x["dst"], []).append(x)
@@ -253,8 +263,9 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
                 heads.add(dst)
                 if len(users) != 1 or users[0] in outs:
                     findings[CROSSINGS].append(f"{what}: {dst} is the first stage of a synchroniser and feeds {len(users)} registers or pins ({', '.join(users[:4])}); it may feed only the second stage")
-                if len(srcs) > 1 or depth > 1:
-                    findings[CROSSINGS].append(f"{what}: logic stands before the synchroniser, so {dst} can catch a pulse while its inputs change ({', '.join(srcs[:4])}): "
+                also = sorted(loose.get(dst, set()) - set(srcs))
+                if len(srcs) > 1 or depth > 1 or also:
+                    findings[CROSSINGS].append(f"{what}: logic stands before the synchroniser, so {dst} can catch a pulse while its inputs change ({', '.join([*srcs, *also][:4])}): "
                                                "register the result on the sending clock and synchronise that register")
             elif len(srcs) == 1 and depth <= 1 and synchronised_control(dst, srcs, fin, seconds):
                 held.append(f"{x['src']} to {dst}")
@@ -278,7 +289,6 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
         record["crossings"] = {"asynchronous": len(by_end), "held": held, "timed": sum(x["how"] == "timed" for x in xs)}
 
         net = texts[S.NET_FILE]
-        pins, _, _ = S.parse_net(net)
         no_pins = net.rstrip().rsplit("\n", 1)[-1] != "END" or bool(re.search(r"(?m)^ERR\b", net))
         for p in S.async_inputs_of(prep, pins):
             heads.update(r for r in pins.get(p, []))
@@ -363,6 +373,9 @@ def judge(d: Path, prep: dict[str, Any], cmds: list[str]) -> dict[str, Any]:
                 findings[CHECKS].append(f"design.sdc: check_timing {item} ({len(bad)}): {fix}. {'; '.join(bad[:4])}")
         record["check_timing"] = {k: v for k, v in ct.items() if v}
     unread_ = [n for n, bad in (("crossings.txt", not whole), ("metastability.rpt", mt is None), ("clock_transfers.rpt", pairs is None)) if bad]
-    unread_why = f"{', '.join(unread_)} is missing, empty or cut off: rebuild" if unread_ else f"more crossings than are listed ({'; '.join(full)})" if full else ""
+    unread_why = f"{', '.join(unread_)} is missing, empty or cut off: rebuild" if unread_ else ""
+    for a, b in ((f[0], f[-1]) for f in tab.get("FULL", [])):
+        for s in {x["src"] for x in xs if x["from"] == a}:
+            answer(s, "none", CROSSINGS, f"there are more crossings from {a} to {b} than are listed, so another path of {s} may be missing")
     return {"answers": None if unread_why else answers, "unread": unread_why, "gates": {g: not findings[g] for g in GATES if findings[g] or g not in dark}, "findings": {k: v for k, v in findings.items() if v},
             "not_judged": {k: v for k, v in dark.items() if not findings.get(k)}, "record": record}

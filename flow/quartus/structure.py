@@ -178,15 +178,17 @@ def _names(names: list[str], most: int = 12) -> str:
 
 
 def settle(waiting: list[dict[str, Any]], answers: dict[str, list[dict[str, str]]] | None, why_none: str = "") -> dict[str, Any]:
-    """Each register D101 or D103 named, answered from the routed netlist: ``{ok: bool | None, findings, not_judged, notes}``.
+    """Each register D101 or D103 named, answered from the routed netlist: ``{ok: bool | None, findings, not_judged, notes}``, one note per finding.
 
     ``answers`` is ``crossings.judge``'s: for each register that launches a path to another clock, one ``{verdict, gate, text}`` per path, with the verdict ``good``, ``fails``
     (``gate`` fails the build), ``held`` or ``none`` (no gate judged it). None: the netlist's reports cannot be read, and then nothing is settled. A register with no path in the
     list, or with one that no gate judged, fails here: the rule found something and nothing else looked at it. ``ok`` is None when every register is answered and at
     least one answer is not "good"; the gate that fails, or the reason it is not judged, is then in ``not_judged``."""
     findings: list[str] = []
-    good, fails, held = [], [], []
+    fails, held, notes = [], [], []
     for v in waiting:
+        good: list[str] = []
+        before = len(findings), len(fails), len(held)
         head = f"rule {v['rule']} ({v['severity']}) on the RTL's structure"
         m = re.search(r"Found (\d+) ", v["text"])
         if not v["nodes"] or (m and int(m.group(1)) > len(v["nodes"])):
@@ -195,9 +197,7 @@ def settle(waiting: list[dict[str, Any]], answers: dict[str, list[dict[str, str]
             if answers is None:
                 findings.append(f"{head} names {n} as a crossing with no right synchroniser, and the routed netlist cannot answer: {why_none}")
                 continue
-            base = n.removesuffix(" (Bus)")
-            regs = [r for r in answers if r == n or (base != n and re.fullmatch(re.escape(base) + r"\[\d+\]", r))]
-            got = [a for r in regs for a in answers[r]]
+            got = answers.get(n, [])                   # a name that stands for a whole bus has no answer: which of its bits cross cannot be told from it
             blank = [a["text"] for a in got if a["verdict"] == "none"]
             if not got or blank:
                 findings.append(f"{head} names {n} as a crossing with no right synchroniser, and no check of the routed netlist answers it: "
@@ -209,12 +209,15 @@ def settle(waiting: list[dict[str, Any]], answers: dict[str, list[dict[str, str]
                 held.append(n)
             else:
                 good.append(n)
+        rest = [w for w, b, now in zip(("fails: no answer", "fails in another gate", "not judged"), before, (len(findings), len(fails), len(held))) if now > b]
+        if good:
+            rest.insert(0, f"not counted: on the routed netlist every path from {_names(good)} is timed between clocks of one source or ends at a right synchroniser")
+        notes.append("; ".join(rest))
     why = []
     if fails:
         why.append("answered on the routed netlist, where " + ", ".join(sorted({g for _, gs in fails for g in gs})) + f" fails for it: {_names([n for n, _ in fails])}")
     if held:
         why.append(f"not judged by any check: data that crosses with no synchroniser of its own, beside a synchronised control: {_names(held)}")
-    notes = [f"not counted: on the routed netlist every path from {_names(good)} is timed between clocks of one source or ends at a right synchroniser"] if good else []
     return {"ok": False if findings else None if why else True, "findings": findings, "not_judged": "; ".join(why), "notes": notes}
 
 

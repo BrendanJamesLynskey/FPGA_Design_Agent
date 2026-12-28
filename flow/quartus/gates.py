@@ -368,7 +368,9 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         else:
             for name in (HONOURED, BOUNDS_MET, BOUNDS_KEPT, *X.GATES):
                 dark("post_route", name, "this build was not made by the runner and has no constraint reports")
-        if waiting:
+        if waiting and not (fit["status"] or "").startswith("Successful"):
+            dark("post_synth", S.CDC, not_judged[S.CDC].replace("open until the design is routed", "open, and the fitter did not finish, so there is no routed netlist to answer", 1))
+        elif waiting:
             ps = stages["post_synth"]
             done = S.settle(waiting, answers, unread)
             not_judged.pop(S.CDC, None)
@@ -380,7 +382,9 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
                 ps["gates"][S.CDC] = done["ok"]
             if done["findings"]:
                 ps["structure"]["findings"] = {**ps["structure"]["findings"], S.CDC: done["findings"]}
-            ps["structure"]["advisories"] = [*ps["structure"]["advisories"], *({**v, "note": "; ".join(done["notes"]) or done["not_judged"] or "fails"} for v in waiting)]
+                g[S.CDC] = False                          # in the routed stage too: it became known there, and stages 5 and 6 read only that one
+                stages["post_route"].setdefault("findings", {})[S.CDC] = done["findings"]
+            ps["structure"]["advisories"] = [*ps["structure"]["advisories"], *({**v, "note": n} for v, n in zip(waiting, done["notes"]))]
         stages["post_route"].update(ran=True, gates=g, timing=timing, utilization=util, fit_status=fit["status"], clocks=clocks_info,
                                     pins=pins_info, critical_warnings=crit, resources=fit["resources"],
                                     **({"missing_reports": missing} if missing else {}))
