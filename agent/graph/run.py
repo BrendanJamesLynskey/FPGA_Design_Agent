@@ -197,6 +197,7 @@ class Config:
     answers_note: str = "off"        # brief 444: on = the request and the customer's answers are added to the request of four roles (agent.graph.answers_kept.note)
     customer: tuple = ()             # brief 407: --customer NAME, a mend of the simulated customer switched on (agent.graph.customer)
     judge: str = "off"               # brief 390: on = a fresh read of the request against the RTL and one against the agent's bench, in stage 2 (docs/judge.md)
+    sim_only: bool = False           # brief 455: --sim-only: all services on, stage 2 judged by lint, block tests and simulation alone; no Vivado (needs stop_after 0 to 2)
     reuse: str = "off"                     # brief 386: on: a verified library block may be named in architecture.yaml, copied in frozen and re-tested (docs/reuse.md)
     services: tuple = ("req", "design", "verif")   # brief 261: the services that are ON (requirements capture, design, verification); a service that is off takes its given artefact below, locked for the whole run
     given_spec: Path | None = None  # brief 261: --given-spec (req off): frozen, no interview
@@ -3207,7 +3208,7 @@ def _node_gate(state: State) -> dict:
         return r
     svc = tuple(rt.cfg.services)                          # brief 261: the services that are on
     sim_only_mode, given_tests_mode = "design" not in svc, "verif" not in svc
-    no_build = len(svc) < 3                               # brief 261: a run with a service off is simulation only (the build stages need every artefact)
+    no_build = len(svc) < 3 or rt.cfg.sim_only            # brief 261: a run with a service off is simulation only (the build stages need every artefact); brief 455: or one that asks for it
     if n == 0 and "req" not in svc:                       # brief 261: the specification is given and frozen: no interview, no question; an ambiguity is a finding
         from agent.graph import services as _svc
         ev.pop("spec_errors", None)
@@ -4666,6 +4667,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "turn_trace": usage_trace(usage),
             "per_role": usage_by(usage, "role"), "per_stage": usage_by(usage, "stage"),
             "interview": rt.cfg.interview, "requirements": _requirements_summary(rt), "services": services_summary(rt), "documents": _documents_summary(rt),
+            **({"sim_only": True} if rt.cfg.sim_only else {}),                     # brief 455: no elaboration, synthesis or timing was run
             **({"hier": hier.summary(rt.design)} if hier.on(rt.cfg) else {}),      # brief 382
             **({"judge": judge.summary(rt)} if judge.on(rt.cfg) else {}),          # brief 390
             **({"outcome_note": n} if (n := judge.outcome_note(rt)) else {}),

@@ -134,9 +134,17 @@ def _services(run: Path) -> tuple[str, ...]:
         return ("req", "design", "verif")
 
 
-def _checked_stage(st, n: int, ev: dict, svc: tuple[str, ...]):
-    """The stage with the gate list ``_node_gate`` checks (agent/graph/run.py): a service off, the stage 9 board gates."""
-    no_build, sim_only, given = len(svc) < 3, "design" not in svc, "verif" not in svc
+def _asked_sim_only(run: Path) -> bool:
+    """Brief 455: the run was started with ``--sim-only`` (all services on, no Vivado)."""
+    try:
+        return str(json.loads((run / "config.json").read_text()).get("sim_only")) == "True"
+    except (OSError, ValueError):
+        return False
+
+
+def _checked_stage(st, n: int, ev: dict, svc: tuple[str, ...], no_vivado: bool = False):
+    """The stage with the gate list ``_node_gate`` checks (agent/graph/run.py): a service off, a run with ``--sim-only``, the stage 9 board gates."""
+    no_build, sim_only, given = len(svc) < 3 or no_vivado, "design" not in svc, "verif" not in svc
     if n == 2 and no_build:
         drop = {"stage_rtl", "report_gates"} | ({"standards_rtl", "constants"} if sim_only else set()) | ({"model_contract", "verif_v3"} if given else set())
         return dataclasses.replace(st, gates=tuple(g for g in st.gates if g not in drop))
@@ -148,7 +156,7 @@ def _checked_stage(st, n: int, ev: dict, svc: tuple[str, ...]):
     return st
 
 
-def replay_event(e: dict, svc: tuple[str, ...], live_customer: dict | None) -> dict:
+def replay_event(e: dict, svc: tuple[str, ...], live_customer: dict | None, no_vivado: bool = False) -> dict:
     from agent.graph import stages as S
     n, ev = e["stage"], dict(e["evidence"])
     if e["fail_gates"] == ["reverify_built"]:
@@ -156,7 +164,7 @@ def replay_event(e: dict, svc: tuple[str, ...], live_customer: dict | None) -> d
     if live_customer is not None:
         ev["customer_reqs"] = live_customer
     st = S.MACHINE[n]
-    checked = _checked_stage(st, n, ev, svc)
+    checked = _checked_stage(st, n, ev, svc, no_vivado)
     ok, fails = S.exit_check(checked, ev)
     if n == 9 and "bringup" not in ev and ok:
         ok, fails = False, [AWAITING]
@@ -237,7 +245,7 @@ def replay_run(entry: dict, base: Path) -> dict:
                 lc = None
             rec = recorded_view(e)
             rec["trace_passed"] = trace_v.get((e["stage"], e["visit"]))
-            now = replay_event(e, svc, lc)
+            now = replay_event(e, svc, lc, _asked_sim_only(run))
             res["events"][key] = {"stage": e["stage"], "visit": e["visit"], "recorded": rec, "now": now}
     except Exception as e:                                             # noqa: BLE001
         res["error"] = f"{type(e).__name__}: {e}"[:300]

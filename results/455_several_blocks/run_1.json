@@ -1,0 +1,760 @@
+{
+ "design": "knit_feeder",
+ "stop": "stage 1 visited more than 4 times; last failing gate: inventory (failing line: check_constraints failed)",
+ "sim_only": true,
+ "tokens": 1538935,
+ "token_split": {
+  "input": 54,
+  "output": 88270,
+  "cache_write": 371844,
+  "cache_read": 1078767
+ },
+ "turns": 95,
+ "wall_s": 711.9,
+ "harness_fault": null,
+ "contract_accepted": true,
+ "blocks": [
+  {
+   "name": "order_rx",
+   "module": "order_rx",
+   "requirements": [
+    "REQ-04",
+    "REQ-05",
+    "REQ-09",
+    "REQ-10",
+    "REQ-11",
+    "REQ-13",
+    "REQ-14",
+    "REQ-49",
+    "REQ-50"
+   ]
+  },
+  {
+   "name": "order_queue",
+   "module": "order_queue",
+   "requirements": [
+    "REQ-17",
+    "REQ-19"
+   ]
+  },
+  {
+   "name": "stitch_feeder",
+   "module": "stitch_feeder",
+   "requirements": [
+    "REQ-08",
+    "REQ-12",
+    "REQ-20",
+    "REQ-21",
+    "REQ-22",
+    "REQ-23",
+    "REQ-24",
+    "REQ-25",
+    "REQ-26",
+    "REQ-27",
+    "REQ-28",
+    "REQ-29",
+    "REQ-34",
+    "REQ-39",
+    "REQ-40",
+    "REQ-41",
+    "REQ-43",
+    "REQ-44",
+    "REQ-45",
+    "REQ-46",
+    "REQ-47",
+    "REQ-48"
+   ]
+  },
+  {
+   "name": "reply_tx",
+   "module": "reply_tx",
+   "requirements": [
+    "REQ-06",
+    "REQ-07",
+    "REQ-32",
+    "REQ-42"
+   ]
+  }
+ ],
+ "interfaces": [
+  {
+   "name": "serial_in",
+   "from": "external",
+   "to": "order_rx",
+   "handshake": "level",
+   "stall": {
+    "who": "none",
+    "max_cycles": null
+   },
+   "ordering": "not_applicable",
+   "errors": {
+    "behaviour": "none"
+   },
+   "signals": [
+    {
+     "name": "rx",
+     "role": "data",
+     "width": 1,
+     "driver": "from",
+     "reset": "any"
+    }
+   ]
+  },
+  {
+   "name": "received_order",
+   "from": "order_rx",
+   "to": "order_queue",
+   "handshake": "strobe",
+   "stall": {
+    "who": "none",
+    "max_cycles": null
+   },
+   "ordering": "in_order",
+   "errors": {
+    "behaviour": "drop"
+   },
+   "signals": [
+    {
+     "name": "order_valid",
+     "role": "valid",
+     "width": 1,
+     "driver": "from",
+     "reset": 0
+    },
+    {
+     "name": "order_status",
+     "role": "data",
+     "width": 2,
+     "driver": "from",
+     "reset": "any"
+    },
+    {
+     "name": "order_kind",
+     "role": "data",
+     "width": 3,
+     "driver": "from",
+     "reset": "any"
+    },
+    {
+     "name": "order_count",
+     "role": "data",
+     "width": 8,
+     "driver": "from",
+     "reset": "any"
+    }
+   ]
+  },
+  {
+   "name": "wait_line",
+   "from": "order_queue",
+   "to": "external",
+   "handshake": "level",
+   "stall": {
+    "who": "none",
+    "max_cycles": null
+   },
+   "ordering": "not_applicable",
+   "errors": {
+    "behaviour": "none"
+   },
+   "signals": [
+    {
+     "name": "wait_out",
+     "role": "data",
+     "width": 1,
+     "driver": "from",
+     "reset": "any"
+    }
+   ]
+  },
+  {
+   "name": "next_order",
+   "from": "order_queue",
+   "to": "stitch_feeder",
+   "handshake": "valid_ready",
+   "stall": {
+    "who": "consumer",
+    "max_cycles": null
+   },
+   "ordering": "in_order",
+   "errors": {
+    "behaviour": "none"
+   },
+   "signals": [
+    {
+     "name": "next_valid",
+     "role": "valid",
+     "width": 1,
+     "driver": "from",
+     "reset": 0
+    },
+    {
+     "name": "next_ready",
+     "role": "ready",
+     "width": 1,
+     "driver": "to",
+     "reset": "any"
+    },
+    {
+     "name": "next_status",
+     "role": "data",
+     "width": 2,
+     "driver": "from",
+     "reset": "any"
+    },
+    {
+     "name": "next_kind",
+     "role": "data",
+     "width": 3,
+     "driver": "from",
+     "reset": "any"
+    },
+    {
+     "name": "next_count",
+     "role": "data",
+     "width": 8,
+     "driver": "from",
+     "reset": "any"
+    }
+   ]
+  },
+  {
+   "name": "machine_offer",
+   "from": "stitch_feeder",
+   "to": "external",
+   "handshake": "level",
+   "stall": {
+    "who": "none",
+    "max_cycles": null
+   },
+   "ordering": "not_applicable",
+   "errors": {
+    "behaviour": "none"
+   },
+   "signals": [
+    {
+     "name": "stitch_req",
+     "role": "data",
+     "width": 1,
+     "driver": "from",
+     "reset": 0
+    },
+    {
+     "name": "stitch_kind",
+     "role": "data",
+     "width": 3,
+     "driver": "from",
+     "reset": "any"
+    },
+    {
+     "name": "row_end",
+     "role": "data",
+     "width": 1,
+     "driver": "from",
+     "reset": "any"
+    }
+   ]
+  },
+  {
+   "name": "machine_ack",
+   "from": "external",
+   "to": "stitch_feeder",
+   "handshake": "level",
+   "stall": {
+    "who": "none",
+    "max_cycles": null
+   },
+   "ordering": "not_applicable",
+   "errors": {
+    "behaviour": "none"
+   },
+   "signals": [
+    {
+     "name": "stitch_ack",
+     "role": "data",
+     "width": 1,
+     "driver": "from",
+     "reset": "any"
+    }
+   ]
+  },
+  {
+   "name": "order_result",
+   "from": "stitch_feeder",
+   "to": "reply_tx",
+   "handshake": "valid_ready",
+   "stall": {
+    "who": "consumer",
+    "max_cycles": 4100
+   },
+   "ordering": "in_order",
+   "errors": {
+    "behaviour": "none"
+   },
+   "signals": [
+    {
+     "name": "result_valid",
+     "role": "valid",
+     "width": 1,
+     "driver": "from",
+     "reset": 0
+    },
+    {
+     "name": "result_ready",
+     "role": "ready",
+     "width": 1,
+     "driver": "to",
+     "reset": "any"
+    },
+    {
+     "name": "result_status",
+     "role": "data",
+     "width": 2,
+     "driver": "from",
+     "reset": "any"
+    },
+    {
+     "name": "result_rows",
+     "role": "data",
+     "width": 8,
+     "driver": "from",
+     "reset": "any"
+    }
+   ]
+  },
+  {
+   "name": "serial_out",
+   "from": "reply_tx",
+   "to": "external",
+   "handshake": "level",
+   "stall": {
+    "who": "none",
+    "max_cycles": null
+   },
+   "ordering": "not_applicable",
+   "errors": {
+    "behaviour": "none"
+   },
+   "signals": [
+    {
+     "name": "tx",
+     "role": "data",
+     "width": 1,
+     "driver": "from",
+     "reset": 1
+    }
+   ]
+  }
+ ],
+ "requirements": {
+  "REQ-01": "The top module knit_feeder has exactly the nine ports clk, rst_n, rx, tx, wait_out, stitch_req, stitch_kind[2:0], row_end, stitch_ack.",
+  "REQ-02": "Every flop in the design is clocked by clk at 100 MHz with no failing timing path.",
+  "REQ-03": "The design below knit_feeder consists of four blocks (order_rx, order_queue, stitch_feeder, reply_tx), each with its own simulation test.",
+  "REQ-04": "rx is received as 100 clocks per bit with one low start bit, eight data bits lowest first, one high stop bit, no parity.",
+  "REQ-05": "Bytes sent without a gap are received without error at every sender bit time from 0.99 us to 1.01 us.",
+  "REQ-06": "tx sends each byte as one low start bit, eight data bits lowest first, one high stop bit, each bit lasting 100 clocks.",
+  "REQ-07": "tx is high whenever no byte is being sent.",
+  "REQ-08": "A valid order (correct check byte, kind 0 to 7, count 1 to 200) gives exactly count stitches.",
+  "REQ-09": "An order whose check byte differs from kind XOR count gets status 2, whatever its kind and count are.",
+  "REQ-10": "An order with a correct check byte and a kind above 7 gets status 1.",
+  "REQ-11": "An order with a correct check byte and a count of 0 or above 200 gets status 1.",
+  "REQ-12": "A refused order gives no stitch.",
+  "REQ-13": "While waiting for an order, a byte other than 0x3C causes no stitch, no reply and no change to how the next order is read.",
+  "REQ-14": "The three bytes after an order's 0x3C are taken as its kind, count and check byte for all 256 values of each, including 0x3C.",
+  "REQ-15": "Orders sent back to back without a gap between their bytes are all carried out in arrival order while the sender obeys wait_out.",
+  "REQ-16": "With stitch_ack withheld for any length of time and a sender that obeys wait_out, every order is carried out exactly once in arrival order.",
+  "REQ-17": "No byte is lost when the sender finishes the byte in progress at the rise of wait_out, sends one more byte, then stops until wait_out is low.",
+  "REQ-18": "An order interrupted by wait_out after any of its first three bytes is read correctly when the sender resumes.",
+  "REQ-19": "wait_out is low from at most 10 clocks after the last received order is finished until another order is received, even when part of an order has arrived.",
+  "REQ-20": "stitch_ack passes through a synchroniser of two flops before any logic uses it.",
+  "REQ-21": "stitch_kind has its final value for a stitch no later than the clock edge on which stitch_req rises.",
+  "REQ-22": "Outside reset, stitch_req stays high from its rise until stitch_ack is seen high, with no time limit.",
+  "REQ-23": "stitch_req goes low at most 5 clocks after stitch_ack rises.",
+  "REQ-24": "stitch_req rises only after stitch_ack has been seen low since the previous stitch.",
+  "REQ-25": "stitch_kind does not change while stitch_req is high.",
+  "REQ-26": "Each stitch of an order causes exactly one high pulse of stitch_req.",
+  "REQ-27": "row_end is high with every 24th stitch since reset, counted across order boundaries.",
+  "REQ-28": "row_end is low with every stitch whose number since reset is not a multiple of 24.",
+  "REQ-29": "Within an order, stitch_req rises at most 100 clocks after its previous rise when stitch_ack follows stitch_req without delay.",
+  "REQ-30": "Every received order, done or refused, gets exactly one reply.",
+  "REQ-31": "Replies are sent in the order in which the orders were received.",
+  "REQ-32": "A reply is the four bytes 0x3E, status, row count, status XOR row count, in that sequence.",
+  "REQ-33": "The reply to an order whose stitches were all taken has status 0.",
+  "REQ-34": "The row count in a reply is the number of rows complete when that order was finished, counted since reset, modulo 256.",
+  "REQ-35": "Stitches of later orders taken before a reply is sent do not change the row count in that reply.",
+  "REQ-36": "The start bit of the reply to a valid order comes after stitch_ack has risen for the order's last stitch.",
+  "REQ-37": "With no other order or reply in progress and stitch_ack low, stitch_req rises at most 500 clocks after the end of the stop bit of a valid order's check byte.",
+  "REQ-38": "After reset no stitch or reply belongs to an order received before the reset.",
+  "REQ-39": "Reset sets the place in the row to 0, so the first row_end after reset comes with the 24th stitch.",
+  "REQ-40": "Reset sets the row count to 0.",
+  "REQ-41": "stitch_req is low while rst_n is low.",
+  "REQ-42": "tx is high while rst_n is low.",
+  "REQ-43": "Every stitch of a valid order is offered with stitch_kind equal to the kind in that order.",
+  "REQ-44": "row_end has its final value for a stitch no later than the clock edge on which stitch_req rises.",
+  "REQ-45": "row_end does not change while stitch_req is high.",
+  "REQ-46": "The reply to a refused order carries the number of rows completed by the orders received before it, counted since reset, modulo 256.",
+  "REQ-47": "A refused order does not change the row count.",
+  "REQ-48": "A refused order does not change the place in the row.",
+  "REQ-49": "An order that stops after any of its first three bytes is read correctly when its remaining bytes arrive, with no time limit on the pause.",
+  "REQ-50": "Reset discards a partly received order, so the first byte after reset is read as a byte outside any order.",
+  "REQ-51": "rx is on pin C4, the board's USB serial port.",
+  "REQ-52": "tx is on pin D4, the board's USB serial port.",
+  "REQ-53": "wait_out is on Pmod JB pin 1 (pin D14).",
+  "REQ-54": "stitch_req is on Pmod JA pin 1 (pin C17).",
+  "REQ-55": "stitch_kind bits 0, 1, 2 are on Pmod JA pins 2, 3, 4 (pins D18, E18, G17) in that sequence.",
+  "REQ-56": "row_end is on Pmod JA pin 7 (pin D17).",
+  "REQ-57": "stitch_ack is on Pmod JA pin 8 (pin E17).",
+  "REQ-58": "Every machine signal on Pmod JA uses the 3.3 V I/O standard LVCMOS33."
+ },
+ "whole_requirements": [
+  "REQ-01",
+  "REQ-02",
+  "REQ-03",
+  "REQ-15",
+  "REQ-16",
+  "REQ-18",
+  "REQ-30",
+  "REQ-31",
+  "REQ-33",
+  "REQ-35",
+  "REQ-36",
+  "REQ-37",
+  "REQ-38",
+  "REQ-51",
+  "REQ-52",
+  "REQ-53",
+  "REQ-54",
+  "REQ-55",
+  "REQ-56",
+  "REQ-57",
+  "REQ-58"
+ ],
+ "requirement_map": {
+  "blocks": {
+   "order_rx": [
+    "REQ-04",
+    "REQ-05",
+    "REQ-09",
+    "REQ-10",
+    "REQ-11",
+    "REQ-13",
+    "REQ-14",
+    "REQ-49",
+    "REQ-50"
+   ],
+   "order_queue": [
+    "REQ-17",
+    "REQ-19"
+   ],
+   "stitch_feeder": [
+    "REQ-08",
+    "REQ-12",
+    "REQ-20",
+    "REQ-21",
+    "REQ-22",
+    "REQ-23",
+    "REQ-24",
+    "REQ-25",
+    "REQ-26",
+    "REQ-27",
+    "REQ-28",
+    "REQ-29",
+    "REQ-34",
+    "REQ-39",
+    "REQ-40",
+    "REQ-41",
+    "REQ-43",
+    "REQ-44",
+    "REQ-45",
+    "REQ-46",
+    "REQ-47",
+    "REQ-48"
+   ],
+   "reply_tx": [
+    "REQ-06",
+    "REQ-07",
+    "REQ-32",
+    "REQ-42"
+   ]
+  },
+  "whole_only": [
+   "REQ-01",
+   "REQ-02",
+   "REQ-03",
+   "REQ-15",
+   "REQ-16",
+   "REQ-18",
+   "REQ-30",
+   "REQ-31",
+   "REQ-33",
+   "REQ-35",
+   "REQ-36",
+   "REQ-37",
+   "REQ-38",
+   "REQ-51",
+   "REQ-52",
+   "REQ-53",
+   "REQ-54",
+   "REQ-55",
+   "REQ-56",
+   "REQ-57",
+   "REQ-58"
+  ],
+  "no_block_and_not_whole": []
+ },
+ "visits": [
+  {
+   "stage": 0,
+   "visit": 1,
+   "passed": false,
+   "failed_gates": [
+    "spec_signed"
+   ],
+   "failures": [
+    "requirement REQ-08 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-21 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-25 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"Its level during reset does not matter.\" (add a requirement with from: [CUST-46], or list it in declined_customer_requirements with a reason)",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"The computer does not send during reset, so the level can be anything.\" (add a requirement with from: [CUST-47], or list it in declined_customer_requirements with a reason)",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"The proposed default's claim that bytes sent during reset are lost is not in the spec, and the spec says the computer does not send during r\" (add a requirement with from: [CUST-48], or list it in declined_customer_requirements with a reason)",
+    "customer requirement CUST-49 has no spec requirement and is not declined: \"rx (pin C4) and tx (pin D4) are on the board's USB serial port. wait_out is not on that port: it is on Pmod JB, pin 1 (pin D14).\" (add a requirement with from: [CUST-49], or list it in declined_customer_requirements with a reason)",
+    "customer requirement CUST-51 has no spec requirement and is not declined: \"Yes, the proposed default is correct.\" (add a requirement with from: [CUST-51], or list it in declined_customer_requirements with a reason)",
+    "customer requirement CUST-52 has no spec requirement and is not declined: \"The machine's signals are on Pmod JA: stitch_req on JA pin 1 (C17), stitch_kind bits 0 to 2 on JA pins 2 to 4 (D18, E18, G17, bit 0 first), \" (add a requirement with from: [CUST-52], or list it in declined_customer_requirements with a reason)",
+    "customer requirement CUST-53 has no spec requirement and is not declined: \"The USB serial port (rx, tx) and wait_out on Pmod JB pin 1 are separate.\" (add a requirement with from: [CUST-53], or list it in declined_customer_requirements with a reason)",
+    "customer requirement CUST-55 has no spec requirement and is not declined: \"The signals are 3.3 V: the needles are on a driver board with 3.3 V signals.\" (add a requirement with from: [CUST-55], or list it in declined_customer_requirements with a reason)",
+    "customer requirement CUST-57 has no spec requirement and is not declined: \"The proposed default's claims about bounce, once-per-step changes, and the unconnected level are not confirmed.\" (add a requirement with from: [CUST-57], or list it in declined_customer_requirements with a reason)"
+   ],
+   "failures_in_all": 21,
+   "contract_errors": null,
+   "blocks": null,
+   "whole_simulated": false,
+   "whole_ok": null,
+   "broken_interface_rules": null
+  },
+  {
+   "stage": 0,
+   "visit": 2,
+   "passed": true,
+   "failed_gates": [],
+   "failures": [],
+   "failures_in_all": 0,
+   "contract_errors": null,
+   "blocks": null,
+   "whole_simulated": false,
+   "whole_ok": null,
+   "broken_interface_rules": null
+  },
+  {
+   "stage": 1,
+   "visit": 1,
+   "passed": false,
+   "failed_gates": [
+    "inventory"
+   ],
+   "failures": [
+    "check_constraints failed"
+   ],
+   "failures_in_all": 1,
+   "contract_errors": [],
+   "blocks": null,
+   "whole_simulated": false,
+   "whole_ok": null,
+   "broken_interface_rules": null
+  },
+  {
+   "stage": 1,
+   "visit": 2,
+   "passed": false,
+   "failed_gates": [
+    "inventory"
+   ],
+   "failures": [
+    "check_constraints failed"
+   ],
+   "failures_in_all": 1,
+   "contract_errors": [],
+   "blocks": null,
+   "whole_simulated": false,
+   "whole_ok": null,
+   "broken_interface_rules": null
+  },
+  {
+   "stage": 1,
+   "visit": 3,
+   "passed": false,
+   "failed_gates": [
+    "inventory"
+   ],
+   "failures": [
+    "check_constraints failed"
+   ],
+   "failures_in_all": 1,
+   "contract_errors": [],
+   "blocks": null,
+   "whole_simulated": false,
+   "whole_ok": null,
+   "broken_interface_rules": null
+  },
+  {
+   "stage": 1,
+   "visit": 4,
+   "passed": false,
+   "failed_gates": [
+    "inventory"
+   ],
+   "failures": [
+    "check_constraints failed"
+   ],
+   "failures_in_all": 1,
+   "contract_errors": [],
+   "blocks": null,
+   "whole_simulated": false,
+   "whole_ok": null,
+   "broken_interface_rules": null
+  }
+ ],
+ "calls": [
+  {
+   "stage": "clarify",
+   "visit": 1,
+   "role": "clarify",
+   "model": "claude-opus-5-6",
+   "repair": false,
+   "turns": 11,
+   "tokens": 218431,
+   "wall_s": 212.6,
+   "ended": "done",
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ],
+   "refused": {}
+  },
+  {
+   "stage": "clarify",
+   "visit": 2,
+   "role": "clarify",
+   "model": "claude-opus-5-6",
+   "repair": false,
+   "turns": 6,
+   "tokens": 194081,
+   "wall_s": 199.2,
+   "ended": "done",
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ],
+   "refused": {}
+  },
+  {
+   "stage": "board-and-device-planning",
+   "visit": 1,
+   "role": "rtl",
+   "model": "claude-opus-5-6",
+   "repair": false,
+   "turns": 22,
+   "tokens": 393054,
+   "wall_s": 184.6,
+   "ended": "done",
+   "files_written": [
+    "ARCHITECTURE.md",
+    "architecture.yaml",
+    "build.yaml",
+    "contracts.yaml",
+    "design.xdc"
+   ],
+   "files_changed": [
+    "ARCHITECTURE.md",
+    "architecture.yaml",
+    "build.yaml",
+    "contracts.yaml",
+    "design.xdc"
+   ],
+   "refused": {}
+  },
+  {
+   "stage": "board-and-device-planning",
+   "visit": 2,
+   "role": "rtl",
+   "model": "claude-opus-5-6",
+   "repair": false,
+   "turns": 19,
+   "tokens": 254501,
+   "wall_s": 36.6,
+   "ended": "done",
+   "files_written": [],
+   "files_changed": [],
+   "refused": {}
+  },
+  {
+   "stage": "board-and-device-planning",
+   "visit": 3,
+   "role": "rtl",
+   "model": "claude-opus-5-6",
+   "repair": false,
+   "turns": 18,
+   "tokens": 240775,
+   "wall_s": 32.8,
+   "ended": "done",
+   "files_written": [],
+   "files_changed": [],
+   "refused": {}
+  },
+  {
+   "stage": "board-and-device-planning",
+   "visit": 4,
+   "role": "rtl",
+   "model": "claude-opus-5-6",
+   "repair": false,
+   "turns": 19,
+   "tokens": 238093,
+   "wall_s": 39.6,
+   "ended": "done",
+   "files_written": [],
+   "files_changed": [],
+   "refused": {}
+  }
+ ],
+ "told": [
+  {
+   "stage": "clarify",
+   "visit": 2,
+   "role": "clarify",
+   "text": [
+    "CUST-46 (answer q2, requirement): Its level during reset does not matter. CUST-47 (answer q2, requirement): The computer does not send during reset, so the level can be anything. CUST-48 (answer q2, requirement): The proposed default's claim that bytes sent during reset are lost is not in the spec, and the spec says the computer does not send during reset. CUST-49 (answer q3, requirement): rx (pin C4) and tx (pin D4) are on the board's USB serial port. wait_out is not on that port: it is on Pmod JB, pin 1 (pin D14). CUST-51 (answer q4, requirement): Yes, the proposed default is correct. CUST-52 (answer q4, requirement): The machine's signals are on Pmod JA: stitch_req on JA pin 1 (C17), stit ...",
+    "[spec.yaml] requirement REQ-08 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method; requirement REQ-21 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method; requirement REQ-25 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ]
+  },
+  {
+   "stage": "board-and-device-planning",
+   "visit": 2,
+   "role": "rtl",
+   "text": [
+    "check_constraints failed",
+    "[check_constraints] design.xdc:6: FDA-CON-7 port row_end is neither a master-XDC port name nor a bus of one. Top-level ports use the master XDC's names (e.g. CLK100MHZ, BTNC, LED[0] of bus LED, SW[0] of bus SW) set_property -dict { PACKAGE_PIN D17 IOSTANDARD LVCMOS33 } [get_ports { row_end }]; # JA[7] design.xdc:7: FDA-CON-7 port rst_n is neither a master-XDC port name nor a bus of one. Top-level ports use the master XDC's names (e.g. CLK100MHZ, BTNC, LED[0] of bus LED, SW[0] of bus SW) set_property -dict { PACKAGE_PIN C12 IOSTANDARD LVCMOS33 } [get_ports { rst_n }]; # CPU_RESETN design.xdc:8: FDA-CON-7 port rx is neither a master-XDC port name nor a bus of one. Top-level ports use the maste ..."
+   ]
+  },
+  {
+   "stage": "board-and-device-planning",
+   "visit": 3,
+   "role": "rtl",
+   "text": [
+    "check_constraints failed",
+    "[check_constraints] design.xdc:6: FDA-CON-7 port row_end is neither a master-XDC port name nor a bus of one. Top-level ports use the master XDC's names (e.g. CLK100MHZ, BTNC, LED[0] of bus LED, SW[0] of bus SW) set_property -dict { PACKAGE_PIN D17 IOSTANDARD LVCMOS33 } [get_ports { row_end }]; # JA[7] design.xdc:7: FDA-CON-7 port rst_n is neither a master-XDC port name nor a bus of one. Top-level ports use the master XDC's names (e.g. CLK100MHZ, BTNC, LED[0] of bus LED, SW[0] of bus SW) set_property -dict { PACKAGE_PIN C12 IOSTANDARD LVCMOS33 } [get_ports { rst_n }]; # CPU_RESETN design.xdc:8: FDA-CON-7 port rx is neither a master-XDC port name nor a bus of one. Top-level ports use the maste ..."
+   ]
+  },
+  {
+   "stage": "board-and-device-planning",
+   "visit": 4,
+   "role": "rtl",
+   "text": [
+    "check_constraints failed",
+    "[check_constraints] design.xdc:6: FDA-CON-7 port row_end is neither a master-XDC port name nor a bus of one. Top-level ports use the master XDC's names (e.g. CLK100MHZ, BTNC, LED[0] of bus LED, SW[0] of bus SW) set_property -dict { PACKAGE_PIN D17 IOSTANDARD LVCMOS33 } [get_ports { row_end }]; # JA[7] design.xdc:7: FDA-CON-7 port rst_n is neither a master-XDC port name nor a bus of one. Top-level ports use the master XDC's names (e.g. CLK100MHZ, BTNC, LED[0] of bus LED, SW[0] of bus SW) set_property -dict { PACKAGE_PIN C12 IOSTANDARD LVCMOS33 } [get_ports { rst_n }]; # CPU_RESETN design.xdc:8: FDA-CON-7 port rx is neither a master-XDC port name nor a bus of one. Top-level ports use the maste ..."
+   ]
+  }
+ ]
+}

@@ -159,7 +159,7 @@ class Meter:
         # brief 209b: the run limit is tested first. When both were exceeded the stage message won, node_work's handler (which re-raises only
         # a message starting "run ") treated it as a stage stop and the run went on past its cap (smoke run: 1.01 USD against --max-usd 0.9).
         for scope, used, lim in (("run", self.run, self.run_limits), ("stage", self.stage, self.stage_limits)):
-            for k in ("turns", "seconds", "usd"):
+            for k in ("turns", "seconds", "usd", "tokens"):              # brief 455: tokens only where a run sets the limit (--max-tokens)
                 held = self.reserved if k == "turns" else 0
                 cap = self.run_turn_limit() if (scope == "run" and k == "turns") else lim.get(k)
                 if k == "turns" and self.drawing():

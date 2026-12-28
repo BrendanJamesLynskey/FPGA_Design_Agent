@@ -55,7 +55,7 @@ def test_each_aim_says_what_exists_and_what_is_not_shown():
 
 def test_the_public_files_behind_the_aims_still_say_so():
     read = lambda p: (ROOT / p).read_text()                                    # noqa: E731
-    assert "No live model has run this" in read("docs/hier_method.md") and "default off" in read("docs/hier_method.md")
+    assert "One request has gone through it with a live model" in read("docs/hier_method.md") and "default off" in read("docs/hier_method.md")
     assert "ASYNC_RESET_QUESTION" in read("agent/graph/interview.py")
     assert re.search(r"latch", read("docs/design_standards.md"), re.I)
     assert (ROOT / "docs/requirements_readiness.md").exists() and (ROOT / "docs/reuse.md").exists()
