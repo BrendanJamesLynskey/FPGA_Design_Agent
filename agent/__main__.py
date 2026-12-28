@@ -341,6 +341,7 @@ def config_from_json(c: dict):
                   customer=__import__("agent.graph.customer", fromlist=["x"]).parse(c.get("customer")),     # brief 407
                   soc=c.get("soc", "off") or "off",        # brief 337B2
                   hier=c.get("hier", "off") or "off",      # brief 382
+                  sim_only=flag("sim_only"),               # brief 455
                   reuse=c.get("reuse", "off") or "off",    # brief 386
                   spec_tests=flag("spec_tests"), spectest_model=c.get("spectest_model", "claude-sonnet-5-5"),
                   spectest_effort=c.get("spectest_effort", "medium"), spectest_max_loops=int(c.get("spectest_max_loops", 2)),
@@ -700,7 +701,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--stop-after", type=int, metavar="N",
                    help="stop after stage N passes; stages count from 0: 0 clarify, 1 board-and-device-planning, 2 rtl-design-creation, "
                         "3 constraints, 4 synthesis, 5 implementation, 6 timing-closure, 7 power-closure, 8 drc-closure, "
-                        "9 configuration-and-debug. 0-2 need no Vivado; the default (no flag) runs to 9")
+                        "9 configuration-and-debug. Stage 2 ends with a synthesis unless --sim-only is given; the default (no flag) runs to 9")
     r.add_argument("--harness", choices=["deepagents", "claude_code"], default="deepagents",
                    help="claude_code: each sub-agent turn is a headless `claude -p` on the Max plan (05c)")
     r.add_argument("--cc-model", default="claude-haiku-5-5", help="Claude Code model id (--harness claude_code)")
@@ -848,6 +849,11 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--customer", action="append", default=[], choices=sorted(__import__("agent.graph.customer", fromlist=["x"]).SWITCHES), metavar="NAME",
                    help="brief 407: switch on a mend of the simulated customer (--interview oracle; repeatable): "
                         + ", ".join(sorted(__import__("agent.graph.customer", fromlist=["x"]).SWITCHES)) + " (docs/simulated_customer.md); off by default")
+    r.add_argument("--sim-only", action="store_true",
+                   help="brief 455: no Vivado at all: stage 2 is judged by lint, the model check, the block tests and the simulation, and its elaboration, synthesis and "
+                        "report gates are left out (needs --stop-after 0, 1 or 2). It says nothing about timing or resources; default off")
+    r.add_argument("--max-tokens", type=int, metavar="N",
+                   help="brief 455: run limit on tokens (input with cache reads and writes, plus output); no model call starts past it, the call in progress is finished (default: none)")
     r.add_argument("--reuse", choices=["on", "off"], default="off",
                    help="brief 386: the architecture may name a verified library block; code checks its record, copies it in frozen and re-runs its "
                         "re-test list (docs/reuse.md); refused in scored runs; default off")
@@ -1075,6 +1081,8 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
         why += _hier.refusals(SimpleNamespace(hier=a.hier, services=svc_on, hdl=hdl_flag or "sv", concurrency=a.concurrency))
         from agent.graph import judge as _judge             # brief 390: among them, prompts the pinned commit does not have
         why += _judge.refusals(SimpleNamespace(judge=a.judge, services=svc_on, concurrency=a.concurrency))
+        if a.sim_only and (a.stop_after is None or a.stop_after > 2):          # brief 455
+            why.append("--sim-only ends at stage 2: pass --stop-after 2 (the later stages need Vivado)")
         if why:
             ap.error("; ".join(w for w in why if w))
         if given.rtl is not None:
@@ -1125,6 +1133,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      soak=a.soak,                                                         # brief 259
                      soc=a.soc,                                                           # brief 337B2
                      hier=a.hier,                                                         # brief 382
+                     sim_only=a.sim_only,                                                 # brief 455
                      judge=a.judge,                                                       # brief 390
                      checks_off=tuple(sorted(set(a.switch_off))),                         # brief 396
                      customer=tuple(sorted(set(a.customer))),                             # brief 407
@@ -1144,6 +1153,8 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                 ap.error("; ".join(why_reuse))
         if a.max_usd is not None:
             cfg.run_limits["usd"] = a.max_usd
+        if a.max_tokens is not None:                          # brief 455: no call starts past it; the call in progress is finished
+            cfg.run_limits["tokens"] = a.max_tokens
         from agent.core.permissions import NeverRefused
         from agent.models.tape import DeterminismError
         try:
