@@ -133,12 +133,14 @@ FAULTS = (("bench_mismatch", "tests", r"parameters the top module does not have:
 SLOW = '''
 
 # planted by the rehearsal: a check that fails, then a test that goes on (and says so) until the simulation is cut
+# req: REQ-07
 @cocotb.test()
 async def planted_failure(dut):
     got, m, _ = await start(dut)
     assert False, "planted: a limit that the request does not state"
 
 
+# req: REQ-07
 @cocotb.test()
 async def planted_long_test(dut):
     got, m, _ = await start(dut)

@@ -126,3 +126,53 @@ def test_the_pause_is_read_from_the_run_record(tmp_path):
 @pytest.mark.parametrize("name", ["probes.yaml", "BRINGUP.md", "hw_checks.py", "test_mbv_console_hw.py"])
 def test_the_stage_9_files_are_there(name):
     assert (ROOT / "tools/rehearsal/mbv_console/stage9" / name).is_file()
+
+
+# ---- brief 463: planted faults -----------------------------------------------------------------------------------------------------------------
+
+def _asked(tmp_path: Path, calls: list[tuple[str, str]]) -> tuple[dict, list[dict]]:
+    """The verdict and the log of a ``--faults`` rehearsal whose stage 2 calls were these (role, message)."""
+    import claude_standin as cs
+    cfg = {"log": str(tmp_path / "calls.jsonl"), "faults": True}
+    for role, message in calls:
+        cs.Planted(cfg, ["--system-prompt", message, "-p", "p"], cs.Log(cfg["log"], role=role, stage="rtl-design-creation")).asked(role)
+    f = tmp_path / "calls.jsonl"
+    return rehearse.verdict_faults(tmp_path, 0, True), [json.loads(x) for x in f.read_text().splitlines()] if f.is_file() else []
+
+
+FIRST = [(r, "write it") for r in ("model", "tests", "rtl", "firmware")]
+MENDS = [("tests", "the bench passes parameters the top module does not have: BAUD_DIV_CYCLES. Pass"),
+         ("tests", "the simulation was cut at its 240 s wall-clock limit before it finished.\n* planted_failure: AssertionError"),
+         ("firmware", "a known-good program on this RTL passes: look at the program\nE  console_tb.commands_match_the_model failed")]
+
+
+def test_three_planted_faults_mended_by_the_right_roles_is_a_pass(tmp_path):
+    v, _ = _asked(tmp_path, FIRST + MENDS)
+    assert v["ok"] and v["mended_by"] == {"bench_mismatch": "tests", "bench_cut": "tests", "program": "firmware"}, v
+
+
+@pytest.mark.parametrize("calls,why", [
+    ([*FIRST, MENDS[0], MENDS[1], ("rtl", MENDS[1][1])], "program: sent to rtl"),
+    ([*FIRST, MENDS[0], ("rtl", MENDS[1][1]), MENDS[1], MENDS[2]], "bench_cut: sent to rtl, which cannot mend it"),
+    ([*FIRST, ("tests", "no seeded results"), *MENDS], "bench_mismatch: tests was asked and not told"),
+    ([*FIRST, *MENDS, ("rtl", "again")], "after every planted fault was mended")])
+def test_a_fault_sent_to_the_wrong_role_or_untold_fails_the_rehearsal(tmp_path, calls, why):
+    v, _ = _asked(tmp_path, calls)
+    assert not v["ok"] and any(why in f["fault"] for f in v["faults"]), v
+
+
+def test_a_rehearsal_that_mends_nothing_fails(tmp_path):
+    assert not _asked(tmp_path, FIRST)[0]["ok"]
+
+
+def test_the_planted_files_hold_the_faults_still_open(tmp_path):
+    import claude_standin as cs
+    files, main_c = ROOT / "results/337b3_first_attempt/scripted/files/tests", ROOT / "pilots/337/mbv_console/ref/fw/main.c"
+    p = cs.Planted({"log": str(tmp_path / "calls.jsonl"), "faults": True}, [], None)
+    text = {"test_mbv_console_rtl.py": (files / "test_mbv_console_rtl.py").read_text(), "console_tb.py": (files / "console_tb.py").read_text(), "main.c": main_c.read_text()}
+    changed = []
+    for mended in ([], ["bench_mismatch"], ["bench_mismatch", "bench_cut"], [n for n, _, _ in cs.FAULTS]):
+        p.state["mended"] = mended
+        changed.append({n for n, t in text.items() if p.file_text(n, t) != t})
+        compile(p.file_text("console_tb.py", text["console_tb.py"]), "console_tb.py", "exec")
+    assert changed == [{"test_mbv_console_rtl.py", "main.c"}, {"console_tb.py", "main.c"}, {"main.c"}, set()]
