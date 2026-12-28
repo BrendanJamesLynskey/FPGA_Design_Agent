@@ -29,8 +29,9 @@ def check_records(state: dict[str, str]) -> None:
     roles = read("agent/graph/roles.py")
     tests, rtl = (re.search(rf'^    "{r}": \{{"read": \((.*?)\)\s*,\s*"write": \((.*?)\)', roles, re.S | re.M) for r in ("tests", "rtl"))
     assert "rtl/" not in tests[1] and '"*"' not in tests[1] and "tests/" not in rtl[2], "the wall between test writer and designer has moved"
-    if "built" in (state["contracts"], state["blocktests"]):
-        assert "No live model has run this" in read("docs/hier_method.md"), "blocks have had a live run: change the row"
+    if "used" in (state["contracts"], state["blocktests"]):
+        run = json.loads(read("results/455_several_blocks/run_2.json"))
+        assert run["contract_accepted"] and run["visits"][-1]["whole_ok"] and "One request has gone through it" in read("docs/hier_method.md"), "the run behind the blocks' rows is gone"
     if state["reuse"] == "built":
         assert re.search(r"No live\s+model has used the switch", read("docs/reuse.md")), "reuse has had a live run: change the row"
     if state["engineers"] == "idea":
