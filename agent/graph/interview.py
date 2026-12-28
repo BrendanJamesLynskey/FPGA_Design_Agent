@@ -47,6 +47,7 @@ class Question:
     waiver: dict[str, Any] | None = None    # brief 210: the recorded user decision that let a default stand (who, when, why)
     clarifier_risk: str | None = None   # brief 210: the class the Clarifier set on the open question, if any
     unsettled: str | None = None        # brief 407 (--customer partial): what the customer said its file does not settle; the default stands for it
+    form: dict[str, Any] | None = None  # brief 464 (--question-form on): the shorter form that was shown in place of the text
 
 
 class Answerer(Protocol):
@@ -92,6 +93,9 @@ class Interview:
         elif who is None:
             q.answer, q.status, q.by = q.default, "defaulted", "default"
         else:
+            if q.form:                    # brief 464: whoever answers is shown the form
+                from agent.graph.question_form import Formed
+                who = Formed(who, q.form)
             a, ev = who.answer(q)
             if a.strip().lower() == NOT_SPECIFIED:
                 q.answer, q.status, q.by, q.evidence = q.default, "defaulted", who.name, None
@@ -113,7 +117,7 @@ class Interview:
                 "waived": sum(q.status == "waived" for q in self.questions),
                 "unresolved": sum(q.status == "unresolved" for q in self.questions),
                 "level": self.level,
-                "questions": [{k: v for k, v in asdict(q).items() if k != "unsettled" or v} for q in self.questions]}   # brief 407: only when set, so a run without the switch is unchanged
+                "questions": [{k: v for k, v in asdict(q).items() if k not in ("unsettled", "form") or v} for q in self.questions]}   # briefs 407, 464: only when set, so a run without the switch is unchanged
 
     def resolve_into(self, spec: dict[str, Any]) -> dict[str, Any]:
         """Write the answers into spec.yaml: each question goes to ``resolved_questions`` with its answer and

@@ -340,6 +340,7 @@ def config_from_json(c: dict):
                   answers_note=c.get("answers_note", "off") or "off",   # brief 444
                   checks_off=switches.parse(c.get("checks_off")),     # brief 396
                   customer=__import__("agent.graph.customer", fromlist=["x"]).parse(c.get("customer")),     # brief 407
+                  question_form=c.get("question_form", "off") or "off",     # brief 464
                   soc=c.get("soc", "off") or "off",        # brief 337B2
                   hier=c.get("hier", "off") or "off",      # brief 382
                   sim_only=flag("sim_only"),               # brief 455
@@ -847,6 +848,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--switch-off", action="append", default=[], choices=sorted(__import__("agent.graph.switches", fromlist=["x"]).SWITCHES), metavar="NAME",
                    help="take out one behaviour of the independent check (repeatable): " + ", ".join(sorted(__import__("agent.graph.switches", fromlist=["x"]).SWITCHES))
                         + " (docs/independent_check.md)")
+    r.add_argument("--question-form", choices=["on", "off"], default="off",
+                   help="brief 464: on, each interview question is put in a shorter form: one point, choices where they can be listed, where a stated fact "
+                        "comes from, a small drawing where it helps (docs/question_form.md); one model call a question; off by default")
     r.add_argument("--customer", action="append", default=[], choices=sorted(__import__("agent.graph.customer", fromlist=["x"]).SWITCHES), metavar="NAME",
                    help="brief 407: switch on a mend of the simulated customer (--interview oracle; repeatable): "
                         + ", ".join(sorted(__import__("agent.graph.customer", fromlist=["x"]).SWITCHES)) + " (docs/simulated_customer.md); off by default")
@@ -1142,6 +1146,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      answers_note=a.answers_note,                                         # brief 444
                      checks_off=tuple(sorted(set(a.switch_off))),                         # brief 396
                      customer=tuple(sorted(set(a.customer))),                             # brief 407
+                     question_form=a.question_form,                                       # brief 464
                      reuse=a.reuse,                                                       # brief 386
                      concurrency=a.concurrency,                                           # brief 265
                      target=a.target or "",                                               # brief 268

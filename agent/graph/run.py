@@ -56,7 +56,7 @@ from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
-from agent.graph import answers_kept, customer, hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
+from agent.graph import answers_kept, customer, hier, independent, judge, judge_settle, ownership, question_form, requirement_record, stage0_wait, switches
 from agent.graph import visit_cost
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
@@ -196,6 +196,7 @@ class Config:
     checks_off: tuple = ()           # brief 396: --switch-off NAME, a behaviour of the independent check taken out (agent.graph.switches)
     answers_note: str = "off"        # brief 444: on = the request and the customer's answers are added to the request of four roles (agent.graph.answers_kept.note)
     customer: tuple = ()             # brief 407: --customer NAME, a mend of the simulated customer switched on (agent.graph.customer)
+    question_form: str = "off"       # brief 464: --question-form on, a shorter form of each interview question (agent.graph.question_form)
     judge: str = "off"               # brief 390: on = a fresh read of the request against the RTL and one against the agent's bench, in stage 2 (docs/judge.md)
     sim_only: bool = False           # brief 455: --sim-only: all services on, stage 2 judged by lint, block tests and simulation alone; no Vivado (needs stop_after 0 to 2)
     reuse: str = "off"                     # brief 386: on: a verified library block may be named in architecture.yaml, copied in frozen and re-tested (docs/reuse.md)
@@ -275,6 +276,7 @@ class Runtime:
     to_run: set | None = None                               # brief 416: the roles this visit has not finished (turn_reserve)
     spectest_llm: Callable[[str, str], str] | None = None   # 08f: the spec-test role's model call (None: a Claude Code call per cfg)
     spectest_triage_llm: Callable[[str, str], str] | None = None
+    question_form_llm: Callable[[str, str], str] | None = None      # brief 464: the question rewriter's model call (None: the "interpret" purpose)
     judge_llm: Callable[[str, str], str] | None = None      # brief 390: the judge's model call (None: the "judge" purpose of the model table)
     skill_shortlist: dict | None = None                     # brief 36: set by node_route_skills, read by run_role
     skill_notes: list = field(default_factory=list)
@@ -2271,22 +2273,34 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         o.get("question", "").startswith(_assur.SECURITY_QUESTION) for o in spec.get("resolved_questions") or [])
     if sec_ask:                                                   # brief 196: production_secure, with a default and a reason
         asks.append((*_assur.security_question(spec), None))
+    formed, plain = question_form.on(rt.cfg) and rt.cfg.interview != "off", {str(o.get("question", "")) for o in spec.get("open_questions") or []}
+
+    def put(q: Question, text: str, default: str, **more: Any) -> Any:
+        return interrupt({"kind": "question", "id": q.id, "question": text, "default": default,
+                          "reason": q.reason, "risk": RQ.classify(q.text, q.default, q.reason, q.clarifier_risk).cls, "requirements": level, **more})
+
     def ask_one(q: Question) -> None:
+        if formed and q.text not in iv.kept and iv.lookup(q) is None and (q.text in plain or question_form.fixed(q.text, q.default)) and (
+                rt.cfg.interview == "on" or len(iv.questions) < iv.max_questions):      # brief 464, off by default: not for a question that will not be put
+            q.form = question_form.for_run(rt, q)
+            q.default = question_form.standing(q.form) if q.form else q.default      # the default that is shown is the one that is recorded
         if rt.cfg.interview == "on" and iv.lookup(q) is None and q.text not in iv.kept:         # one question at a time, to the human (not a package fact)
-            ans = interrupt({"kind": "question", "id": q.id, "question": q.text, "default": q.default,
-                             "reason": q.reason, "risk": RQ.classify(q.text, q.default, q.reason, q.clarifier_risk).cls, "requirements": level})
+            ans, left = question_form.ask_person(q, put) if q.form else (put(q, q.text, q.default), None)
             waived = RQ.waiver_from_human(ans, q)                    # brief 210: "accept default" / {waive: true, why} is a recorded decision
             if waived is not None:
                 iv.waivers.append(waived)
 
             class _Human:
                 name = "human"
+                unsettled = left
 
                 def answer(self, _q, a=ans, w=waived):
                     if w is not None:
                         return "not specified", None
                     return (str(a.get("answer") or "not specified") if isinstance(a, dict) else str(a)), None
+            form, q.form = q.form, None                              # the person has seen the form already: the answer is recorded as it is
             iv.ask(q, _Human())
+            q.form = form
         else:
             iv.ask(q, who)
 
@@ -4442,7 +4456,7 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
         prior = [*(pj.get("determinism_history") or []), *([pj["determinism"]] if pj.get("determinism") else [])] or None
     except (OSError, ValueError):
         pass
-    (run_dir / "config.json").write_text(json.dumps({**{k: str(v) for k, v in cfg.__dict__.items()},
+    (run_dir / "config.json").write_text(json.dumps({**{k: str(v) for k, v in cfg.__dict__.items() if (k, v) != ("question_form", "off")},      # brief 464: off, the record is as before
                                                      **({"determinism_history": prior} if prior else {}),
                                                      "run_limits": cfg.run_limits, "profile": cfg.profile,
                                                      "roles": cfg.roles or {}, "role_models": cfg.role_models(),
@@ -4701,6 +4715,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             **({"waiting_for_answers": True} if str(state.get("stop") or "").startswith("requirements") else {}),       # brief 396: never a plain pass
             **({"checks_off": list(rt.cfg.checks_off)} if rt.cfg.checks_off else {}),
             **({"customer": list(rt.cfg.customer)} if rt.cfg.customer else {}),     # brief 407
+            **({"question_form": "on"} if question_form.on(rt.cfg) else {}),        # brief 464
             **({"answers_note": "on"} if rt.cfg.answers_note == "on" else {}),      # brief 444
             **({"reuse": reuse_route.summary(rt.design)} if reuse_route.on(rt.cfg) else {}),      # brief 386
             "user_requests": __import__("agent.graph.requests", fromlist=["x"]).counts(rt.run_dir),     # brief 182: mid-run requests and questions
