@@ -142,8 +142,9 @@ def sourced(point: dict[str, Any], request: str) -> list[dict[str, str]]:
             out.append({"fact": x["fact"].strip(), "source": STANDARD, "name": name})
         else:
             out.append({"fact": x["fact"].strip(), "source": GUESS})
+    offered = " ".join(f"{c['text']} {c['see']}" for c in point.get("choices") or [])      # a number of a choice is a proposal, not something taken as given
     covered = f" {_flat(' '.join(o['fact'] for o in out))} "
-    for t in _named(f"{point['ask']} {point.get('reason') or ''}"):
+    for t in _named(f"{point['ask']} {' '.join(x for x in _named(point.get('reason') or '') if f' {_flat(x)} ' not in f' {_flat(offered)} ')}"):
         if f" {_flat(t)} " not in req and f" {_flat(t)} " not in covered:
             out.append({"fact": t, "source": GUESS})
     return out

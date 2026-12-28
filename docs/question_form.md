@@ -21,7 +21,7 @@ One model call a question (the `interpret` purpose, the prompt `graph/interview/
 | One point, one sentence, at most 25 words. | A question that holds two points becomes two. A point left out is named, shown as not asked and recorded as an assumption. |
 | Two to four choices, each with what is seen, one suggested with its reason. | "none of these: write what you want" is added by code as the last line. |
 | No choices can be listed. | An open question; the form says why. |
-| Every stated fact has a source. | "you said" stands only on three or more words that are in the request and that hold the fact's numbers and names. A standard is named and marked "not looked up". Anything else, and any number or signal name in the question or the reason that is not in the request, is "our guess". The choices are proposals and carry no source. |
+| Every stated fact has a source. | "you said" stands only on three or more words that are in the request and that hold the fact's numbers and names. A standard is named and marked "not looked up". Anything else, and any number or signal name in the question or the reason that is neither in the request nor in a choice, is "our guess". The choices are proposals and carry no source. |
 | A drawing only for time, order or position. | Drawn by code from a small description (waves of `0`, `1`, `x`, or a row of cells). A description that cannot be drawn is dropped. |
 
 A form that breaks a rule is not repaired: the question is put as the Clarifier wrote it.

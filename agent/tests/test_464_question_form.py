@@ -126,6 +126,12 @@ def test_you_said_does_not_cover_a_number_the_quote_does_not_hold():
     assert F.sourced(_point(ask="Hold it for 250ms?"), "It is held for 250 ms.") == []
 
 
+def test_a_number_in_the_reason_is_labelled_unless_it_is_the_choice_itself():
+    two = [{"text": "8 bits", "see": "at most 255"}, {"text": "16 bits", "see": "at most 65535"}]
+    assert F.sourced(_point(choices=two, reason="8 bits is one byte"), REQ) == []
+    assert [g["fact"] for g in F.sourced(_point(choices=two, reason="the bell rings at most 90 times"), REQ)] == ["90"]
+
+
 class _Who:
     name = "oracle"
 
