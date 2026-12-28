@@ -236,13 +236,14 @@ def test_the_repair_message_names_every_failing_test_before_the_log(rt, monkeypa
 THROUGH_A_VARIABLE = {
     "agent/core/skill_admission.py": {"FDA_SKILLS_UNPINNED"}, "flow/design_guard.py": {"FDA_GRADED_PATHS"},
     "agent/core/vivado_busy.py": {"FDA_VIVADO_WAIT_S", "FDA_VIVADO_POLL_S"}, "agent/graph/visit_cost.py": {"FDA_VISIT_COST"}, "flow/cocotb_run.py": set(),
+    "flow/quartus/held_data.py": {"FDA_HELD_DATA"},
 }
 PER_CALL = "a tool sets it for the one process it starts"
 GRAPH = "read by the graph's process only: no tool of the server calls that code"
 MACHINE = "the machine's, not a switch: the CLI or tools.yaml gives it"
 #: every other name the server's code reads, and why it is not handed on
 NOT_HANDED_ON = {
-    **dict.fromkeys(["FDA_B96_CASES", "FDA_CDC_INJECT_INFO", "FDA_CDC_INJECT_SEED", "FDA_CDC_INJECT_SKEW", "FDA_COVERAGE", "FDA_DIAG_SNAPSHOT", "FDA_FSM_TRACE",
+    **dict.fromkeys(["FDA_B96_CASES", "FDA_CDC_INJECT_INFO", "FDA_CDC_INJECT_SEED", "FDA_CDC_INJECT_SKEW", "FDA_COVERAGE", "FDA_DIAG_SNAPSHOT", "FDA_FSM_TRACE", "FDA_HELD_DATA",
                      "FDA_LOCKSTEP", "FDA_MODEL_RECORD", "FDA_MUTANT_DIR", "FDA_MUTANT_ORIG", "FDA_SIM_BUILD_ROOT", "FDA_SIM_JOURNAL", "FDA_SIM_RESULTS_DIR",
                      "FDA_STOP_AFTER", "SIM", "HIL_LOCK_HELD", "MUTATION_ARITH_REF"], PER_CALL),
     **dict.fromkeys(["FDA_APPEND_ONLY_HISTORY", "FDA_FAILURE_KIND", "FDA_VISIT_COST", "FDA_GRADED_PATHS", "FDA_PROMPTS_DIR", "FDA_PROMPTS_UNPINNED"], GRAPH),
