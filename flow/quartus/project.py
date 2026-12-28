@@ -64,18 +64,19 @@ def board_pins(board: str) -> dict[str, dict[str, Any]]:
     return out
 
 
-#: Connector buses whose bits a design may declare as scalar ports (``ARDUINO_IO0`` for ``ARDUINO_IO[0]``), as the benchmark's specs do with a Pmod's
-#: ``JA1``. LEDs, switches and digits are written as the bus.
-SCALAR_CONNECTORS = ("ARDUINO_IO", "GPIO")
+def scalar_name(port: str) -> str | None:
+    """The scalar spelling of a board port with an index (``KEY[0]``: ``KEY0``; ``HEX0[7]``: ``HEX07``), or None for a port without one."""
+    m = re.fullmatch(r"(\w+)\[(\d+)\]", port)
+    return m.group(1) + m.group(2) if m else None
 
 
 def board_port(name: str, pins: dict[str, dict[str, Any]]) -> str | None:
-    """The board port a top-level port bit is, or None: its own name, or the scalar spelling of a connector's bit (brief 352)."""
+    """The board port a top-level port bit is, or None: its own name, or the scalar spelling of one bit (brief 352 for connectors; brief 460B for every group with an
+    index: a customer's one-bit ``KEY0`` is ``KEY[0]``). An index the board does not have, or a spelling that could mean two of its ports, is None. The name is never changed."""
     if name in pins:
         return name
-    m = re.fullmatch(r"([A-Za-z_]\w*?)(\d+)", name)
-    bit = f"{m.group(1)}[{int(m.group(2))}]" if m and m.group(1) in SCALAR_CONNECTORS else None
-    return bit if bit in pins else None
+    hits = [p for p in pins if scalar_name(p) == name]
+    return hits[0] if len(hits) == 1 else None
 
 
 # ---- the top's ports ------------------------------------------------------------------------------------------------------
