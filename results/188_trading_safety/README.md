@@ -10,12 +10,15 @@ Records of brief 188: level sizes saturate, risk limits are staged and committed
 - `nt0/`, `nt1/`, `nt2/`: `latency_sim.json` of the builds with NOTIONAL_MODE 0, 1, 2.
 - `ooc/`: out-of-context Vivado 2026.1 builds of itch_ouch_top for NOTIONAL_MODE 0, 1, 2, with the check computed in the verdict clock (`same_clock_nt*.json`) and pipelined (`pipelined_nt*.json`); `notional_measurement.md` reads them.
 - `build_rm_gp_itch/`: the rebuild of rm_gp_itch with the new registers (`build_one.sh` runs it).
+- `hw/20261228_220525/`: the staged board run of that build on the KR260 (28 December 2026, SRAM load): `stage1.json` holds the results, `raw/` every register plan as read.
 
 ## Measured
 UVM: 40 runs, 0 failed, 0 SVA failures, SEQ 538 comparisons 0 mismatches, 97 of 97 bins. Latency in clocks from the last byte of the message, equal in all three NOTIONAL_MODE builds and equal to brief 110's record: book update 7, first order word 8 (3 when speculative). BMC from reset to depth 12 of properties Q1-Q6, 86 s, and the cover that a saturation is reachable (step 9).
 
+Board (KR260, 10G optical loopback, synthetic session, stamp 0c1cd801): all stages pass. Captured orders equal the model byte for byte from byte 24 (7 of 7), with consecutive TCP sequence numbers. Time from the last payload word at the MoldUDP64 receiver to the order's start strobe, inside the FPGA and not wire to wire, 1000 orders a mode at 6.2058 ns a clock: 10 to 11 clocks when the order waits for the frame's verdict, 5 to 6 when speculative. Risk: 4 orders with the path armed, 0 with KILL (`rej_kill` +4), 1 with the position limit (`rej_pos` +3).
+
 ## Illustrative or not measured
-All data are synthetic. Hold-off and software-reference age are clock based, so the untimed Python model does not cover them; the bench tests them with exact clock margins. No board run: board steps are pre-registered rows in `next_board_visit_plan.md`.
+All data are synthetic. Hold-off and software-reference age are clock based, so the untimed Python model does not cover them; the bench tests them with exact clock margins. On the board, not run: a limit written without COMMIT (shown in simulation only) and a link to any other equipment.
 
 ## Known gaps and limits
 No k-induction (the invariant over the ladder memories needs a strengthening). The register window of rm_gp_itch has no room for the notional table, so the board build has NOTIONAL_MODE 0. The mutation sweep of brief 170 (60 % worst case) was not repeated. b119's own evidence is older than the RTL it reads (its matrix says so).
