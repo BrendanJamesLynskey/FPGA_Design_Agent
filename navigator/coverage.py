@@ -82,6 +82,7 @@ TABLE: dict[str, list[tuple[str, str, str]]] = {
         (OUT, "takes one of the checks of the independent check out; the Navigator leaves them all on", "--switch-off"),
         (OUT, "needs prompts that are not pinned yet; no live run", "--judge --reuse"),
         (OUT, "changes how the simulated customer of a scored run answers; a person's interview never uses it", "--customer"),
+        (OUT, "off by default: changes what the Modeller and the Verifier are given; no live run", "--answers-note"),
     ],
 }
 # commands the parsers have besides ``run``: filled from the parsers in NOTES below, one reason per command

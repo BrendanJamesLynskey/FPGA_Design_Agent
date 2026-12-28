@@ -93,7 +93,8 @@ def build():
 
 # stage names are the controller's own (site/data/agent_graph.json: stages); the layers are this project's
 AGENT_STAGES = ["Interview", "Plan", "RTL and tests", "Constraints", "Build", "Closure"]
-TOOL_EVID = ["Simulation", "Formal", "Timing", "Clock crossings"]
+TOOL_EVID = ["Simulation", "Timing", "Clock crossings"]
+TOOL_OTHER = ["Formal proof"]          # brief 454: so far only on blocks a general coding agent built, so dashed
 # what the agent's own designs have produced on a board (results/341_board_bringup, results/f2), then what has so far come only from other designs:
 # debug captures (the T1 reference and other designs of a general coding agent), eye scan, latency loop and optical readings (the 10G link, a general coding agent's)
 HW_EVID = ["Register reads over JTAG", "Temperature and voltage"]
@@ -122,8 +123,8 @@ def flow(lay):
         o.append(f'<path class="ed" d="M450 185 H480" marker-end="url(#{p}-ah)"/>')
         o.append(box(480, 10, 250, 180, "band"))
         o.append(text(495, 32, "EVIDENCE 1: tools only", "tg"))
-        for i, s in enumerate(TOOL_EVID):
-            o.append(box(495, 44 + i * 34, 220, 28, "chip"))
+        for i, s in enumerate(TOOL_EVID + TOOL_OTHER):
+            o.append(box(495, 44 + i * 34, 220, 28, "chip" if i < len(TOOL_EVID) else "chip other"))
             o.append(text(605, 63 + i * 34, s, "s", "middle"))
         o.append(box(480, 200, 250, 190, "band hwband"))
         o.append(text(495, 222, "EVIDENCE 2: hardware", "tg"))
@@ -148,7 +149,9 @@ def flow(lay):
     o.append(f'<path class="ed" d="M180 156 V174" marker-end="url(#{p}-ah)"/>')
     o.append(box(10, 176, 340, 74, "band"))
     o.append(text(20, 196, "EVIDENCE 1: tools only", "tg"))
-    o.append(lines(20, 216, ["Simulation, formal, timing,", "clock crossings"], "s", 15))
+    o.append(text(20, 216, "Simulation, timing, clock crossings", "s"))
+    o.append(box(20, 224, 320, 22, "chip other"))
+    o.append(text(30, 240, "Formal proof", "s"))
     o.append(f'<path class="ed" d="M180 250 V268" marker-end="url(#{p}-ah)"/>')
     o.append(box(10, 270, 340, 144, "band hwband"))
     o.append(text(20, 290, "EVIDENCE 2: hardware", "tg"))
