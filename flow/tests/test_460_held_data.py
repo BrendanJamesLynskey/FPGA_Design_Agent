@@ -6,6 +6,7 @@ goes to the test author; and a path that nothing watched fails. The lists of pat
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 import types
 from pathlib import Path
@@ -29,11 +30,17 @@ BUS8 = [f"hold[{i}] to got[{i}]" for i in range(1, 8)] + ["req to got[0]"]      
 WIDE = [f"hold[{i}] to got[{i}]" for i in range(40)]
 
 
+def simulator() -> None:
+    if not shutil.which("iverilog"):
+        pytest.skip("needs Icarus Verilog (CI runs this file where it is, beside brief 382's)")
+
+
 def prep(top: str, *files: Path) -> dict:
     return {"top": top, "files": [str(f) for f in files], "sources_sha256": sources_sha256(list(files))}
 
 
 def seeded(name: str, held: list[str], monkeypatch, ns: str = "20 13.7", us: int = 110) -> dict:
+    simulator()
     d = next(FAULTS.glob(name + "_*"))
     monkeypatch.setenv("TWO_CLOCKS_NS", ns)
     monkeypatch.setenv("TWO_CLOCKS_US", str(us))
@@ -125,6 +132,7 @@ HS = [f"core:u_core|tx:u_tx|val[{i}] to core:u_core|rx:u_rx|q[{i}]~reg0" for i i
 
 
 def handshake(tmp: Path, wrong: str = "", top: str = "board", a: int = 20000, b: int = 13700, ok: str = "True", held: list[str] = HS) -> dict:
+    simulator()
     for d in ("rtl", "tests"):
         (tmp / d).mkdir(parents=True)
     (tmp / "rtl" / "all.sv").write_text(RTL.replace("WRONG", wrong))
@@ -182,6 +190,7 @@ LOAD = "always_ff @(posedge cb) if (rst) q <= 0; else if (s[2] != s[1]) q <= d;"
 
 
 def pair(tmp: Path, load: str = LOAD, body: str = RUN, move: str = "", dst: str = "q") -> dict:
+    simulator()
     for d in ("rtl", "tests"):
         (tmp / d).mkdir(parents=True)
     (tmp / "rtl" / "all.sv").write_text(PAIR.replace("LOAD", load).replace("MOVE", move))
