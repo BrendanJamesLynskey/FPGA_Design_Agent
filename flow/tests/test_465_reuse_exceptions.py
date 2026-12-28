@@ -73,3 +73,19 @@ def test_the_library_paths_of_a_design_are_those_of_its_own_blocks():
     got = reuse.library_paths({"blocks": [{"entry": "ce_sync"}, {"entry": "ce_sync"}, {"entry": "pipe_reg"}]})
     assert got[0] == reuse.IP / "ce_sync" and reuse.IP / "pipe_reg" in got and reuse.IP / "fir" not in got and len(got) == len(set(got))
     assert reuse.library_paths({}) == []
+
+
+def test_a_false_path_that_the_designs_own_covers_counts(tmp_path, monkeypatch):
+    """The first real build (fixtures/465_ce_sync): the XDC has a false path from the switches, so Vivado lists the block's own as overridden by it."""
+    fix = ROOT / "flow" / "tests" / "fixtures" / "465_ce_sync"
+    monkeypatch.setattr(reuse, "load_record", lambda d: {"blocks": [{"entry": "ce_sync"}]})
+    monkeypatch.setattr(reuse, "instances", lambda d, r: ([("u_sync", "ce_sync", {"W": 8, "STAGES": 2, "M": 2, "INIT": 0})], ""))
+    for f in fix.glob("*.rpt"):
+        (tmp_path / f.name).write_text(f.read_text())
+    assert reuse.constraints_gate(tmp_path, tmp_path) == []
+    ign = tmp_path / "exceptions_ignored_synth.rpt"
+    text = ign.read_text()
+    for other in (text.replace("overridden path by FP 3", "overridden path by MCP 3"), text.replace("Totally overridden path by FP 3", "Non-existent path             "), None):
+        ign.unlink() if other is None else ign.write_text(other)
+        got = reuse.constraints_gate(tmp_path, tmp_path)
+        assert got and "false path" in got[0]["why"] and "multicycle path between the stages (" not in got[0]["why"], got

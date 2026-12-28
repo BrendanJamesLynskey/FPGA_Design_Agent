@@ -623,6 +623,10 @@ def _ce_sync_missing(rows: list[dict[str, str]], used: list[dict]) -> str:
 EXCEPTION_CHECKS = {"ce_sync": _ce_sync_missing}
 
 
+#: Vivado's words for a false path whose every path another false path takes ("FP": its position in the report)
+COVERED = re.compile(r"Totally overridden path by FP [\d, ]+")
+
+
 def constraints_gate(design: Path, build: Path, stage: str = "synth", root: Path = ROOT) -> list[dict]:
     """After synthesis: the timing exceptions that a reused block needs are in the build, read from the build's own exception report. A design without
     them passes simulation and most build gates, and its settling time is one clock instead of the M the block is there to give."""
@@ -633,6 +637,8 @@ def constraints_gate(design: Path, build: Path, stage: str = "synth", root: Path
     if not report.is_file():
         return [{"check": "reuse-exceptions", "block": e, "why": f"the build wrote no {report.name}, so the timing exceptions {e} needs cannot be seen"} for e in entries]
     rows = exception_rows(report.read_text(errors="replace"))
+    ignored = Path(build) / f"exceptions_ignored_{stage}.rpt"         # a false path that another false path covers whole is listed only there: the path is false all the same
+    rows += [r for r in exception_rows(ignored.read_text(errors="replace")) if r["Setup"] == r["Hold"] == "false" and COVERED.fullmatch(r["Status"])] if ignored.is_file() else []
     seen, why = instances(design, root)
     out = []
     for e in entries:
