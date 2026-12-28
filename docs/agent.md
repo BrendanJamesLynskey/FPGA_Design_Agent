@@ -31,6 +31,9 @@ the response `usage` and the model's price table, never estimated (brief 209b, [
 The USD limits were sized for the default model (OpenRouter, a few hundredths of a USD per call, where the turn limits bind first); for a dearer model
 `--budget-scale N` (or `budget_scale:` in a models file) multiplies every stage's USD limit and the default run cap by `N`, so a stage can use its turns.
 An explicit `--max-usd` is kept as given. The run summary records `budget_scale` and `token_split` (input, output, cache write and cache read tokens).
+`--max-tokens N` (brief 455, off by default) is a second stop beside it, counted as the run summary counts tokens (input with cache reads and writes, plus output): no model call starts
+past it, and the call in progress ends. `--sim-only` (brief 455, needs `--stop-after` 2 or lower) ends stage 2 at simulation: no elaboration, synthesis, timing or resource gate runs, and
+the summary says `sim_only`. Without it stage 2 ends with a synthesis.
 
 Long replies (brief 224, [model_config.md](model_config.md#anthropic-api-cost-caching-temperature-budgets-brief-209b)): the `anthropic_api` client streams every
 request; the `rtl`, `tests` and `constraints` purposes default to `writing_max_tokens` 64000 on `claude-sonnet-5-5` (the other purposes 16000), still set by

@@ -11,6 +11,10 @@ Two sources, both made by ``run_quartus.sh`` after synthesis:
    report a switch or a button that reaches the logic with no synchroniser. Each asynchronous input must meet chains of at least two registers whose
    first stage feeds only the second.
 
+Rules D101 and D103 (a crossing with no synchroniser, or with logic before it) also fire on right designs: clocks of one source that are timed, and data held still
+behind a synchronised enable. After synthesis their findings are therefore ``open``: in ``not_judged`` by name, neither a pass nor a failure. :func:`settle` answers each one
+from the design's own routed netlist (``crossings.py``, brief 460) and fails those the netlist gives no answer for.
+
 Rule R102 (an external reset with no synchroniser) is about the same question as source 2, which reads the design's own netlist. It therefore counts only when
 source 2 does not show the pin ending in synchroniser chains.
 
@@ -29,6 +33,7 @@ STAND_IN = "Cyclone IV E"          # the closest relative Design Assistant suppo
 CDC, RESET, STRUCTURE, INPUTS = "post_synth_cdc_synchronised", "post_synth_reset_synchronised", "post_synth_structure_rules_clean", "post_synth_async_inputs_synchronised"
 GATES = (CDC, RESET, STRUCTURE, INPUTS)
 DA_LOG, NET_FILE, POST_MAP_STA, ELAB_RPT = "design_assistant.log", "async_inputs.txt", "post_map.sta.rpt", "elaboration.map.rpt"
+MESSAGE_LIMIT = 10000              # Design Assistant names at most 10 nodes of a finding by default: a finding with fewer names than it counts cannot be settled
 MAX_RESET_CHAIN = 4                # stages of one reset synchroniser; a longer row of registers cleared by the pin is the design's own state
 
 JUDGED = {"D101": CDC, "D103": CDC, "R101": RESET, "R102": RESET, "R103": RESET, "R104": RESET, "R105": RESET,
@@ -123,7 +128,8 @@ def input_problem(data: list[str], clears: list[str], regs: dict[str, list[str]]
 
 
 def judge(da_log: str | None, net_text: str | None, asyncs: list[str], outputs: list[str] | None = None) -> dict[str, Any]:
-    """``{gates, findings: {gate: [text]}, advisories, not_judged: {gate: why}}``. A source that is missing or refused leaves its gates not judged."""
+    """``{gates, findings: {gate: [text]}, advisories, not_judged: {gate: why}, open: [violation]}``. A source that is missing or refused leaves its gates not judged.
+    ``open``: what D101 and D103 found, for :func:`settle` once the design is routed."""
     gates: dict[str, bool] = {}
     findings: dict[str, list[str]] = {g: [] for g in GATES}
     advisories: list[dict[str, Any]] = []
@@ -145,19 +151,70 @@ def judge(da_log: str | None, net_text: str | None, asyncs: list[str], outputs: 
     da = parse_design_assistant(da_log) if da_log is not None else {"analysed": False, "why": "Design Assistant did not run on this build", "violations": []}
     if not da["analysed"]:
         dark.update({g: f"Design Assistant (on {STAND_IN}, since it does not support this device's family): {da['why']}" for g in (CDC, RESET, STRUCTURE)})
-        return {"gates": gates, "findings": {k: v for k, v in findings.items() if v}, "advisories": [], "not_judged": dark}
+        return {"gates": gates, "findings": {k: v for k, v in findings.items() if v}, "advisories": [], "not_judged": dark, "open": []}
+    waiting: list[dict[str, Any]] = []
     for v in da["violations"]:
         gate = JUDGED.get(v["rule"])
         what = f"rule {v['rule']} ({v['severity']}): {v['text']}" + (f" Nodes: {', '.join(v['nodes'][:8])}" if v["nodes"] else "")
         if v["rule"] == "R102" and v["nodes"] and all(
                 (pins.get(n) or clears.get(n)) and input_problem(pins.get(n, []), clears.get(n, []), regs, outputs or []) is None for n in v["nodes"]):
             advisories.append({**v, "note": "not counted: on the design's own netlist the pin ends in synchroniser chains"})
+        elif gate == CDC:
+            waiting.append(v)
         elif gate:
             findings[gate].append(what)
         else:
             advisories.append({**v, "note": ADVISORY.get(v["rule"], "recorded only")})
-    gates.update({g: not findings[g] for g in (CDC, RESET, STRUCTURE)})
-    return {"gates": gates, "findings": {k: v for k, v in findings.items() if v}, "advisories": advisories, "not_judged": dark}
+    gates.update({g: not findings[g] for g in (RESET, STRUCTURE)})
+    if waiting:
+        dark[CDC] = "open until the design is routed, when its own netlist answers: " + "; ".join(f"rule {v['rule']} names {_names(v['nodes'])}" for v in waiting)
+    else:
+        gates[CDC] = True
+    return {"gates": gates, "findings": {k: v for k, v in findings.items() if v}, "advisories": advisories, "not_judged": dark, "open": waiting}
+
+
+def _names(names: list[str], most: int = 12) -> str:
+    return ", ".join(names[:most]) + (f" and {len(names) - most} more" if len(names) > most else "") if names else "no register"
+
+
+def settle(waiting: list[dict[str, Any]], answers: dict[str, list[dict[str, str]]] | None, why_none: str = "") -> dict[str, Any]:
+    """Each register D101 or D103 named, answered from the routed netlist: ``{ok: bool | None, findings, not_judged, notes}``, one note per finding.
+
+    ``answers`` is ``crossings.judge``'s: for each register that launches a path to another clock, one ``{verdict, gate, text}`` per path, with the verdict ``good``, ``fails``
+    (``gate`` fails the build), or ``none`` (no gate judged it). None: the netlist's reports cannot be read, and then nothing is settled. A register with no path in the
+    list, or with one that no gate judged, fails here: the rule found something and nothing else looked at it. ``ok`` is None when every register is answered and at
+    least one answer is not "good"; the gate that fails, or the reason it is not judged, is then in ``not_judged``."""
+    findings: list[str] = []
+    fails, notes = [], []
+    for v in waiting:
+        good: list[str] = []
+        before = len(findings), len(fails)
+        head = f"rule {v['rule']} ({v['severity']}) on the RTL's structure"
+        m = re.search(r"Found (\d+) ", v["text"])
+        if not v["nodes"] or (m and int(m.group(1)) > len(v["nodes"])):
+            findings.append(f"{head} counts {m.group(1) if m else 'some'} crossings and names {len(v['nodes'])}: those it does not name cannot be looked up in the routed netlist")
+        for n in v["nodes"]:
+            if answers is None:
+                findings.append(f"{head} names {n} as a crossing with no right synchroniser, and the routed netlist cannot answer: {why_none}")
+                continue
+            got = answers.get(n, [])                   # a name that stands for a whole bus has no answer: which of its bits cross cannot be told from it
+            blank = [a["text"] for a in got if a["verdict"] == "none"]
+            if not got or blank:
+                findings.append(f"{head} names {n} as a crossing with no right synchroniser, and no check of the routed netlist answers it: "
+                                + (blank[0] if blank else "it lists no path from this register to a register's data on another clock (a path into an asynchronous clear is not listed)")
+                                + ". Pass the signal through a marked two-register synchroniser")
+            elif any(a["verdict"] == "fails" for a in got):
+                fails.append((n, sorted({a["gate"] for a in got if a["verdict"] == "fails"})))
+            else:
+                good.append(n)
+        rest = [w for w, b, now in zip(("fails: no answer", "fails in another gate"), before, (len(findings), len(fails))) if now > b]
+        if good:
+            rest.insert(0, f"not counted: on the routed netlist every path from {_names(good)} is timed between clocks of one source, ends at a right synchroniser, or was held still in a simulation")
+        notes.append("; ".join(rest))
+    why = []
+    if fails:
+        why.append("answered on the routed netlist, where " + ", ".join(sorted({g for _, gs in fails for g in gs})) + f" fails for it: {_names([n for n, _ in fails])}")
+    return {"ok": False if findings else None if why else True, "findings": findings, "not_judged": "; ".join(why), "notes": notes}
 
 
 def async_inputs_of(prep: dict[str, Any], inputs: Any) -> list[str]:
@@ -181,7 +238,8 @@ def from_build(d: Path, prep: dict[str, Any]) -> dict[str, Any]:
 def stand_in_qsf(qsf: str) -> str:
     """The project's settings file for the family Design Assistant supports: the same sources, SDC and parameters; no pins, no device settings."""
     keep = [x for x in qsf.splitlines() if not re.search(r"set_(location|instance)_assignment|-name (FAMILY|DEVICE|INTERNAL_FLASH_UPDATE_MODE|PROJECT_OUTPUT_DIRECTORY)\b", x)]
-    return "\n".join([f'set_global_assignment -name FAMILY "{STAND_IN}"', "set_global_assignment -name DEVICE AUTO", *keep]) + "\n"
+    return "\n".join([f'set_global_assignment -name FAMILY "{STAND_IN}"', "set_global_assignment -name DEVICE AUTO", *keep,
+                      *(f"set_global_assignment -name {x} {MESSAGE_LIMIT}" for x in ("DRC_DETAIL_MESSAGE_LIMIT", "DRC_VIOLATION_MESSAGE_LIMIT"))]) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -73,6 +73,13 @@ def board_ports(root: Path, board: str) -> set[str]:
     return out
 
 
+def _ruled_out(name: str, text: str) -> bool:
+    """Every mention of ``name`` rules it out ("wait_out is pin D14, not UART_CTS"): the statement does not ask for that port (brief 455)."""
+    mention = rf"(?<![\w.])`?{re.escape(name)}(?!\w)"
+    rejected = rf"(?i:\b(?:not|nor|never|instead of|rather than)\s+(?:(?:on|to|at|the|board's|port|pin|signal)\s+)*){mention}"
+    return len(re.findall(rejected, text)) == len(re.findall(mention, text)) > 0
+
+
 def ports_named(text: str, known: set[str]) -> list[str]:
     """Board signals a statement names as signals: the board's own name, in code marks, or written with an index or an underscore."""
     if _NEGATED.search(text):
@@ -80,7 +87,7 @@ def ports_named(text: str, known: set[str]) -> list[str]:
     out = {n for n in known if re.search(rf"`{re.escape(n)}(?:\[[\d:]+\])?`", text)}
     out |= {n for n in known if n.upper() == n and ("_" in n or re.search(rf"\b{re.escape(n)}\[", text))
             and re.search(rf"(?<![\w.]){re.escape(n)}(?!\w)", text)}
-    return sorted(out)
+    return sorted(n for n in out if not _ruled_out(n, text))
 
 
 def spec_errors(design: Path, spec: dict) -> list[str]:

@@ -32,17 +32,17 @@ rows:
     proof: "Runs in both measured rounds made such requests, mostly to correct how a clock was declared. The changes were approved automatically: no person reviewed them."
     records: [docs/methodology.md, results/333_rate_baseline/records/p3_crc_engine_r1/summary.json, results/361_rate_round2/records/p4_fir_dsp_r1/summary.json]
   - id: contracts
-    state: built
+    state: used
     practice: "Agree and freeze the interfaces between blocks first"
-    does: "A written contract for each block's signals and timing, checked by code before any design."
-    proof: "Behind a switch that is off by default. Shown with scripted stand-ins for the models and planted faults only."
-    records: [docs/hier_method.md, flow/contracts.py]
+    does: "A written contract for each block's signals and timing, checked by code first. Used in one live run."
+    proof: "Off by default. One live run of one design used it, in simulation only; no person reviewed the contract."
+    records: [docs/hier_method.md, results/455_several_blocks/README.md]
   - id: blocktests
-    state: built
+    state: used
     practice: "Test each block alone, then the whole"
-    does: "Every block must pass its own tests before the whole design is simulated."
-    proof: "Part of the same switch, off by default, with the same limits."
-    records: [docs/hier_method.md, agent/graph/hier.py]
+    does: "Every block passes its own tests before the flow judges the whole. Used in one live run."
+    proof: "Part of the same switch, used in the same single run. The block tests found no fault in that design, so how well they find faults is not shown."
+    records: [docs/hier_method.md, results/455_several_blocks/README.md]
   - id: reuse
     state: built
     practice: "Reuse proven blocks"

@@ -58,38 +58,38 @@
    "state": "used"
   },
   {
-   "does": "A written contract for each block's signals and timing, checked by code before any design.",
+   "does": "A written contract for each block's signals and timing, checked by code first. Used in one live run.",
    "id": "contracts",
    "practice": "Agree and freeze the interfaces between blocks first",
-   "proof": "Behind a switch that is off by default. Shown with scripted stand-ins for the models and planted faults only.",
+   "proof": "Off by default. One live run of one design used it, in simulation only; no person reviewed the contract.",
    "records": [
     {
      "path": "docs/hier_method.md",
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/hier_method.md"
     },
     {
-     "path": "flow/contracts.py",
-     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/contracts.py"
+     "path": "results/455_several_blocks/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/455_several_blocks/README.md"
     }
    ],
-   "state": "built"
+   "state": "used"
   },
   {
-   "does": "Every block must pass its own tests before the whole design is simulated.",
+   "does": "Every block passes its own tests before the flow judges the whole. Used in one live run.",
    "id": "blocktests",
    "practice": "Test each block alone, then the whole",
-   "proof": "Part of the same switch, off by default, with the same limits.",
+   "proof": "Part of the same switch, used in the same single run. The block tests found no fault in that design, so how well they find faults is not shown.",
    "records": [
     {
      "path": "docs/hier_method.md",
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/hier_method.md"
     },
     {
-     "path": "agent/graph/hier.py",
-     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/graph/hier.py"
+     "path": "results/455_several_blocks/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/455_several_blocks/README.md"
     }
    ],
-   "state": "built"
+   "state": "used"
   },
   {
    "does": "A verified block can be taken from the library unchanged, then tested again in place.",

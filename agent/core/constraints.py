@@ -57,6 +57,8 @@ Rules (raw findings, rule id plus the offending line; no fix hints):
   test shell, or uses either UART pin, the top has both, and design.xdc constrains both. Brief 08a: ``c14_nexys_tiny_cnn``
   run 1 left ``UART_TXD_IN`` out because the design only sends, and the bench, which drives it, scored 0 of 5.
 
+  Brief 455: a port name the **request itself** writes as code and spec.yaml declares is accepted by FDA-CON-7 as it stands, unless it is a near miss of a board name
+  (``requested_port_names``): the customer's bench is written against it, and FDA-CON-3 and FDA-CON-4 still check its pin and I/O standard.
 - ``FDA-CON-20`` (brief 358, ``flow/pin_groups.py``) a board pin group (a multi-bit port, or an ordered group of ``board.yaml`` ``resources``) that spec.yaml
   declares at the board's width and the top declares narrower. Wording never fails a design; everything else is advice, or a question to the Clarifier
   (docs/board_pin_groups.md).
@@ -200,12 +202,21 @@ def match_board_ports(spec_ports: Any, master_ports: set[str], clock_ports: Any 
     return {"mapped": mapped, "ambiguous": ambiguous}
 
 
-def port_name_problem(port: str, master_ports: set[str], aliases: dict[str, Any] | None = None) -> str | None:
+def requested_port_names(spec: Any, request: str) -> set[str]:
+    """Brief 455: the ports whose names the customer fixed: declared in spec.yaml and written as code (`` `name` ``) in the request itself (``spec.md``). A name only the
+    agent chose is not one, so a design for a request that leaves the names open still uses the board's."""
+    return {n for n in spec_port_names(spec) if re.search(rf"`{re.escape(n)}(?=[`\[\s])", request or "")}
+
+
+def port_name_problem(port: str, master_ports: set[str], aliases: dict[str, Any] | None = None, requested: Any = None) -> str | None:
     """None if ``port`` (as written in a ``get_ports``) is a master-XDC name, a bit of a master bus, or a
     benchmark-convention scalar of a connector bus; else the message naming the master-XDC form.
 
     ``aliases`` (brief 309): ``match_board_ports``'s result for the spec's ports. A port that is one of the spec's uniquely mapped names is the design's own name for
-    that board port (the pin and the I/O standard are then checked by pin, as for any design name); an ambiguous one names its candidates."""
+    that board port (the pin and the I/O standard are then checked by pin, as for any design name); an ambiguous one names its candidates.
+
+    ``requested`` (brief 455): :func:`requested_port_names`. Such a port keeps the customer's name, unless it is a near miss of a board name (``LED0`` for ``LED[0]``, a
+    difference of case only), which is still refused with the board's form."""
     if port in master_ports:
         return None
     if aliases:
@@ -228,13 +239,16 @@ def port_name_problem(port: str, master_ports: set[str], aliases: dict[str, Any]
                 f"{g.group(1)}[{g.group(2)}]")
     near = sorted(b for b in bases if b.lower() == (m.group(1).lower() if m else port.lower()))
     hint = f" (the master XDC has {near[0]})" if near else ""
+    if not near and (m.group(1) if m else port) in (requested or ()):
+        return None
     return (f"port {port} is neither a master-XDC port name nor a bus of one{hint}. Top-level ports use the master "
             f"XDC's names (e.g. CLK100MHZ, BTNC, LED[0] of bus LED, SW[0] of bus SW)")
 
 
-def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clocks: Any = None) -> list[dict[str, Any]]:
+def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clocks: Any = None, requested: Any = None) -> list[dict[str, Any]]:
     """``spec_ports`` (brief 309): the spec's port names; one that matches a board port by a unique normalised name (``match_board_ports``) may be the
-    design's own name for it in the XDC. ``spec_clocks`` (brief 319): the spec's clock-role ports (``spec_clock_port_names``); the only one is the board's clock."""
+    design's own name for it in the XDC. ``spec_clocks`` (brief 319): the spec's clock-role ports (``spec_clock_port_names``); the only one is the board's clock.
+    ``requested`` (brief 455): the port names the request fixes (``requested_port_names``); they are the design's own names, checked by pin."""
     board = yaml.safe_load((board_dir / "board.yaml").read_text())
     master, _ = parse_xdc((board_dir / board["master_xdc"]).read_text())
     clock_port = board["clock"]["port"]
@@ -287,7 +301,7 @@ def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clock
     aliases = match_board_ports(spec_ports, master_ports, spec_clocks, clock_port) if spec_ports else None
     for port, (pin, std) in mine.items():
         n = next((i for i, l in enumerate(lines, 1) if f"{{ {port} }}" in l or f"{{{port}}}" in l), 1)
-        problem = port_name_problem(port, master_ports, aliases)
+        problem = port_name_problem(port, master_ports, aliases, requested)
         if problem:
             add("FDA-CON-7", n, problem)
         if port in master:                                     # the master's own name: pin and standard must match

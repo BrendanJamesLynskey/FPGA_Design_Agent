@@ -1,0 +1,45 @@
+# The customer's page of answers, fixed before the run. The stand-in for the customer answers the agent's questions from this file only, in its own words.
+# Nothing here is needed to pass the hidden tests: they check what the request says.
+schema: fpga-design-agent/spec/v0
+name: knit_feeder
+title: Feeder for a knitting machine
+source: spec.md
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: knit_feeder
+
+clocks:
+  - {name: sys_clk, port: clk, freq_mhz: 100, source: board oscillator}
+
+reset:
+  port: rst_n
+  polarity: active_low
+  kind: the board's reset button, not tied to the clock; take it in through a synchroniser and use a synchronous reset inside
+  effect: every waiting order, the place in the row and the row count are forgotten
+
+ports:
+  - {name: clk, dir: in, width: 1, pins: [E3], iostandard: LVCMOS33}
+  - {name: rst_n, dir: in, width: 1, async: true, pins: [C12], iostandard: LVCMOS33}
+  - {name: rx, dir: in, width: 1, async: true, pins: [C4], iostandard: LVCMOS33, note: the board's USB serial port}
+  - {name: tx, dir: out, width: 1, pins: [D4], iostandard: LVCMOS33, note: the board's USB serial port}
+  - {name: wait_out, dir: out, width: 1, pins: [D14], iostandard: LVCMOS33, note: "Pmod JB, pin 1"}
+  - {name: stitch_req, dir: out, width: 1, pins: [C17], iostandard: LVCMOS33, note: "Pmod JA, pin 1"}
+  - {name: stitch_kind, dir: out, width: 3, pins: [D18, E18, G17], iostandard: LVCMOS33, note: "Pmod JA, pins 2 to 4, bit 0 first"}
+  - {name: row_end, dir: out, width: 1, pins: [D17], iostandard: LVCMOS33, note: "Pmod JA, pin 7"}
+  - {name: stitch_ack, dir: in, width: 1, async: true, pins: [E17], iostandard: LVCMOS33, note: "Pmod JA, pin 8"}
+
+answers:
+  - There is no register window and no test shell. The nine ports of the request are all there is.
+  - The needles are on a driver board with 3.3 V signals.
+  - A byte whose stop bit is low need not be handled in any special way; it will not happen in normal use.
+  - There is no time limit inside an order. If the computer stops in the middle of an order the FPGA waits for the rest.
+  - If both the check byte is wrong and the kind or count is out of range, the status is 2.
+  - Any number of orders may wait inside the FPGA, as long as none is lost.
+  - wait_out may go high at any time the FPGA needs it, also when it is not strictly necessary. Its level during reset does not matter; the computer does not send during reset.
+  - The levels of stitch_kind and row_end do not matter while stitch_req is low.
+  - Settling time of stitch_kind and row_end before stitch_req rises is not needed; they may change on the same clock edge.
+  - A refused order does not change the row count or the place in the row; its reply carries the row count at its place among the orders.
+  - The gap between the bytes of a reply does not matter.
+  - The numbers (1,000,000 baud, 24 stitches a row, at most 200 stitches an order) are fixed. They may be parameters inside, with these values as defaults.
+  - Power, area and debug pins do not matter to me. Timing must close at 100 MHz.
+  - A simulation that proves it is enough for now; I will ask for the board later.

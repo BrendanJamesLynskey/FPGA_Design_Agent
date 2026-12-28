@@ -84,6 +84,7 @@ TABLE: dict[str, list[tuple[str, str, str]]] = {
         (OUT, "needs prompts that are not pinned yet, and it pauses for a signature the Live page cannot take yet; no live run", "--customer-pages --customer-pages-limit"),
         (OUT, "changes how the simulated customer of a scored run answers; a person's interview never uses it", "--customer"),
         (OUT, "off by default: changes what the Modeller and the Verifier are given; no live run", "--answers-note"),
+        (OUT, "off by default: ends stage 2 at simulation, or adds a stop on tokens; used by experiments", "--sim-only --max-tokens"),
     ],
 }
 # commands the parsers have besides ``run``: filled from the parsers in NOTES below, one reason per command

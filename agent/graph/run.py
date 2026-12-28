@@ -199,6 +199,7 @@ class Config:
     judge: str = "off"               # brief 390: on = a fresh read of the request against the RTL and one against the agent's bench, in stage 2 (docs/judge.md)
     customer_pages: str = "off"      # brief 461: on = page 1 before the build, and after stage 2 each line broken on purpose and page 2 (docs/customer_pages.md)
     customer_pages_limits: tuple = ()   # brief 461: --customer-pages-limit NAME=N over the fault step's limits
+    sim_only: bool = False           # brief 455: --sim-only: all services on, stage 2 judged by lint, block tests and simulation alone; no Vivado (needs stop_after 0 to 2)
     reuse: str = "off"                     # brief 386: on: a verified library block may be named in architecture.yaml, copied in frozen and re-tested (docs/reuse.md)
     services: tuple = ("req", "design", "verif")   # brief 261: the services that are ON (requirements capture, design, verification); a service that is off takes its given artefact below, locked for the whole run
     given_spec: Path | None = None  # brief 261: --given-spec (req off): frozen, no interview
@@ -1366,6 +1367,7 @@ def stage2_plan(rt: Runtime, state: State) -> dict[str, list[str] | None]:
     """Which stage-2 roles run this visit, in order. ``None``: a fresh write (the artefact does not exist yet); a list:
     a repair of that role's own output, with the failures that role owns. Roles not listed are frozen."""
     from flow import sources
+    from flow.quartus.held_data import BENCH
     d = rt.design
     have = {"model": (d / "model.py").is_file(),
             "tests": bool(list((d / "tests").glob("test_*_rtl.py"))) if (d / "tests").is_dir() else False,
@@ -1387,9 +1389,10 @@ def stage2_plan(rt: Runtime, state: State) -> dict[str, list[str] | None]:
             plan[role] = None                            # nothing to repair: write it
         elif role in owners:
             plan[role] = list(owners[role])
-        elif not owners and role == "rtl":               # arrived from a later stage's failure: the RTL is the suspect
+        elif not owners and role in ("rtl", "tests"):    # arrived from a later stage's failure: the RTL is the suspect, unless the line says the bench is (brief 460)
             detail = str(state.get("detail") or "").strip()
             reasons = [str(f) for f in state.get("fails") or []] + ([detail] if detail else [])      # brief 411: one line, one reason
+            reasons = [r for r in reasons if (BENCH in r if role == "tests" else f"({BENCH}" not in r or "verif" not in svc)]
             if reasons:                                  # 05h: no reason, no repair visit (it only invites churn)
                 plan[role] = reasons
     return plan
@@ -2474,7 +2477,31 @@ def _build(rt: Runtime, until: str, variant: str = "base") -> dict:
         if not built and board_vendor(rt.cfg.board) != "quartus":       # (Quartus's own gate already fails a build that is not of the current files, brief 352)
             return {"build": {k: b.get(k) for k in ("ok", "refused", "returncode", "cached")}, "gates": _not_built(rt.design, variant, str(b.get("output", "")))}
     g = dispatch(rt.session, "gates", {"kind": "stages", "variant": variant})
+    if _held_data(rt, variant, g.get("gates") or {}):
+        g = dispatch(rt.session, "gates", {"kind": "stages", "variant": variant})
     return {"build": {k: b.get(k) for k in ("ok", "refused", "returncode", "cached")}, "gates": g.get("gates")}
+
+
+def _held_data(rt: Runtime, variant: str, gates: dict) -> bool:
+    """Brief 460: the routed netlist (Quartus) names values that cross without a synchroniser of their own: simulate the design's own bench with monitors on them, and say whether
+    the gates must be read again. Run once for one build and one bench; what an earlier process or a model's own command left is not used."""
+    import hashlib
+    from flow.quartus import held_data as H
+    held = (((gates.get("stages") or {}).get("post_route") or {}).get("crossings") or {}).get("held")
+    if not held:
+        return False
+    b = rt.design / "build" / variant
+    bench = [p for r in ("tests", "verif", "model.py") for p in ([rt.design / r] if (rt.design / r).is_file() else sorted((rt.design / r).rglob("*.*")))
+             if p.is_file() and "__pycache__" not in p.parts]
+    now = lambda: (gates.get("sources_sha256"), held, [hashlib.sha256(p.read_bytes()).hexdigest() for p in [*bench, *b.glob(H.EVIDENCE)]])     # noqa: E731
+    if getattr(rt, "held_data", {}).get(variant) == now():
+        return False
+    (b / H.EVIDENCE).unlink(missing_ok=True)
+    r = rt.session.runner.run("held_data", [sys.executable, str(ROOT / "flow" / "quartus" / "held_data.py"), str(rt.design), "--build", str(b)], ROOT, timeout=3600)
+    if (b / H.EVIDENCE).is_file():                                      # a runner that died is tried again
+        rt.held_data = {**getattr(rt, "held_data", {}), variant: now()}
+    _run_event(rt, "held_data", getattr(rt.session, "stage", None), variant=variant, paths=len(held), ok=r.returncode == 0)
+    return True
 
 
 def ensure_rtl_record(rt: Runtime, ev: dict, no_build: bool) -> None:
@@ -3210,7 +3237,7 @@ def _node_gate(state: State) -> dict:
         return r
     svc = tuple(rt.cfg.services)                          # brief 261: the services that are on
     sim_only_mode, given_tests_mode = "design" not in svc, "verif" not in svc
-    no_build = len(svc) < 3                               # brief 261: a run with a service off is simulation only (the build stages need every artefact)
+    no_build = len(svc) < 3 or rt.cfg.sim_only            # brief 261: a run with a service off is simulation only (the build stages need every artefact); brief 455: or one that asks for it
     if n == 0 and "req" not in svc:                       # brief 261: the specification is given and frozen: no interview, no question; an ambiguity is a finding
         from agent.graph import services as _svc
         ev.pop("spec_errors", None)
@@ -4673,6 +4700,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "turn_trace": usage_trace(usage),
             "per_role": usage_by(usage, "role"), "per_stage": usage_by(usage, "stage"),
             "interview": rt.cfg.interview, "requirements": _requirements_summary(rt), "services": services_summary(rt), "documents": _documents_summary(rt),
+            **({"sim_only": True} if rt.cfg.sim_only else {}),                     # brief 455: no elaboration, synthesis or timing was run
             **({"hier": hier.summary(rt.design)} if hier.on(rt.cfg) else {}),      # brief 382
             **({"judge": judge.summary(rt)} if judge.on(rt.cfg) else {}),          # brief 390
             **({"customer_pages": customer_pages.summary(rt)} if customer_pages.on(rt.cfg) else {}),      # brief 461

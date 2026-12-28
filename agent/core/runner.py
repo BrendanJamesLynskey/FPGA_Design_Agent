@@ -278,7 +278,7 @@ DEFAULT_MEMORY, DEFAULT_BUILD_TMPFS = "3g", "1g"
 
 #: Brief 374: every kind that starts a tool on files a model wrote. Vivado, Quartus and the board cannot run in the image; ``mutate`` is a host
 #: script that starts its own containers; ``gates``, ``verif_gates``, ``architecture`` and ``bringup_ready`` only parse files.
-SANDBOX_KINDS = ("simulate", "contract", "import_check", "lint", "lint-icarus", "formal", "standards", "spectest", "cdc_inject")
+SANDBOX_KINDS = ("simulate", "contract", "import_check", "lint", "lint-icarus", "formal", "standards", "spectest", "cdc_inject", "held_data")
 HOST_OPT_OUT = "FDA_ALLOW_HOST_SANDBOX"
 
 
