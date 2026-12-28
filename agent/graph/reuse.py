@@ -51,7 +51,7 @@ def architect_note() -> str:
 
 def _exceptions_note(entries: list[str]) -> str:
     notes = reuse.constraint_notes(entries)
-    return "\nTiming exceptions of the library's blocks:\n" + "".join(f"- {x}\n" for x in notes) if notes else ""
+    return "\nTiming exceptions of the library's blocks (this holds where another note says otherwise):\n" + "".join(f"- {x}\n" for x in notes) if notes else ""
 
 
 def stage_note(design: Path, n: int) -> str:
