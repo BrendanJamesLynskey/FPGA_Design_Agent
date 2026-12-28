@@ -29,6 +29,7 @@ DIR = HERE / "stand"
 RECORDS = ROOT / "results" / "333_rate_baseline" / "records"
 RECORDS2 = ROOT / "results" / "361_rate_round2" / "records"
 RESCORE = ROOT / "results" / "361_rate_round2" / "rescore.json"
+TESTS_PUBLIC = "2026-11-03"          # the first public commit of the hidden tests: git log --reverse -- benchmark/tasks
 KEPT = ROOT / "results" / "419_hidden_specs" / "kept_designs.json"        # brief 423
 KINDS2 = ROOT / "results" / "394_failure_kinds" / "round2.json"        # brief 423
 LEVEL = 95
@@ -254,6 +255,18 @@ def judgement(j, vals) -> dict:
             "would_change_it": f("would_change_it"), "reviewed": long_date(j["reviewed"])}
 
 
+def first_measurement(m: dict, vals: dict) -> dict | None:
+    """The next measurement (brief 436), or None while it is switched off. Switched on, it needs an outcome, a public record and its figures."""
+    if not m["show"]:
+        return None
+    if m["outcome"] not in m["outcomes"] or not m["record"] or not (ROOT / m["record"]).is_file() or {"fm_ok", "fm_made", "fm_date"} - set(m["values"]):
+        raise ContractError("first_measurement in site/stand/stand.yaml is switched on without a valid outcome, a public record or its figures")
+    v = {**vals, **story._values(m["values"])}
+    return {"heading": m["heading"], "outcome": m["outcomes"][m["outcome"]], "result": _fill("first_measurement", m["result"], v),
+            "baseline": _fill("first_measurement", m["baseline"], v), "limits": _fill("first_measurement", m["limits"], v),
+            "evidence": _links([m["record"]]), "values": {k: v[k] for k in m["values"]}}
+
+
 def build(records_dir: Path | None = None) -> dict:
     y = yaml.safe_load((DIR / "stand.yaml").read_text())
     recs = read_records(records_dir or RECORDS)
@@ -267,6 +280,7 @@ def build(records_dir: Path | None = None) -> dict:
     vals["now_ok"], vals["now_both"] = (vals["r2_was"], vals["r2_both_was"]) if records_dir is None else (vals["r_ok"], vals["dev_both"])
     vals["held"] = _fill("text held", y["text"]["held"], vals)
     vals["rescored"] = _fill("text rescored", y["text"]["rescored"], {**vals, "r_ok": vals["pub_own"], "dev_both": vals["pub_both"]}) if "r_lo" in vals and "pub_own" in vals else ""
+    vals["tests_public"] = long_date(TESTS_PUBLIC)
     vals["bu_date"] = long_date(vals["bu_date_iso"])                      # brief 349: the board row's date is the newest bring-up record's own date
     for c in y["claims"]:
         f = ROOT / c["source"]
@@ -336,7 +350,8 @@ def build(records_dir: Path | None = None) -> dict:
     judged = judgement(y["judgement"], vals) if records_dir is None else None
     if judged:
         dates.add(y["judgement"]["reviewed"])
-    content = {"text": text, "rows": rows, "set333": set333, "judgement": judged}
+    content = {"text": text, "rows": rows, "set333": set333, "judgement": judged,
+               "first_measurement": first_measurement(y["first_measurement"], vals) if records_dir is None else None}
     return {"content": content, "check": {"values": vals, "dates": sorted(dates), "runs": set333["runs"], "summary": set333["summary"]}}
 
 

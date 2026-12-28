@@ -13,7 +13,7 @@ import yaml
 SITE = Path(__file__).resolve().parents[1]
 ROOT = SITE.parent
 sys.path.insert(0, str(SITE))
-import home  # noqa: E402
+import short  # noqa: E402
 import stand  # noqa: E402
 
 
@@ -29,11 +29,11 @@ def test_no_page_says_that_the_held_out_tasks_were_never_tried():
 
 
 def test_the_strip_reads_its_figures_and_says_that_size_is_not_success():
-    x = home.build()["exists"]
+    x = short.build()["built"]
     v = x["values"]
-    assert v["runs"] == sum(len(list((ROOT / r).glob("*/run_record.json"))) for r in home.RUNS) and v["runs"] > 0
+    assert v["runs"] == sum(len(list((ROOT / r).glob("*/run_record.json"))) for r in short.RUNS) and v["runs"] > 0
     assert v["merged"] == len(set(json.loads((SITE / "home/merged_changes.json").read_text())["merged"]))
-    t = text("index.html")
+    t = text("results.html")
     assert x["note"] in t and "not how well it does" in x["note"]
     for f in x["figures"]:
         assert f'{f["n"]} {f["text"]}' in t
@@ -44,11 +44,11 @@ def test_a_matrix_job_counts_once_for_each_value_and_a_filtered_one_is_refused(t
     p = tmp_path / "ci.yml"
     y = {"on": {"pull_request": None}, "jobs": {"a": {}, "b": {"strategy": {"matrix": {"part": [1, 2, 3]}}}}}
     p.write_text(yaml.safe_dump(y))
-    assert home.ci_checks(p) == 4
+    assert short.ci_checks(p) == 4
     y["jobs"]["b"]["strategy"]["matrix"]["exclude"] = [{"part": 1}]
     p.write_text(yaml.safe_dump(y))
     with pytest.raises(AssertionError):
-        home.ci_checks(p)
+        short.ci_checks(p)
 
 
 def test_a_figure_without_the_strict_test_stands_beside_not_rescored():
@@ -98,4 +98,4 @@ def test_each_of_the_newest_changes_says_whether_a_live_run_has_used_it():
     g = c["groups"][0]
     assert g["id"] == "newest" and all(re.match(r"(Yes|No|Partly)\b", i["live"]) for i in g["items"])
     covered = {r["pr"] for r in c["rows"]}
-    assert set(range(504, 543)) <= covered
+    assert set(range(504, 545)) <= covered

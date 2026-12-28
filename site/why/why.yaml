@@ -5,7 +5,7 @@
 # Claims rest on what is merged into main; work still in review is left out or marked as not built.
 intro:
   answer: "An FPGA engineer's flow, run by an agent and judged by evidence."
-  note: "It does the implementation work and shows each result against your specification, using the simulators, the vendor tools and, where one is attached, a board. Your time goes to what the design must do and to whether the evidence is enough. It is not proven yet: there is no score on tasks the agent has never seen."
+  note: "It is meant to do the implementation work and to show each result against your specification, using the simulators, the vendor tools and, where one is attached, a board. Your time goes to requirements and evidence. It is not proven yet: a design that passes its checks can still be wrong, and there is no score on tasks the agent has never seen."
 diagram_caption: "Who does what. The solid boxes are yours. A failed gate sends the work back to the agent; a gap in the evidence, or a wrong specification, sends it back to you."
 values:
   held_first: {source: site/data/catalogue.json, expr: 'get:counts.held_listed'}
@@ -257,7 +257,7 @@ drawers:
     link: {href: inspect.html, label: "Where the implementation is and how to open it"}
   - id: ipblocks
     title: Blocks that can go beyond an FPGA
-    claim: "The agent can design and verify a sub-block on its own: requirements, a reference model, a test bench and the RTL in plain SystemVerilog or VHDL, verified in simulation, ready to be placed in a larger system. A portable setting asks for RTL with no vendor primitives, attributes or initial values, which open tools check."
+    claim: "The agent can design and verify a sub-block on its own: requirements, a reference model, a test bench and the RTL in plain SystemVerilog or VHDL, checked in simulation, to be placed in a larger system. A portable setting asks for RTL with no vendor primitives, attributes or initial values, which open tools check."
     means:
       - "The requirements, the model, the tests and the RTL are written and checked in simulation before any FPGA tool runs, and a run can stop there. The vendor tools and the board then add evidence an FPGA user needs; for a block going into another kind of system they are an optional sanity check on timing and size."
       - "Design and verification are separate services that can be switched on or off. The agent can verify a block someone else wrote, from its specification and without editing it, or design a block against a test bench you supply."

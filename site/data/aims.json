@@ -1,0 +1,112 @@
+{
+ "aims": [
+  {
+   "gain": "fewer faults found late, on the bench or by a customer.",
+   "id": "knowledge",
+   "longer": "The bank is a set of short written skills on clock crossings, resets, timing, constraints and the habits of each device family. Code chooses which ones a role is given, from facts such as the board and the number of clocks, and the public repository lists the bank's units by name and fingerprint. Some of the same knowledge is also in the checks, which refuse known mistakes whatever the model believes. What nobody has measured is whether an agent with this knowledge makes fewer mistakes than the same model without it.",
+   "not_shown": "whether the bank helps; runs without it have not been compared.",
+   "records": [
+    {
+     "path": "knowledge/PACKS.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/knowledge/PACKS.md"
+    },
+    {
+     "path": "docs/skill_compiler.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/skill_compiler.md"
+    },
+    {
+     "path": "docs/design_standards.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/design_standards.md"
+    }
+   ],
+   "short": "Knowledge that prevents mistakes, misunderstandings and omissions: the main reason for a specialised agent beside a general one.",
+   "text": "Knowledge that prevents mistakes, misunderstandings and omissions. It is the main reason for a specialised agent beside a general one.",
+   "title": "What an experienced FPGA engineer brings",
+   "today": "the agent is given a private bank of FPGA know-how."
+  },
+  {
+   "gain": "less work spent on building the wrong thing.",
+   "id": "enough",
+   "longer": "In the stricter check, readers who see only the written requirements predict what the design will do in awkward cases. Where they differ, or cannot say, the agent has a question to ask, and it stops rather than guess. In its early trial most of the small designs stopped before the requirements were settled, so it is not ready for use. A change to a requirement is meant to reopen both the requirements and the checks that rest on them: the work goes round in loops, and each loop starts from a complete set.",
+   "not_shown": "that it can tell; in an early trial few designs reached agreed requirements.",
+   "records": [
+    {
+     "path": "docs/requirements_readiness.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/requirements_readiness.md"
+    },
+    {
+     "path": "results/227_requirements_readiness/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/227_requirements_readiness/README.md"
+    }
+   ],
+   "short": "Before a block is started: can it be built, unambiguously? Requirements first, then the checks, then the design.",
+   "text": "Before a block is started: can it be built to a successful conclusion, unambiguously? The requirements are completed first, then the checks are fixed, then the design is written.",
+   "title": "Knowing when enough is known",
+   "today": "the agent asks about gaps in a request; a stricter check is off by default."
+  },
+  {
+   "gain": "a fault is found in a small block, where it is cheap to mend.",
+   "id": "levels",
+   "longer": "With the route switched on, each block has a written contract for its signals and timing, and its tests are written by an agent that sees the contract and not the block. The whole design is simulated only when every block has passed. It has been exercised with scripted stand-ins for the models and with planted faults. Splitting a module again, and asking at each level whether enough is known, are still aims.",
+   "not_shown": "any live run of it.",
+   "records": [
+    {
+     "path": "docs/hier_method.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/hier_method.md"
+    }
+   ],
+   "short": "Design, modules, sub-modules: each tested at its own level, then put together.",
+   "text": "The design, its modules, their sub-modules: each is specified and tested at its own level, then put together.",
+   "title": "Working through the levels, as an engineer does",
+   "today": "a route for designs made of blocks is built, and off by default."
+  },
+  {
+   "gain": "an expensive request is settled in a conversation, not in timing closure.",
+   "id": "challenge",
+   "longer": "A request for asynchronous resets inside a design gets one plain question, with the reason against it, the cost and a safe default. The coding rules refuse latches, combinational loops and clocks made in logic, but only once the code has been written, which is late. Nothing yet questions a path with no register between two pins.",
+   "not_shown": "questions about the rest before design starts.",
+   "records": [
+    {
+     "path": "agent/graph/interview.py",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/graph/interview.py"
+    },
+    {
+     "path": "docs/design_standards.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/design_standards.md"
+    }
+   ],
+   "short": "Latches, unregistered paths from pin to pin, logic clocked by asynchronous edges: questioned early, with an alternative and its cost.",
+   "text": "Latches, logic straight from pin to pin with no register, logic clocked by asynchronous edges: each is questioned while the requirements are set, with an alternative and its cost.",
+   "title": "Questioning what an FPGA does badly",
+   "today": "an asynchronous reset is questioned; latches and clocks made in logic are refused in the code."
+  },
+  {
+   "gain": "work is paid for once, and no choice is locked in by accident.",
+   "id": "reuse",
+   "longer": "The library's blocks were built by a general coding agent, and each entry gives its interface, its variants and what they cost on a named part. With the route switched on, a chosen block is copied in unchanged, checked against its record and tested again inside the new design. Tools exist that build several variants of a block and compare them. Nothing yet records which choices are still open and hands them down from stage to stage.",
+   "not_shown": "any live run that reuses a block, or that carries an open choice through.",
+   "records": [
+    {
+     "path": "ip_lib/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/ip_lib/README.md"
+    },
+    {
+     "path": "docs/reuse.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/reuse.md"
+    },
+    {
+     "path": "docs/ip_variants.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/ip_variants.md"
+    }
+   ],
+   "short": "Verified blocks are used again. A choice nobody has fixed stays open until a measurement can settle it.",
+   "text": "A block that has been verified is picked up, not written again. An internal choice nobody has fixed, such as the type of memory, stays open until a measurement can settle it.",
+   "title": "Using verified blocks again, and leaving choices open",
+   "today": "a library of measured blocks; the route that reuses them is off by default."
+  }
+ ],
+ "heading": "What it aims at",
+ "intro": "These are aims, not results.",
+ "next": "A new front end for the requirements is being built; no result of it is published.",
+ "picture": "The aim, not a result."
+}

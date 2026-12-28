@@ -80,6 +80,13 @@ def round2(C: dict, shares: str = "") -> str:
               f'Records: {ev}</p>'))
 
 
+def first_measurement(C: dict) -> str:
+    M = C.get("first_measurement")
+    if not M:
+        return ""
+    return (f'<h2 id="newest-measurement">{e(M["heading"])}</h2><p><strong>{e(M["outcome"])}</strong> {e(M["result"])} {e(M["baseline"])}</p><p>{e(M["limits"])}</p>' + _records(M))
+
+
 def _records(x: dict) -> str:
     return "<p>Records: " + " ".join(f'<a class="evsrc" href="{e(i["url"])}" title="{e(i["path"])}">{e(i["path"].split("/")[-1])}</a>' for i in x["evidence"]) + "</p>"
 
