@@ -421,7 +421,9 @@ def print1(page: dict, st: dict) -> dict[str, Any]:
 
 
 def cell(c: dict, words_: int) -> str:
-    """One answer of page 2 with the fault behind it, cut to ``words_`` words; the whole sentence is in the record."""
+    """One answer of page 2 with the fault behind it, cut to ``words_`` words, twice as many where the bench did not notice: that is the row to read. The whole
+    sentence is in the record."""
+    words_ *= 2 if c["mark"] == "not shown" else 1
     return c["text"] + (f": {_short(c['fault'], words_)}" if c.get("fault") else "")
 
 

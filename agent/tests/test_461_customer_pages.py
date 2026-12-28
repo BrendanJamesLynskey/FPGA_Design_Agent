@@ -492,6 +492,11 @@ def test_the_switch_is_off_by_default_and_leaves_the_graph_and_the_records_alone
     assert config_from_json({k: v for k, v in c.items() if not k.startswith("customer_pages")}).customer_pages == "off"
 
 
+def test_a_fault_nobody_noticed_keeps_twice_the_words():
+    c = {"text": "x", "fault": " ".join(f"w{i}" for i in range(30))}
+    assert cp.cell({**c, "mark": "yes"}, 9).endswith("w8 ...") and cp.cell({**c, "mark": "not shown"}, 9).endswith("w17 ...")
+
+
 def test_the_module_loads_without_cocotb():
     import subprocess
     import sys
