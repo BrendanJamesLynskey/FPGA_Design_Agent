@@ -1,0 +1,200 @@
+{
+ "figure": "Where in a project each idea would act",
+ "ideas": [
+  {
+   "acts": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "end": "It misses an affected constraint or check, or its lists are so long that running everything again is simpler.",
+   "exists": "The flow links requirements to checks, and asks for new evidence when a requirement's text changes. When an agent reports a gap in the requirements, it can list the files to redo. Nothing shows the engineer the whole effect of a change before it is agreed.",
+   "id": "change",
+   "keep": "It misses nothing the engineer marked, and names much less than the whole design.",
+   "line": "Change a requirement and see every block, constraint and check that rests on it, and what must run again, before agreeing to the change.",
+   "records": [
+    {
+     "path": "docs/traceability.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/traceability.md"
+    },
+    {
+     "path": "docs/agent.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+    }
+   ],
+   "short": "Show what a change touches",
+   "test": "Change requirements in finished designs where an engineer has already marked what each change affects, and compare the lists.",
+   "title": "Show what a changed requirement touches",
+   "why": "Late changes are normal. The costly mistake is the constraint or the test that nobody remembered to revisit."
+  },
+  {
+   "acts": [
+    1,
+    5
+   ],
+   "end": "The small design finds nothing that the full one would not show as quickly, or what it proves does not carry over to the full design.",
+   "exists": "The board step comes last, when the whole design has been built.",
+   "id": "risky",
+   "keep": "The fault is found earlier and traced to the interface with less work.",
+   "line": "Prove the memory, link or converter interface on the real board with a small design, before the rest is built on it.",
+   "records": [
+    {
+     "path": "docs/methodology.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/methodology.md"
+    }
+   ],
+   "short": "Risky interfaces first",
+   "test": "Build the same request both ways for a board with a demanding interface, with the same interface faults planted in each.",
+   "title": "Bring up the risky interfaces first",
+   "why": "Board interfaces are where pinout, clocking, termination and the reading of a datasheet go wrong, and simulation shows little of it. Found at the end, such a fault is hard to tell from a fault in the rest of the design."
+  },
+  {
+   "acts": [
+    1,
+    2,
+    4
+   ],
+   "end": "The specification has to be rewritten for each family, or the designs carry one vendor's habits into the other's device.",
+   "exists": "The repository has flows for more than one vendor behind the same starting command. The second vendor's flow supports the MAX 10 family, with fewer checks. No result of FPGA Force's agents is claimed for it.",
+   "id": "families",
+   "keep": "Both versions pass the same checks, and each difference is explained by that vendor's own guidance.",
+   "line": "Build the same request for devices from different vendors, each following its own vendor's advice where they differ, for example on resets.",
+   "records": [
+    {
+     "path": "docs/quartus_back_end.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/quartus_back_end.md"
+    }
+   ],
+   "short": "Several device families",
+   "test": "Build a set of requests for a family from each vendor, with the same functional checks, and have engineers who know each family review every difference.",
+   "title": "One specification, several device families",
+   "why": "Good practice is not the same everywhere: resets, power-up values, memory modes, clock crossings and constraint formats all vary. A hand port carries one family's habits into another."
+  },
+  {
+   "acts": [
+    1,
+    2,
+    3
+   ],
+   "end": "The time saved is lost again in integration, or the contracts change so often that the blocks were never independent.",
+   "exists": "Contracts between blocks, and tests for each block, are built and not yet tried in a live run. One agent still writes every block, one after another.",
+   "id": "builders",
+   "keep": "The designs pass at least as often and finish sooner, with few faults where the blocks join.",
+   "line": "Agree the interfaces first. Different agents then design the blocks in parallel, each working only from the contract.",
+   "records": [
+    {
+     "path": "docs/hier_method.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/hier_method.md"
+    }
+   ],
+   "short": "A designer for each block",
+   "test": "Build the same requests with one designer and with several, from the same frozen contracts, judged by the same hidden tests.",
+   "title": "A separate designer for each block",
+   "why": "It is how a team shortens a schedule. It also tests the contract: what a designer assumed and never wrote down shows when the blocks meet."
+  },
+  {
+   "acts": [
+    2
+   ],
+   "end": "It repeats what the tools already report, or its false alarms cost more to answer than the faults would.",
+   "exists": "A separate command reviews a design that somebody hands it. In its trial it found the planted issues and raised many false alarms. No run of FPGA Force includes a design review.",
+   "id": "review",
+   "keep": "It finds what simulation and lint miss, with few enough false alarms that an engineer would keep reading.",
+   "line": "An agent that did not write the design questions its engineering: clocking, resets, crossings, back-pressure, word growth and how it can be debugged.",
+   "records": [
+    {
+     "path": "docs/review.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/review.md"
+    },
+    {
+     "path": "results/84_review/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/84_review/README.md"
+    }
+   ],
+   "short": "Design review before synthesis",
+   "test": "Plant engineering faults that simulation passes in some designs, leave others sound, and add the review to runs on both.",
+   "title": "An engineering design review before synthesis",
+   "why": "Some faults pass simulation and lint and are obvious to an experienced reviewer. Before synthesis they are still cheap to mend. The review judges how the design is made; whether it is what the customer asked for is a separate check."
+  },
+  {
+   "acts": [
+    1,
+    4
+   ],
+   "end": "Trial synthesis points to the wrong choice as often as a first guess, or the trials cost more than they save.",
+   "exists": "Tools build variants of a block and compare them. Nothing yet records which choices are still open and hands them from stage to stage.",
+   "id": "choices",
+   "keep": "Fewer returns to the architecture after place and route, for little extra build time.",
+   "line": "Memory type and pipeline depth stay open until something settles them, for example a trial synthesis. The reason is then recorded.",
+   "records": [
+    {
+     "path": "docs/ip_variants.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/ip_variants.md"
+    },
+    {
+     "path": "docs/tournament.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/tournament.md"
+    }
+   ],
+   "short": "Choices left open",
+   "test": "Take requests where the best choice is not obvious. Compare fixing it at the start with settling it by trial synthesis, judged after place and route.",
+   "title": "Leave internal choices open until there is evidence",
+   "why": "A choice made on the first day can decide timing closure weeks later, when nobody remembers why it was made."
+  },
+  {
+   "acts": [
+    1,
+    5
+   ],
+   "end": "The early plan changes nothing in the design, or is out of date by the time the board is ready.",
+   "exists": "A run writes its bring-up guide at the board stage, after the design is finished.",
+   "id": "bringup",
+   "keep": "Faults are found sooner, and the early plan has put useful test access into the design.",
+   "line": "First power-on, what to measure, what to suspect: written while the design can still change to help.",
+   "records": [
+    {
+     "path": "docs/agent.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+    }
+   ],
+   "short": "Early bring-up plan",
+   "test": "Plant faults in designs on a board, and time how long an engineer takes to find each one with an early plan and with today's late guide.",
+   "title": "Write the bring-up plan with the design",
+   "why": "The plan shows what must be visible on the bench. Written early, it adds the status register, test pattern or loopback that would otherwise be missing on the day."
+  },
+  {
+   "acts": [
+    4
+   ],
+   "end": "It is right only when it asks the timing tool, whose own report would then be enough.",
+   "exists": "Checks refuse constraints that are missing or that the tool ignored. Nothing reports what an edit changed.",
+   "id": "constraints",
+   "keep": "Every real change is reported and harmless edits stay quiet.",
+   "line": "After an edit, show which paths gained, lost or changed a timing requirement, whichever vendor's format the file is in.",
+   "records": [
+    {
+     "path": "docs/constraints_complete.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/constraints_complete.md"
+    }
+   ],
+   "short": "Constraints by meaning",
+   "test": "Make edits whose effect is known, with harmless reorderings among them, and compare the report with the timing tool's own.",
+   "title": "Compare constraints by meaning after every edit",
+   "why": "A new line, or the same lines in another order, can silently override an exception or stop a path being timed. A text comparison shows the line and not the effect."
+  }
+ ],
+ "lede": "Where FPGA Force could go next. None of these has been tested, and no gain is claimed.",
+ "note": "Open an idea for why an engineer would want it, what exists today, and what result would keep it or end it.",
+ "stages": [
+  "Requirements",
+  "Architecture",
+  "Design",
+  "Checks",
+  "Build",
+  "Board"
+ ],
+ "title": "Ideas not yet tested"
+}

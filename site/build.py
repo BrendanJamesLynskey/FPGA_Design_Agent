@@ -49,12 +49,13 @@ PAGES = [  # file, nav label, title, description, data keys inlined
     ("problems.html", "Problems", "Problems", "Every benchmark task: development tasks in full with spec, hidden tests, reference RTL, mutants and the golden model running; held-out tasks by id and tier only.", ["catalogue_index"]),
     ("evaluation.html", "Evaluation", "How it is evaluated", "The held-out evaluation in plain words: split, hidden grader, repeated runs of each task, and an interval over tasks.", []),
     ("questions.html", "Have you tried?", "Have you tried ...?", "The ideas someone who builds agents would raise first, better models, a plain coding agent, best of several runs, fine-tuning and more, and whether each has been tried on this project.", []),
+    ("ideas.html", "Ideas not yet tested", "Ideas not yet tested", "Where FPGA Force could go next: each idea, why an engineer would want it, how it would be tested, and what result would keep it or end it.", []),
     ("results.html", "Results", "Results", "How often the agent succeeds on a fixed set of tasks, run by run, and what is not known yet: there is no held-out score.", ["dev", "eval1"]),
 ]
 
 
 # the pager at the foot of each page follows the menu
-_ORDER = ["index", "why", "agent", "story", "changes", "how", "verification", "verified", "flow-notes", "expertise", "inspect", "results", "evaluation", "questions",
+_ORDER = ["index", "why", "agent", "story", "changes", "ideas", "how", "verification", "verified", "flow-notes", "expertise", "inspect", "results", "evaluation", "questions",
           "traceability", "problems", "run", "worked-example", "examples", "showcase"]
 PAGES.sort(key=lambda p: _ORDER.index(p[0].removesuffix(".html")))
 
@@ -251,6 +252,12 @@ def block(name, d):
         if name == "home_aims":
             import aims
             return aims.section(d["aims"])
+        if name == "home_practices":                             # brief 457
+            import practices
+            return practices.section(d["practices"])
+        if name == "home_going":
+            import ideas
+            return ideas.going(d["ideas"], d["aims"]["next"])
         return {"home_about": home.about, "home_shown": home.shown, "home_status": home.status, "home_next": home.next_step, "home_team": home.team}[name](H)
     if name == "short_figures":
         import short
@@ -263,10 +270,14 @@ def block(name, d):
         import separation_page
         import aims
         import gains
-        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), aims.section(d["aims"], long=True) + gains.section(d["gains"], long=True))
+        import practices
+        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), aims.section(d["aims"], long=True) + practices.section(d["practices"], long=True) + gains.section(d["gains"], long=True))
     if name == "questions_body":
         import questions_page
         return questions_page.body(d["questions"]["content"])
+    if name == "ideas_body":
+        import ideas
+        return ideas.body(d["ideas"])
     if name == "stand_newest":
         import stand_page
         return stand_page.first_measurement(d["stand"]["content"])
@@ -448,7 +459,7 @@ def render_template(text, d):
 
 
 NAV_GROUPS = [   # brief 237: one header nav, the pages in four groups (file names; labels come from PAGES)
-    ("What it is", ["why.html", "agent.html", "story.html", "changes.html"]),
+    ("What it is", ["why.html", "agent.html", "story.html", "changes.html", "ideas.html"]),
     ("How it works", ["how.html", "verification.html", "verified.html", "flow-notes.html", "expertise.html", "inspect.html"]),
     ("Evidence", ["results.html", "evaluation.html", "questions.html", "traceability.html", "problems.html"]),
     ("Examples", ["run.html", "worked-example.html", "examples.html", "showcase.html"]),
@@ -591,7 +602,7 @@ def build(outdir: Path, d, check_numbers=True):
     js = (SRC / "app.js").read_text()
     # the showcase projects' own text never enters the number check (it would vouch for its own numbers); the showcase
     # pages are checked against the shared data plus each project's resolved values and hero data
-    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes", "stand", "questions", "journey", "gains", "home", "fullrun", "aims", "short")}
+    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes", "stand", "questions", "journey", "gains", "home", "fullrun", "aims", "short", "practices", "ideas")}
     sc_values = {P["id"]: {"values": P["values"], "hero": P["hero"]["data"]}
                  for P in d.get("showcase", {}).get("projects", []) if P["status"] == "published"}
     if "catalogue" in d:
@@ -610,6 +621,7 @@ def build(outdir: Path, d, check_numbers=True):
                             else {"shared": shared, "traceability": d["traceability"]["check"], "totals": traceability_page.state_totals(d["traceability"]["content"]["designs"])} if fname == "traceability.html"
                             else {"shared": shared, "why": d["why"]["check"], "gains": d["gains"], "aims": d["aims"]} if fname == "why.html"
                             else {"shared": shared, "run": d["fullrun"]} if fname == "run.html"
+                            else {"shared": shared, "ideas": d["ideas"]} if fname == "ideas.html"
                             else {"shared": shared, "questions": d["questions"]["check"]} if fname == "questions.html"
                             else {"shared": shared, "changes": d["changes"]["check"]} if fname == "changes.html"
                             else {"shared": shared, "stand": d["stand"]["check"], "held": d["stand"]["content"]["set333"]["text"]["held"], "journey": d["journey"], **({"short": [d["short"]["values"], d["short"]["built"]["values"]]} if fname == "results.html" else {})} if fname in ("index.html", "results.html", "evaluation.html") and "stand" in d
@@ -652,7 +664,7 @@ def build(outdir: Path, d, check_numbers=True):
         allow = allow_tokens()
         cache = {}
         for fname, page in pages.items():
-            key = fname if fname.startswith(("problems/", "showcase/", "blockdesign/")) or fname in ("showcase.html", "story.html", "verification.html", "traceability.html", "why.html", "verified.html", "changes.html", "questions.html", "run.html") or (fname in ("index.html", "results.html", "evaluation.html") and "stand" in d) else "_shared"
+            key = fname if fname.startswith(("problems/", "showcase/", "blockdesign/")) or fname in ("showcase.html", "story.html", "verification.html", "traceability.html", "why.html", "verified.html", "changes.html", "questions.html", "run.html", "ideas.html") or (fname in ("index.html", "results.html", "evaluation.html") and "stand" in d) else "_shared"
             if key not in cache:
                 cache[key] = data_tokens(page_data[fname]) | allow
             ok = cache[key]

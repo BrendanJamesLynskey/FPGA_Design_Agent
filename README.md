@@ -173,6 +173,7 @@ The full directory-by-directory list is in [Project details](docs/project_detail
 |---|---|
 | Why this agent is different | the site's [Why](https://fpgaforce.vercel.app/why.html) page |
 | Which obvious ideas have been tried, and which have not | the site's [Have you tried ...?](https://fpgaforce.vercel.app/questions.html) page |
+| What a good engineering team does that this follows, and the ideas not yet tested | [site/why/practices.yaml](site/why/practices.yaml) and [site/ideas/ideas.yaml](site/ideas/ideas.yaml), drawn on the site |
 | How it was built, tested and improved | the site's [How it was built](https://fpgaforce.vercel.app/story.html) page; the measured lessons in [docs/agent_lessons.md](docs/agent_lessons.md) |
 | The method and the stage gates | [docs/methodology.md](docs/methodology.md) |
 | How the designs are verified | the site's [Verification](https://fpgaforce.vercel.app/verification.html) page; [docs/verification.md](docs/verification.md); [docs/verified.md](docs/verified.md); reusing a verified library block, off by default: [docs/reuse.md](docs/reuse.md) |
