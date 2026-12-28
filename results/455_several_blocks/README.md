@@ -8,7 +8,7 @@ This is one run of one design. It shows that the method works from end to end he
 
 ![One run, step by step](run_2.svg)
 
-## Known gaps
+## Known gaps and limits
 
 - Simulation only. No chip tools, no timing result, no board. Requirements about timing and pins were checked in the constraint file, not on a built design.
 - The block tests found no fault in the design; the only thing they stopped was a block's own test. So this run says nothing about how good they are at finding faults.
@@ -163,9 +163,20 @@ The reference passes 14 of 14, an empty design 0 of 14, and each of 12 planted f
 
 The request, tests, score and stops were fixed and hashed before each run. The tests ran once on the result ([score](run_2_score.json)).
 
+## Reproduce
+
+From the root of the repository, with Python, Icarus and cocotb 2. No model is called.
+
+    python results/455_several_blocks/example/faults.py out.json work/        # the proof: reference, empty design, planted faults
+    cd results/455_several_blocks && python picture.py run_2.json run_2.svg run_2_score.json run_2_notes.json
+
+The live runs used `python -m agent run spec.md --name knit_feeder --board nexys_a7_100t --no-shell --review off --requirements loose --verif-level V2 --harness claude_code
+--cc-model claude-opus-5-6 --hier on --sim-only --stop-after 2 --max-tokens 8000000 --budget-scale 3.5 --docs off`, inside a sealed folder, with the customer's answers and the hidden tests kept outside what the agent can read.
+A second live run would not give the same design.
+
 ## Files
 
 - `run_1.json`, `run_2.json`: read from the runs' own files by [record.py](record.py). `run_2_notes.json` is the one part written by hand, the plain words in the picture.
-- `run_2.svg`: `python results/455_several_blocks/picture.py run_2.json run_2.svg run_2_score.json run_2_notes.json`
-- `example/`: request, answers, hidden tests, reference and faults. Run the proof with `python example/faults.py out.json work/` (Icarus and cocotb 2).
+- `run_2.svg`: the picture, drawn by [picture.py](picture.py).
+- `example/`: request, answers, hidden tests, reference and faults.
 - How the method works: [docs/hier_method.md](../../docs/hier_method.md).
