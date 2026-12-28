@@ -415,7 +415,7 @@ def library_paths(rec: dict) -> list[Path]:
     out: list[Path] = []
     for e in dict.fromkeys(b["entry"] for b in rec.get("blocks") or []):
         out += [IP / e, *(ROOT / x for x in (inputs(e).get("bench") or {}).get("extra_sources") or [])]
-    return [p for p in dict.fromkeys(out) if p.exists()]
+    return [p for p in dict.fromkeys(out) if p.exists() and not any(q in p.parents for q in out)]
 
 
 def genuine_copies(design: Path) -> set[str]:
