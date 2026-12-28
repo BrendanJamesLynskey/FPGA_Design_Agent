@@ -59,8 +59,9 @@ def section(A: dict, long: bool = False) -> str:
     def files(a: dict) -> str:
         return " ".join(f'<a class="evsrc" href="{e(r["url"])}">{e(r["path"])}</a>' for r in a["records"])
     cards = "".join(
-        f'<div class="gain" id="aim-{e(a["id"])}"><h3>{e(a["title"])}</h3><p>{e(a["text" if long else "short"])}</p><p><b>A team would gain:</b> {e(a["gain"])}</p>'
-        f'<p><b>Today:</b> {e(a["today"])}</p><p><b>Not shown:</b> {e(a["not_shown"])}</p>'
+        f'<div class="gain" id="aim-{e(a["id"])}"><h3>{e(a["title"])}</h3><p>{e(a["text" if long else "short"])}</p>'
+        + (f'<p><b>A team would gain:</b> {e(a["gain"])}</p>' if long else "")          # brief 454: in full on why.html only, to make room on the home page
+        + f'<p><b>Today:</b> {e(a["today"])}</p><p><b>Not shown:</b> {e(a["not_shown"])}</p>'
         + (f'<details class="more"><summary>What exists and what is missing, with the files</summary><p>{e(a["longer"])}</p><p class="evl">Files: {files(a)}</p></details>' if long else "")
         + "</div>" for a in A["aims"])
     link = "" if long else ' <a href="why.html#aims">What exists for each, with the files</a>.'

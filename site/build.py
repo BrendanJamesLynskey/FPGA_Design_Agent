@@ -133,6 +133,9 @@ def block(name, d):
                 + "; ".join(f'run {r["run"]}: {OUT_TEXT[r["outcome"]]}' for r in x["runs"]) + '">' + "".join(f'<span class="sq3 {mark[r["outcome"]]}"></span>' for r in x["runs"]) + "</div></div>"
                 for x in d["examples"]) + '<ul class="rkey"><li><span class="sq3 both"></span>passed the hidden tests and its own checks</li><li><span class="sq3 own"></span>right, but stopped by its own checks</li>'
                 '<li><span class="sq3 no"></span>wrong, though its own checks passed</li></ul><figcaption>One square per run, in the order they were made. The agent was changed after each failure, so this is a record of the work and not a score.</figcaption></figure>')
+    if name == "what_ran":                                        # brief 454: one table, /how and /results
+        import what_ran
+        return what_ran.section(d["what_ran"])
     if name == "flow_figure":
         import worked
         return worked.flow_both()
