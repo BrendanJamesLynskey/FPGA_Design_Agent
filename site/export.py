@@ -558,6 +558,9 @@ def main():
     emit({"aims": aims.build(), "short": short.build()})             # brief 436: the aims (home and why.html) and the figures in short (Results)
     import what_ran
     emit({"what_ran": what_ran.build()})                              # brief 454: which checks ran in the measured runs (/how and /results)
+    import practices
+    import ideas
+    emit({"practices": practices.build(), "ideas": ideas.build()})      # brief 457: how a good team works, and the ideas not yet tested
     import gains
     emit({"gains": gains.build()})                                      # brief 414: what a business would gain (home and why.html)
     import home, runfull                                                # brief 417: the home page's words and the one complete run

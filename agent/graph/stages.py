@@ -565,9 +565,14 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
     if stage.n == 5:
         return "timing"
     if stage.n == 6:
+        if fails and all("missing, empty or cut off: rebuild" in f for f in fails):
+            return None                      # brief 458: a report the build did not write is no role's to mend: another attempt here
+        if any(k in text for k in ("crossings_have_synchronisers", "synchroniser_mtbf_met")):
+            return "rtl"                     # brief 458: a missing or slow synchroniser is mended in the RTL
         if any(k in text for k in ("post_route_clocks_defined", "pins_assigned", "io_rules_clean",
-                                   "constraints_honoured", "skew_and_net_delay_met", "delay_bounds_not_cut")):
-            return "constraints"             # briefs 352, 368: gates only the Quartus back end writes, all fixed in design.sdc
+                                   "constraints_honoured", "skew_and_net_delay_met", "delay_bounds_not_cut",
+                                   "clock_transfers_declared", "exceptions_effective", "timing_checks_clean")):
+            return "constraints"             # briefs 352, 368, 458: gates only the Quartus back end writes, all fixed in design.sdc
         if "no_critical_warnings (" in text and {m for m in re.findall(r"[(;] ?(\d{4,6}): ", text)} and set(re.findall(r"[(;] ?(\d{4,6}): ", text)) <= _CONSTRAINT_WARNINGS:
             return "constraints"             # the same fault told again as a critical warning
         return "constraints" if "unconstrained" in text or "cdc" in text or "bus_skew" in text else "rtl"   # brief 308: a skew or MTBF finding is the constraints' (set_bus_skew, max_delay, async groups)

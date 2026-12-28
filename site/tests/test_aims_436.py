@@ -43,14 +43,14 @@ def test_the_first_screen_says_that_it_does_not_work_reliably_yet():
     assert not re.search(r"frontier|open[- ]weights?|smaller model|\b(?:is|makes it) (?:more )?dependable", view("index.html"), re.I)
 
 
-def test_each_aim_says_what_exists_and_what_is_not_shown_on_both_pages():
+def test_each_aim_says_what_exists_and_what_is_not_shown():
     A = aims.build()
     assert A == json.loads((SITE / "data/aims.json").read_text())
-    for name in ("index.html", "why.html"):
-        t = view(name)
-        assert A["intro"] in t
-        for a in A["aims"]:
-            assert a["title"] in t and f"Today: {a['today']}" in t and f"Not shown: {a['not_shown']}" in t, (name, a["id"])
+    t, home_t = view("why.html"), view("index.html")
+    assert A["intro"] in t and A["intro"] in home_t and 'href="why.html#aims"' in (PUB / "index.html").read_text()
+    for a in A["aims"]:                                                        # brief 457: home gives the aim; how far each habit has got is the picture under it
+        assert a["title"] in t and f"Today: {a['today']}" in t and f"Not shown: {a['not_shown']}" in t, a["id"]
+        assert a["title"] in home_t and a["short"] in home_t, a["id"]
 
 
 def test_the_public_files_behind_the_aims_still_say_so():

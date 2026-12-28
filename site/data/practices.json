@@ -1,0 +1,177 @@
+{
+ "caption": "The further the line reaches, the nearer the habit is to use. The length is not a measurement.",
+ "files": "The files behind each state",
+ "heading": "The habits of a good engineering team, and how far each has got",
+ "intro": "These habits keep a hardware team out of trouble. The aim is for the agents to work by the same ones.",
+ "left": "What a good team does",
+ "right": "What FPGA Force does about it",
+ "rows": [
+  {
+   "does": "An interview asks what the request left out. So far a model has answered for the customer.",
+   "id": "requirements",
+   "practice": "Agree the requirements with the customer before designing",
+   "proof": "Every run of both measured rounds asked questions before the design was written.",
+   "records": [
+    {
+     "path": "results/333_rate_baseline/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/333_rate_baseline/README.md"
+    },
+    {
+     "path": "results/361_rate_round2/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/361_rate_round2/README.md"
+    }
+   ],
+   "state": "used"
+  },
+  {
+   "does": "The agent that writes the tests cannot open the design. The designer cannot edit the tests.",
+   "id": "separate",
+   "practice": "The person who verifies is not the person who designs",
+   "proof": "File permissions for each role, in force in every recorded run.",
+   "records": [
+    {
+     "path": "agent/graph/roles.py",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/graph/roles.py"
+    }
+   ],
+   "state": "used"
+  },
+  {
+   "does": "Changing the agreed architecture takes a written request. So far no person has reviewed one.",
+   "id": "change",
+   "practice": "Ask formally to change what was agreed",
+   "proof": "Runs in both measured rounds made such requests, mostly to correct how a clock was declared. The changes were approved automatically: no person reviewed them.",
+   "records": [
+    {
+     "path": "docs/methodology.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/methodology.md"
+    },
+    {
+     "path": "results/333_rate_baseline/records/p3_crc_engine_r1/summary.json",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/333_rate_baseline/records/p3_crc_engine_r1/summary.json"
+    },
+    {
+     "path": "results/361_rate_round2/records/p4_fir_dsp_r1/summary.json",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/361_rate_round2/records/p4_fir_dsp_r1/summary.json"
+    }
+   ],
+   "state": "used"
+  },
+  {
+   "does": "A written contract for each block's signals and timing, checked by code before any design.",
+   "id": "contracts",
+   "practice": "Agree and freeze the interfaces between blocks first",
+   "proof": "Behind a switch that is off by default. Shown with scripted stand-ins for the models and planted faults only.",
+   "records": [
+    {
+     "path": "docs/hier_method.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/hier_method.md"
+    },
+    {
+     "path": "flow/contracts.py",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/contracts.py"
+    }
+   ],
+   "state": "built"
+  },
+  {
+   "does": "Every block must pass its own tests before the whole design is simulated.",
+   "id": "blocktests",
+   "practice": "Test each block alone, then the whole",
+   "proof": "Part of the same switch, off by default, with the same limits.",
+   "records": [
+    {
+     "path": "docs/hier_method.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/hier_method.md"
+    },
+    {
+     "path": "agent/graph/hier.py",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/graph/hier.py"
+    }
+   ],
+   "state": "built"
+  },
+  {
+   "does": "A verified block can be taken from the library unchanged, then tested again in place.",
+   "id": "reuse",
+   "practice": "Reuse proven blocks",
+   "proof": "Behind a switch that is off by default. No live run has chosen a block.",
+   "records": [
+    {
+     "path": "docs/reuse.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/reuse.md"
+    }
+   ],
+   "state": "built"
+  },
+  {
+   "does": "Each check is to be shown catching a fault planted for it.",
+   "id": "planted",
+   "practice": "Prove that a check can fail before trusting it",
+   "proof": "No result is published. Planted faults are already used to test the benchmark's hidden tests and the flow's own checks.",
+   "records": [
+    {
+     "path": "docs/mutation_score.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/mutation_score.md"
+    }
+   ],
+   "state": "doing"
+  },
+  {
+   "does": "Failed runs lead to changes in the flow and its checks. The agent does not make them itself.",
+   "id": "lessons",
+   "practice": "Review the lessons after each project",
+   "proof": "People and AI planning sessions make the changes. No gain from the changes has been shown.",
+   "records": [
+    {
+     "path": "docs/agent_lessons.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent_lessons.md"
+    },
+    {
+     "path": "results/309_pilot_stop_causes/README.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/309_pilot_stop_causes/README.md"
+    }
+   ],
+   "state": "doing"
+  },
+  {
+   "does": "Prove them on the board with a small design before the rest is built.",
+   "id": "risky",
+   "practice": "Bring up the risky interfaces first",
+   "proof": "The board step comes last today.",
+   "records": [],
+   "state": "idea"
+  },
+  {
+   "does": "Different agents would design blocks in parallel. Today one agent writes them all.",
+   "id": "engineers",
+   "practice": "Give each block its own engineer",
+   "proof": "Blocks are done one after another, by one design role.",
+   "records": [
+    {
+     "path": "docs/hier_method.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/hier_method.md"
+    }
+   ],
+   "state": "idea"
+  }
+ ],
+ "states": {
+  "built": {
+   "label": "Built",
+   "means": "the code exists, and no live run has used it"
+  },
+  "doing": {
+   "label": "In progress",
+   "means": "being tried now, with no result yet"
+  },
+  "idea": {
+   "label": "Idea",
+   "means": "nothing is built"
+  },
+  "used": {
+   "label": "Used",
+   "means": "done in recorded runs, which does not say that it helped"
+  }
+ }
+}
