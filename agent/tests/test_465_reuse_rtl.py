@@ -6,7 +6,9 @@ Icarus and cocotb are needed, so the file is named ``*_rtl.py`` (the CI python j
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import subprocess
 import uuid
 
 import pytest
@@ -22,13 +24,19 @@ from langgraph.types import Command  # noqa: E402
 from agent.core.runner import LocalRunner  # noqa: E402
 from agent.core.security import SecurityError  # noqa: E402
 from agent.core.session import ROOT  # noqa: E402
+from agent.core.tools import LINT_OFF  # noqa: E402
 from agent.graph import reuse as route  # noqa: E402
 from agent.graph import run as gr  # noqa: E402
 from agent.tests import reuse_designs as rd  # noqa: E402
 from agent.tests import test_386_reuse_rtl as t386  # noqa: E402
 from flow import reuse  # noqa: E402
 
-needs_verilator = pytest.mark.skipif(shutil.which("verilator") is None, reason="needs Verilator (lint)")
+
+def _runner():
+    """The real tools; with a Verilator that does not know the flow's own lint options (Ubuntu's 5.020, as in CI) or none, 386's runner, which cans the lint only."""
+    v = shutil.which("verilator")
+    r = subprocess.run([v, "--lint-only", *LINT_OFF, os.devnull], capture_output=True, text=True) if v else None
+    return LocalRunner() if r and "Unknown warning" not in r.stdout + r.stderr else t386.Runner()
 
 
 @pytest.fixture()
@@ -45,10 +53,9 @@ def _why(st):
     return [(h["n"], h["passed"], h.get("fails")) for h in st["history"]], st.get("stop"), str(st.get("detail"))[-3000:]
 
 
-@needs_verilator
 @pytest.mark.parametrize("entry", list(rd.DESIGNS))
 def test_a_design_with_the_block_passes_stage_2(area, entry):
-    rt, graph, lg, seen = rd.start(entry, 2, runner=LocalRunner(), run_id="r")
+    rt, graph, lg, seen = rd.start(entry, 2, runner=_runner(), run_id="r")
     st = rd.drive(rt, graph, lg)
     assert [(h["n"], h["passed"]) for h in st["history"]] == [(0, True), (1, True), (2, True)], _why(st)
     res = json.loads((rt.design / route.GATE).read_text())
