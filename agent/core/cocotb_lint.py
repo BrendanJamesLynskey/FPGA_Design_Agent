@@ -78,6 +78,23 @@ def _own_loops(fn: ast.AST) -> list[ast.While]:
     return out
 
 
+def _leaves(loop: ast.While) -> bool:
+    """Whether the loop's own body can leave it: a ``return``, or a ``break`` that is not an inner loop's (brief 455: a monitor's inner bounded loop broke out of
+    itself, and the endless monitor was refused)."""
+    stack = [(n, True) for n in loop.body]
+    while stack:
+        n, mine = stack.pop()
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
+            continue
+        if isinstance(n, ast.Return) or (mine and isinstance(n, ast.Break)):
+            return True
+        if isinstance(n, (ast.For, ast.AsyncFor, ast.While)):
+            stack += [(x, False) for x in n.body] + [(x, mine) for x in n.orelse]      # a break in the else part leaves the outer loop
+        else:
+            stack += [(x, mine) for x in ast.iter_child_nodes(n)]
+    return False
+
+
 def unbounded_waits(path: Path) -> list[dict]:
     """Unbounded event-waiting ``while`` loops in one Python file: ``[{file, line, function, loop, waits}]``."""
     src = Path(path).read_text(errors="replace")
@@ -100,8 +117,7 @@ def unbounded_waits(path: Path) -> list[dict]:
                 continue
             if _bounded(loop):
                 continue
-            forever = isinstance(loop.test, ast.Constant) and loop.test.value is True and not any(
-                isinstance(x, (ast.Break, ast.Return)) for b in loop.body for x in ast.walk(b))
+            forever = isinstance(loop.test, ast.Constant) and loop.test.value is True and not _leaves(loop)
             if forever and not is_test:
                 continue                             # a monitor or model process: nothing awaits its end
             out.append({"file": str(path), "line": loop.lineno, "function": fn.name,
