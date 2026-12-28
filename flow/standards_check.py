@@ -394,12 +394,27 @@ def _scan_body(mod: Module) -> None:
             continue
         k = j + b[j:].find("(", mm.start())
         e = _balanced(b, k)
-        conns = {}
-        for c in _split_top(b[k + 1:e - 1]):
-            cm = re.match(r"\s*\.\s*([A-Za-z_]\w*)\s*\((.*)\)\s*$", c, re.S)
-            if cm:
-                conns[cm.group(1)] = cm.group(2).strip()
-        mod.instances.append({"type": typ, "name": mm.group(1), "conns": conns, "line": _line_of(b, m.start(), l0)})
+        conns, star = {}, False
+        for c in _split_top(re.sub(r"`(?:(?:ifdef|ifndef|elsif)\s+\w+|(?:else|endif)\b)", ",", b[k + 1:e - 1])):      # both branches of a conditional are read
+            cm = re.match(r"\s*\.\s*([A-Za-z_]\w*)\s*(?:\((.*)\)\s*)?$", c, re.S)
+            if cm:                                   # brief 465: ``.clk`` is ``.clk(clk)``
+                to = cm.group(1) if cm.group(2) is None else cm.group(2).strip()
+                if not re.fullmatch(r"\w+", conns.get(cm.group(1), "x")):
+                    continue                         # another branch leaves it open or gives an expression: that one is judged
+                conns[cm.group(1)] = to
+            star = star or re.fullmatch(r"\s*\.\s*\*\s*", c) is not None
+        mod.instances.append({"type": typ, "name": mm.group(1), "conns": conns, "line": _line_of(b, m.start(), l0), **({"star": True} if star else {})})
+
+
+def expand_star(mod: Module, by_name: dict[str, Module]) -> None:
+    """Brief 465: ``.*`` connects every port of the child that is not connected by name to the parent's signal of the same name. A name the parent
+    does not have stays unconnected, and so do the ports of a module whose source is not here (a vendor primitive)."""
+    for inst in mod.instances:
+        child = by_name.get(inst["type"])
+        if inst.get("star") and child is not None:
+            for p in child.ports:
+                if p not in inst["conns"] and (p in mod.ports or re.search(rf"(?<![\w.$]){re.escape(p)}\b", mod.body)):
+                    inst["conns"][p] = p
 
 
 #: system functions that are constants or pure maths, so an initial block that uses them still only computes power-up values
@@ -552,6 +567,8 @@ class Check:
         for f in sorted(glob.glob(str(self.design / "data" / "*.sv")) + glob.glob(str(self.design / "data" / "*.v"))):
             self.supplied |= {m.name for m in parse_modules(Path(f).read_text(errors="replace"), f)}
         self.by_name = {**self.lib, **{m.name: m for m in self.modules}}
+        for m in self.modules:
+            expand_star(m, self.by_name)
         # brief 337B3: build.yaml `soc:`: the supplied processor system (a black box with no source) synchronises its own reset (ext_resetn) and serial input
         try:
             self.soc = "soc" in (yaml.safe_load((self.design / "build.yaml").read_text()) or {})

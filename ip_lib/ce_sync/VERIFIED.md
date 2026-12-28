@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `cac1c8b283c1b0841d2bfdaf8b8133985cbaeed0` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `dda8613fd7dcfa81bb94be806a8ab78e6de3e906` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -23,7 +23,7 @@ From `ip.yaml`: simulated clock by clock against a Python model (cocotb, Icarus 
 
 ## Reuse record
 
-Version 0.1.0, run 2026-12-24. Current: yes. Every test, point and fault passed: yes. Sources digest `1270d7b3f91b929c1e8ea493618d17bc542d665cbdaf685c850fe401c6434f32`.
+Version 0.1.0, run 2026-12-28. Current: yes. Every test, point and fault passed: yes. Sources digest `1270d7b3f91b929c1e8ea493618d17bc542d665cbdaf685c850fe401c6434f32`.
 
 | Requirement | Text | Shown by |
 |---|---|---|
@@ -42,7 +42,7 @@ Version 0.1.0, run 2026-12-24. Current: yes. Every test, point and fault passed:
 - Planted faults: 7 caught of 7 planted; not caught: none.
 - Characterisation: not recorded.
 - Repeatability: W=1, STAGES=2, M=1, INIT=0 run twice with seed 1: identical in test names, pass or fail, and simulated end time of each test (not waveforms).
-- Known limits: REUSE COPIES THE RTL ONLY: the false path to the first stage and the multicycle path between stages (constraints/ce_sync.tcl) are not written into the design; the design's XDC must do it; levels only, never a single-cycle pulse; bits are synchronised one by one, so a multi-bit value is not coherent; no reset input; registers take INIT at configuration; no board run; MTBF is not established by simulation.
+- Known limits: levels only, never a single-cycle pulse; bits are synchronised one by one, so a multi-bit value is not coherent; no reset input; registers take INIT at configuration; no board run; MTBF is not established by simulation.
 - Run again on reuse: ce_sync_cocotb::test_matches_model_clock_by_clock; ce_sync_cocotb::test_latency_range_and_both_ends_reached; ce_sync_cocotb::test_input_hold_contract; ce_sync_cocotb::test_metastability_never_reaches_q, at the design's parameters.
 - Out of date when: any file under 'files' changes, or the version in ip.yaml changes. A different simulator version is not tracked here: the re-test list runs on every reuse.
 
@@ -68,8 +68,8 @@ Every file this record covers, with its SHA-256 at generation (8 files). `absent
 | `ip_lib/ce_sync/rtl/ce_sync.sv` | `e21ea1a11431845736368b1d62e368ae2dee837793cf456eb1ff17c49a78144b` |
 | `ip_lib/ce_sync/tb/ce_sync_cocotb.py` | `33610ebf6cdea4b49c277711a0184be808c9b2acfe7d1ab5c57bae641894a477` |
 | `ip_lib/ce_sync/tb/test_ce_sync_rtl.py` | `080bf07907510885ac2d5765b6b77c6f65e35b2dc903640deb2c623ed8adccae` |
-| `ip_lib/ce_sync/verif/reuse.yaml` | `62796f28397f2f6e262bfd0520e60074eab473e92190a82f416e736de71438ad` |
-| `ip_lib/ce_sync/verif/reuse_runs.json` | `39980ecaafdebc50d0635d4cc41f2264b2eb0009724ccc98788b468afc17f439` |
+| `ip_lib/ce_sync/verif/reuse.yaml` | `f01afdf764749d1b4251810fb2fae4494eece445b5e3c2e0b4c12358f3b1d5d4` |
+| `ip_lib/ce_sync/verif/reuse_runs.json` | `3ceae82bdbf05b433aca27d8cddc77f60db19b743ff39d12091cb16a827e192a` |
 
 ## Reproduce
 

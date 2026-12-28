@@ -2035,7 +2035,7 @@ def node_work(state: State) -> dict:
                 run_stage2_lanes(rt, bus, plan2, stage2_role)         # brief 265: the verification lane and the design lane at the same time
             firmware_turn(rt, state, stage2_one)                     # brief 337B2: after the Designer, whose build.yaml says there is a processor
         else:           # stage 9 too: the model writes probes.yaml and BRINGUP.md BEFORE the builds and the hardware pause
-            run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + (hier.architect_note(rt.design) if n == 1 and hier.on(rt.cfg) else "") + (reuse_route.architect_note() if n == 1 and reuse_route.on(rt.cfg) else "") + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
+            run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + (hier.architect_note(rt.design) if n == 1 and hier.on(rt.cfg) else "") + (reuse_route.stage_note(rt.design, n) if reuse_route.on(rt.cfg) else "") + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
                          role_allowed("rtl", n))
             if n == 9:                                  # then the bring-up tests, which need the probe names (planner item, 05d)
                 from agent.core.tools import board_test_import_errors
@@ -3377,8 +3377,8 @@ def _node_gate(state: State) -> dict:
             detail += [f"[block {r['block']}] {r['why']}" for r in ev["blocks"]["blocks"].values() if not r["ok"]]
         blocks_ok = (ev.get("blocks") or {}).get("ok", True)
         ev.pop("reuse", None)
-        if reuse_route.on(rt.cfg) and ev["lint"]["ok"]:                # brief 386: the copies, their use and their re-test list, before the whole design
-            ev["reuse"] = reuse_route.stage2_gate(rt)
+        if reuse_route.on(rt.cfg):                # brief 386: the copies, their use and their re-test list, before the whole design
+            ev["reuse"] = reuse_route.stage2_gate(rt, copies_only=not ev["lint"]["ok"])      # brief 465: a changed copy is why no tool would run
             detail += [f"[reuse] {x}" for x in reuse_route.lines(ev["reuse"])]
         reuse_ok = (ev.get("reuse") or {}).get("ok", True)
         if ev["contract"]["ok"] and blocks_ok and reuse_ok:         # fail fast: no simulate on a model the tests cannot load
@@ -3557,7 +3557,7 @@ def _node_gate(state: State) -> dict:
     if n == 9:
         ok, fails = bus_accept_bitstream(rt, ok, fails)                  # brief 265: no bitstream without a passing verification of its own snapshot
     if n > 2 and reuse_route.on(rt.cfg):                                # brief 386: a later stage cannot pass on a changed copy either
-        res = reuse_route.stage2_gate(rt)
+        res = reuse_route.later_gate(rt, ev.get("gates_base"), ok)
         if not res["ok"]:
             ok, fails = False, reuse_route.lines(res) + fails
             if res["fatal"]:
@@ -3789,6 +3789,8 @@ def node_review(state: State) -> dict:
     if decision["decision"] == "rewind" and decision.get("to") is not None:
         to = int(decision["to"])
         r = rt.snaps.rewind(to)
+        if reuse_route.on(rt.cfg):                                   # brief 465: the frozen files are those of the stage gone back to
+            reuse_route.install(rt)
         hist[-1]["rewind"] = {"to": to, "verified": r["verified"], "commit": r["commit"]}
         with (rt.design / "BUILD_NOTE.md").open("a") as f:        # the restored note predates this decision
             f.write(f"\n## review {n:02d} {st.name}\n\nrewind to stage {to} by {decision['by']}"

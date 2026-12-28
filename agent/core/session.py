@@ -100,7 +100,7 @@ class Session:
             from agent.core.reuse_policy import policy as reuse_policy
             self.jail.policy = reuse_policy(self.design)
         if self.jail.policy is not None and hasattr(self.runner, "ro_paths"):     # brief 102F: a container runner mounts the protected files read-only
-            self.runner.ro_paths = self.jail.policy.protected_files
+            self.runner.ro_paths = getattr(self.jail.policy, "mounts", self.jail.policy.protected_files)      # brief 465: reused blocks need their library entry there too
         from flow import seal                    # brief 395: what the runner starts on this machine is sealed to this design
         seal.attach(self.runner, self.design, self.root)
         from agent import access                       # brief 94: attribute the run to the entry that admitted it (name only)

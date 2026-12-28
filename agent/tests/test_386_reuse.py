@@ -207,3 +207,17 @@ def test_a_scored_run_cannot_switch_it_on(monkeypatch, tmp_path, cfg):
     with pytest.raises(gr.ArmBlocked, match="scored"):
         gr.new_runtime(c, lambda *a, **k: None, run_id="_pytest_386_scored")
     assert not (gr.RUNS / "_pytest_386_scored").exists()
+
+
+def test_a_container_run_reads_the_library_entry_and_cannot_write_the_copies(tmp_path):
+    """Brief 465: in the sandbox the re-test needs the entry's bench, and the standards scan its files; nothing else of the library is shown."""
+    from agent.core.reuse_policy import policy
+    from agent.core.runner import ContainerRunner
+    d = _design(tmp_path)
+    reuse.apply(d, tmp_path)
+    r = ContainerRunner(d, reuse.ROOT)
+    r.ro_paths = policy(d).mounts
+    argv = r.container_argv(["python3", "x.py"], None)
+    lib = [a for a in argv if "/ip_lib" in a]
+    assert lib == [f"{reuse.IP / 'pipe_reg'}:{reuse.IP / 'pipe_reg'}:ro"]
+    assert f"{d / 'rtl' / 'pipe_reg.sv'}:{d / 'rtl' / 'pipe_reg.sv'}:ro" in argv
