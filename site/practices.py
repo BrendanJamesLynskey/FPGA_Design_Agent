@@ -1,5 +1,5 @@
-"""Brief 457: "Built the way an engineering team works", site/why/practices.yaml checked against the code and the records, turned into
-site/data/practices.json and drawn as one picture (home and why.html): each habit of a good team, what FPGA Force does about it, and how far that has got."""
+"""Brief 457: The habits of a good engineering team, site/why/practices.yaml checked against the code and the records, turned into
+site/data/practices.json and drawn as one picture (home and why.html): each habit, what FPGA Force does about it, and how far that has got."""
 from __future__ import annotations
 
 import html
@@ -85,8 +85,12 @@ def _draw(P: dict, wide: bool) -> str:
         o.append(f'<text class="cap3" x="2" y="{y:g}">{e(P["left"])}</text><text class="cap3" x="430" y="{y:g}">{e(P["right"])}</text>')
         y += 14
     for state in STATES:
-        o.append(f'<rect class="band" x="0" y="{y:g}" width="{w}" height="26"/><text class="bandt" x="10" y="{y + 18:g}">{e(P["states"][state])}</text>')
-        y += 26
+        S = P["states"][state]
+        key = [S["means"]] if wide else wrap(S["means"], 48)
+        h = 26 if wide else 26 + 16 * len(key)
+        o.append(f'<rect class="band" x="0" y="{y:g}" width="{w}" height="{h}"/><text class="bandt" x="10" y="{y + 18:g}">{e(S["label"])}</text>'
+                 + (_lines(110, y + 18, key) if wide else _lines(10, y + 35, key)))
+        y += h
         for r in (r for r in P["rows"] if r["state"] == state):
             if wide:
                 a, b = wrap(r["practice"], 36), wrap(r["does"], 52)
@@ -100,7 +104,7 @@ def _draw(P: dict, wide: bool) -> str:
             y += h
             o.append(f'<line class="hair" x1="0" y1="{y:g}" x2="{w}" y2="{y:g}"/>')
         y += 10
-    desc = " ".join(f'{P["states"][r["state"]]}: {r["practice"]}. {r["does"]}' for r in P["rows"])
+    desc = "".join(f'{s["label"]}: {s["means"]}. ' for s in (P["states"][k] for k in STATES)) + " ".join(f'{P["states"][r["state"]]["label"]}: {r["practice"]}. {r["does"]}' for r in P["rows"])
     return home._svg("pr" + ("w" if wide else "n"), w, round(y), "What a good engineering team does, what FPGA Force does about it, and how far that has got", desc, "".join(o))
 
 
@@ -110,6 +114,6 @@ def section(P: dict, long: bool = False) -> str:
            f'<figcaption>{e(P["caption"])}</figcaption></figure>')
     if not long:
         return out + '<p><a href="why.html#practices-files">The files behind each state</a>.</p>'
-    rows = "".join(f'<li><b>{e(r["practice"])}.</b> {e(P["states"][r["state"]])}. {e(r["proof"])} '
+    rows = "".join(f'<li><b>{e(r["practice"])}.</b> {e(P["states"][r["state"]]["label"])}. {e(r["proof"])} '
                    + " ".join(f'<a class="evsrc" href="{e(x["url"])}">{e(x["path"])}</a>' for x in r["records"]) + "</li>" for r in P["rows"])
     return out + f'<details class="more" id="practices-files"><summary>{e(P["files"])}</summary><ul>{rows}</ul></details>'

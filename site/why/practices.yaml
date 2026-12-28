@@ -1,17 +1,17 @@
-# "Built the way an engineering team works" (brief 457): what a good hardware team does, what FPGA Force does about it, and how far that has got. One source for the
+# The habits of a good engineering team (brief 457): what a good hardware team does, what FPGA Force does about it, and how far that has got. One source for the
 # picture on the home page and on why.html. Nothing here is a result. The prose holds no figure (site/practices.py refuses a digit).
-# `state`: used (in recorded runs), built (not yet tried in a live run), doing (being worked on), idea. Each state that a file can show is asserted in
+# `state`: used, built, doing (In progress) or idea; `means` is the key, shown once, in the picture. The labels match the author's other site. Each state that a file can show is asserted in
 # site/practices.py, so that the build stops when a record no longer agrees: change the row in the same pull request as the record that moves it.
-heading: "Built the way an engineering team works"
-intro: "A good hardware team has habits that keep it out of trouble. The aim is for the agents to work by the same ones."
-caption: "The line shows how far each habit has got: across to FPGA Force when recorded runs have used it, short of it when built, further back while being worked on, and only a start when it is an idea. The length is not a measurement."
+heading: "The habits of a good engineering team, and how far each has got"
+intro: "These habits keep a hardware team out of trouble. The aim is for the agents to work by the same ones."
+caption: "The further the line reaches, the nearer the habit is to use. The length is not a measurement."
 left: "What a good team does"
 right: "What FPGA Force does about it"
 states:
-  used: "Used in recorded runs"
-  built: "Built, not yet tried in a live run"
-  doing: "Being worked on"
-  idea: "Idea"
+  used: {label: "Used", means: "done in recorded runs, which does not say that it helped"}
+  built: {label: "Built", means: "the code exists, and no live run has used it"}
+  doing: {label: "In progress", means: "being tried now, with no result yet"}
+  idea: {label: "Idea", means: "nothing is built"}
 rows:
   - id: requirements
     state: used
@@ -53,13 +53,13 @@ rows:
     state: doing
     practice: "Prove that a check can fail before trusting it"
     does: "Each check is to be shown catching a fault planted for it."
-    proof: "Being worked on; no result is published. Planted faults are already used to test the benchmark's hidden tests and the flow's own checks."
+    proof: "No result is published. Planted faults are already used to test the benchmark's hidden tests and the flow's own checks."
     records: [docs/mutation_score.md]
   - id: lessons
     state: doing
     practice: "Review the lessons after each project"
-    does: "Failed runs lead to changes in the flow and its checks, made by people and planning sessions."
-    proof: "The agent does not do this itself. No gain from the changes has been shown."
+    does: "Failed runs lead to changes in the flow and its checks. The agent does not make them itself."
+    proof: "People and AI planning sessions make the changes. No gain from the changes has been shown."
     records: [docs/agent_lessons.md, results/309_pilot_stop_causes/README.md]
   - id: risky
     state: idea
@@ -70,7 +70,7 @@ rows:
   - id: engineers
     state: idea
     practice: "Give each block its own engineer"
-    does: "Different agents design blocks in parallel. Today one agent writes them all."
+    does: "Different agents would design blocks in parallel. Today one agent writes them all."
     proof: "Blocks are done one after another, by one design role."
     records: [docs/hier_method.md]
 files: "The files behind each state"

@@ -19,6 +19,7 @@ MOST = 8
 def build() -> dict:
     y = yaml.safe_load((HERE / "ideas" / "ideas.yaml").read_text())
     assert "None of these has been tested" in y["lede"] and "no gain is claimed" in y["lede"], "the page says that these are ideas"
+    assert len(y["narrow"]) == len(y["stages"])
     assert len(y["ideas"]) <= MOST and len({i["id"] for i in y["ideas"]}) == len(y["ideas"])
     for i in y["ideas"]:
         assert all(i[k] for k in FIELDS) and i["records"], f"{i['id']}: an idea says why, what exists, how it would be tested, and what would keep it or end it"
@@ -38,7 +39,7 @@ def picture(I: dict) -> str:
         w, x0, step, top, rh = (760, 262, 86, 30, 34) if wide else (360, 24, 62, 26, 50)
         o = []
         for k, name in enumerate(I["stages"]):
-            o.append(f'<text class="stg" x="{x0 + step * k}" y="14" text-anchor="middle">{e(name if wide else name[:5] + "." if len(name) > 6 else name)}</text>')
+            o.append(f'<text class="stg" x="{x0 + step * k}" y="14" text-anchor="middle">{e(name if wide else I["narrow"][k])}</text>')
         for n, i in enumerate(I["ideas"]):
             y = top + rh * n
             cy = y + (rh / 2 if wide else 34)
@@ -57,7 +58,7 @@ def body(I: dict) -> str:
                    f'<dl class="stand3"><div><dt>Why an engineer would want it</dt><dd>{e(i["why"])}</dd></div><div><dt>What exists today</dt><dd>{e(i["exists"])}</dd></div>'
                    f'<div><dt>How it would be tested</dt><dd>{e(i["test"])}</dd></div><div><dt>Worth keeping if</dt><dd>{e(i["keep"])}</dd></div>'
                    f'<div><dt>Dropped if</dt><dd>{e(i["end"])}</dd></div></dl><p class="small muted">What exists today, in the files: {files}</p></div></details>')
-    return "".join(out) + ('</div><p class="next">Next: <a href="index.html#practices">what is used, built or being worked on</a>, and <a href="questions.html">which ideas about agents have been tried</a>.</p>')
+    return "".join(out) + ('</div><p class="next">Next: <a href="index.html#practices">what is used, built or in progress</a>, and <a href="questions.html">which ideas about agents have been tried</a>.</p>')
 
 
 def going(I: dict, nxt: str) -> str:

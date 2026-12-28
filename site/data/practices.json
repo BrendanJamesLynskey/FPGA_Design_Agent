@@ -1,8 +1,8 @@
 {
- "caption": "The line shows how far each habit has got: across to FPGA Force when recorded runs have used it, short of it when built, further back while being worked on, and only a start when it is an idea. The length is not a measurement.",
+ "caption": "The further the line reaches, the nearer the habit is to use. The length is not a measurement.",
  "files": "The files behind each state",
- "heading": "Built the way an engineering team works",
- "intro": "A good hardware team has habits that keep it out of trouble. The aim is for the agents to work by the same ones.",
+ "heading": "The habits of a good engineering team, and how far each has got",
+ "intro": "These habits keep a hardware team out of trouble. The aim is for the agents to work by the same ones.",
  "left": "What a good team does",
  "right": "What FPGA Force does about it",
  "rows": [
@@ -108,7 +108,7 @@
    "does": "Each check is to be shown catching a fault planted for it.",
    "id": "planted",
    "practice": "Prove that a check can fail before trusting it",
-   "proof": "Being worked on; no result is published. Planted faults are already used to test the benchmark's hidden tests and the flow's own checks.",
+   "proof": "No result is published. Planted faults are already used to test the benchmark's hidden tests and the flow's own checks.",
    "records": [
     {
      "path": "docs/mutation_score.md",
@@ -118,10 +118,10 @@
    "state": "doing"
   },
   {
-   "does": "Failed runs lead to changes in the flow and its checks, made by people and planning sessions.",
+   "does": "Failed runs lead to changes in the flow and its checks. The agent does not make them itself.",
    "id": "lessons",
    "practice": "Review the lessons after each project",
-   "proof": "The agent does not do this itself. No gain from the changes has been shown.",
+   "proof": "People and AI planning sessions make the changes. No gain from the changes has been shown.",
    "records": [
     {
      "path": "docs/agent_lessons.md",
@@ -143,7 +143,7 @@
    "state": "idea"
   },
   {
-   "does": "Different agents design blocks in parallel. Today one agent writes them all.",
+   "does": "Different agents would design blocks in parallel. Today one agent writes them all.",
    "id": "engineers",
    "practice": "Give each block its own engineer",
    "proof": "Blocks are done one after another, by one design role.",
@@ -157,9 +157,21 @@
   }
  ],
  "states": {
-  "built": "Built, not yet tried in a live run",
-  "doing": "Being worked on",
-  "idea": "Idea",
-  "used": "Used in recorded runs"
+  "built": {
+   "label": "Built",
+   "means": "the code exists, and no live run has used it"
+  },
+  "doing": {
+   "label": "In progress",
+   "means": "being tried now, with no result yet"
+  },
+  "idea": {
+   "label": "Idea",
+   "means": "nothing is built"
+  },
+  "used": {
+   "label": "Used",
+   "means": "done in recorded runs, which does not say that it helped"
+  }
  }
 }
