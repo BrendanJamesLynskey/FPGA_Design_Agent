@@ -355,6 +355,120 @@ def test_a_fragment_that_reaches_outside_is_refused_before_it_runs(go):
     assert run.kinds.count("witness") == 4                                              # L03's two faults, each on two designs
 
 
+def ready(go, model, runner, **kw):
+    rt = go(model, runner, **kw)
+    (rt.run_dir / "flow").mkdir()
+    (rt.run_dir / "flow" / "tbkit.py").write_text("# helpers\n")
+    stage(rt, 0)
+    return rt
+
+
+def test_a_harness_fault_leaves_no_earlier_yes_standing(go, monkeypatch):
+    rt = ready(go, Model(), Pretend())
+    real = fs.Step.bench
+    monkeypatch.setattr(fs.Step, "bench", lambda self, c, out, s: real(self, self.copy(None) if "L03" in str(out) else c, out, s))
+    stage(rt, 2)
+    assert json.loads((cp.folder(rt) / "faults/L02/first/bench.json").read_text())["status"] == "fail" and marks(rt)["L02"][0] == "not tried"
+
+
+@pytest.mark.parametrize("how", ["fails", "stop", "summary"])
+def test_a_run_that_ends_on_a_changed_design_shows_no_old_yes(finished, how):
+    rt = finished
+    p = rt.design / "rtl/scale.sv"
+    p.write_text(p.read_text() + "\n// a later stage\n")
+    if how == "summary":
+        assert cp.summary(rt)["counts"]["first"].get("void") == 2
+    else:
+        cp_state = {"fails": ["a gate"]} if how == "fails" else {"stop": "budget"}
+        stage(rt, 5, **cp_state)
+    assert marks(rt)["L02"][0] == marks(rt)["L03"][0] == "void"
+
+
+class Silent(Model):
+    """No answer to the calls whose tag starts with one of ``silent``."""
+    silent: tuple = ()
+
+    def __call__(self, system, user, tag):
+        if tag.startswith(self.silent):
+            raise TimeoutError("no reply")
+        return super().__call__(system, user, tag)
+
+
+@pytest.mark.parametrize("silent", ["judge_L02", "fault_L02"])
+def test_no_answer_for_one_line_leaves_that_line_not_tried_and_it_is_tried_again_later(go, silent):
+    m = Silent()
+    m.silent = (silent,)
+    rt = ready(go, m, Pretend(moved_is_missed))
+    stage(rt, 2)
+    assert marks(rt) == {"L02": ("not tried", None), "L03": ("not shown", "not shown"), "L04": ("yes", None)}
+    assert "not tried: the model gave no usable answer" in (cp.folder(rt) / "page2.md").read_text()
+    m.silent = ("nothing",)
+    stage(rt, 2)
+    assert marks(rt)["L02"] == ("yes", None)
+
+
+def test_two_silent_lines_in_a_row_end_the_step_and_nothing_is_called_void(go):
+    m = Silent()
+    m.silent = ("fault_",)
+    rt = ready(go, m, Pretend())
+    for _ in range(2):
+        stage(rt, 2)
+        assert marks(rt)["L02"][0] == marks(rt)["L03"][0] == "not tried" and "two lines in a row" in (cp.folder(rt) / "page2.md").read_text()
+
+
+def test_only_a_plain_approve_signs(go, monkeypatch):
+    import langgraph.types
+    rt = go(Model(), interview="on", checks_off=())
+    asked, replies = [], iter([{}, {"note": "add a reset"}, {"decision": "edit"}, {"decision": "reject"}, {"decision": "approve"}])
+    monkeypatch.setattr(langgraph.types, "interrupt", lambda q: asked.append(q) or next(replies))
+    stage(rt, 0)
+    assert len(asked) == 5 and all("neither signs" in q["again"] for q in asked[1:]) and cp.load_state(rt)["signed"]
+
+
+def test_a_page_code_could_not_get_mended_is_still_printed(go):
+    p = copy.deepcopy(PAGE)
+    for x in p["lines"]:
+        if x["kind"] == "decision":
+            x.pop("choices")
+        if x["kind"] == "assumed":
+            x.pop("value")
+    p["lines"].append({**LINES[0], "kind": "remark", "line": "An odd one."})
+    rt = go(Model(page=p))
+    stage(rt, 0)
+    md = (cp.folder(rt) / "page1.md").read_text()
+    assert "say it in your own words" in md and "Value: not stated" in md and "An odd one (taken off by code: of no known kind)" in md
+
+
+def test_a_page_2_that_cannot_be_written_says_so(finished, monkeypatch):
+    real = cp.rows
+    monkeypatch.setattr(cp, "rows", lambda *a: 1 / 0)
+    stage(finished, 3)
+    md = (cp.folder(finished) / "page2.md").read_text()
+    assert "Page 2 could not be written" in md and "ZeroDivisionError" in md and "yes" not in md
+    monkeypatch.setattr(cp, "rows", real)
+    stage(finished, 4)
+    assert "Failures while these pages were made: stage 3: ZeroDivisionError" in (cp.folder(finished) / "page2.md").read_text()
+
+
+@pytest.mark.parametrize("mark", ["<<<<<<<OLD", "  <<<<<<< OLD", "<<<< OLD"])
+def test_a_badly_marked_second_edit_is_not_skipped(design, mark):
+    two = DOUBLED + "\n" + DOUBLED[DOUBLED.index("FILE:"):].replace("<<<<<<< OLD", mark)
+    assert two.count("OLD") > DOUBLED.count("OLD")
+    with pytest.raises(ValueError, match="could not be read"):
+        pf.read_edits(two, design)
+
+
+@pytest.mark.parametrize("params", ['{"W": None}', '{"W": [1]}', '{"W": 0.5}', """{"W": '8")) bad'}""", '{"W) x": 1}'])
+def test_odd_parameters_are_refused_as_an_unusable_fragment(params):
+    with pytest.raises(ValueError, match="not usable"):
+        witness.fragment_of(WITNESS.replace("PARAMS = {}", f"PARAMS = {params}"))
+
+
+def test_a_pin_is_not_read_from_a_port_with_a_longer_name():
+    x = "set_property PACKAGE_PIN H5 [get_ports {led_err}]\nset_property PACKAGE_PIN J5 [get_ports {led}]\n"
+    assert pf._find({"what": "pin", "name": "led"}, x, "").group(1) == "J5"
+
+
 # ---- the switch ------------------------------------------------------------------------------------------------------------------------
 
 def test_the_switch_is_off_by_default_and_leaves_the_graph_and_the_records_alone(tmp_path):

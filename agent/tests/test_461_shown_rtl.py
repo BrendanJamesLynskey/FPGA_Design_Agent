@@ -54,7 +54,7 @@ def run(monkeypatch):
 def test_each_line_is_broken_and_the_page_says_what_the_bench_noticed(run):
     rt, graph, thread = run(Model())
     st = graph.get_state(thread).values
-    assert stage2(st) == [True] and st["stop"] == "done" or st["stop"].startswith("stop"), why(st)
+    assert stage2(st) == [True] and (st["stop"] == "done" or st["stop"].startswith("stop")), why(st)
     p = json.loads((cp.folder(rt) / "page2.json").read_text())
     assert p["step"]["status"] == "done", p["step"]
     r = {x["id"]: x for x in p["rows"]}

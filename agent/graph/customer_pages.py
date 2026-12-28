@@ -51,6 +51,8 @@ def refusals(cfg: Any) -> list[str]:
     for name in ("concurrency", "hier", "soc"):
         if getattr(cfg, name, "off") != "off":
             why.append(f"--customer-pages on cannot run with --{name} on (not built or tested together)")
+    if getattr(cfg, "interview", "off") == "on" and not answers_kept.on(cfg):
+        why.append("--customer-pages on with --interview on needs the harness's record of the answers (switch answers_kept): a change asked for on page 1 goes there")
     try:
         limits_of(cfg)
     except ValueError as e:
@@ -225,6 +227,15 @@ def make_page1(rt: Any, st: dict, ask: Callable[[str, str, str], str]) -> dict:
     for x in p["lines"]:
         x["quotes"] = [q for q in x.get("quotes") or [] if where(ws, q)]
     # a settled line that rests on none of the customer's words, or that cannot be checked as it stands, comes off the table and is listed under it
+    for x in p["lines"]:                                      # a page code could not get mended is still printed: what is missing is said, not guessed
+        if x["kind"] == "decision":
+            c = x.get("choices") or ["say it in your own words"]
+            x["choices"] = [str(y) for y in c] if isinstance(c, list) else [str(c)]
+        if x["kind"] == "assumed" and x.get("value") in (None, ""):
+            x["value"] = "not stated"
+    known = [x for x in p["lines"] if x["kind"] in ORDER]
+    left += [{"what": x["line"], "why": "taken off by code: of no known kind"} for x in p["lines"] if x not in known]
+    p["lines"] = known
     good = [x for x in p["lines"] if x["kind"] != "settled" or (x["quotes"] and x.get("judge") in JUDGES and x.get("check") and x.get("must_fail_if")
                                                                   and (x["judge"] != "files" or not faults({"title": "t", "lines": [x]}, ws)))]
     good.sort(key=lambda x: ORDER[x["kind"]])
@@ -255,7 +266,7 @@ def _behind(rt: Any, x: dict, kind: str) -> tuple[dict | None, str]:
     base = folder(rt) / "faults" / x["id"] / kind
     f = read(base / "fault.json")
     if not f:
-        gone = any(base.parent.glob(f"{kind}.old*"))
+        gone = any(base.parent.glob(f"{kind}.old*/fault.json"))      # a try that was cut short left no finished record: nothing to void
         return None, "void: the line, the design or its bench changed after it was tried" if gone else ""
     if f.get("line_sha") != line_sha(x):
         return f, "void: this line changed after it was tried"
@@ -270,12 +281,12 @@ def shown(rt: Any, x: dict, kind: str, step: dict | None) -> dict[str, Any]:
     """``{"mark": "yes"|"not shown"|"no fault made"|"not tried"|"void", "text", "tests", "fault"}`` for one fault of one line (``fault``: what was done to the
     design, in the words of whoever made it). "yes" is worked out here and nowhere else: it needs, on disk, a witness that differs, the judge's yes, and a bench result of that very faulty copy with a failing test in it, beside a
     passing result of the same bench on the delivered design."""
+    if step and step["status"] == "harness fault":            # nothing the step found is used, also what it found before the fault
+        return {"mark": "not tried", "text": "not tried: the fault step failed (see below)", "tests": [], "fault": None}
     f, stale = _behind(rt, x, kind)
     if stale:
         return {"mark": "void", "text": stale, "tests": [], "fault": None}
     if not f:
-        if step and step["status"] == "harness fault":
-            return {"mark": "not tried", "text": "not tried: the fault step failed (see below)", "tests": [], "fault": None}
         why = (step or {}).get("not_tried", {}).get(f"{x['id']}/{kind}") or ("the fault step has not run" if not step else "no record of a try: harness fault")
         return {"mark": "not tried", "text": f"not tried: {why}", "tests": [], "fault": None}
     said = " ".join(str(f.get("fault") or "no description").split()).rstrip(".")
@@ -333,7 +344,7 @@ def rows(rt: Any, st: dict, page: dict) -> list[dict]:
                 b = planned_fault.file_fault(x, rt.design, _top(rt.design))
                 fault_step._write(folder(rt) / "faults" / x["id"] / "files.json", {"line_sha": line_sha(x), "delivered": r, "changed": b})
                 row.update(result="pass (read in the design's files)", first={"tests": [], "mark": "yes" if b.get("caught") else "no fault made" if not b["made"] else "not shown",
-                           "fault": b.get("edit"), "text": "yes" if b.get("caught") else f"no fault made: {b['why']}" if not b["made"] else "NOT SHOWN, the comparison still passed"})
+                           "fault": b.get("edit"), "text": "yes, by comparison only" if b.get("caught") else f"no fault made: {b['why']}" if not b["made"] else "NOT SHOWN, the comparison still passed"})
         else:
             row["first"] = shown(rt, x, "first", step)
             if planned_fault.wants_small(x):
@@ -431,6 +442,8 @@ def print2(rt: Any, page: dict, st: dict, rs: list[dict], readings: list[dict], 
         foot.append("The fault step has not run.")
     elif step["status"] != "done":
         foot.append(f"The fault step: {step['status']}: {step['why']}.")
+    if st.get("errors"):
+        foot.append("Failures while these pages were made: " + "; ".join(st["errors"][-3:]) + ".")
     foot += ["A fault that the bench notices proves that the bench can fail there. It does not prove that the line was understood rightly.",
              "Signed: ____________________  Date: ____________"]
     return {"title": f"{page['title']}: what the checks showed", "head": f"Page 2, built to page 1, version {page['version']}. {signature(st)}", "lists": [],
@@ -580,15 +593,19 @@ def _page1_node(rt: Any, state: dict) -> dict:
     if rt.cfg.interview != "on" or st.get("signed"):
         _log(rt, "customer_page1", version=page["version"], signed=bool(st.get("signed")), lines=len(page["lines"]), left_out=len(page["left_out"]))
         return {}
-    reply = interrupt({"kind": "review", "stage": 0, "stage_name": "requirements page", "page": str(path), "passed": True, "fails": [], "hardware": False,
-                       "customer_page": page["version"], "how": "approve = sign page 1; edit with a note = the changes you want"}) or {}
-    by, note = str(reply.get("by") or "human"), str(reply.get("note") or "").strip()
-    if reply.get("decision", "approve") == "edit" and note:
-        return _changes(rt, state, st, note, by)
-    if reply.get("decision", "approve") == "approve":
-        st["signed"] = {"version": page["version"], "page_sha": sha(json.dumps(page, sort_keys=True)), "by": by, "time": time.strftime("%Y-%m-%d %H:%M"), "note": note}
-        save_state(rt, st)
-        write1(rt, st, page)
+    ask = {"kind": "review", "stage": 0, "stage_name": "requirements page", "page": str(path), "passed": True, "fails": [], "hardware": False,
+           "customer_page": page["version"], "how": "approve = sign page 1; edit with a note = the changes you want"}
+    while True:                                               # only a plain approve signs, and only a note changes; anything else is asked again
+        reply = interrupt(ask) or {}
+        by, note, said = str(reply.get("by") or "human"), str(reply.get("note") or "").strip(), reply.get("decision")
+        if said == "approve":
+            break
+        if said == "edit" and note:
+            return _changes(rt, state, st, note, by)
+        ask = {**ask, "again": f"the reply {str(said)[:40]!r}{'' if note else ' without a note'} neither signs the page nor asks for a change"}
+    st["signed"] = {"version": page["version"], "page_sha": sha(json.dumps(page, sort_keys=True)), "by": by, "time": time.strftime("%Y-%m-%d %H:%M"), "note": note}
+    save_state(rt, st)
+    write1(rt, st, page)
     _log(rt, "customer_page1", version=page["version"], signed=bool(st.get("signed")), decision=str(reply.get("decision")))
     return {}
 
@@ -611,6 +628,30 @@ def _fault_node(rt: Any) -> None:
     _log(rt, "customer_page2", page1=bool(page), counts=done["counts"], step=(st.get("step") or {}).get("status"), why=(st.get("step") or {}).get("why"), used=st["used"])
 
 
+def _failed2(rt: Any, st: dict) -> None:
+    """The page that stands for page 2 when it could not be written."""
+    b = {"title": f"{rt.design.name}: what the checks showed", "head": f"Page 2 could not be written, so nothing is shown about any line: {st['errors'][-1]}.",
+         "lists": [], "columns": ["Line", "Requirement", "Result"], "rows": [], "after": [], "foot": []}
+    folder(rt).mkdir(parents=True, exist_ok=True)
+    (folder(rt) / "page2.md").write_text(to_md(b))
+    html_ = "".join(f"<{t}>{html.escape(b[k])}</{t}>" for t, k in (("h1", "title"), ("p", "head")))
+    (folder(rt) / "page2.html").write_text(f"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Page 2</title></head><body>{html_}</body></html>\n")
+    fault_step._write(folder(rt) / "page2.json", {"error": st["errors"][-1], "rows": [], "counts": None})
+
+
+def refresh(rt: Any) -> None:
+    """Work out an existing page 2 again: after a stage that failed or a run that stopped, a row must not speak of a design or a bench that has changed since."""
+    if not (folder(rt) / "page2.json").is_file():
+        return
+    try:
+        write2(rt, load_state(rt))
+    except Exception as e:                                    # noqa: BLE001
+        st = load_state(rt)
+        st.setdefault("errors", []).append(f"page 2: {type(e).__name__}: {e}"[:300])
+        save_state(rt, st)
+        _failed2(rt, st)
+
+
 def node(state: dict) -> dict:
     """After the review of a stage, before the run goes on."""
     from langgraph.errors import GraphInterrupt
@@ -618,6 +659,7 @@ def node(state: dict) -> dict:
     from agent.graph.run import _rt
     rt, n = _rt(state), state["stage"]
     if state.get("stop") or state.get("fails"):
+        refresh(rt)
         return {}
     try:
         if n == 0:
@@ -633,13 +675,14 @@ def node(state: dict) -> dict:
         st = load_state(rt)
         st.setdefault("errors", []).append(f"stage {n}: {type(e).__name__}: {e}"[:300])
         save_state(rt, st)
-        for f in ("page2.md", "page2.html", "page2.json") if n >= 2 else ():      # an older page 2 would speak of a design that is gone
-            (folder(rt) / f).unlink(missing_ok=True)
+        if n >= 2:                                            # an older page 2 would speak of a design that is gone
+            _failed2(rt, st)
         shutil.rmtree(Path(rt.design).joinpath(*fault_step.WORK), ignore_errors=True)
     return {}
 
 
 def summary(rt: Any) -> dict:
+    refresh(rt)
     st, p2 = load_state(rt), read(folder(rt) / "page2.json") or {}
     return {"page1_version": st["version"] or None, "signed": st.get("signed") or UNSIGNED.lower(), "counts": p2.get("counts"), "used": st["used"],
             "step": {k: (st.get("step") or {}).get(k) for k in ("status", "why", "limits")}, **({"errors": st["errors"]} if st.get("errors") else {}),

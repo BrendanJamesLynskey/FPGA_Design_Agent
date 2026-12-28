@@ -218,6 +218,9 @@ def fragment_of(text: str) -> tuple[str, dict[str, Any]]:
         tree = ast.parse(code)
         params = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "PARAMS")
         assert isinstance(params, dict), "PARAMS is not a dictionary"
+        for k, v in params.items():                          # they are written into the module the simulator starts
+            assert isinstance(k, str) and re.fullmatch(r"[A-Za-z_]\w*", k), f"PARAMS: {k!r} is not a parameter name"
+            assert isinstance(v, int) or isinstance(v, str) and re.fullmatch(r"[\w .+'-]*", v), f"PARAMS: {k} must be a whole number or a plain word"
         assert any(isinstance(n, ast.AsyncFunctionDef) and n.name == "witness" for n in tree.body), "no async function witness"
     except (SyntaxError, StopIteration, AssertionError, ValueError) as e:
         raise ValueError(f"the witness fragment is not usable: {type(e).__name__} {e}") from None

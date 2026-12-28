@@ -21,7 +21,7 @@ One model call writes the lines from the request and the customer's answers; cod
 character. A settled line without such a quote, or without a check, is taken off the table **and listed under it**, as is whatever was merged or left out for length. Two passages
 of the customer's that contradict each other are never settled by the agent: both are quoted under "Needs your decision". That a contradiction is found depends on the model.
 
-**With a person as customer** (`--interview on`) the run pauses. `approve` signs the page; `edit` with a note asks for changes. The note joins the record of the customer's answers,
+**With a person as customer** (`--interview on`) the run pauses. `approve` signs the page; `edit` with a note asks for changes; any other reply is asked again. The note joins the record of the customer's answers,
 stage 0 runs again (it counts as a visit), and a second version is shown. A line that did not change keeps its number. **With a simulated customer, or none,** the page is stored,
 says "Not signed by a person", and the run goes on. The name of a signer is as given and not verified.
 
@@ -42,22 +42,24 @@ A line about a pin, a clock period or a default value is compared with the desig
 | On page 2 | It means |
 |---|---|
 | yes | a counted fault, and a stored run of the design's bench on it in which a test failed. The test's name is under Result |
+| yes, by comparison only | a line about a figure in the files: the comparison fails when that figure is changed. No simulation stands behind it, and it says less than the "yes" above |
 | NOT SHOWN | a counted fault, and every test still passed. The bench does not check this, or too loosely |
 | no fault made | two tries gave no fault that builds, shows at the ports and clearly breaks the line |
-| not tried | by name, with the reason: a limit, only a board can show it, the bench did not pass on the copy |
+| not tried | by name, with the reason: a limit, the model gave no answer, only a board can show it, the bench did not pass on the copy, the step itself failed (then no row counts, also none found before) |
 | void | the line, the design or the bench changed since. The row counts again when stage 2 has passed again |
 
-The rows are worked out from the stored records each time the page is written. A bench that runs into its time limit on a fault is not a "yes".
+The rows are worked out from the stored records each time the page is written, also when a later stage fails or the run stops. "The design" is `rtl/` and `data/`, "the bench" is
+`tests/`, `verif/` and `model.py`; a change of `spec.yaml` or `design.xdc` alone voids no row of a simulation. A bench that runs into its time limit on a fault is not a "yes".
 
 **Limits**, for the whole run, each set with `--customer-pages-limit NAME=N`: `calls` 90, `simulations` 160, `minutes` 300. At a limit the lines that are left read "not tried". The
-step's calls count in the run's tokens and cost; its turns and its time are not taken from the stages. Page 1 takes one to three calls and the reading of open points one, beside the limit.
+step's calls count in the run's tokens and cost, so a cost or token limit set for the run is reached sooner; its turns and its time are not taken from the stages. Page 1 takes one to three calls and the reading of open points one, beside the limit.
 
 ## What it does not do
 
 - "yes" proves that the bench can fail there. It does not prove that the line was understood rightly, or that every fault would be noticed.
 - The faults show what one model thinks of. A line is broken once or twice, not in every way.
 - It needs all three services and a SystemVerilog design whose `spec.yaml` lists its ports and a clock. It is refused with `--hier on`, `--soc on` and `--concurrency on`, which were not
-  tried with it. Input sequences drive one clock, at a period of 10 ns.
+  tried with it, and with `--switch-off answers_kept` when a person is the customer. Input sequences drive one clock, at a period of 10 ns.
 - The prompts are private. Until the pinned knowledge commit holds them, a run with the switch is refused at the start.
 - No live run of the whole flow with the switch on has been made yet.
 

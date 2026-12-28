@@ -115,7 +115,7 @@ def read_edits(text: str, design: Path) -> tuple[dict[str, str], str, int]:
             name = m.group(1)
         elif name:                                                   # an edit without a FILE line of its own belongs to the file named last
             hunks.append((name, m.group(2), m.group(3)))
-    written = len(re.findall(r"^<{5,} OLD", text, re.M))
+    written = max(len(re.findall(p, text, re.M | re.I)) for p in (r"^[ \t]*<{3,}[ \t]*OLD\b", r"^[ \t]*>{3,}[ \t]*NEW\b"))   # counted loosely: a badly marked edit is not skipped
     if len(hunks) != written:
         raise ValueError(f"an edit could not be read: {written} written, {len(hunks)} understood")
     if not hunks:
@@ -159,7 +159,7 @@ def _same(a: Any, b: Any) -> bool:
 def _find(fact: dict, xdc: str, top: str) -> re.Match | None:
     n = re.escape(str(fact["name"]))
     if fact["what"] == "pin":
-        return re.search(r"PACKAGE_PIN\s+(\w+)[^\n]*get_ports\s*\{?\s*" + n + r"\s*\}?", xdc)
+        return re.search(r"PACKAGE_PIN\s+(\w+)[^\n]*get_ports\s*\{?\s*" + n + r"(?![\w\[])", xdc)
     if fact["what"] == "clock_period_ns":
         return re.search(r"create_clock[^\n]*-period\s+([\d.]+)[^\n]*get_ports\s*\{?\s*" + n + r"\b", xdc)
     return re.search(r"\b" + n + r"\s*=\s*([^,\n/)]+)", top)

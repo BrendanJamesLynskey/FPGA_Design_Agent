@@ -67,8 +67,10 @@ def _tree_sha(files: list[tuple[str, bytes]]) -> str | None:
 
 
 def rtl_sha(design: Path) -> str | None:
-    base = Path(design) / "rtl"
-    return _tree_sha([(p.relative_to(base).as_posix(), p.read_bytes()) for p in base.rglob("*") if p.is_file()]) if base.is_dir() else None
+    """The delivered RTL, with the memory contents (``data/``) it loads."""
+    design = Path(design)
+    files = [p for d in ("rtl", "data") if (design / d).is_dir() for p in (design / d).rglob("*") if p.is_file()]
+    return _tree_sha([(p.relative_to(design).as_posix(), p.read_bytes()) for p in files]) if (design / "rtl").is_dir() else None
 
 
 def bench_sha(design: Path) -> str | None:
@@ -278,7 +280,11 @@ class Step:
                 f"{(out / 'witness.py').read_text()}```\n\n# RECORDED ON THE DELIVERED DESIGN (notes and register accesses, in order)\n\n{witness.notes(a)}"
                 f"\n\n# RECORDED ON THE CHANGED DESIGN\n\n{witness.notes(b)}\n\n# OUTPUT PORTS THAT DIFFER (bit patterns, 10 ns clocks)\n\n"
                 + (out / "difference.txt").read_text()[:9000])
-        text = self.ask(JUDGE, user, f"judge_{out.parent.parent.name}_{out.parent.name}{out.name[-1]}")
+        tag = f"judge_{out.parent.parent.name}_{out.parent.name}{out.name[-1]}"
+        try:
+            text = self.ask(JUDGE, user, tag)
+        except NoAnswer:
+            text = self.ask(JUDGE, user, tag)                 # once more; a second silence leaves the line "not tried"
         i, j = text.find("{"), text.rfind("}")
         try:
             d = json.loads(text[i:j + 1])
@@ -316,6 +322,8 @@ class Step:
             answer = (folder / "answer.txt").read_text() if (folder / "answer.txt").is_file() else "(none)"
             if t["by"] == "code":
                 answer = f"(the fault was made by code: {t.get('fault')})\n\n{answer}"
+            if n == TRIES and str(t.get("why")).startswith(NO_ANSWER):
+                raise NoAnswer(str(t["why"]))                 # not stored: nothing was learned about the line, and a later pass tries it again
             before = (answer, t.get("why") or f"A reader who saw only the recordings did not find the line broken ({rec['judge']['breaks_line']}): {rec['judge']['why']}")
         if rec["status"] == "counted":
             c = self.copy(self._edits)
@@ -348,12 +356,20 @@ class Step:
                 raise ValueError(f"the design's own bench does not pass on a copy of the delivered design ({delivered['status']}), so a failure on a fault would show nothing")
             silent = 0
             for x, k in todo:
-                r = self.fault(x, k, delivered)
+                try:
+                    r = self.fault(x, k, delivered)
+                except NoAnswer as e:
+                    silent += 1
+                    why = str(e) if str(e).startswith(NO_ANSWER) else f"{NO_ANSWER}: {e}"
+                    self.log("fault_step_line", line=x["id"], kind=k, status="no answer", why=why[:200], used=dict(self.used))
+                    if silent >= 2:
+                        raise Limit(f"two lines in a row got no answer from the model ({why[:160]})") from None
+                    left.remove((x, k))
+                    res["not_tried"][f"{x['id']}/{k}"] = why[:200]
+                    continue
+                silent = 0
                 left.remove((x, k))
                 self.log("fault_step_line", line=x["id"], kind=k, status=r["status"], bench=r.get("bench"), used=dict(self.used))
-                silent = silent + 1 if str(r.get("why")).startswith(NO_ANSWER) else 0
-                if silent >= 2:
-                    raise Limit(f"two lines in a row got no answer from the model ({r['why'][:160]})")
             if (rtl_sha(self.design), bench_sha(self.design)) != (res["rtl_sha"], res["bench_sha"]):
                 raise HarnessFault("the design or its bench changed while the faults were made")
         except Limit as e:
@@ -367,7 +383,7 @@ class Step:
         finally:
             shutil.rmtree(self.work, ignore_errors=True)
             self._tick()
-        res["not_tried"] = {f"{x['id']}/{k}": res["why"] for x, k in left}
+        res["not_tried"].update({f"{x['id']}/{k}": res["why"] for x, k in left})
         return res
 
 
