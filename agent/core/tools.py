@@ -1466,7 +1466,7 @@ def check_constraints(s: Session) -> dict:
     sports = spec_ports_of(s)
     for f in files:
         text = f.read_text()
-        for x in con.check_xdc(text, s.root / "boards" / s.board, spec_ports=sports, spec_clocks=spec_clocks_of(s)) + con.check_xdc_safety(text):
+        for x in con.check_xdc(text, s.root / "boards" / s.board, spec_ports=sports, spec_clocks=spec_clocks_of(s), requested=requested_ports_of(s)) + con.check_xdc_safety(text):
             found.append({"file": f.name, **x})
     notes: list[str] = []
     note = record_port_map(s, sports, spec_clocks_of(s))     # brief 309: a spec port matched to a board port by a unique normalised name
@@ -1515,6 +1515,14 @@ def spec_ports_of(s: Session) -> list[str]:
     except yaml.YAMLError:
         return []
     return con.spec_port_names(spec)
+
+
+def requested_ports_of(s: Session) -> set[str]:
+    """Brief 455: the port names the request itself fixes (``agent.core.constraints.requested_port_names``); empty when a file is missing or cannot be read."""
+    try:
+        return con.requested_port_names(yaml.safe_load((s.design / "spec.yaml").read_text()), (s.design / "spec.md").read_text(errors="replace"))
+    except (OSError, yaml.YAMLError):
+        return set()
 
 
 def spec_clocks_of(s: Session) -> list[str]:
@@ -1617,7 +1625,7 @@ def board_constraints(s: Session, map: list[dict[str, str]] | None = None, write
     r = con.generate_xdc(board_dir, map)
     if not r["ok"]:
         return {"ok": False, "output": "not written:\n" + "\n".join(r["errors"]), "errors": r["errors"]}
-    found = [x for x in con.check_xdc(r["xdc"], board_dir, spec_ports=spec_ports_of(s), spec_clocks=spec_clocks_of(s)) + con.check_xdc_safety(r["xdc"])]
+    found = [x for x in con.check_xdc(r["xdc"], board_dir, spec_ports=spec_ports_of(s), spec_clocks=spec_clocks_of(s), requested=requested_ports_of(s)) + con.check_xdc_safety(r["xdc"])]
     wrote = None
     if write:
         p = s.jail.resolve("design.xdc", write=True)
