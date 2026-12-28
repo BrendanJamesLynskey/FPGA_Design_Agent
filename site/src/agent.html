@@ -55,7 +55,7 @@
 <figcaption>The closure loop. Each arc goes back to the earliest stage a chosen fix changes, and every later stage then runs again.</figcaption></figure>
 
 <h2 id="stages">The stages and their gates</h2>
-<p>Each stage ends in gates. Verification has its own stages inside stage 2, numbered V0 (a test plan) to V3 (closed coverage and a mutation score); stages 1 to 9 follow AMD's UltraFast methodology. Every stage visit has a turn budget, each stage a number of visits, and each failure a list of earlier stages it may go back to; all three come from <code>agent/graph/stages.py</code>. The whole run is capped at {{agent_graph.run_limits.turns}} turns.</p>
+<p>Each stage ends in gates. Verification has its own stages inside stage 2, numbered V0 (a test plan) to V3 (closed coverage and a mutation score); stages 1 to 9 follow AMD's UltraFast methodology. The measured runs were set to V2 and <a href="how.html#what-ran">ran no formal proof</a>. Every stage visit has a turn budget, each stage a number of visits, and each failure a list of earlier stages it may go back to; all three come from <code>agent/graph/stages.py</code>. The whole run is capped at {{agent_graph.run_limits.turns}} turns.</p>
 <figure>{{!agent_pipeline}}
 <figcaption>Select a stage to show where its failures may go back to. A stage that has used its visits ends the run.</figcaption></figure>
 

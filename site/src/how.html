@@ -24,7 +24,7 @@
 </tbody></table></div>
 
 <h2>Verification</h2>
-<p>Inside the RTL stage, verification is staged the way the open-source OpenTitan chip project stages it, with free tools in place of a paid simulator: a test plan, every spec statement traced to a test or proof, tests passing on every seed, then closed coverage and a mutation score at its floor. The stage cannot end until all four hold and lint is clean. Some checks go further than Vivado does alone; <a href="flow-notes.html">Beyond the flow</a> tells those stories.</p>
+<p>Inside the RTL stage, verification is staged the way the open-source OpenTitan chip project stages it, with free tools in place of a paid simulator: a test plan, every spec statement traced to a test or proof, tests passing on every seed, then closed coverage and a mutation score at its floor. A run is set to a level, and the level says how far this goes: the measured runs were set to V2, so coverage and mutation testing, which belong to V3, did not run. Some checks go further than Vivado does alone; <a href="flow-notes.html">Beyond the flow</a> tells those stories.</p>
 <details class="more"><summary>Details: the gates V0 to V3</summary>
 <div class="tablewrap"><table><thead><tr><th>Gate</th><th>What it requires</th></tr></thead><tbody>
 <tr><td>V0 plan</td><td>A test plan, the blind golden model and the bench modules exist.</td></tr>
@@ -39,6 +39,8 @@
 <p class="small muted">The kept run folders are not published, so the replay is a local step before a change is merged; its own tests run in CI on a small synthetic run. Some gates cannot be replayed because their evidence is a live tool, and a customer-gate recomputation uses the run's final files. Method and limits: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/gate_replay.md">docs/gate_replay.md</a>.</p>
 </details>
 <p><span class="tag">Built, not yet measured</span> A second line of defence writes tests from the signed-off spec without seeing the RTL. It has been replayed offline on development tasks; whether it catches escapes on unseen tasks is a separate comparison, fixed in advance, with no result yet.</p>
+
+{{!what_ran}}
 
 <h2>Mutation testing</h2>
 <p>A bench that passes proves little unless it can fail, so <a href="#term-mutation">mutation testing</a> plants bugs and requires the tests to catch them. On the reference design, which a general coding agent built, the first run caught {{board.mutation_first_run_pct}}% of {{board.mutants}} mutants. The {{board.mutation_survivors_first}} survivors were both in reset behaviour; a reset test was added, and then all {{board.mutants_killed}} were caught. The first figure is the unbiased one.</p>
@@ -67,7 +69,7 @@
 <p class="cap" aria-live="polite">The stations of the loop, what each returns and the gate it enters. With script on, a recorded run travels the loop.</p>
 </div>
 </div>
-<figcaption>Labels on the downward arrows are values from recorded runs, named in the details below; most instrument legs have no committed measurement yet. The audio measurement is of a design a general coding agent built. Solid arrows run with no person, dashed ones are being built, and a tag marks a step that needs a person.</figcaption>
+<figcaption>Labels on the downward arrows are values from recorded runs, named in the details below; the coverage and mutation figures are from a development run, and the <a href="#what-ran">measured runs</a> had neither, nor a formal proof; most instrument legs have no committed measurement yet. The audio measurement is of a design a general coding agent built. Solid arrows run with no person, dashed ones are being built, and a tag marks a step that needs a person.</figcaption>
 </figure>
 <details class="more"><summary>Details: where each label comes from</summary>
 {{!loop_sources}}

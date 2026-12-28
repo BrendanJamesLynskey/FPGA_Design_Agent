@@ -491,8 +491,9 @@ areas:
   - "Two drills were built for the registered-output and zero-latency choices; see the brief report for how many agent runs were made."
 - id: verification
   name: Verification
+  cap: {level: checked, why: "Coverage and mutation gates were passed in development runs of November. In the measured runs neither ran, and no formal proof did."}
   summary: Self-checking tests, assertions, formal checks, mutation testing, coverage, and CDC fault injection, in stages, with a hardware step.
-  about: "The agent writes its own tests, assertions and formal checks, and they must reach staged floors that it cannot lower: a plan, traced requirements, tests passing on every seed, then coverage and a mutation score. Formal proofs run where the test plan promises one. Even so, the agent's tests never decide a pass; the hidden tests do."
+  about: "The agent writes its own tests, assertions and formal checks, and the flow has staged floors that it cannot lower: a plan, traced requirements, tests passing on every seed, then coverage and a mutation score. Some development runs of November passed the last of these. The measured runs stopped a stage short of it, and no formal proof ran in them. Even so, the agent's tests never decide a pass; the hidden tests do."
   kb: [techniques/verification, procedures/verification-stages, vendor/free_simulators/simulation, vendor/ross_distilled/simulation,
        vendor/amba_axi/simulation, techniques/debugging, family/artix7/cdc~verification]
   checks:
@@ -508,12 +509,12 @@ areas:
     source: results/course/*/run_*.json
     where: split=dev,gates.V3^=pass
     values: [n]
-    text: "Of the development runs, {0} passed the coverage and mutation floors of the flow's last verification gate."
+    text: "Of the development runs of November, {0} passed the coverage and mutation floors of the flow's last verification gate."
   cards:
   - {href: "flow-notes.html#gates", label: "Beyond the flow: a missing report or skipped test looks like a pass"}
   gaps:
   - "The agent's own tests never count as a pass, and several runs passed every gate yet failed the hidden tests."
-  - "Formal checks are enforced only where the test plan promises a proof."
+  - "A formal proof is required only where the test plan promises one and the proof tool is available. In the measured runs the agents did not have the tool."
 - id: hil
   name: Hardware in the loop
   summary: Sensing a design on the board and feeding the result back - UART self-checks, ILA in batch, XADC, in-FPGA instruments, audio at the jack - with a known answer and a seeded fault for each path, plus the soak rig for clock crossings.

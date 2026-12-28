@@ -158,7 +158,7 @@ Vivado does not run in GitHub Actions; its results are committed under `results/
 | [boards/](boards) | board files and the catalogue of 20 boards |
 | [benchmark/](benchmark/README.md) | the benchmark tasks, splits and tools |
 | [results/](results) | committed build, bring-up and experiment records |
-| [site/](site) | the showcase site (static, built from the records) |
+| [site/](site) | the showcase site (static, built from the records); which checks the measured runs ran is one table, [site/stand/what_ran.yaml](site/stand/what_ran.yaml) |
 | [docs/](docs) | methodology, verification, the agent, the checks, the standards |
 | [shell/](shell) | the on-board test shell: RTL, protocol, host driver, model |
 | [knowledge/](knowledge/PACKS.md) | names, sizes and hashes of the private knowledge packs (no content) |

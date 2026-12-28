@@ -31,7 +31,7 @@ def build() -> dict:
         assert g["state"] == "Design aim" or g["records"], f"{g['id']}: {g['state']} without a record"
         assert not re.search(r"\d", " ".join(g[k] for k in ("title", "text", "how", "catch"))), f"{g['id']}: a figure typed in the prose"
         g["records"] = [expertise.link(r) for r in g["records"]]
-    front = [*(y["adds"][k] for k in ("heading", "given", "gain")), *(x["text"] for x in y["adds"]["points"]), *(v for k, v in y["intent"].items() if k != "figures"), *y["shown"]["points"], y["author"]["who"], y["author"]["built"], y["status"]["cannot"], *(x["text"] for x in y["status"]["lines"])]
+    front = [*(y["adds"][k] for k in ("heading", "given", "link", "gain")), *(x["text"] for x in y["adds"]["points"]), *(v for k, v in y["intent"].items() if k != "figures"), *y["shown"]["points"], y["author"]["who"], y["author"]["built"], y["status"]["cannot"], *(x["text"] for x in y["status"]["lines"])]
     assert not any(re.search(r"\d", t) for t in front), "the home page states the aim and holds no figure (brief 436)"
     j = lambda p: json.loads((ROOT / p).read_text())                                    # noqa: E731
     bring = j("site/data/board.json")["agent_bringups"]
@@ -53,7 +53,7 @@ def about(H: dict) -> str:
     """Under the headline: what the project adds to a capable model, how far it is from that, and who made it."""
     D, F, A, L = H["adds"], H["intent"], H["author"], H["intent"]["figures"]
     points = "".join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["text"])}</dd></div>' for x in D["points"])
-    return (f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["given"])}</p><dl class="stand3">{points}</dl>'
+    return (f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["given"])}</p><p>{e(D["link"])}</p><dl class="stand3">{points}</dl>'
             f'<div class="compare"><p><strong>{e(D["gain"])}</strong></p>'
             f'<p>{e(F["today"])} {e(F["compare"])} <a href="{e(L["href"])}">{e(L["label"])}</a>.</p></div>'
             f'<p class="small">{e(A["who"])} {e(A["built"])}</p>')
@@ -220,4 +220,5 @@ def checking(H: dict) -> str:
     return (f'<details class="more" id="checking"><summary>{e(C["heading"])}</summary><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in C["points"])
             + "<li><b>No gain from the fixes.</b> Two rounds of the same tasks are too close to tell apart.</li>"
               "<li><b>No score on unseen tasks.</b> Every result so far is on tasks used while building it.</li></ul>"
-              "<p>A first score on unseen tasks, and runs with an engineer in them, would change this view.</p></details>")
+              "<p>A first score on unseen tasks, runs with an engineer in them, and the result awaited from comparing its requirements capture with a plain model "
+              "would change this view.</p></details>")
