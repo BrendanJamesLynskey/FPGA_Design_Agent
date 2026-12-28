@@ -12,6 +12,7 @@ SWITCHES = {
     "omission": "what a must-have statement names (port, register) exists in the specification and the elaborated design",
     "record": "the requirements record: nice-to-have, exclusions, invented defaults and tolerances, readings a role chose",
     "vacuous_bench": "a bench in which no test can fail stops stage 2",
+    "answers_kept": "brief 440: the customer's answers are kept by the harness, put back into spec.yaml after every write and not asked twice",
 }
 
 

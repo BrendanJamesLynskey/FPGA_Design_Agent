@@ -56,7 +56,7 @@ from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
-from agent.graph import customer, hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
+from agent.graph import answers_kept, customer, hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
 from agent.graph import visit_cost
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
@@ -194,6 +194,7 @@ class Config:
     soak: str = "off"               # brief 259: on = stage 9 also writes the soak pieces (flow/soak_gen.py: wrapper, soak top, host script, SOAK.md); no model call; JTAG-bus boards only
     hier: str = "off"                      # brief 382: on: interface contracts, block benches, block gate and contract monitors (docs/hier_method.md)
     checks_off: tuple = ()           # brief 396: --switch-off NAME, a behaviour of the independent check taken out (agent.graph.switches)
+    answers_note: str = "off"        # brief 444: on = the request and the customer's answers are added to the request of four roles (agent.graph.answers_kept.note)
     customer: tuple = ()             # brief 407: --customer NAME, a mend of the simulated customer switched on (agent.graph.customer)
     judge: str = "off"               # brief 390: on = a fresh read of the request against the RTL and one against the agent's bench, in stage 2 (docs/judge.md)
     reuse: str = "off"                     # brief 386: on: a verified library block may be named in architecture.yaml, copied in frozen and re-tested (docs/reuse.md)
@@ -1213,6 +1214,7 @@ def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (),
     allowed, prompt = with_skill_routing(rt, allowed, prompt)
     prompt += left_to_right_note(getattr(rt.cfg, "board", None))             # brief 356: here, not at each call, so no role, repair or later stage can miss it
     prompt += widths_note(getattr(rt.cfg, "board", None))                    # brief 358: the board's port widths, the same way
+    prompt += answers_kept.note(rt, role)                                    # brief 440/444, --answers-note on (default off): the customer's request and answers, word for word
     required_facts.check(rt.cfg, getattr(rt, "design", None), role, n, prompt)     # brief 393: they are there, or the run stops before the call
     skill_compiler.prepare(rt, role, n, allowed)                              # brief 393: the skills this call is sent, chosen by code
     if getattr(rt.cfg, "concurrency", "off") == "on" and n == 2 and role in ("model", "tests", "rtl"):
@@ -2235,6 +2237,7 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
     level, level_src = requirements_level(rt, spec)
     waivers, wprobs = RQ.load_waivers(rt.design, *_request_dirs(rt))
     iv = Interview(facts=load_facts(rt.design), level=level, waivers=waivers)   # brief 174: a design package's sourced facts are not asked again
+    iv.kept = answers_kept.settled(rt)                            # brief 440: nor is a question the customer has answered
     who = None
     if rt.cfg.interview == "oracle":
         who = _spec_oracle(rt)
@@ -2266,7 +2269,7 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
     if sec_ask:                                                   # brief 196: production_secure, with a default and a reason
         asks.append((*_assur.security_question(spec), None))
     def ask_one(q: Question) -> None:
-        if rt.cfg.interview == "on" and iv.lookup(q) is None:         # one question at a time, to the human (not a package fact)
+        if rt.cfg.interview == "on" and iv.lookup(q) is None and q.text not in iv.kept:         # one question at a time, to the human (not a package fact)
             ans = interrupt({"kind": "question", "id": q.id, "question": q.text, "default": q.default,
                              "reason": q.reason, "risk": RQ.classify(q.text, q.default, q.reason, q.clarifier_risk).cls, "requirements": level})
             waived = RQ.waiver_from_human(ans, q)                    # brief 210: "accept default" / {waive: true, why} is a recorded decision
@@ -2288,7 +2291,7 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         ask_one(Question(id=f"q{i + 1}", text=qt, default=qd, reason=qr, clarifier_risk=qk if qk in RQ.RANK else None))
 
     pending = iv.unresolved()
-    spec = apply_target_answer(apply_pulse_spacing_answer(apply_mtbf_answer(apply_async_reset_answer(apply_register_answer(iv.resolve_into(spec))))), getattr(rt.cfg, 'target', ''))
+    spec = apply_target_answer(apply_pulse_spacing_answer(apply_mtbf_answer(apply_async_reset_answer(apply_register_answer(answers_kept.once(rt.cfg, iv.resolve_into(spec)))))), getattr(rt.cfg, 'target', ''))
     if switches.on(rt.cfg, "record"):
         spec = requirement_record.mark_invented(spec)     # brief 396: a default nobody answered is marked as the agent's own
     write_rtl_settings(rt, spec)               # 07a2 fix 5 C: an answered map beats the role's default
@@ -2354,6 +2357,7 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
     from agent.graph.lab_interview import record_answers as _lab_record
     _lab_record(rt.design, spec.get("resolved_questions") or [])     # brief 221: the answers about the bench go into the design's lab.yaml, with provenance
     summ = iv.summary()
+    answers_kept.keep(rt, summ["questions"])                      # brief 440: the harness's own record of the answers, outside the design directory
     summ["level_source"] = level_src
     RQ.write_state(rt.design, level=level, source=level_src, waivers=[w.as_dict() for w in iv.waivers], waiver_problems=wprobs)
     if wprobs:
@@ -3234,6 +3238,7 @@ def _node_gate(state: State) -> dict:
             detail.append("[spec.yaml] " + cut.listed(errs, sep="; "))
         else:
             req = (rt.design / "spec.md").read_text() if (rt.design / "spec.md").is_file() else ""
+            spec = answers_kept.put_back(rt, spec)                   # brief 440: the answers a later write of spec.yaml lost are put back before anything reads it
             spec, _asked = ensure_register_question(req, spec)       # 07a2 fix 7: the harness asks for the register map itself
             spec, _proto = ensure_protocol_questions(req, spec)      # brief 190: the six new-protocol intake questions, with defaults and reasons
             spec, _dma_q = ensure_dma_questions(req, spec)           # brief 241: the six data-movement (DMA) intake questions, with defaults and reasons
@@ -4668,6 +4673,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             **({"waiting_for_answers": True} if str(state.get("stop") or "").startswith("requirements") else {}),       # brief 396: never a plain pass
             **({"checks_off": list(rt.cfg.checks_off)} if rt.cfg.checks_off else {}),
             **({"customer": list(rt.cfg.customer)} if rt.cfg.customer else {}),     # brief 407
+            **({"answers_note": "on"} if rt.cfg.answers_note == "on" else {}),      # brief 444
             **({"reuse": reuse_route.summary(rt.design)} if reuse_route.on(rt.cfg) else {}),      # brief 386
             "user_requests": __import__("agent.graph.requests", fromlist=["x"]).counts(rt.run_dir),     # brief 182: mid-run requests and questions
             "review": rt.cfg.review, "stages_visited": [h["n"] for h in hist],
