@@ -62,6 +62,7 @@ class Interview:
     facts: list[dict[str, Any]] = field(default_factory=list)   # brief 174: board_facts.yaml rows of a design package
     level: str = "loose"                                         # brief 210: loose | standard | strict (agent.graph.requirements)
     waivers: list[Any] = field(default_factory=list)             # brief 210: agent.graph.requirements.Waiver rows
+    kept: dict[str, dict[str, Any]] = field(default_factory=dict)   # brief 440: question text -> the answer the customer has already given (agent.graph.answers_kept)
 
     def lookup(self, q: Question) -> dict[str, Any] | None:
         """A sourced fact of the design package that answers the question, or None (then the question is asked as before)."""
@@ -74,6 +75,10 @@ class Interview:
             raise ValueError("a question needs text, a proposed default and the reason for it")
         from agent.graph import requirements as R
         q.risk, q.risk_rule, q.risk_reason = (k := R.classify(q.text, q.default, q.reason, q.clarifier_risk)).cls, k.rule, k.why
+        if (k := self.kept.get(q.text)) is not None:      # brief 440: answered before: the recorded answer stands, nobody is asked again
+            q.answer, q.status, q.by, q.waiver, q.unsettled = k.get("answer"), k.get("status"), k.get("by"), k.get("waiver"), k.get("unsettled")
+            self.questions.append(q)
+            return q
         known = self.lookup(q)
         if known is not None:             # brief 174: a fact with a cited source is not asked again; it does not count against the limit
             from agent.graph.package_facts import answer_text, evidence_text
