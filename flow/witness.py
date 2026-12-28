@@ -22,7 +22,7 @@ import yaml
 if __package__ in (None, ""):                                 # run as a file, in the sandbox
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from flow import cocotb_run, sources, srcorder  # noqa: E402
+from flow import sources, srcorder  # noqa: E402
 
 #: the serial pins' names on the supported boards, the design's input first
 SERIAL = (("UART_TXD_IN", "UART_RXD_OUT"), ("uart_txd_in", "uart_rxd_out"), ("RsRx", "RsTx"), ("uart_rx", "uart_tx"), ("uart_rxd", "uart_txd"))
@@ -264,6 +264,7 @@ def ended(rows: list) -> tuple[str, str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from flow import cocotb_run                               # here, not above: the command line loads this module on machines without cocotb
     d = Path((argv if argv is not None else sys.argv[1:])[0]).resolve().parent
     job = json.loads((d / "job.json").read_text())
     design = d.parent

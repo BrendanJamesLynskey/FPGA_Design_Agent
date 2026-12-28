@@ -485,6 +485,14 @@ def test_the_switch_is_off_by_default_and_leaves_the_graph_and_the_records_alone
     assert config_from_json({k: v for k, v in c.items() if not k.startswith("customer_pages")}).customer_pages == "off"
 
 
+def test_the_module_loads_without_cocotb():
+    import subprocess
+    import sys
+    code = "import sys; sys.modules['cocotb'] = sys.modules['cocotb_tools'] = None; import agent.graph.customer_pages"
+    r = subprocess.run([sys.executable, "-c", code], cwd=fs.Path(__file__).resolve().parents[2], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-600:]
+
+
 def test_what_the_switch_refuses(monkeypatch):
     monkeypatch.setattr(cp, "_p", lambda n: "x")
     base = dict(customer_pages="on", customer_pages_limits=(), services=("req", "design", "verif"), hdl="sv", concurrency="off", hier="off", soc="off")
