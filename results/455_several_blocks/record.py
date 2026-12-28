@@ -38,11 +38,14 @@ def main(run: Path, name: str) -> dict:
             c["block"] = next((Path(f).name.removesuffix("_bench.py") for f in c["files_written"] or [] if f.endswith("_bench.py")), None)
     told = [{"stage": m.get("stage"), "visit": m.get("visit"), "role": m.get("role"), "text": [short(p.get("text", "")) for p in m.get("parts") or []]}
             for m in lines(run / "role_messages.jsonl")]
+    entered = {(e.get("n"), e.get("visit")) for e in lines(run / "trace.jsonl") if e.get("event") == "stage_start"}
     visits = []
     for e in recorded_events(run):
         ev = e["evidence"]
+        if (e["stage"], e["visit"]) not in entered:              # the visit limit refused this entry: no gate ran, the evidence is the last visit's
+            continue
         b = ev.get("blocks") if e["stage"] == 2 else None
-        visits.append({"stage": e["stage"], "visit": e["visit"], "passed": not e["fails"], "failed_gates": e["fail_gates"], "failures": [short(f) for f in e["fails"]],
+        visits.append({"stage": e["stage"], "visit": e["visit"], "passed": not e["fails"], "failed_gates": e["fail_gates"], "failures": [short(f) for f in e["fails"][:12]], "failures_in_all": len(e["fails"]),
                        "contract_errors": (ev.get("contracts") or {}).get("errors") if e["stage"] == 1 else None,
                        "blocks": {k: {"ok": v["ok"], "run_again": not v.get("cached"), "owner": v.get("owner"), "why": short(v.get("why") or "")} for k, v in b["blocks"].items()} if b else None,
                        "whole_simulated": bool(b and b["ok"]) and (ev.get("simulate") or {}).get("sim") != "none",

@@ -2,7 +2,9 @@
 """Draws one run as one picture from `record.json` (made by record.py) and, if given, the score of the hidden tests: the steps a hardware team takes, what the run's own
 files show for each, and whether the agent did it.
 
-    python results/455_several_blocks/picture.py <record.json> <out.svg> [score.json]"""
+    python results/455_several_blocks/picture.py <record.json> <out.svg> [score.json] [notes.json]
+
+`notes.json` is the only part written by hand: `plain` says in plain words what failed in a round, `end` how the run ended."""
 import json
 import sys
 import textwrap
@@ -60,7 +62,7 @@ def draw_blocks(g, r, y):
     for b in r["blocks"]:
         g.rect(x[b["name"]], top, w, 74, "#f5f7f9", SOFT)
         g.text(x[b["name"]] + 10, top + 21, b["name"], 13, bold=True)
-        for i, ln in enumerate(textwrap.wrap("holds " + ", ".join(map(str, b["requirements"])), max(12, w // 7))[:3]):
+        for i, ln in enumerate([f"answers for {len(b['requirements'])}", "requirement" + "s" * (len(b["requirements"]) != 1)]):
             g.text(x[b["name"]] + 10, top + 39 + 15 * i, ln, 11, SOFT)
     for b in names:                                                              # interfaces of a block with the outside
         for i, f in enumerate([f for f in outer if b in (f["from"], f["to"])]):
@@ -81,7 +83,7 @@ def draw_blocks(g, r, y):
             g.text((a + b) / 2, low - 5, f"{f['name'].replace('_', ' ')} ({f['handshake']})", 11, INK, anchor="middle")
     if r["whole_requirements"]:
         low += 24
-        g.text(X0, low, "Only the whole can show: " + ", ".join(r["whole_requirements"]), 12, SOFT)
+        g.text(X0, low, f"{len(r['whole_requirements'])} more requirements can only be shown by the whole. The README lists which block answers for which.", 12, SOFT)
     return low + 14
 
 
@@ -91,8 +93,8 @@ def cell(g, x, y, w, kind, label):
     g.text(x + w / 2, y + 16, label, 11, {"ok": OK, "bad": BAD, "off": SOFT, "kept": SOFT}[kind], anchor="middle")
 
 
-def main(record: Path, out: Path, score: Path | None):
-    r = json.loads(record.read_text())
+def main(record: Path, out: Path, score: Path | None, notes: Path | None = None):
+    r = json.loads(record.read_text()) | (json.loads(notes.read_text()) if notes else {})
     g = Svg()
     g.text(20, 34, f"One run of {r['design']}: the steps of a hardware team, and what the agent did", 19, bold=True)
     g.text(20, 56, "Drawn from the run's own files. A round is one pass through the flow's checks of the design.", 12.5, SOFT)
@@ -158,6 +160,8 @@ def main(record: Path, out: Path, score: Path | None):
 
     fails = [v for v in s2 if not v["passed"]]
     step(g, "Change request", "Send a fault to the person who owns it, and test again.", ("Done by the agent" if fails else "Not needed", "The flow, not a model, chose who got each failure." if fails else ""), True if fails else None, changes)
+    if r.get("end"):
+        step(g, "Release", "Every check is satisfied and the design is signed off.", ("Not reached", r["end"][0]), False, lambda y: g.para(X0, y + 10, r["end"][1], 115))
     if score:
         sc = json.loads(score.read_text())
         n, k = len(sc["tests"]), sum(sc["tests"].values())
@@ -171,4 +175,4 @@ def main(record: Path, out: Path, score: Path | None):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]) if len(sys.argv) > 3 else None)
+    main(*map(Path, sys.argv[1:3]), *([Path(a) for a in sys.argv[3:5]] or [None]))

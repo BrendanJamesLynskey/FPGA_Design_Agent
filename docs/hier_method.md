@@ -61,7 +61,7 @@ The architecture approval and change path, `RoleJail`, `run_writing_role`, `flow
     python -m agent run <spec.md> --name <n> --hier on            # default off
 
 Needs the private prompts `graph/hier/*` (not yet in the pinned knowledge commit, so the switch is refused until the pin moves), all three services,
-SystemVerilog and `--concurrency off`. `python3 flow/contracts.py check designs/<name>` checks a contract by hand.
+SystemVerilog and `--concurrency off`. With `--sim-only` the run ends after stage 2 and starts no chip tool. `python3 flow/contracts.py check designs/<name>` checks a contract by hand.
 
 | Piece | Where |
 |---|---|
@@ -100,5 +100,7 @@ never resets is watched from the 64th clock, a block without a reset from the fi
 - The block simulation is Icarus only; the whole design runs on Verilator and Icarus as before.
 - The monitors also run inside the mutation run when its copy of the design carries the marker; whether that raises the score has not been measured.
 - `axi4` interfaces get only the rules above for each channel written as its own interface, not an AXI protocol check.
-- No live model has run this. The evidence is a scripted stand-in and planted faults (`agent/tests/test_382_hier_rtl.py`), which show the machinery
-  works, not that a model writes good contracts or block benches, or that runs succeed more often.
+- One request has gone through it with a live model (brief 455, [record](../results/455_several_blocks/README.md)): four blocks, simulation only, and every hidden test passes. The flow
+  did not sign it off, because of a fault of its own. The block tests found no design fault in it, so whether they find real ones is known only from planted faults
+  (`agent/tests/test_382_hier_rtl.py`), and nothing here shows that runs succeed more often.
+- The Designer has a tool for the tests of the whole and used it before any block was tested; it has none for the block tests, and it can read them.
