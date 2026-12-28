@@ -50,6 +50,20 @@ def too_slow(sim: dict[str, Any] | None) -> bool:
     return cut.get("reason") == "cap" and not cut.get("failed") and not hung(cut)
 
 
+def cut_while_running(cut: dict[str, Any] | None) -> bool:
+    """Brief 463: the watchdog stopped the simulation at its wall-clock limit and it was still getting on (whatever had failed by then)."""
+    from agent.core.cross_check import hung
+    return bool(cut) and cut.get("reason") == "cap" and on("FDA_SIM_REASONS") and not hung(cut)
+
+
+def cut_evidence(cut: dict[str, Any], sim: str) -> dict[str, Any]:
+    """Brief 463: the simulation gate's result for such a run of a design with a supplied processor: a time limit, as a cut cross-check is, with everything the
+    run had shown. What failed before the cut is judged when a bench finishes."""
+    out = {"ok": False, "kind": "time_limit", "first_failure": None, "sim": sim, "cut": cut}
+    text = cut_note(out)
+    return {**out, "text": text, "log": text}
+
+
 def failed_in(sim: dict[str, Any]) -> set[str]:
     """The tests the simulation step itself recorded as failed: before a cut, in the log, or as the first failure."""
     from flow.sim_watchdog import failed_tests
@@ -84,6 +98,9 @@ def sim_reason(sim: dict[str, Any] | None) -> dict[str, Any] | None:
     if too_slow(sim):
         return reason("missing_evidence", f"the simulation was cut at its {cut.get('limit_s', 0):.0f} s limit with no test failed", "simulate: time limit",
                       limit_s=cut.get("limit_s"))
+    if sim.get("kind") == "time_limit" and cut.get("failed"):         # brief 463
+        return reason("agent_bench", f"the bench was cut at its {cut.get('limit_s', 0):.0f} s limit with {len(cut['failed'])} test(s) failed", "simulate: time limit with failures",
+                      limit_s=cut.get("limit_s"), failed=len(cut["failed"]))
     if sim.get("kind") == "time_limit":
         return reason("missing_evidence", "the second simulator finished no seed in its time limit", "simulate: cross-check time limit")
     if _CRASH.search(str(sim.get("text") or "")) and not failed_in(sim):
@@ -120,8 +137,28 @@ def cut_note(sim: dict[str, Any]) -> str:
     failed, test = cut.get("failed") or [], cut.get("test") or {}
     at = f" It was cut in test {test.get('index')} of {test.get('of')}, {test.get('name')}." if test.get("name") else ""
     said = (f" {len(failed)} test(s) had already failed: {', '.join(t.rsplit('.', 1)[-1] for t in failed[:20])}." if failed else " No test had failed.")
+    if sim.get("kind") == "time_limit":                      # brief 463: a design with a processor, whose program and RTL are not asked before a bench has finished
+        return _whole_cut_note(cut, at)
     return (f"[time limit] the simulation was cut at its {cut.get('limit_s', 0):.0f} s wall-clock limit before it finished.{at}{said} A bench must finish "
             "inside the limit: fewer cycles per test, smaller timing parameters, fewer seeds.")
+
+
+def _whole_cut_note(cut: dict[str, Any], at: str) -> str:
+    """The limit, how far the run came and every failure with its reason, whole."""
+    why = {f.get("test"): f.get("why") for f in cut.get("each_failure") or []}
+    failed = cut.get("failed") or []
+    ns = cut.get("sim_time_ns")
+    far = f" It had simulated {ns / 1e6:.3f} ms." if isinstance(ns, (int, float)) else ""
+    head = (f"[time limit] the simulation was cut at its {cut.get('limit_s', 0):.0f} s wall-clock limit before it finished.{at}{far} Nobody but the bench's writer is asked to "
+            "act on this: a bench must finish inside the limit (fewer cycles per test, smaller waits, fewer seeds). Pass only parameters the top has.")
+    if not failed:
+        return head + " No test had failed."
+    rows = [f"* {t.rsplit('.', 1)[-1]}" + (f": {why[t]}" if why.get(t) else "") for t in failed]
+    if not why and cut.get("failed_text"):                     # a record made before each failure was kept
+        rows.append("The log after the first failure:\n" + str(cut["failed_text"]))
+    return (f"{head}\n{len(failed)} test(s) had already failed:\n" + "\n".join(rows) + "\nThey go to the program's or the RTL's writer when a bench finishes and they still "
+            "fail. Until then check each against the requirements and the interface sheet: a limit that the requirements do not state may be the bench's own fault. Do not "
+            "remove or loosen a check the requirements ask for.")
 
 
 def only_did_not_run(fails: list[str], evidence: dict[str, Any]) -> bool:

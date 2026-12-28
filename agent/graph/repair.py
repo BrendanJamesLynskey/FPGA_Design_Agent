@@ -135,6 +135,8 @@ def sim_owner(sim: dict[str, Any]) -> tuple[str, str]:
         return "tests", "time_limit"
     if sim.get("kind") == "bench_build":           # brief 395: the bench passes a parameter the top does not have
         return "tests", "code"
+    if sim.get("top_lacks"):                       # brief 463: a parameter that the request or the architecture names
+        return "rtl", "code"
     if visit_cost.on("FDA_SIM_REASONS") and visit_cost.too_slow(sim):
         return "tests", "time_limit"               # brief 395: cut with nothing failed: the bench's length
     if sim.get("kind") == "firmware":              # brief 337B2: the program for the supplied processor does not compile or is refused
@@ -187,6 +189,24 @@ def failing_test_names(verif: dict) -> str:
         if seeds:
             said.append(f"{head} ({len(seeds)}): " + ", ".join(f"{t} ({' '.join(s)})" for t, s in seeds.items()) + "\n")
     return "".join(said)
+
+
+#: what the maintainers' known-good program (flow/softcpu/selftest) does not check, so its pass says nothing about it
+SELF_TEST_BLIND = "the processor's input pins, its second output port, the timer and the interrupts"
+
+
+def self_test_note(verdict: str, role: str) -> str:
+    """Brief 463: why this failure is given to ``role`` (the program's writer or the RTL's) on a design with a supplied processor."""
+    if verdict == "did not run":
+        return ("The known-good program did not run on this RTL, so nothing says whether the program or the RTL is at fault: both writers are asked. "
+                "Change your own files only if the failure is theirs.\n")
+    said = "passes" if verdict == "passed" else "fails"
+    first = "firmware" if verdict == "passed" else "rtl"
+    if role == first:
+        return ""                                                 # the log says it already ([self-test])
+    who = {"firmware": "the program", "rtl": "the RTL"}
+    return (f"A known-good program {said} on this RTL, which points at {who[first]}, but the same failure came back after a repair there. That program does not "
+            f"check {SELF_TEST_BLIND}, and it does not judge what the bench expects, so {who[role]} is asked too. Change your own files only if the failure is theirs.\n")
 
 
 def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, Any]] | None = None) -> tuple[dict[str, list[str]], str]:
@@ -250,10 +270,22 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
         if names := sim.get("no_parameter"):                              # brief 395
             text = (f"[simulate] the bench passes parameters the top module does not have: {', '.join(names)}. Pass only parameters of the top; "
                     "the top's interface is not the bench's to change.\n" + str(sim.get("log") or cut.log(str(sim.get("text") or ""))))
+        if names := sim.get("top_lacks"):                                 # brief 463
+            text = (f"[simulate] the request or the architecture names parameters that the top module does not have: {', '.join(names)}. The bench passes them, so nothing "
+                    "was simulated. Add them to the top.\n" + str(sim.get("log") or cut.log(str(sim.get("text") or ""))))
         if not sim.get("not_run") and (names := failing_test_names(ev.get("verif") or {})):
             text = "[simulate] " + names + text.removeprefix("[simulate] ")
-        add(role, text, f"sim:{(ff or {}).get('test')}:{'|'.join((ff or {}).get('message', [])[:1])[:120]}")
-        if cut_said := visit_cost.cut_note(sim):                          # brief 395: whoever else owns it, the bench's writer is told of the cut
+        if kind == "time_limit" and sim.get("cut"):                       # brief 463: everything the cut run had shown, once
+            text = "[simulate] " + str(sim.get("log") or sim.get("text") or "")
+        told, st = text, sim.get("self_test") if kind == "mismatch" else None
+        if st:                                                            # brief 463: why this writer
+            told = "[simulate] " + self_test_note(st, role) + text.removeprefix("[simulate] ")
+        add(role, told, f"sim:{(ff or {}).get('test')}:{'|'.join((ff or {}).get('message', [])[:1])[:120]}")
+        if st and (repeat >= 1 or st == "did not run"):                   # the rule cannot tell, or a repair by its first choice changed nothing: the other
+            other = "rtl" if role == "firmware" else "firmware"           # writer is asked too (no signature, as the hint below: the count of repeats goes on)
+            owners.setdefault(other, []).append("[simulate] " + self_test_note(st, other) + text.removeprefix("[simulate] "))
+        whole = sim.get("kind") == "time_limit" and sim.get("cut")        # brief 463: the text above is the cut's
+        if not whole and (cut_said := visit_cost.cut_note(sim)):                          # brief 395: whoever else owns it, the bench's writer is told of the cut
             if "tests" in owners:
                 owners["tests"][-1] += "\n" + cut_said                    # after it: "[simulate]" at the start marks the text (brief 396)
             else:
@@ -267,6 +299,8 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
         # the sim failure already covers `failing_tests`; everything the plan or bench lacks is the Verifier's
         # (a missing model is the Modeller's)
         covered = sim.get("ok") is False
+        if sim.get("kind") == "time_limit" and sim.get("cut"):        # brief 463: no seed finished because the run was cut, which its writer has been told
+            fails = [f for f in fails if "seeds_run: no seeded results" not in f]
         # brief 412: "the simulation did not run" is said by what stopped it (its refusal, the model contract, a block), to the owner of that
         plan = [f for f in fails if not (covered and (any(k in f for k in SIM_CONSEQUENCES) or "seeds_run: the simulation did not run" in f))]
         if events is not None and covered and len(plan) < len(fails):

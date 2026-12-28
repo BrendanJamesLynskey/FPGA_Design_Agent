@@ -34,7 +34,8 @@ from navigator import redact
 
 MAX_FRAMES = 600
 SLOT_WAIT_RECENT_S = 300                                        # the same window summary.py uses for "waiting for a Vivado slot"
-ROLE_NAMES = {"clarify": "Clarifier", "model": "Modeller", "tests": "Verifier", "rtl": "Designer"}     # as site/agent_arch.py ROLE_WORDS; other roles show their own name
+ROLE_NAMES = {"clarify": "Clarifier", "model": "Modeller", "tests": "Verifier", "rtl": "Designer",
+              "firmware": "Firmware writer", "blocktests": "Block-bench writer"}     # as site/agent_arch.py ROLE_WORDS; other roles show their own name
 CANNOT_TELL = [
     "An idle run with no summary.json: finished badly, crashed, or inside one long step with no log growing. The map says only how long nothing was written.",
     "In the role_usage mode (no trace): whether a visit passed, is read from where the run went next; a retry of the same stage because a reviewer asked for changes looks the same as a gate failure, and a route back caused by a design request looks the same as one caused by a gate.",

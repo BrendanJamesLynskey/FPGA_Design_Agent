@@ -802,7 +802,7 @@ def _simulate_started(s: Session, sim: str, coverage: bool) -> dict:
         base = _baseline(s.design, sim)
         limit = min(limit, h2_wall_limit(s.design / "tests", base, coverage)[0])
     argv = [PY, str(s.root / "flow" / "sim_watchdog.py"), "--limit", str(limit), "--stall", str(SIM_STALL_S), "--root", str(s.root),
-            "--progress", str(s.design / "build" / "verif" / "sim_progress.json"), "--", *argv]
+            "--progress", str(s.design / "build" / "verif" / "sim_progress.json"), *(["--each-failure"] if soc_agent.is_soc(s.design) else []), "--", *argv]
     (s.design / "build" / "verif").mkdir(parents=True, exist_ok=True)
     # the V2/V3 gate reads <design>/build/verif/sim/seed<N>/results.xml; flow.cocotb_run.run writes it there when this
     # variable is set (05h: a bench that passed `simulate` left the gate with no seeded results). Cleared per call so
@@ -823,20 +823,24 @@ def _simulate_started(s: Session, sim: str, coverage: bool) -> dict:
     fault: dict[str, str] = {}
     no_parameter: list[str] = []
     if r.returncode not in (0, 124) and os.environ.get("FDA_SIM_REASONS") != "0":        # brief 395: the bench does not fit the top: nothing ran
-        from agent.core.bench_params import bench_parameter_error
+        from agent.core.bench_params import bench_parameter_error, missing_parameters
         no_parameter = bench_parameter_error(out, s.design)
         if no_parameter:
             fault = {"kind": "bench_build", "no_parameter": no_parameter}
-    if r.returncode not in (0, 124) and not no_parameter and soc_agent.is_soc(s.design):     # brief 337B2: is it the program or the hardware? Our own program on the same RTL
+        elif soc_agent.is_soc(s.design) and (lacks := missing_parameters(out)):     # brief 463: the request names it, so the top lacks it: no program can answer that
+            fault = {"top_lacks": lacks}
+    if r.returncode not in (0, 124) and not fault and soc_agent.is_soc(s.design):     # brief 337B2: is it the program or the hardware? Our own program on the same RTL
         st = s.runner.run("simulate", [PY, str(s.root / "flow" / "softcpu" / "selftest" / "run.py"), str(s.design), str(load_build_cfg(s)["top"])],
                           s.root, {"SIM": "icarus"}, timeout=600)
         if st.returncode in (0, 1):
             verdict = "firmware" if st.returncode == 0 else "rtl"
             line = next((x for x in _text_out(st).splitlines() if x.startswith("SELFTEST")), "")
             why = next((x.strip() for x in _text_out(st).splitlines() if "AssertionError:" in x and "cocotb run failed" not in x), "")
-            fault = {"fault_owner": verdict}
+            fault = {"fault_owner": verdict, "self_test": "passed" if verdict == "firmware" else "failed"}
             out = (f"[self-test] a known-good program on this RTL {'passes: look at the program (fw/) first' if verdict == 'firmware' else 'FAILS: the RTL wiring is wrong'}"
                    f"{' (' + why[:300] + ')' if why else ''}\n" + out)
+        else:                                    # brief 463: no verdict: the router asks both writers
+            fault = {"self_test": "did not run"}
     res: dict[str, Any] = {"ok": r.returncode == 0, **fault}
     hang = _parse_hang(out)
     if hang:                                # brief 42 H2: a structured result instead of a silent timeout

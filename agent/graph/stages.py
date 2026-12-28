@@ -435,6 +435,8 @@ def exit_check(stage: Stage, ev: dict[str, Any]) -> tuple[bool, list[str]]:
             if g == "simulate" and (ev.get(g) or {}).get("kind") == "time_limit":     # brief 355: say what it was; nothing disagreed
                 from agent.core.cross_check import line
                 why = ["simulate: " + line(ev[g].get("cross_check"))]
+                if c := ev[g].get("cut"):                                    # brief 463: the first simulator's run, or one with failures, was cut
+                    why = [f"simulate: cut at its {c.get('limit_s', 0):.0f} s wall-clock limit with {len(c.get('failed') or [])} test(s) failed"]
             elif g == "simulate" and (ev.get(g) or {}).get("not_run"):       # brief 412
                 why = [f"simulate: did not run: {ev[g]['not_run']}"]
         elif g == "verif_v3":
