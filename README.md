@@ -9,12 +9,13 @@ Describe a block in plain English. FPGA Force interviews you about what you left
 the SystemVerilog, and drives the simulators and the vendor tools to a bitstream for an AMD FPGA board, checking every stage with gates run by code. The models write the tests that several of those gates run, and a model has played
 the customer in every measured run.
 
-**How this project can add value to a model.** Capable models can already write and build FPGA code. FPGA Force is meant to add
-what a good forward-deployed engineer adds, by working with the customer: the right thing gets built, and the customer can see that it was.
+**How this project can add value to a model.** Capable models can already write and build FPGA code. A forward-deployed
+engineer (FDE) works between a customer and the model. FPGA Force acts as a specialist FDE for FPGA development: the aim is that the right
+thing gets built, and that the engineer using it can see that it was.
 
 - **Requirements:** FPGA knowledge, used to question the request until the specification can be read only one way.
 - **Verification:** checks that test whether those requirements were met, kept with them throughout.
-- **Validation:** the customer confirms that the checks test what was wanted.
+- **Validation:** the engineer confirms that the checks test what was wanted.
 
 That is the aim. It does not work reliably yet, and a design that passes the agents' own checks can still be wrong. [What it aims
 at](https://fpgaforce.vercel.app/why.html#aims) says what exists for each part and what is not shown. It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet.
