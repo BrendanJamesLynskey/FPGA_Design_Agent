@@ -53,6 +53,20 @@ class Question:
     clarifier_risk: str | None = None   # brief 210: the class the Clarifier set on the open question, if any
     unsettled: str | None = None        # brief 407 (--customer partial): what the customer said its file does not settle; the default stands for it
     quote_refused: bool = False         # brief 472: the customer answered, and no quote of it stood in its file: the default is ours, not "not specified"
+    choices: list[dict[str, Any]] | None = None     # brief 487 (--ask-form choices): the offered choices, each {text, see, ...} (agent.graph.ask_form)
+    pick: int | None = None             # brief 487: the number of the choice taken
+    means: str | None = None            # brief 487: what the taken choice of one of our own questions says to the code ("1e9 years per chain")
+    dont_care: bool = False             # brief 487: any behaviour will do: an answer, never asked again, and no check may fail a design for it
+    replaces: list[str] | None = None   # brief 487: the open questions of spec.yaml this one was asked in place of
+
+
+#: brief 487: fields of a question that a record carries only when they are set, so that a run without them reads as before
+WHEN_SET = ("unsettled", "quote_refused", "choices", "pick", "means", "dont_care", "replaces")
+
+
+def _said(q: dict[str, Any]) -> str:
+    """What the code reads in an answer: the meaning of a taken choice (brief 487), else the answer as given."""
+    return str(q.get("means") or q.get("answer") or "")
 
 
 class Answerer(Protocol):
@@ -83,6 +97,7 @@ class Interview:
         q.risk, q.risk_rule, q.risk_reason = (k := R.classify(q.text, q.default, q.reason, q.clarifier_risk)).cls, k.rule, k.why
         if (k := self.kept.get(q.text)) is not None:      # brief 440: answered before: the recorded answer stands, nobody is asked again
             q.answer, q.status, q.by, q.waiver, q.unsettled = k.get("answer"), k.get("status"), k.get("by"), k.get("waiver"), k.get("unsettled")
+            q.means, q.dont_care, q.pick, q.replaces = k.get("means"), bool(k.get("dont_care")), k.get("pick"), q.replaces or k.get("replaces")
             self.questions.append(q)
             return q
         known = self.lookup(q)
@@ -105,9 +120,21 @@ class Interview:
             else:
                 q.answer, q.status, q.by, q.evidence = a, "answered", who.name, ev
                 q.unsettled = getattr(who, "unsettled", None)
+                if q.choices is not None:         # brief 487
+                    q.pick, q.means, q.dont_care = getattr(who, "pick", None), getattr(who, "means", None), bool(getattr(who, "dont_care", False))
         R.apply_policy(q, self.level, self.waivers)     # brief 210: at standard and strict a default may not stand for a question that must be resolved
         self.questions.append(q)
         return q
+
+    def leave_to_us(self, q: Question, level: str | None = None) -> Question:
+        """Brief 487: a question that is not put to anyone. A package fact or an answer already given settles it; else the default is taken, as when the limit
+        is reached. ``level``: the strictness for this one question."""
+        was, limit = self.level, self.max_questions
+        self.level, self.max_questions = level or was, 0
+        try:
+            return self.ask(q, None)
+        finally:
+            self.level, self.max_questions = was, limit
 
     def unresolved(self) -> list[Question]:
         """Brief 210: the questions the level does not let a default settle, and no waiver covers."""
@@ -121,12 +148,12 @@ class Interview:
                 "unresolved": sum(q.status == "unresolved" for q in self.questions),
                 "level": self.level,
                 **({"quote_refused": lost} if (lost := [q.text for q in self.questions if q.quote_refused]) else {}),     # brief 472
-                "questions": [{k: v for k, v in asdict(q).items() if k not in ("unsettled", "quote_refused") or v} for q in self.questions]}   # briefs 407, 472: only when set
+                "questions": [{k: v for k, v in asdict(q).items() if k not in WHEN_SET or v} for q in self.questions]}   # briefs 407, 472: only when set
 
     def resolve_into(self, spec: dict[str, Any]) -> dict[str, Any]:
         """Write the answers into spec.yaml: each question goes to ``resolved_questions`` with its answer and
         who gave it; ``open_questions`` keeps only questions never asked."""
-        asked = {q.text for q in self.questions if q.status != "unresolved"}     # an unresolved question stays open in spec.yaml
+        asked = {t for q in self.questions if q.status != "unresolved" for t in (q.text, *(q.replaces or ()))}     # an unresolved question stays open in spec.yaml
         spec = dict(spec)
         spec["open_questions"] = [o for o in spec.get("open_questions") or [] if o.get("question") not in asked]
         spec["resolved_questions"] = [*(spec.get("resolved_questions") or []),
@@ -134,6 +161,8 @@ class Interview:
                                          "default_reason": q.reason, "risk": q.risk,
                                          **({"unsettled": q.unsettled, "default": q.default} if q.unsettled else {}),
                                          **({"quote_refused": True} if q.quote_refused else {}),
+                                         **({"means": q.means} if q.means else {}), **({"dont_care": True} if q.dont_care else {}), **({"pick": q.pick} if q.pick else {}),
+                                         **({"replaces": q.replaces} if q.replaces else {}),
                                          **({"waiver": q.waiver} if q.waiver else {})}
                                         for q in self.questions if q.status != "unresolved")]
         return spec
@@ -476,10 +505,10 @@ def apply_async_reset_answer(spec: dict[str, Any]) -> dict[str, Any]:
     for q in spec.get("resolved_questions") or []:
         if not isinstance(q, dict) or not re.search(ASYNC_RESET_SEEN, str(q.get("question", ""))):
             continue
-        ans = str(q.get("answer") or "")
-        if q.get("status") != "answered" or q.get("by") in ("default", "oracle") or not ASYNC_RESET_CONFIRM.search(ans):
+        ans, said = str(q.get("answer") or ""), _said(q)
+        if q.get("status") != "answered" or q.get("by") in ("default", "oracle") or not ASYNC_RESET_CONFIRM.search(said):
             continue
-        tail = re.split(r"(?i)confirm(?:ed|s)?[^:]*:", ans, maxsplit=1)
+        tail = re.split(r"(?i)confirm(?:ed|s)?[^:]*:", said, maxsplit=1)
         names = re.split(r"\s+-+\s+|\s+\u2014\s+|\n", tail[1].strip(), maxsplit=1)[0] if len(tail) > 1 else ""
         regs = [r for r in re.split(r"[,\s]+", names) if re.fullmatch(r"[A-Za-z_]\w*(\[[^\]]*\])?", r)]
         if regs and not any(w.get("confirmation") == ans for w in out):
@@ -585,9 +614,9 @@ def apply_mtbf_answer(spec: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(q, dict) or not re.search(MTBF_SEEN, str(q.get("question", ""))):
             continue
         ans = str(q.get("answer") or "")
-        got = parse_mtbf_answer(ans) or parse_mtbf_answer(MTBF_DEFAULT)
+        got = parse_mtbf_answer(_said(q)) or parse_mtbf_answer(MTBF_DEFAULT)
         spec = dict(spec)
-        spec["mtbf_requirement"] = {**got, "unit": "years", "source": "default" if q.get("status") == "defaulted" or q.get("by") in ("default", "oracle") or not parse_mtbf_answer(ans) else "stated",
+        spec["mtbf_requirement"] = {**got, "unit": "years", "source": "default" if q.get("status") == "defaulted" or q.get("by") in ("default", "oracle") or not parse_mtbf_answer(_said(q)) else "stated",
                                     "answer": ans}
         return spec
     return spec
@@ -656,7 +685,7 @@ def apply_pulse_spacing_answer(spec: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(q, dict) or not re.search(PULSE_SEEN, str(q.get("question", ""))):
             continue
         ans = str(q.get("answer") or "")
-        got = parse_pulse_spacing_answer(ans)
+        got = parse_pulse_spacing_answer(_said(q))
         defaulted = q.get("status") == "defaulted" or q.get("by") in ("default", "oracle") or got is None
         spec = dict(spec)
         spec["pulse_spacing"] = {**(got or {"unknown": True}), "source": "default" if defaulted else "stated", "answer": ans}
@@ -931,6 +960,7 @@ class SpecOracle:
     name = "oracle"
     SYSTEM = _prompts.Lazy("graph/interview/oracle_system")
     PARTIAL = _prompts.Lazy("graph/interview/oracle_partial")     # brief 407: added to SYSTEM with --customer partial only
+    CHOICES = _prompts.Lazy("graph/ask_form/customer")            # brief 487: added to SYSTEM for a question that carries choices only
 
     def __init__(self, hidden_spec: Path, llm: Callable[[str, str], dict[str, Any]], text: str | None = None,
                  quote_mend: bool = True, partial: bool = False, ask_again: bool = True):
@@ -947,8 +977,12 @@ class SpecOracle:
         self._lines = file_lines(self._text) if quote_mend else frozenset()
         self.log: list[dict[str, Any]] = []
 
-    def _read(self, out: dict[str, Any]) -> tuple[str, Any]:
+    def _read(self, out: dict[str, Any], q: Question | None = None) -> tuple[str, Any]:
         a, quote = str(out.get("answer", NOT_SPECIFIED)), out.get("quote")
+        if q is not None and q.choices is not None:                # brief 487: a picked choice, or the customer's own words
+            from agent.graph import ask_form
+            a, self.pick, self.means = ask_form.taken(q.choices, out.get("pick"), a)
+            a = a if a.strip() else NOT_SPECIFIED                  # neither a choice that is there nor words: no answer
         if self._quote_mend and isinstance(quote, list) and quote and all(isinstance(x, str) for x in quote):
             quote = "\n".join(quote)                              # brief 407: several places given as a list; each is still checked
         if quote is not None and not str(quote).strip():
@@ -959,28 +993,35 @@ class SpecOracle:
         return bool(quote) and (str(quote).strip() in self._text or quote_found(str(quote), (self._flat, self._decoded), self._lines))
 
     def answer(self, q: Question) -> tuple[str, str | None]:
-        self.unsettled, self.refused = None, False
+        self.unsettled, self.refused, self.pick, self.means = None, False, None, None
         if self._rendered and is_register_question(q.text):          # 07a2 fix 1: the whole map, no model call
             ans, quote = register_map_answer(self._rendered)
             self.log.append({"question": q.text, "answer": ans, "by": "register map"})
             return ans, quote
-        system = self.SYSTEM + ("\n" + self.PARTIAL if self._partial else "")
+        system = self.SYSTEM + ("\n" + self.PARTIAL if self._partial else "") + ("\n" + self.CHOICES if q.choices is not None else "")
         system += "\n\n--- specification ---\n" + self._text
         asked = {"question": q.text, "proposed_default": q.default}
+        if q.choices is not None:                                  # brief 487: neither our own choice nor a mark on one is shown
+            from agent.graph import ask_form
+            asked = {"question": q.text, "choices": ask_form.for_customer(q.choices)}
         out = self._llm(system, json.dumps(asked))
-        a, quote = self._read(out)
+        a, quote = self._read(out, q)
         if a.strip().lower() != NOT_SPECIFIED and not self._quoted(quote):
             self.log.append({"question": q.text, "refused": "quote not in the hidden spec", "raw": a})
             first, a, quote = a, NOT_SPECIFIED, None
             if self._ask_again:                                      # brief 472: once more, then the point is recorded as refused
                 again = self._llm(system, json.dumps({**asked, "your_answer": first, "your_quote": out.get("quote"), "note": ASK_AGAIN}))
-                a2, quote2 = self._read(again)
+                took = (self.pick, self.means)
+                a2, quote2 = self._read(again, q)
+                if took[0] and _tokens(str(again.get("answer") or "")) == _tokens(first):
+                    a2 = first                                       # brief 487: the taken choice copied as text, as it was told to
+                self.pick, self.means = took
                 same = _tokens(a2).lower().rstrip(" .") == _tokens(first).lower().rstrip(" .")
                 if same and self._quoted(quote2):
                     a, quote = first, quote2
                     self.log.append({"question": q.text, "taken": "at the second asking"})
                 else:
-                    self.refused = True
+                    self.refused, self.pick, self.means = True, None, None
                     self.log.append({"question": q.text, "refused": "second quote not in the hidden spec" if same else "second answer differs", "raw": a2})
         rest = out.get("unsettled") if self._partial else None
         if a.strip().lower() != NOT_SPECIFIED and isinstance(rest, str) and rest.strip().lower() not in ("", "none", "null", "nothing", "n/a"):
@@ -1046,7 +1087,7 @@ def apply_target_answer(spec: dict[str, Any], target: str = "") -> dict[str, Any
         if not isinstance(q, dict) or q.get("status") != "answered":
             continue
         who = "default" if q.get("by") in ("default", "oracle") else "human"
-        ans = str(q.get("answer") or "").lower()
+        ans = _said(q).lower()
         if re.search(TARGET_SEEN, str(q.get("question", ""))) and not rtl.get("target"):
             if "portable" in ans:
                 rtl["target"], src["target"] = "portable", who

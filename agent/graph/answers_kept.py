@@ -43,6 +43,7 @@ def entry(q: dict[str, Any]) -> dict[str, Any]:
     return {"question": q.get("text"), "answer": q.get("answer"), "status": q.get("status"), "by": q.get("by"), "default_reason": q.get("reason"),
             "risk": q.get("risk"), **({"unsettled": q["unsettled"], "default": q.get("default")} if q.get("unsettled") else {}),
             **({"quote_refused": True} if q.get("quote_refused") else {}),
+            **{k: q[k] for k in ("means", "dont_care", "pick", "replaces") if q.get(k)},                 # brief 487
             **({"waiver": q["waiver"]} if q.get("waiver") else {})}
 
 

@@ -63,7 +63,8 @@ is (one implementation); this brief added the difference map to its Compare tab 
    (`FDA_HOLD_AFTER_CLARIFY=1`) to pause, by an ordinary pause request, when stage 0 passes, so no simulator and no Vivado can start in it. The usage
    check still runs before every start.
 4. **Questions** appear on the Live page one at a time with the agent's proposed answer; there may be a dozen or more. "Use the proposed answer" or write
-   your own. While one waits no process runs. An answer you give is kept, also past the agent's own limit of 12 questions.
+   your own. While one waits no process runs. With "Ask me short questions with choices" ticked (it is, for a new design, once its prompts are in the pinned
+   set) there are at most eight, one a screen, then at most three that your answers opened: [the form](../docs/ask_form.md). An answer you give is kept, also past the agent's own limit of 12 questions.
 5. When the questions are settled the **build takes one slot** by itself. If both are busy it is queued: the page names the holders and when they expect
    to finish. The queue lives in the running Navigator; after a restart the Live page shows **Carry on**, which also resumes a pause you asked for.
 6. After a run that ends cleanly with DRC closure passed, the Navigator writes the **bitstream** with the flow (`python -m navigator.bitstream`, which runs
@@ -359,6 +360,7 @@ view in a page. `command`: copy and run it in a terminal. `left out`: with the r
 | `agent run` | `--hdl` `--design-plan` `--hier` `--soc` `--requirements` `--req-sva` `--coverage-loop` `--closure` `--concurrency` | offered | Your request page, More choices |
 | `agent run` | `--interview` `--stop-after` `--docs` | offered | set by the Navigator: questions on, stops before the board, documents off |
 | `agent run` | `--harness` `--harness-arm` `--set` `--services` `--given-spec` `--given-rtl` `--given-tests` | offered | Start page |
+| `agent run` | `--ask-form` | offered | Your request page and Start page; on there for a new design |
 | `agent run` | `--permissions` `--allow` `--ask` `--deny` `--ask-above-usd` | offered | Permissions page |
 | `agent run` | `--review` | command | it pauses after every stage for a decision the Live page cannot give yet |
 | `agent run` | `--settings` | command | needs a settings file that `agent propose` writes |

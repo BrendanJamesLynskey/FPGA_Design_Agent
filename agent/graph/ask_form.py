@@ -1,0 +1,630 @@
+"""``--ask-form choices`` (brief 487): the interview's questions as short questions with choices, eight at most, then a short second round. docs/ask_form.md.
+
+Default ``proposed``: today's form, one question at a time with one proposed answer; nothing here runs. With ``choices`` and somebody to answer (a person or
+the simulated customer):
+
+1. A model reads the request, the board's file and the points the Clarifier left open and writes questions about what only the customer can decide. The
+   questions our code adds (registers, reset, clocks, crossings, protocol) go through the same form, with the choices written here. At most
+   :data:`FIRST` are put, the riskiest; those that need thought come first.
+2. The answers are read for what they opened: at most :data:`SECOND` more questions.
+3. Everything else takes today's route: the proposed value, recorded as the agent's own. Where an answer made a proposed value wrong, the value that agrees
+   with the answers is used.
+
+A question carries as many choices as there are answers (or none: then it is answered in words), at most one marked "most likely" with its reason, and the
+page adds "None of these" and "Don't care". Code checks each question; a faulty one goes back once and is then left out. A round is **one** pause of the
+run, so a person can go back and change an answer, and a run started again shows the same questions (``<run>/ask_form.json``, outside the design).
+
+The prompts are private (``graph/ask_form/*``). No model decides here whether anything passes."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any, Callable
+
+from agent.core.prompts import load as _p
+from agent.graph import interview as IV
+
+FIRST, SECOND = 8, 3
+MAX_WORDS, HARD_WORDS, MAX_CHOICES, WHY_WORDS = 25, 32, 6, 20
+PROMPTS = tuple(f"graph/ask_form/{n}" for n in ("first_system", "second_system", "mend", "customer", "free_note"))
+RECORD = "ask_form.json"
+PURPOSE = "asker"
+NONE_OF_THESE, DONT_CARE = "None of these: write your own", "Don't care"
+#: how "Don't care" is recorded. "No preference" is what keeps it out of the statements the specification owes the customer (flow.customer_ledger)
+DONT_CARE_ANSWER = "Don't care: I have no preference, any behaviour will do."
+OWN_CHARS = 400
+RISK = {"high": 0, "medium": 1, "low": 2}
+
+
+class Unusable(Exception):
+    """The question writer gave nothing that can be used; the message is the reason."""
+
+
+def on(cfg: Any) -> bool:
+    return getattr(cfg, "ask_form", "proposed") == "choices"
+
+
+def missing_prompts() -> str:
+    """Why the form cannot be used here ("": it can)."""
+    try:
+        for name in PROMPTS:
+            _p(name)
+    except Exception as e:                                       # noqa: BLE001
+        return f"--ask-form choices needs its private prompts, which the pinned knowledge commit does not give: {e}"
+    return ""
+
+
+def refusals(cfg: Any) -> list[str]:
+    if not on(cfg) or getattr(cfg, "interview", "off") == "off":
+        return []                                                # nobody answers: today's route, no prompt is read
+    return [w for w in (missing_prompts(),) if w]
+
+
+# ---- the questions of our own code, with their choices ------------------------------------------------------------------------------
+# Each short question still matches the pattern by which the code finds it again (RESET_MODEL_SEEN, MTBF_SEEN ...), so it is not added a second time.
+# ``means`` is what the code reads in the taken choice; ``write``: the choice needs the customer's words as well.
+
+def _c(text: str, see: str, means: str = "", write: bool = False) -> dict[str, Any]:
+    return {"text": text, "see": see, **({"means": means} if means else {}), **({"write": True} if write else {})}
+
+
+def _q(ask: str, why: str, choices: list[dict], risk: str = "high", ours: int = 1, demanding: bool = False) -> dict[str, Any]:
+    return {"ask": ask, "why": why, "choices": choices, "risk": risk, "ours": ours, "demanding": demanding}
+
+
+_REPROGRAM = "reset: {model: reprogram}; the design has no reset input"
+PROTOCOL_FORMS = {
+    "session": _q("Does the sender expect a login before it sends any messages?", "The request does not say how the link is started.", [
+        _c("No, messages just arrive", "The design is ready as soon as it is switched on."),
+        _c("Yes, a login first", "The design logs in, keeps the link alive and logs out; you give the messages for it.")], "medium"),
+    "delimiting": _q("What marks the end of one message: a length, a terminator or the packet?", "Every later field is found from this.", [
+        _c("A length at its start", "The first field says how many bytes follow."),
+        _c("A fixed size for each type", "The type of a message says how long it is."),
+        _c("A special end mark", "A certain byte or pair of bytes ends each message."),
+        _c("The end of the packet", "Each packet holds exactly one message.")]),
+    "encodings": _q("In which byte order are numbers of several bytes sent?", "A wrong order gives values that look right and are not.", [
+        _c("Highest byte first", "Big-endian, usual on networks: 258 is sent as 1, 2."),
+        _c("Lowest byte first", "Little-endian, usual on PCs: 258 is sent as 2, 1.")]),
+    "largest": _q("What is the largest message the design must accept?", "It sets how much memory is set aside.", [
+        _c("Up to 255 bytes", "Small and quick; a longer message is refused and flagged."),
+        _c("Up to 1,500 bytes", "One full Ethernet packet.")], "medium"),
+    "sequencing": _q("How are the messages numbered?", "Lost and repeated messages are found from the numbers.", [
+        _c("Each message has its own number", "The next message is always one higher."),
+        _c("Each packet has the number of its first message", "The design counts on from there inside the packet."),
+        _c("They are not numbered", "The design cannot tell that a message was lost.")], "medium", 2),
+    "gaps": _q("What should happen when a message is missing (a gap)?", "Going on in silence gives wrong results with no sign of it.", [
+        _c("Stop and raise a flag", "No more messages are used until your software restarts it."),
+        _c("Carry on and count it", "Later messages are used; a counter shows how many were lost."),
+        _c("Ask the sender for it again", "Messages wait until the missing one has come.")]),
+}
+DMA_FORMS = {
+    "direction": _q("In which direction does the data move?", "The request does not say it plainly.", [
+        _c("Into memory", "A stream arrives and is stored (stream to memory)."),
+        _c("Out of memory", "Stored data is sent out as a stream (memory to stream)."),
+        _c("From memory to memory", "A block is copied."),
+        _c("Both in and out", "Two engines, one for each direction.")]),
+    "size": _q("Is the transfer size always the same?", "It decides how the end of a transfer is found.", [
+        _c("Yes, set before it starts", "Your software gives the number of bytes."),
+        _c("No, the data says when it ends", "The stream marks its last word, and you can read how much came.")], "medium"),
+    "port": _q("Which memory should the data use (the memory port)?", "It sets how fast the data can go.", [
+        _c("The processor's memory", "Your software reads the data directly."),
+        _c("Memory chips wired to the FPGA", "Large and fast, apart from the processor."),
+        _c("Memory inside the FPGA", "Small, and the quickest.")], "medium"),
+    "completion": _q("How should your software learn of a transfer's completion?", "The request does not say.", [
+        _c("An interrupt each time", "The software reacts at once; many small transfers cost it time."),
+        _c("One interrupt for a group", "Less work for the software, a little later."),
+        _c("It looks at a status word", "No interrupt; the software polls when it wants to know.")], "medium", 2),
+    "pressure": _q("When memory is slow for a moment, can the source of the data wait without being dropped?", "It decides how large the buffer must be.", [
+        _c("Yes, it can wait", "The source is held for a moment and nothing is lost."),
+        _c("No, it keeps coming", "A larger buffer, and a flag if it ever overflows.")]),
+    "coherency": _q("Who keeps the processor's cache in step with the memory?", "Without a rule, old data is read with no sign of an error.", [
+        _c("My software", "It clears the cache around each transfer; the simplest hardware."),
+        _c("The hardware", "Nothing to do in software; a slower or rarer port."),
+        _c("The buffers are not cached", "Nothing to do; the processor reads them more slowly.")]),
+}
+REGISTER_FORM = _q("Must the registers sit at certain addresses?", "The request names an interface that software uses, but no addresses.", [
+    _c("No, you choose", "You get a table of names and addresses with the design."),
+    _c("Yes, I have a list", "Software already expects certain addresses: write each name and address.", write=True)])
+RESET_FORM = _q("Does anything restart the running design, other than reprogramming the FPGA?", "The request names no reset.", [
+    _c("No, nothing does", "It starts afresh when it is switched on or loaded, and at no other time.", _REPROGRAM),
+    _c("Yes, an input that is 1 to reset", "For example a button; write which one.", "reset: {polarity: active_high, model: reset}", True),
+    _c("Yes, an input that is 0 to reset", "For example a reset button that gives 0 when pressed; write which one.", "reset: {polarity: active_low, model: reset}", True)], "medium")
+ASYNC_FORM = _q("Should registers inside the design obey an asynchronous reset at once, against the usual advice?", "The request speaks of an asynchronous reset.", [
+    _c("No, only the reset input", "The reset may come at any moment; it is taken in safely and everything follows the clock."),
+    _c("Yes, inside the design too", "Harder to make reliable. Write CONFIRM ASYNC RESET: the register names - and why.", write=True)])
+MTBF_FORM = _q("How rarely may a signal that crosses between two clocks be read wrongly (MTBF)?", "Such a crossing can never be made perfect, only very rare to fail.", [
+    _c("Less than once in a billion years", "For each crossing; the usual choice, and it costs almost nothing.", "1e9 years per chain"),
+    _c("About once in 100 years", "For the whole design; a little quicker, fit for a trial.", "100 years for the whole design")], "medium")
+PULSE_FORM = _q("How close together can two of these short events come?", "An event that crosses between clocks too soon after another can be lost.", [
+    _c("Straight after each other, or not known", "Every event is counted, however close; a few more registers.", "unknown"),
+    _c("Never closer than a certain time", "A smaller circuit; write the time, for example 200 ns.", write=True)], "medium")
+TARGET_FORM = _q("Must this also work outside an FPGA, as portable RTL?", "Some words of the request can mean another kind of chip.", [
+    _c("Yes, in any chip", "Plain code with no vendor parts; some FPGA speed is given up.", "portable"),
+    _c("No, only in this FPGA", "It uses what this FPGA offers.", "fpga")])
+STYLE_FORM = _q("Which reset style should the portable design have?", "Chip libraries differ in what they prefer.", [
+    _c("It acts on the clock", "The usual way in FPGAs (synchronous).", "sync"),
+    _c("It acts at once, and ends on the clock", "Often preferred for chips.", "async_assert_sync_release")], "medium")
+
+
+def _clock_form(spec: dict[str, Any]) -> dict[str, Any]:
+    names = IV.spec_clock_names(spec)
+    who = f"the clocks {names[0]} and {names[1]}" if len(names) == 2 else "all the clocks"
+    return _q(f"Do {who} come from the same source?", "Signals between clocks of different sources need protection.", [
+        _c("No, each has its own", "Signals between them are protected; always safe.", "asynchronous"),
+        _c("Yes, they are made from one clock", "They keep step, so signals can pass straight across.", "related: outputs of one MMCM or PLL"),
+        _c("Only one is used at a time", "The design switches between them.", "exclusive: the inputs of a clock mux"),
+        *([_c("Some of them do", "Write which.", write=True)] if len(names) > 2 else [])])
+
+
+def code_form(o: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any] | None:
+    """The short form of one of our own open questions; None for any other question."""
+    text, default, reason = (str(o.get(k) or "") for k in ("question", "default", "reason"))
+    form = next((PROTOCOL_FORMS[q.topic] for q in IV.PROTOCOL_QUESTIONS if q.text == text), None) or next((DMA_FORMS[q.topic] for q in IV.DMA_QUESTIONS if q.text == text), None)
+    if form is None:
+        form = (RESET_FORM if default in (IV.RESET_MODEL_DEFAULT, IV.RESET_UNCLEAR_DEFAULT) else ASYNC_FORM if default == IV.ASYNC_RESET_DEFAULT else
+                MTBF_FORM if text == IV.MTBF_QUESTION else PULSE_FORM if text == IV.PULSE_QUESTION else _clock_form(spec) if reason == IV.CLOCK_RELATION_REASON else
+                TARGET_FORM if reason == IV.TARGET_REASON else STYLE_FORM if text == IV.RESET_STYLE_QUESTION else
+                REGISTER_FORM if IV.is_register_question(text) else None)
+    if form is None:
+        return None
+    if default == IV.RESET_UNCLEAR_DEFAULT:
+        form = {**form, "risk": "high", "why": "The request does not make plain whether there is a reset."}
+    return {**json.loads(json.dumps(form)), "by": "code", "place": "", "likely": None, "replaces": [text], "default": default, "reason": reason, "points": []}
+
+
+# ---- one question: read, checked, shown, answered ------------------------------------------------------------------------------------
+_ADDED = re.compile(r"(?i)^\W*(?:none of (?:these|the above)|something else|other\b.{0,20}|(?:i )?don'?t (?:care|mind)|no preference|not sure)\W*$")
+_MARK = re.compile(r"(?i)\s*[(\[]?\s*(?:judged )?(?:the )?most likely\s*[)\]]?\s*$")
+_TWO = re.compile(r"(?i)\?\s*\S.*\?|;|[.!]\s+\S|\band\s+(?:if so|what|when|which|how|should|does|do|is|are|who|where|whether)\b")
+
+
+def _flat(s: Any) -> str:
+    return " ".join(str(s or "").replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"').split())
+
+
+def quoted_in(place: str, text: str) -> bool:
+    return bool(_flat(place)) and _flat(place).lower() in _flat(text).lower()
+
+
+def read_question(x: Any, points: int = 0) -> dict[str, Any]:
+    """One question of the writer in our own shape. Marks beyond the first are not guessed at: with two "most likely" there is no most likely."""
+    x = x if isinstance(x, dict) else {}
+    choices, marks = [], []
+    for c in x.get("choices") if isinstance(x.get("choices"), list) else []:
+        c = c if isinstance(c, dict) else {"text": c}
+        text = _flat(c.get("text"))
+        if not text or _ADDED.match(text):
+            continue
+        choices.append(_c(_MARK.sub("", text) or text, _flat(c.get("see"))))
+        if c.get("likely") or _MARK.search(text):
+            marks.append({"choice": len(choices), "reason": _flat(c.get("reason"))})
+    said = x.get("likely")
+    marks += [m for m in (said if isinstance(said, list) else [said]) if isinstance(m, dict)]
+    good = [m for m in marks if type(m.get("choice")) is int and 1 <= m["choice"] <= len(choices)]
+    one = good[0] if len({m["choice"] for m in good}) == 1 else None
+    reason = next((_flat(m.get("reason")) for m in good if _flat(m.get("reason"))), "")
+    ours = x.get("ours") if type(x.get("ours")) is int and 1 <= x["ours"] <= len(choices) else (one or {}).get("choice") or (1 if choices else 0)
+    return {"ask": _flat(x.get("ask")), "place": _flat(x.get("place")), "why": _flat(x.get("why")), "choices": choices,
+            "likely": {"choice": one["choice"], "reason": reason} if one and reason else None, "marks_dropped": len(marks) if marks and not (one and reason) else 0,
+            "ours": ours, "demanding": x.get("demanding") is True, "risk": x["risk"] if isinstance(x.get("risk"), str) and x["risk"] in RISK else "medium",
+            "points": sorted({n for n in x.get("points") or [] if type(n) is int and 1 <= n <= points}) if isinstance(x.get("points"), list) else [],
+            **({"opened_by": x["opened_by"]} if type(x.get("opened_by")) is int else {}), "by": "writer"}
+
+
+def hard_faults(q: dict[str, Any], words: int = HARD_WORDS) -> list[str]:
+    """What keeps a question from being put at all."""
+    out, n = [], len(q["ask"].split())
+    if not q["ask"].endswith("?") or n < 3:
+        out.append("it is not a question")
+    if n > words:
+        out.append(f"it has {n} words; at most {MAX_WORDS}")
+    if _TWO.search(q["ask"]):
+        out.append("it asks two things, or is more than one sentence")
+    if len(q["choices"]) == 1 or len(q["choices"]) > MAX_CHOICES:
+        out.append(f"it has {len(q['choices'])} choice(s); give two to {MAX_CHOICES}, or none if they cannot be listed")
+    if len({c["text"].lower() for c in q["choices"]}) < len(q["choices"]):
+        out.append("two of its choices are the same")
+    return out
+
+
+def faults(q: dict[str, Any], source: str) -> list[str]:
+    """Everything the writer is asked to mend, the hard faults first."""
+    out = hard_faults(q, MAX_WORDS)
+    if q["marks_dropped"] > 1:
+        out.append("more than one choice is marked as likely; at most one")
+    if any(not c["see"] for c in q["choices"]):
+        out.append("a choice does not say what the customer would see")
+    if not quoted_in(q["place"], source):
+        out.append("place is not copied word for word from the customer's text")
+    return out
+
+
+def answer_text(c: dict[str, Any], words: str = "") -> str:
+    """How a taken choice is recorded: its own text and what the customer was told he would see; with his words where the choice asks for them."""
+    return f"{c['text']}: {words.strip()}" if c.get("write") and words.strip() else f"{c['text']}: {c['see']}" if c.get("see") else c["text"]
+
+
+def _means(c: dict[str, Any], words: str = "") -> str | None:
+    return "; ".join(x for x in (c.get("means"), words.strip() if c.get("write") else "") if x) or None
+
+
+def taken(choices: list[dict], pick: Any, words: str) -> tuple[str, int | None, str | None]:
+    """(the answer, the number of the choice, what the code reads in it) of a reply that picks a choice or gives words."""
+    pick = int(pick) if isinstance(pick, str) and re.fullmatch(r"\d{1,2}", pick.strip()) else pick
+    if type(pick) is int and 1 <= pick <= len(choices):
+        c, w = choices[pick - 1], "" if words.strip().lower() == IV.NOT_SPECIFIED else words
+        return answer_text(c, w), pick, _means(c, w)
+    return words, None, None
+
+
+def for_customer(choices: list[dict]) -> list[dict[str, Any]]:
+    return [{"pick": n, "says": c["text"], "you_would_see": c.get("see", ""), **({"asks_you_to_write": True} if c.get("write") else {})} for n, c in enumerate(choices, 1)]
+
+
+# ---- the writer's calls ----------------------------------------------------------------------------------------------------------------
+def _json(text: str) -> dict[str, Any]:
+    m = re.search(r"\{.*\}", text or "", re.S)
+    try:
+        v = json.loads(m.group()) if m else None
+    except ValueError:
+        v = None
+    if not isinstance(v, dict) or not isinstance(v.get("questions"), list):
+        raise Unusable("the reply is not JSON with a list of questions")
+    return v
+
+
+def _rows(v: dict[str, Any], name: str) -> list[dict[str, Any]]:
+    return [x for x in v[name] if isinstance(x, dict)] if isinstance(v.get(name), list) else []
+
+
+def _points(points: list[dict], only: set[int] | None = None) -> str:
+    return "\n".join(f"{n}. {_flat(p['question'])} | proposed: {_flat(p['default'])}" for n, p in enumerate(points, 1) if only is None or n in only) or "(none)"
+
+
+def write(llm: Callable[[str, str], str], system: str, user: str, source: str, most: int, points: int) -> tuple[list[dict], dict, dict]:
+    """(questions, the reply, what was mended). An unreadable reply is asked for once more; the faults code finds go back once; a question that still cannot
+    be put is left out, and a place that is not the customer's words is blanked."""
+    log: dict[str, Any] = {"calls": 1, "faults": [], "left_out": []}
+    try:
+        raw = llm(system, user)
+        v = _json(raw)
+    except Unusable:
+        log["calls"] += 1
+        raw = llm(system, user)
+        v = _json(raw)
+    qs = [read_question(x, points) for x in v["questions"]]
+    bad = [(n, f) for n, q in enumerate(qs, 1) if (f := faults(q, source))]
+    if bad:
+        log["faults"] = [{"ask": qs[n - 1]["ask"], "faults": f} for n, f in bad]
+        log["calls"] += 1
+        try:
+            v2 = _json(llm(system, f"{user}\n\n{_p('graph/ask_form/mend').strip()}\n\nThe reply:\n{raw}\n\nFaults:\n" + "\n".join(f"- question {n}: {'; '.join(f)}" for n, f in bad)))
+            v, qs = {**v, **v2}, [read_question(x, points) for x in v2["questions"]]
+        except Unusable:
+            log["mend"] = "unreadable"
+    out = []
+    for q in qs:
+        if h := hard_faults(q):
+            log["left_out"].append({"ask": q["ask"], "faults": h})
+            continue
+        if not quoted_in(q["place"], source):
+            q["place"] = ""
+        out.append(q)
+    log["cut"] = max(0, len(out) - most)
+    return out[:most], v, log
+
+
+def first_round(llm: Callable[[str, str], str], request: str, board: str, points: list[dict], ours: list[dict]) -> tuple[list[dict], dict]:
+    """The first round: the writer's questions and our code's, the riskiest :data:`FIRST` of them, those that need thought first."""
+    user = (f"The request:\n{request.strip()}\n\nThe board file:\n{board.strip() or '(none)'}\n\nPoints found open:\n{_points(points)}\n\nAsked in any case:\n"
+            + ("\n".join(f"- {q['ask']}" for q in ours) or "(nothing)"))
+    qs, _, log = write(llm, _p("graph/ask_form/first_system"), user, request, FIRST, len(points))
+    for q in qs:
+        q["replaces"] = [points[n - 1]["question"] for n in q["points"]]
+    # riskiest first; within a risk, the writer's and ours turn about (each list is in its own order of importance)
+    ranked = sorted([(r, n, k, q) for k, group in enumerate((qs, ours)) for r in RISK.values() for n, q in enumerate(x for x in group if RISK[x["risk"]] == r)], key=lambda t: t[:3])
+    put = [q for *_, q in ranked[:FIRST]]
+    log["not_put"] = [q["ask"] for *_, q in ranked[FIRST:]]
+    hard = [q for q in put if q["demanding"]][:2]
+    return hard + [q for q in put if q not in hard], log
+
+
+def told(q: dict[str, Any], a: dict[str, Any]) -> str:
+    """One question with its answer, for the second call."""
+    lines = [q["ask"], *(f"   ({n}) {c['text']}: {c.get('see', '')}" for n, c in enumerate(q["choices"], 1))]
+    said = ("don't care" if a.get("dont_care") else "no answer" if a.get("status") != "answered" else
+            f"choice ({a['pick']}) {a['answer']}" if a.get("pick") else f"none of these; in the customer's own words: {a['answer']}")
+    return "\n".join([*lines, f"   Answer: {said}"])
+
+
+def second_round(llm: Callable[[str, str], str], request: str, board: str, points: list[dict], put: list[dict], answers: list[dict], spec: dict[str, Any],
+                 remaining: set[int]) -> tuple[list[dict], dict[int, str], dict[str, int], dict]:
+    """(questions, values for points, requirements a "don't care" sets free, log)."""
+    reqs = [r for r in spec.get("requirements") or [] if isinstance(r, dict) and r.get("id")]
+    user = (f"The request:\n{request.strip()}\n\nThe board file:\n{board.strip() or '(none)'}\n\nThe questions, with the customer's answers:\n"
+            + "\n".join(f"{n}. {told(q, a)}" for n, (q, a) in enumerate(zip(put, answers), 1))
+            + f"\n\nPoints found open:\n{_points(points)}\n\nRemaining, not taken up by any question: {', '.join(map(str, sorted(remaining))) or 'none'}\n"
+            + "\n".join(f"Question {n} took up: {', '.join(map(str, q['points']))}" for n, q in enumerate(put, 1) if q["points"])
+            + "\n\nRequirements written so far:\n" + ("\n".join(f"{r['id']}: {_flat(r.get('text'))}" for r in reqs) or "(none)"))
+    source = "\n".join([request, *(str(a.get("answer") or "") for a in answers)])
+    qs, v, log = write(llm, _p("graph/ask_form/second_system"), user, source, SECOND, len(points))
+    opens = [q for q in qs if 1 <= q.get("opened_by", 0) <= len(put) and answers[q["opened_by"] - 1].get("status") == "answered" and not answers[q["opened_by"] - 1].get("dont_care")]
+    log["not_opened"] = [q["ask"] for q in qs if q not in opens]             # a question that no answer opened belongs in the first round or nowhere
+    settle = {s["point"]: _flat(s.get("value")) for s in _rows(v, "settle") if type(s.get("point")) is int and 1 <= s["point"] <= len(points) and _flat(s.get("value"))}
+    ids, idle = {str(r["id"]) for r in reqs}, {n for n, a in enumerate(answers, 1) if a.get("dont_care")}
+    free = {str(f["requirement"]): f["question"] for f in _rows(v, "free") if str(f.get("requirement")) in ids and type(f.get("question")) is int and f["question"] in idle}
+    for q in opens:
+        q["replaces"], q["points"] = [], []
+    return opens, settle, free, log
+
+
+# ---- a round, as one pause of the run -------------------------------------------------------------------------------------------------
+HOW = ("python -m agent resume {run} --reply '{{\"answers\": {{\"1\": 2, \"2\": \"your own words\", \"3\": \"don'\\''t care\"}}}}' "
+       "(the number of a choice, your own words, or don't care; questions left out are asked again)")
+
+
+def payload(run_id: str, no: int, items: list[tuple[int, dict]], total: int, request: str, notes: dict[int, str]) -> dict[str, Any]:
+    """What the pause carries: enough for the page and for a person at a terminal."""
+    return {"kind": "question", "form": "choices", "id": f"round{no}", "round": no, "question": f"{len(items)} question(s) before the build", "default": "", "reason": "",
+            "request": request, "total": total, "how": HOW.format(run=run_id),
+            "questions": [{"n": n, "ask": q["ask"], "place": q["place"], "why": q["why"], "likely": q["likely"], **({"note": notes[n]} if n in notes else {}),
+                           "choices": [{"text": c["text"], "see": c.get("see", ""), **({"write": True} if c.get("write") else {})} for c in q["choices"]]} for n, q in items]}
+
+
+def as_text(p: dict[str, Any]) -> str:
+    """The round for a person at a terminal."""
+    out = []
+    for q in p["questions"]:
+        out += ["", f"{q['n']}. {q['ask']}", *([f"   You wrote: \"{q['place']}\""] if q["place"] else []), *([f"   Why: {q['why']}"] if q["why"] else [])]
+        for n, c in enumerate(q["choices"], 1):
+            mark = f"  [most likely: {q['likely']['reason']}]" if q["likely"] and q["likely"]["choice"] == n else ""
+            out.append(f"     {n}  {c['text']}: {c['see']}{mark}")
+        out.append("     or your own words, or: don't care")
+        if q.get("note"):
+            out.append(f"   {q['note']}")
+    return "\n".join([*out, "", "Answer with:", "  " + p["how"], ""])
+
+
+def read_reply(reply: Any, items: list[tuple[int, dict]]) -> tuple[dict[int, dict], dict[int, str]]:
+    """({number: {pick, words, dont_care}}, {number: why it was not taken}). A reply names questions by number; a single answer is for the first."""
+    if isinstance(reply, dict) and isinstance(reply.get("answers"), dict):
+        given = reply["answers"]
+    else:
+        given = {str(items[0][0]): reply.get("answer") if isinstance(reply, dict) else reply}
+    got, why = {}, {}
+    for n, q in items:
+        v = given.get(str(n))
+        if v is None:
+            continue
+        if isinstance(v, dict):
+            pick, words, idle = v.get("pick"), str(v.get("words") or ""), v.get("dont_care") is True
+        else:
+            t = str(v).strip()
+            pick, words, idle = (int(t), "", False) if q["choices"] and re.fullmatch(r"\d{1,2}", t) else (None, t, bool(re.fullmatch(r"(?i)(?:i )?don['\u2019]?t (?:care|mind)\.?", t)))
+        words = " ".join(words.split())[:OWN_CHARS]
+        if idle:
+            got[n] = {"dont_care": True}
+        elif pick is not None:
+            if type(pick) is not int or not 1 <= pick <= len(q["choices"]):
+                why[n] = f"There is no choice {pick}."
+            elif q["choices"][pick - 1].get("write") and not words:
+                why[n] = "That choice needs a few words of yours as well."
+            else:
+                got[n] = {"pick": pick, "words": words}
+        elif words:
+            got[n] = {"words": words}
+        else:
+            why[n] = "The answer was empty."
+    return got, why
+
+
+class Person:
+    """A person's reply to one question, as the interview's answerer."""
+    name = "human"
+
+    def __init__(self, q: dict[str, Any], a: dict[str, Any], waived: bool = False):
+        self.dont_care = bool(a.get("dont_care"))
+        self._answer, self.pick, self.means = (DONT_CARE_ANSWER, None, None) if self.dont_care else taken(q["choices"], a.get("pick"), a.get("words") or "")
+        if waived:
+            self._answer, self.pick, self.means = IV.NOT_SPECIFIED, None, None
+
+    def answer(self, _q: Any) -> tuple[str, None]:
+        return self._answer, None
+
+
+# ---- the record: the same questions when the run starts again --------------------------------------------------------------------------
+def load(rt: Any) -> dict[str, Any]:
+    try:
+        return json.loads((Path(rt.run_dir) / RECORD).read_text())
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {}
+
+
+def _save(rt: Any, rec: dict[str, Any]) -> None:
+    f = Path(rt.run_dir) / RECORD
+    t = f.with_suffix(".tmp")
+    t.write_text(json.dumps(rec, indent=1) + "\n")
+    t.replace(f)
+
+
+def _key(*parts: Any) -> str:
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+def _board(rt: Any) -> str:
+    from agent.core.session import ROOT
+    try:
+        return (ROOT / "boards" / str(rt.cfg.board) / "board.yaml").read_text()
+    except OSError:
+        return ""
+
+
+def question(q: dict[str, Any], qid: str) -> IV.Question:
+    ours = q["choices"][q["ours"] - 1] if q["choices"] and q["ours"] else None
+    return IV.Question(id=qid, text=q["ask"], default=q.get("default") or (answer_text(ours) if ours else "The engineer chooses the simplest value that fits the request."),
+                       reason=q.get("reason") or q["why"] or "The request leaves it open.", clarifier_risk=q["risk"], choices=q["choices"], replaces=q.get("replaces") or None)
+
+
+def put_round(rt: Any, iv: IV.Interview, no: int, qs: list[dict], who: Any, request: str, level: str) -> list[dict[str, Any]]:
+    """Put a round to the person (one pause, repeated for what the reply left out) or to the simulated customer; the answers, in the order of ``qs``."""
+    from agent.graph import requirements as RQ
+    objs = [question(q, f"{'ab'[no - 1]}{n}") for n, q in enumerate(qs, 1)]
+    if rt.cfg.interview == "on":
+        from langgraph.types import interrupt
+        got: dict[int, dict] = {}
+        notes: dict[int, str] = {}
+        ask = [n for n, o in enumerate(objs, 1) if o.text not in iv.kept and iv.lookup(o) is None]
+        while left := [n for n in ask if n not in got]:
+            items = [(n, qs[n - 1]) for n in left]
+            new, notes = read_reply(interrupt(payload(rt.run_id, no, items, len(ask), request, notes)), items)
+            got.update(new)
+        for n, (q, o) in enumerate(zip(qs, objs), 1):
+            if n not in got:                                     # answered before, or a fact of the design package
+                iv.ask(o, None)
+                continue
+            waived = RQ.waiver_from_human(got[n].get("words") or "", o)            # "accept default", typed as an answer
+            if waived is not None:
+                iv.waivers.append(waived)
+            iv.ask(o, Person(q, got[n], waived is not None))
+    else:
+        for o in objs:
+            iv.ask(o, who)
+    return [{"answer": o.answer, "status": o.status, "pick": o.pick, "dont_care": o.dont_care, "by": o.by} for o in objs]
+
+
+def run(rt: Any, iv: IV.Interview, spec: dict[str, Any], opened: list[dict], who: Any, level: str, level_source: str) -> dict[str, Any] | None:
+    """Both rounds over the open questions of the specification. Returns ``{"free": {requirement: question}}``, or None when the writer gave nothing usable
+    and the interview goes on in today's form."""
+    from agent.graph.run import log_routing_event
+    md = Path(rt.design) / "spec.md"
+    request, board = md.read_text(errors="replace") if md.is_file() else "", _board(rt)
+    soft = "loose" if level_source == "default" else level      # a question that was not put cannot have been left unanswered, unless the user asked for that strictness
+    from agent.graph.lab_interview import TAG
+    taken_up = {t: k for k in iv.kept.values() for t in k.get("replaces") or []}      # a point answered in an earlier visit under the short question's words
+    known, ours, points, lab, again = [], [], [], [], {}
+    for o in opened:
+        o = {**o, "question": str(o.get("question") or ""), "default": str(o.get("default") or ""), "reason": str(o.get("reason") or o.get("default") or "")}
+        q = IV.Question(id=f"q{len(known) + 1}", text=o["question"], default=o["default"], reason=o["reason"], clarifier_risk=o.get("risk") if o.get("risk") in RISK else None)
+        if q.text in iv.kept or iv.lookup(q) is not None:
+            known.append(q)
+        elif q.text in taken_up:
+            again.setdefault(str(taken_up[q.text]["question"]), []).append(q)
+        elif TAG.search(q.text):
+            lab.append(q)                                        # its tag is what writes lab.yaml: never reworded, and not one of the eight
+        elif (form := code_form(o, spec)) and not (form["ask"] == REGISTER_FORM["ask"] and rt.cfg.interview == "on" and not IV.spec_read.register_rows(spec)):
+            ours.append(form)                                    # a person is asked about addresses only when the design has registers
+        else:
+            points.append(o)
+    rec = load(rt)
+    key = _key(request, [o["question"] for o in points], [q["ask"] for q in ours])
+    llm = None
+
+    def model(system: str, user: str) -> str:
+        nonlocal llm
+        llm = llm or getattr(rt, "ask_llm", None) or rt.resolver.text(PURPOSE, label=PURPOSE, claude_log=Path(rt.run_dir) / "claude_code_calls.jsonl")
+        return llm(system, user)
+
+    def step(name: str, k: str, make: Callable[[], dict]) -> dict:
+        """The stored result of a call, or the call: a run that pauses starts this stage again from its top each time it is answered."""
+        if (rec.get(name) or {}).get("key") != k:
+            try:
+                made = make()
+            except Unusable as e:
+                made = {"unusable": str(e)}
+            rec[name] = {"key": k, **made}
+            _save(rt, rec)
+            log_routing_event(rt, "ask_form", round=name, **{x: made[x] for x in ("log", "unusable") if x in made}, put=len(made.get("questions") or []))
+        return rec[name]
+
+    done = (rec.get("first") or {}).get("key") not in (None, key) and rec.get("finished")
+    if done or not (points or ours):                              # the customer has had both rounds: what a later visit opens is settled by us and listed
+        one = {"questions": []}
+    else:
+        def make_first() -> dict:
+            qs, log = first_round(model, request, board, points, ours)
+            return {"questions": qs, "log": log}
+        one = step("first", key, make_first)
+        if one.get("unusable"):
+            return None
+    iv.max_questions = len(known) + len(again) + FIRST + SECOND                # the form has its own limits
+    for q in known:
+        iv.ask(q, None)
+    for text, qs in again.items():                                # the answer stands, and with it the point is closed
+        iv.ask(IV.Question(id=qs[0].id, text=text, default=qs[0].default, reason=qs[0].reason), None)
+    for q in lab:
+        iv.leave_to_us(q, soft)
+    put = one["questions"]
+    answers = put_round(rt, iv, 1, put, who, request, level) if put else []
+    remaining = set(range(1, len(points) + 1)) - {n for q in put for n in q["points"]}
+    for q, a in zip(put, answers):                                # nobody answered a question that took up several points: each keeps its own entry
+        if a["status"] != "answered" and len(q["points"]) > 1:
+            remaining |= set(q["points"])
+    settle: dict[int, str] = {}
+    free: dict[str, str] = {}
+    if any(a["status"] == "answered" for a in answers):
+        def make_second() -> dict:
+            qs, s, f, log = second_round(model, request, board, points, put, answers, spec, remaining)
+            return {"questions": qs, "settle": {str(k): v for k, v in s.items()}, "free": {k: put[n - 1]["ask"] for k, n in f.items()}, "log": log}
+        two = step("second", _key(key, answers), make_second)
+        settle, free = {int(k): v for k, v in (two.get("settle") or {}).items()}, two.get("free") or {}
+        if two.get("questions"):
+            put_round(rt, iv, 2, two["questions"], who, request, level)
+    for form in ours:
+        if not any(form["replaces"] == q.get("replaces") for q in put):
+            iv.leave_to_us(IV.Question(id=f"r{len(iv.questions) + 1}", text=form["replaces"][0], default=form["default"], reason=form["reason"]), soft)
+    for n, p in enumerate(points, 1):
+        if n in remaining or n in settle:
+            iv.leave_to_us(IV.Question(id=f"r{len(iv.questions) + 1}", text=p["question"], default=settle.get(n) or p["default"], reason=p["reason"],
+                                       clarifier_risk=p.get("risk") if p.get("risk") in RISK else None), soft)
+    iv.max_questions = len(iv.questions) + 12                    # what is still asked in today's form (settings to confirm) has today's limit
+    if not rec.get("finished"):
+        rec["finished"] = True
+        _save(rt, rec)
+    return {"free": free, "level": soft}
+
+
+# ---- "Don't care" ------------------------------------------------------------------------------------------------------------------------
+def set_free(spec: dict[str, Any], free: dict[str, str]) -> tuple[dict[str, Any], list[str]]:
+    """The requirements that rest on a point the customer does not care about leave ``requirements`` (what is tested and gated) for ``free_choices``. One that is
+    linked to a statement of the customer's (``from``) stays whatever the writer says, and so does the last one."""
+    reqs, out = list(spec.get("requirements") or []), []
+    for rid, ask in free.items():
+        keep = [r for r in reqs if not (isinstance(r, dict) and str(r.get("id")) == rid)]
+        gone = next((r for r in reqs if isinstance(r, dict) and str(r.get("id")) == rid), None)
+        if gone is None or not keep or gone.get("from"):
+            continue
+        out.append({"id": rid, "text": gone.get("text"), "question": ask})
+        reqs = keep
+    return ({**spec, "requirements": reqs, "free_choices": [*(spec.get("free_choices") or []), *out]}, [x["id"] for x in out]) if out else (spec, [])
+
+
+def keep_free(rt: Any, spec: dict[str, Any]) -> dict[str, Any]:
+    """At the clarify gate, after a later write of the specification: a requirement set free does not come back under its old text, unless it is now
+    linked to the customer's words."""
+    if not on(rt.cfg):
+        return spec
+    gone = load(rt).get("free") or []
+    texts = {_flat(g.get("text")).lower() for g in gone}
+    reqs = spec.get("requirements") or []
+    keep = [r for r in reqs if not (isinstance(r, dict) and not r.get("from") and _flat(r.get("text")).lower() in texts)]
+    if not gone or not keep or (len(keep) == len(reqs) and spec.get("free_choices")):
+        return spec
+    return {**spec, "requirements": keep, "free_choices": gone}
+
+
+def remember_free(rt: Any, spec: dict[str, Any]) -> None:
+    rec = load(rt)
+    if spec.get("free_choices") and rec.get("free") != spec["free_choices"]:
+        _save(rt, {**rec, "free": spec["free_choices"]})
+
+
+def note(rt: Any, role: str) -> str:
+    """What every writing role is told about the points the customer does not care about. "" without one, so a run without the form sends what it sent."""
+    if not on(getattr(rt, "cfg", None)) or role not in ("clarify", "model", "tests", "rtl"):
+        return ""
+    from agent.graph import answers_kept
+    asks = [str(r["question"]) for r in answers_kept.load(getattr(rt, "run_dir", None)) if r.get("dont_care")]
+    return _p("graph/ask_form/free_note") + "\n".join(f"- {a}" for a in asks) + "\n" if asks else ""

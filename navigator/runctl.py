@@ -347,6 +347,13 @@ class RunControl:
         ok = lambda ms: sorted(m for m in ms if MODEL_OK.fullmatch(m) and not FORBIDDEN_MODEL.search(m))          # noqa: E731
         return {"claude_code": ok(cc), "deepagents": ok(net)}
 
+    @staticmethod
+    def ask_form_option() -> dict[str, Any]:
+        """Brief 487: on for a new design started here, when its prompts are in the pinned set."""
+        from agent.graph import ask_form
+        why = ask_form.missing_prompts()
+        return {"on": not why, "why_not": "its prompts are not in the pinned set yet" if why else ""}
+
     def options(self) -> dict[str, Any]:
         mv = self.models_view() or {}
         proj = [p for p in S.project_list(self.root) if "error" not in p]
@@ -359,6 +366,7 @@ class RunControl:
                 "efforts": list(EFFORTS), "models": self.allowed_models(), "model_table": mv, "max_usd": MAX_USD, "default_usd": DEFAULT_USD,
                 "profiles": self.profiles(), "switches": self.switches(),
                 "target": {"choices": [{"value": "fpga", "label": "FPGA", "note": PS.NOTE["fpga"]}, {"value": "portable", "label": "Portable RTL for any system", "note": PS.NOTE["portable"]}], "default": "fpga"},
+                "ask_form": self.ask_form_option(),
                 "change": {"runs": CH.finished(self.runs_dir, self.boards()), "stages": CH.stage_choices(), "max_chars": CH.MAX_CHARS},
                 "inputs": self.inputs(), "inputs_dir": "/".join(INPUTS_REL),
                 "services": {"names": list(__import__("agent.graph.services", fromlist=["x"]).SERVICES), "supply": __import__("agent.graph.services", fromlist=["x"]).WHAT_YOU_SUPPLY,
@@ -434,6 +442,8 @@ class RunControl:
         argv += ["run"] + ([spec_rel] if spec_rel else []) + ["--services", ",".join(svc) or "none", "--board", board, "--harness", harness, *mflag,
                                                                   "--harness-arm", ",".join(arms) if arms else "A0", "--max-usd", f"{usd:g}", "--stop-after", str(stop),
                                                                   "--verif-level", lvl, "--docs", "off", "--interview", "on" if sv["req"] else "off"]
+        if sv["req"]:
+            argv += self.ask_form_args(p, summary)
         for flag, v in (("--given-spec", gs), ("--given-rtl", gr_), ("--given-tests", gt)):
             if v is not None:
                 argv += [flag, v.relative_to(self.root).as_posix()]
@@ -665,6 +675,7 @@ class RunControl:
         argv += ["run", str(spec), "--name", name, "--board", board, "--harness", harness, *mflag, "--harness-arm", ",".join(arms) if arms else "A0",
                  "--max-usd", f"{usd:g}", "--stop-after", str(NAV_STOP_AFTER), "--interview", "on", "--docs", "off"]
         argv += extra
+        argv += self.ask_form_args(p, summary)
         argv += self.verification(p, summary)
         argv += self.target_args(p, summary)
         argv += self.permission_args(p, name, summary)
@@ -739,6 +750,46 @@ class RunControl:
             return []
         return ["--max-usd", f"{v:g}"] if 0 < v <= MAX_USD else []
 
+    @staticmethod
+    def round_answers(given: Any, pend: dict[str, Any]) -> dict[str, Any]:
+        """Brief 487: the page's answers to a round, held against the questions the run is waiting on: a number of a choice, own words, or "don't care"."""
+        asked = {str(q.get("n")): q for q in pend.get("questions") or [] if isinstance(q, dict)}
+        if not isinstance(given, dict) or not given or set(given) - set(asked):
+            raise Refused("answer the questions the run is waiting on")
+        out: dict[str, Any] = {}
+        for n, v in given.items():
+            if not isinstance(v, dict) or set(v) - {"pick", "words", "dont_care"}:
+                raise Refused(f"question {n}: an answer is a choice, your own words or don't care")
+            words, pick = v.get("words", ""), v.get("pick")
+            if not isinstance(words, str) or len(words) > 400:
+                raise Refused(f"question {n}: your own words are at most 400 characters")
+            words = re.sub(r"[\x00-\x1f\x7f]", " ", words).strip()
+            if v.get("dont_care") is True:
+                out[n] = {"dont_care": True}
+            elif pick is not None:
+                if type(pick) is not int or not 1 <= pick <= len(asked[n].get("choices") or []):
+                    raise Refused(f"question {n}: pick one of its choices")
+                out[n] = {"pick": pick, "words": words}
+            elif words:
+                out[n] = {"words": words}
+            else:
+                raise Refused(f"question {n} has no answer")
+        return out
+
+    @staticmethod
+    def ask_form_args(p: dict[str, Any], summary: dict[str, Any]) -> list[str]:
+        """Brief 487: how the interview asks. The page sends its choice; without one the command line's default stands."""
+        v = p.get("ask_form", "proposed")
+        if v not in ("proposed", "choices"):
+            raise Refused("ask_form must be proposed or choices")
+        if v == "proposed":
+            return []
+        from agent.graph import ask_form
+        if why := ask_form.missing_prompts():
+            raise Refused("short questions with choices cannot be used here: " + redact.text(why)[:200])
+        summary["ask_form"] = v
+        return ["--ask-form", "choices"]
+
     def build_answer(self, p: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
         """Brief 182: resume a run that paused on a question of its own, with the user's answer: ``python -m agent resume <run id> --reply '{"answer": ...}'``.
         The run is looked up in the list of run directories the service built (never named by path); the answer is data in one argv element and cannot start a flag."""
@@ -762,6 +813,10 @@ class RunControl:
             return argv, {"kind": "answer", "target": rid, "run_id": rid, "hardware": "no hardware: the run carries on from its pause", "answer": "resume"}
         if pend.get("kind") != "question":
             raise Refused("that run is not waiting for an answer to a question of its own")
+        if pend.get("form") == "choices":                           # brief 487: a round is answered in one go
+            given = self.round_answers(p.get("answers"), pend)
+            argv = [self.python, "-m", "agent", "resume", rid, "--reply", json.dumps({"answers": given}), *self.run_cap(rid)]
+            return argv, {"kind": "answer", "target": rid, "run_id": rid, "hardware": "no hardware: the run resumes at its questions", "answer": f"{len(given)} answers"}
         ans = p.get("answer")
         if not isinstance(ans, str):
             raise Refused("the answer must be text")
