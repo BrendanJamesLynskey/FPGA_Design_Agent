@@ -37,7 +37,7 @@ off in every recorded run), and otherwise the spec counts as signed off once no 
 ## How a run goes
 
 1. **Interview.** The agents ask what the request left out and write the spec, for the engineer to agree. The [Navigator](navigator/README.md) asks
-   [short questions with choices](docs/ask_form.md); no design had been built from that form when this was written. In every measured run a model stood in for the engineer.
+   [short questions with choices](docs/ask_form.md); no design has yet reached a bitstream from that form. In every measured run a model stood in for the engineer.
 2. **Design.** An architecture, then a golden model (from the spec alone) and the SystemVerilog, written by separate agents.
 3. **Check.** Simulation against the model, lint, deliberate bugs that the tests must catch.
 4. **Build.** The vendor tools, in the stages of AMD's UltraFast methodology, each stage ending in a gate run by code.
