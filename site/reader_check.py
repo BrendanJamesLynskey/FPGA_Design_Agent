@@ -18,7 +18,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-HOME_WORDS = 650       # brief 478: one line of thought from top to bottom; it was 930
+HOME_WORDS = 700       # brief 478: one line of thought from top to bottom; it was 930, then 650. Brief 488: whole sentences come before the count
 PARA_WORDS = 66        # about sixty, with ten per cent to spare
 VOID = {"br", "img", "input", "meta", "link", "hr", "source", "path", "rect", "circle", "line", "use", "polyline", "polygon", "ellipse", "col", "wbr", "stop"}
 QUIET = {"script", "style", "pre", "code", "template", "td", "option"}          # table cells and code hold data, not framing

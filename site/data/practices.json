@@ -105,17 +105,21 @@
    "state": "once"
   },
   {
-   "does": "Each check is to be shown catching a fault planted for it.",
+   "does": "One live run broke each requirement a simulation could judge. The tests noticed, bar some smaller faults. The customer's summary still had mistakes.",
    "id": "planted",
    "practice": "Prove that a check can fail before trusting it",
-   "proof": "No result is published. Planted faults are already used to test the benchmark's hidden tests and the flow's own checks.",
+   "proof": "Behind a switch that is off by default. In one live run of one small design, in simulation only, each requirement that a simulation could judge was broken on purpose and the design's tests noticed; some smaller further faults went unnoticed. The summary written for the customer still had mistakes. The run's records are private: the files named are the step's code and its method.",
    "records": [
     {
-     "path": "docs/mutation_score.md",
-     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/mutation_score.md"
+     "path": "agent/graph/fault_step.py",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/graph/fault_step.py"
+    },
+    {
+     "path": "docs/traceability.md",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/traceability.md"
     }
    ],
-   "state": "doing"
+   "state": "once"
   },
   {
    "does": "Failed runs lead to changes in the flow and its checks. The agent does not make them itself.",

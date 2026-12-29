@@ -140,6 +140,7 @@ def page(R: dict) -> str:
     out = ['<section class="hero"><p class="eyebrow">One complete run</p><h1>From a written request to a passing board</h1>'
            '<p class="lede">A memory test for a Kria KR260 board. FPGA Force built this design. A model answered the questions as the customer, '
            'and no engineer agreed the requirements or signed off the result.</p>'
+           '<p>This run used the earlier interview, with one proposed answer for each question.</p>'
            '</section>', _map()]
     out.append(_part("request", "The request", "The user's request is one file, written as a user would write it. It asks for a memory that holds its contents, and a test of it that runs on the chip. Two extracts from it:",
                      '<blockquote class="piece">' + "".join(f"<p>{e(t)}</p>" for t in R["opening"]) + "</blockquote>"
