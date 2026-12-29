@@ -123,7 +123,7 @@ def body(S: dict) -> str:
     C = S["content"]
     out = ['<p class="eyebrow">Specification and evidence</p><h1>What is specified, and what checks it</h1>',
            '<p class="lede">You say what a design must do. This page shows, requirement by requirement, which checks name it and whether they passed. Naming is not yet proof of testing. The designs here were built by a general coding agent, not by FPGA Force&#39;s own agent.</p>',
-           '<p>A tag on a test that does not check the requirement, and a test that can never fail, still get through. Being built: each check is tried on a design broken on purpose. It is not yet part of a measured run.</p>',
+           '<p>A tag on a test that does not check the requirement, and a test that can never fail, still get through. Built, and off by default: a step that tries each check on a design broken on purpose. It is not yet part of a measured run.</p>',
            _standing(C["designs"]),
            f'<details class="more"><summary>How to read the tables, and what each state means</summary><p>{E(C["framing"])}</p>',
            '<p>Each row is a requirement. Each column is a way of checking it. Every status is computed by code from an evidence file; none is typed. '
