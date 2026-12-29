@@ -356,7 +356,7 @@ experiments:
     date: "2026-11-10"
     order: 7
     title: Does a deterministic CDC gate beat the tool's own report?
-    question: Does a gate that checks the structure of the asynchronous paths and simulates with injected synchroniser delay catch clock-crossing faults that the tool's own CDC report does not?
+    question: Does a gate that checks the structure of the asynchronous paths and simulates with injected synchroniser delay catch clock domain crossing faults that the tool's own CDC report does not?
     setup: "{c_ok} correct and {c_mut} deliberately faulty small designs (fixtures), synthesised on Vivado 2026.1, xc7a100tcsg324-1. Columns: the tool's CDC report alone, a structure check, a cycle-level simulation with injected delay (three seeds) and the new gate."
     result: "The tool's CDC report alone flagged {c_tool} of the {c_mut} faulty designs. The new gate flagged {c_gate} of {c_mut}, with {c_false} false alarms on the {c_ok} correct designs. The table was identical on the re-measurement on Vivado 2026.1."
     interval: Fixtures are small designs written for this test, not a sample of real designs, so this is a detection table, not a rate. The simulation injection is cycle-level with no timing window. Faults found in the soak rig (M9 and M11) were not re-run on Vivado 2026.1 and are withdrawn.
@@ -504,7 +504,7 @@ findings:
   - {pr: 52, cause: Verification, finding: "The assertion checkers were not in the Verilator builds, so cover properties read as zero.", fix: "Checkers are added to every Verilator build, and stage 2 gets more visits."}
   - {pr: 64, cause: Tools, finding: "The Claude Code CLI updated itself and the arm refused the untested version.", fix: "The accepted version list was updated after a live tool-text check; later evaluations pin the binary."}
   - {pr: 72, cause: Harness or instrument, finding: "A hidden bench read a high-impedance value from a legal design (a pull-up the simulator drops on a variable port), and a spec left a weight encoding unstated.", fix: "The bench resolves the pull for both port styles, the spec states the encoding, and a pin scan covers every bench.", kind: instrument}
-  - {pr: 83, cause: Constraints and closure, finding: "Scoped XPM constraints were not applied, so a clock crossing showed negative slack with no exception.", fix: "A script applies them after synthesis, and a probe design records the effect."}
+  - {pr: 83, cause: Constraints and closure, finding: "Scoped XPM constraints were not applied, so a clock domain crossing showed negative slack with no exception.", fix: "A script applies them after synthesis, and a probe design records the effect."}
   - {pr: 83, cause: Verification, finding: "Skipped and expected-fail tests were counted as passing tests.", fix: "The gate counts them as not passing."}
   - {pr: 83, cause: Tools, finding: "A timed-out build left Vivado running.", fix: "The runner gets its own process group and kills it."}
   - {pr: 115, cause: Knowledge bank, finding: "A call that loaded several skills overflowed the output limit and silently cut the middle out of each.", fix: "Whole skills are returned up to the limit, and those held back are named."}

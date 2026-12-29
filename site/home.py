@@ -45,7 +45,7 @@ def build() -> dict:
     assert "EXC-IGNORED" in stop["stop_detail"]["failing_line"] and not stop["bitstream_built"], "the tools gain rests on this stop"
     cdc = j("results/16_cdc_gate_2026_1/mutant_table.json")["rows"]                        # brief 488
     bad = [r for r in cdc if r["kind"] == "mutant"]
-    assert all(r["gate_flags"] for r in bad) and 0.4 <= sum(not r["report_cdc_alone_flags"] for r in bad) / len(bad) <= 0.6, "the sentence on clock crossings"
+    assert all(r["gate_flags"] for r in bad) and 0.4 <= sum(not r["report_cdc_alone_flags"] for r in bad) / len(bad) <= 0.6, "the sentence on clock domain crossings"
     check_passes(cdc, j)
     return y
 

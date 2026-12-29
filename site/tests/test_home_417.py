@@ -105,7 +105,7 @@ def test_what_a_pass_does_not_tell_you():
         assert f'id="{anchor}"' in (PUB / page).read_text() and f'href="{c["href"]}"' in part and html.escape(c["alt"]) in part, c["id"]
     said = " ".join([P["lead"], *(c[k] for c in P["cases"] for k in ("title", "fine", "wrong"))])
     assert "Vivado" in said and "written with them in mind" in said and not re.search(r"\d|the agent found|the author", said)
-    assert "A general coding agent built the design." in part and "vendor tool's report" not in SEEN
+    assert "A general coding agent built it." in part and "vendor tool's report" not in SEEN
 
 
 def test_the_record_behind_each_case_stops_the_build(monkeypatch):

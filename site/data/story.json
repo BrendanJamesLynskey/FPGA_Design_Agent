@@ -900,7 +900,7 @@
       "title": "Stronger CDC gate: structure of every asynchronous path + simulation with synchroniser-delay injection (brief 16)"
      }
     ],
-    "question": "Does a gate that checks the structure of the asynchronous paths and simulates with injected synchroniser delay catch clock-crossing faults that the tool's own CDC report does not?",
+    "question": "Does a gate that checks the structure of the asynchronous paths and simulates with injected synchroniser delay catch clock domain crossing faults that the tool's own CDC report does not?",
     "result": "The tool's CDC report alone flagged 5 of the 10 faulty designs. The new gate flagged 10 of 10, with 0 false alarms on the 12 correct designs. The table was identical on the re-measurement on Vivado 2026.1.",
     "setup": "12 correct and 10 deliberately faulty small designs (fixtures), synthesised on Vivado 2026.1, xc7a100tcsg324-1. Columns: the tool's CDC report alone, a structure check, a cycle-level simulation with injected delay (three seeds) and the new gate.",
     "title": "Does a deterministic CDC gate beat the tool's own report?",
@@ -1185,7 +1185,7 @@
    {
     "cause": "Constraints and closure",
     "date": "2026-11-10",
-    "finding": "Scoped XPM constraints were not applied, so a clock crossing showed negative slack with no exception.",
+    "finding": "Scoped XPM constraints were not applied, so a clock domain crossing showed negative slack with no exception.",
     "fix": "A script applies them after synthesis, and a probe design records the effect.",
     "kind": "",
     "pr": 83

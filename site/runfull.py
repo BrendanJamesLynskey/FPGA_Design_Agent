@@ -169,7 +169,7 @@ def page(R: dict) -> str:
                      + _more("Every requirement against the tests that name it", "<p>Where a formal proof was planned and a simulation ran instead, the row says so. "
                              "The table was made before the board run, so its board rows are open.</p>" + reqs + f'<p>{_link(R["run_folder"] + "/trace__trace.md", "The table as the run wrote it")}</p>')))
     rep = ("<ul>" + "".join(f"<li>{e(x)}</li>" for x in R["report_checks"]) + "</ul>")
-    out.append(_part("reports", "The reports", "Code read the tool's timing, power, design-rule and clock-crossing reports, and every check on them passed.",
+    out.append(_part("reports", "The reports", "Code read the tool's timing, power, design-rule and clock domain crossing reports, and every check on them passed.",
                      f'<p class="piece">Worst setup slack <b>{R["timing"]["setup"]:+.3f} ns</b> and hold slack <b>{R["timing"]["hold"]:+.3f} ns</b>: timing is met. '
                      f'Predicted power <b>{R["power"]["total"]} W</b> against a limit of {R["power"]["limit"]:g} W.</p>'
                      + _more("The checks on the tool reports", f'<p>Vivado {e(R["vivado"])}.</p>' + rep)
