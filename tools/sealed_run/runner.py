@@ -111,7 +111,7 @@ def key_from(env_file: Path) -> str:
 
 
 def outcomes(run: Path, design: Path, grade: dict) -> dict:
-    """The measures of brief 361: own gates (paused at the programming approval, every gate passing), hidden tests, and both. Hold slack counts as
+    """The measures of brief 361: own gates (paused at the programming approval, or ended by itself after the stage the run was told to end at, every gate passing), hidden tests, and both. Hold slack counts as
     met when the timing report gives none, as brief 361's recorder does."""
     def load(p: Path) -> dict:
         try:
@@ -132,10 +132,16 @@ def outcomes(run: Path, design: Path, grade: dict) -> dict:
                 if len(v) > 4:
                     wns, whs = float(v[0]), float(v[4])
                 break
+    quartus = final.get("vendor") == "quartus"                                  # brief 460B: that back end writes no timing_summary.rpt and its image is a .sof
+    if quartus:
+        t = final.get("timing") or {}
+        wns, whs = t.get("wns_ns"), t.get("whs_ns")
     stop = str(s.get("stop") or "")
-    own = bool(stop.startswith(PAUSE_STOP) and gates and all(gates.values()) and final.get("pass") is True and customer.get("ok", True) is not False)
+    asked = load(run / "config.json").get("stop_after")                         # brief 460B: such a run says "done"; the last stage it visited must be that one (the config keeps it as text)
+    to_the_end = stop.startswith(PAUSE_STOP) or (stop == "done" and str((s.get("stages_visited") or ["-"])[-1]) == str(asked))
+    own = bool(to_the_end and gates and all(gates.values()) and final.get("pass") is True and customer.get("ok", True) is not False)
     timing_met = wns is not None and wns >= 0 and (whs is None or whs >= 0)
-    bit = bool(list((design / "build").glob("base/*.bit")))
+    bit = bool(list((design / "build").glob("base/*.sof" if quartus else "base/*.bit")))
     hidden = None if grade["grade"] == "not graded" else bool(grade["grade"] == "passed" and grade["tests"] and grade["tests_passed"] == grade["tests"])
     if hidden is None:
         both = None if own else False

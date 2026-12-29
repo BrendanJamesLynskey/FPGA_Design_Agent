@@ -321,7 +321,7 @@ def test_a_bench_that_was_given_leaves_the_failure_with_the_rtl(tmp_path):
 def test_a_runner_that_died_is_tried_again(tmp_path):
     runner = types.SimpleNamespace(run=lambda *a, **k: types.SimpleNamespace(returncode=1))
     rt = types.SimpleNamespace(design=tmp_path, run_dir=tmp_path, session=types.SimpleNamespace(runner=runner))
-    g = {"stages": {"post_route": {"crossings": {"held": ["bus to d"]}}}}
+    g = {"stages": {"post_route": {"crossings": {"crossings": {"held": ["bus to d"]}}}}}
     assert GR._held_data(rt, "base", g) and GR._held_data(rt, "base", g)
 
 
@@ -338,15 +338,26 @@ def test_the_run_makes_the_evidence_itself_once_for_a_build_and_a_bench(tmp_path
         (b / H.EVIDENCE).write_text("{}")
         return types.SimpleNamespace(returncode=0)
     rt = types.SimpleNamespace(design=tmp_path, run_dir=tmp_path, session=types.SimpleNamespace(runner=types.SimpleNamespace(run=run)))
-    g = {"sources_sha256": "a", "stages": {"post_route": {"crossings": {"held": ["bus to d"]}}}}
+    g = {"sources_sha256": "a", "stages": {"post_route": {"crossings": {"crossings": {"held": ["bus to d"]}}}}}
     assert GR._held_data(rt, "base", g) and not GR._held_data(rt, "base", g) and len(calls) == 1
     (tmp_path / "tests" / "test_a_rtl.py").write_text("changed")
     assert GR._held_data(rt, "base", g)
     (b / H.EVIDENCE).write_text("changed by a role")
     assert GR._held_data(rt, "base", g) and len(calls) == 3
-    assert not GR._held_data(rt, "base", {"stages": {"post_route": {"crossings": {"held": []}}}})
+    assert not GR._held_data(rt, "base", {"stages": {"post_route": {"crossings": {"crossings": {"held": []}}}}})
 
 
 def test_the_simulation_runs_in_the_sandbox():
     from agent.core import runner
     assert "held_data" in runner.SANDBOX_KINDS
+
+
+def test_the_run_finds_the_held_values_in_the_gates_own_record(tmp_path):
+    """Brief 460B: the record was read one level too high and the tests above had the same wrong shape by hand, so no run ever started the simulation."""
+    T458.build(tmp_path, **{**T458.crossing(), "lines": T458.HELD})
+    r = QG.evaluate(tmp_path / "build")
+    assert T458.failed(r) == {X.CROSSINGS}
+    kinds = []
+    runner = types.SimpleNamespace(run=lambda kind, *a, **k: kinds.append(kind) or types.SimpleNamespace(returncode=1))
+    rt = types.SimpleNamespace(design=tmp_path, run_dir=tmp_path, session=types.SimpleNamespace(runner=runner))
+    assert GR._held_data(rt, "base", r) and kinds == ["held_data"]

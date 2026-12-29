@@ -3,8 +3,8 @@
 ``agent/core/constraints.py`` does this for a Vivado board (``design.xdc`` from the master XDC). The two files differ in what they carry:
 
 * an SDC holds timing only. Pins and I/O standards are not in it: ``flow/quartus/project.py`` assigns them from ``boards/<board>/pins.yaml``
-  by the top-level port's **name**, so on such a board the top's ports use the board's own names (``LEDR``, ``KEY``; a bit of a connector may be
-  written as a scalar, ``ARDUINO_IO0`` for ``ARDUINO_IO[0]``);
+  by the top-level port's **name**, so on such a board the top's ports use the board's own names (``LEDR``, ``KEY``; one bit of a group may be
+  written as a scalar, ``ARDUINO_IO0`` for ``ARDUINO_IO[0]``, ``KEY0`` for ``KEY[0]``);
 * an ``.xdc`` in the design is an error (``FDA-SDC-1``), never ignored: Quartus does not read it, so the design would be unconstrained.
 
 Rules (raw findings, as in constraints.py; the ids that mean the same thing are the same):
@@ -105,7 +105,7 @@ def generate_sdc(board_dir: Path, mapping: list[dict[str, str]]) -> dict[str, An
         elif port == base and [t for t in targets] == [f"{base}[{i}]" for i in range(len(targets))]:
             named = [(t, t) for t in targets]
         else:
-            alias = f" (or {base}{want[0]})" if len(targets) == 1 and base in qp.SCALAR_CONNECTORS else ""
+            alias = f" (or {qp.scalar_name(targets[0])})" if len(targets) == 1 and qp.scalar_name(targets[0]) else ""
             errors.append(f"resource {res} -> port {port!r}: on this board the pins are assigned by the port's name, so the top-level port must be called "
                           f"{base if len(targets) > 1 else targets[0]}{alias}, not {port}" + ("; a bus starts at bit 0" if port == base else ""))
             continue
@@ -186,7 +186,7 @@ def check_sdc(text: str, board_dir: Path) -> list[dict[str, Any]]:
     clocks, clk = clock_ports(board_dir), board["clock"]
     want = 1000.0 / float(clk["freq_mhz"])
     seen_clock = uncertainty = False
-    names = {*pins, *(re.sub(r"\[(\d+)\]$", r"\1", p) for p in pins if p.split("[")[0] in qp.SCALAR_CONNECTORS)}
+    names = {*pins, *(n for n in map(qp.scalar_name, pins) if n and qp.board_port(n, pins))}
     for n, raw in enumerate(lines, 1):
         code = raw.split("#", 1)[0]
         if not code.strip():
@@ -221,8 +221,8 @@ def check_sdc(text: str, board_dir: Path) -> list[dict[str, Any]]:
 
 
 def _alias_patterns(board: dict[str, Any]) -> list[str]:
-    """The slow-port patterns for the scalar spelling of a connector bit (``ARDUINO_IO\\[1\\]`` also as ``ARDUINO_IO1``)."""
-    return [p.replace(r"\[", "").replace(r"\]", "") for p in board.get("slow_ports") or [] if p.split("\\")[0] in qp.SCALAR_CONNECTORS]
+    """The slow-port patterns for the scalar spelling of one bit (``ARDUINO_IO\\[1\\]`` also as ``ARDUINO_IO1``)."""
+    return [p.replace(r"\[", "").replace(r"\]", "") for p in board.get("slow_ports") or [] if r"\[" in p]
 
 
 def check_sdc_safety(text: str) -> list[dict[str, Any]]:
@@ -298,6 +298,13 @@ def top_findings(board_dir: Path, top: str, ports: list[tuple[str, str]] | None,
     for b in dict.fromkeys(p.split("[")[0] for p in unknown):
         add("FDA-CON-7", f"top port {b} ({', '.join(p for p in unknown if p.split('[')[0] == b)[:80]}) is not in the board's pin list, so it would get no pin. The board's ports: "
                          f"{', '.join(sorted({x.split('[')[0] for x in pins}))}")
+    where: dict[str, list[str]] = {}
+    for _, p in ports:
+        if b := qp.board_port(p, pins):
+            where.setdefault(b, []).append(p)
+    for b, ps in where.items():
+        if len(ps) > 1:
+            add("FDA-CON-7", f"top ports {' and '.join(ps)} are the same board port {b}: one pin cannot serve two ports")
     have = {p.split("[")[0] for _, p in ports}
     elsewhere = {con._base(p) for p in other_module_ports or ()}
     for s in dict.fromkeys(spec_ports):

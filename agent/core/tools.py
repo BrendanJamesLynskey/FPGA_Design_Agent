@@ -1367,7 +1367,7 @@ QUARTUS_DESCRIPTIONS = {
     "check_constraints": "Check design.sdc and the top's ports against the board: the board clock and its period, clock uncertainty, every port named as a "
                          "board pin, no .xdc file in the build.",
     "board_constraints": "Write design.sdc from the board's resource names. 'map' is a list of {resource, port}: resource is a board resource, port is YOUR "
-                         "design's port name, which must be the board's own name (the pin follows the name). It writes the board clock, the clock uncertainty and "
+                         "design's port name, which must be the board's own name (the pin follows the name; KEY0 also stands for KEY[0]). It writes the board clock, the clock uncertainty and "
                          "the timing of slow and asynchronous ports. With no 'map', returns the board's resource list.",
     "program": "Load the approved .sof into the attached board's SRAM (never flash) over its USB-Blaster. Needs stage configuration-and-debug, a passing build and the "
                "owner's approval of that file.",
@@ -1650,8 +1650,8 @@ def board_constraints_sdc(s: Session, board_dir: Path, map: list[dict[str, str]]
     if not map:
         cat = sdc.resource_catalogue(board_dir)
         return {"output": "board resources (name[first:last]):\n" + con.describe_catalogue(cat) + "\nThis board is built by Quartus: the tool writes design.sdc "
-                "(timing only) and the flow assigns the pins by port name, so each top-level port uses the board's own name in capitals (LEDR, KEY; a "
-                "connector bit may be a scalar, ARDUINO_IO0).", "resources": sorted(cat)}
+                "(timing only) and the flow assigns the pins by port name, so each top-level port uses the board's own name in capitals (LEDR, KEY; one "
+                "bit may be a one-bit port without the brackets: KEY0 is KEY[0], ARDUINO_IO0 is ARDUINO_IO[0]).", "resources": sorted(cat)}
     r = sdc.generate_sdc(board_dir, map)
     if not r["ok"]:
         return {"ok": False, "output": "not written:\n" + "\n".join(r["errors"]), "errors": r["errors"]}
