@@ -137,7 +137,7 @@ def _map() -> str:
 
 
 def page(R: dict) -> str:
-    out = ['<section class="hero"><p class="eyebrow">One complete run</p><h1>From a written request to a passing board</h1>'
+    out = ['<section class="hero"><p class="eyebrow">One complete run</p><h1>From a written request to a board</h1>'
            '<p class="lede">A memory test for a Kria KR260 board. FPGA Force built this design. A model answered the questions as the customer, '
            'and no engineer agreed the requirements or signed off the result.</p>'
            '<p>This run used the earlier interview, with one proposed answer for each question.</p>'

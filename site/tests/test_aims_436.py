@@ -35,12 +35,12 @@ def test_no_figure_is_in_view_on_the_home_page():
 def test_the_first_screen_says_that_it_does_not_work_reliably_yet():
     page = (PUB / "index.html").read_text()
     hero = page[page.index('<section class="hero">'):page.index('id="shown"')]
-    D, W = home.build()["adds"], home.build()["progress"]                          # brief 478: the idea, then the one statement "Work in progress"
-    for t in (D["heading"], D["link"], D["gain"], W["who"], *(x["text"] for x in [*D["points"], *W["points"]])):
+    D, W = home.build()["adds"], home.build()["progress"]                          # brief 478, less the aim's own sentence (brief 491, for length; the headline and its first line state the aim): the idea, then the one statement "Work in progress"
+    for t in (D["heading"], D["link"], W["who"], *(x["text"] for x in [*D["points"], *W["points"]])):
         assert html.escape(t) in hero, t
     assert "This is a work in progress." in page[page.index('<section class="hero">'):page.index("</section>")]   # the owner, 29 December: said at the top
     assert "poor requirements capture is the root cause" in hero
-    assert "acts as a specialist FDE" in D["link"] and D["gain"].startswith("The aim:") and "That it is reliable: a design can pass its own checks and still be wrong." in view("index.html")
+    assert "acts as a specialist FDE" in D["link"] and "FPGA Force is aimed at requirements capture and verification." in hero and "That it is reliable: a design can pass its own checks and still be wrong." in view("index.html")
     assert hero.count("results.html") == 1
     assert not re.search(r"frontier|open[- ]weights?|smaller model|\b(?:is|makes it) (?:more )?dependable", view("index.html"), re.I)
 

@@ -25,8 +25,8 @@ def test_the_words_are_the_yaml_and_the_records():
 
 def test_order_and_headline():
     assert re.search(r"<h1>(.*?)</h1>", HOME)[1] == HEADLINE and OWNERS in HOME
-    ids = ['id="problem"', 'id="adds"', 'id="progress"', 'id="shown"', 'id="journey"', 'id="gains"', 'id="navigator"', 'id="practices"', 'id="checking"', 'id="going"', 'id="premise"',
-           'id="next-step"']                                                   # brief 478: the problem, the idea, how far it is, in use, the habits, where it is going, read more
+    ids = ['id="problem"', 'id="adds"', 'id="progress"', 'id="shown"', 'id="passes"', 'id="journey"', 'id="gains"', 'id="navigator"', 'id="checking"', 'id="going"', 'id="premise"',
+           'id="next-step"']                                                   # brief 478: the problem, the idea, how far it is, what a pass does not tell (brief 491; the habits are on why.html), in use, where it is going, the author
     at = [HOME.index(i) for i in ids]
     assert at == sorted(at), at
 
@@ -87,7 +87,53 @@ def test_amendment_2():
 
 
 def test_amendment_3():
-    """One agreed line on the author's other project: word for word, last under "Read more or get in touch", once on the whole site, no link."""
-    line = "auto-FDE, by the same author, is an early prototype of a service that interviews an expert and builds a small, tested agent for one job. It has tried one FPGA job, with invented teams, and is not yet good enough to use."
+    """One agreed line on the author's other project (its words changed by the planner in brief 491, to set the two projects apart): once on the whole site, no link, and
+    the page ends on the author and the contact, not on it."""
+    line = ("auto-FDE, by the same author, is an early prototype: where FPGA Force takes a written request towards a bitstream, "
+            "it would build a small specialist agent for one routine job of a team.")
     assert sum(f.read_text().lower().count(line.split(",")[0].lower()) for f in PUB.rglob("*.html")) == 1
-    assert re.search(r"<li>" + re.escape(line) + r"</li>\s*</ul>", HOME[HOME.index('id="next"'):])
+    end = HOME[HOME.index('id="next-step"'):]
+    assert f"<p>{line}</p>" in end and end.index(line) < end.index("Brendan Lynskey has worked") < end.index("linkedin.com")
+
+
+def test_what_a_pass_does_not_tell_you():
+    """Brief 491: each case is drawn, links to its record on the site, names no figure, and does not say that the agent found it in a run."""
+    P = home.build()["passes"]
+    part = HOME[HOME.index('id="passes"'):HOME.index('id="journey"')]
+    for c in P["cases"]:
+        page, anchor = c["href"].split("#")
+        assert f'id="{anchor}"' in (PUB / page).read_text() and f'href="{c["href"]}"' in part and html.escape(c["alt"]) in part, c["id"]
+    said = " ".join([P["lead"], *(c[k] for c in P["cases"] for k in ("title", "fine", "wrong"))])
+    assert "Vivado" in said and "written with them in mind" in said and not re.search(r"\d|the agent found|the author", said)
+    assert "A general coding agent built the design." in part and "vendor tool's report" not in SEEN
+
+
+def test_the_record_behind_each_case_stops_the_build(monkeypatch):
+    import copy
+    cdc = json.loads((SITE.parent / "results/16_cdc_gate_2026_1/mutant_table.json").read_text())["rows"]
+    real = lambda p: json.loads((SITE.parent / p).read_text())                         # noqa: E731
+    home.check_passes(cdc, real)
+    bad = copy.deepcopy(cdc)
+    next(r for r in bad if r["kind"] == "correct")["gate_flags"] = True
+
+    def changed(path, edit):
+        def j(p):
+            d = real(p)
+            if p == path:
+                edit(d)
+            return d
+        return j
+    for rows, j in ((bad, real),
+                    (cdc, changed("results/208/measured.json", lambda d: d["vivado"]["a7_u_srclog"]["route"]["timing"].update(wns=-1))),
+                    (cdc, changed("results/b30/hil_runs/b30_hil_audio_pinfault.hil.json", lambda d: d["checks"]["identity"].update({"pass": False})))):
+        try:
+            home.check_passes(rows, j)
+        except AssertionError:
+            continue
+        raise RuntimeError("a changed record went unnoticed")
+
+
+def test_the_picture_opens_on_the_request_not_on_a_failed_check():
+    steps = json.loads(html.unescape(re.search(r'id="job-play".*?data-steps="(.*?)"', HOME, re.S)[1]))
+    run = next(r for r in json.loads((SITE / "data" / "journey.json").read_text())["runs"] if r["id"] == "reached")["steps"]
+    assert steps[0] == [run[0]["row"], True, home.OPENING] and steps[1:] == [[s["row"], s["ok"], s["cap"]] for s in run]

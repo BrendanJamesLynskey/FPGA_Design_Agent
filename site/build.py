@@ -31,7 +31,7 @@ REPO = "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent"
 
 PAGES = [  # file, nav label, title, description, data keys inlined
     ("index.html", "Home", "FPGA Force", "An agentic FPGA design environment: from a plain-English request to a checked bitstream. Language-model agents write the spec, tests and RTL; checks run by code judge them, and a person approves anything that touches a board.", []),
-    ("why.html", "Why", "Why FPGA Force", "The one-page summary: what makes this agent different; each claim opens to what it means, an example from this project with its numbers, what it does not do yet, and where to read more.", []),
+    ("why.html", "Why", "Why FPGA Force", "What makes this agent different: each claim opens to what it means, an example from this project with its numbers, what it does not do yet, and where to read more.", []),
     ("agent.html", "The agent", "The agent", "The agent itself: a LangGraph controller over Deep Agents or Claude Code role agents, drawn from its code, with a recorded run replayed through the diagrams.", ["agent_graph"]),
     ("navigator.html", "The Navigator", "The Navigator", "The page an engineer uses to work with the agent: start a design, answer its questions, ask for changes while it works, change a finished design, or ask for only a part. Pictures of the real page, and what it cannot do yet.", []),
     ("changes.html", "What's new", "What changed in the agent since 23 November", "Every merged change to the agent since 23 November 2026, in plain words: what it does, what a committed record shows and with which model, what it does not show, and the evidence, each linked to its pull request.", []),
@@ -250,9 +250,6 @@ def block(name, d):
             return home.job(H, d["journey"], pictures.journey(d["journey"]))
         if name == "home_checking":
             return home.checking(H)
-        if name == "home_practices":                             # brief 457
-            import practices
-            return practices.section(d["practices"])
         if name == "home_going":
             import ideas
             return ideas.going(d["ideas"])
@@ -269,7 +266,7 @@ def block(name, d):
         import aims
         import gains
         import practices
-        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), gains.section(d["gains"], long=True) + practices.section(d["practices"], long=True), aims.section(d["aims"]))
+        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), gains.section(d["gains"], long=True) + practices.section(d["practices"]), aims.section(d["aims"]))
     if name == "questions_body":
         import questions_page
         return questions_page.body(d["questions"]["content"])

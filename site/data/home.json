@@ -1,12 +1,15 @@
 {
  "adds": {
-  "gain": "The aim: less work on the wrong design, and better evidence for the right one.",
+  "habits": {
+   "href": "why.html#practices",
+   "label": "The habits of a good team"
+  },
   "heading": "The idea: work as a good engineer does",
-  "link": "A forward-deployed engineer (FDE) works between a customer and the model. FPGA Force acts as a specialist FDE for FPGA development.",
+  "link": "A forward-deployed engineer (FDE) sits with the customer and turns what they want into something that can be built. FPGA Force acts as a specialist FDE for FPGA development.",
   "points": [
    {
     "label": "Requirements",
-    "text": "Use FPGA knowledge to see where to press, until the request can be read only one way."
+    "text": "Use FPGA knowledge to find the gaps, until the request can be read only one way."
    },
    {
     "label": "Verification",
@@ -62,9 +65,41 @@
   "marker": "The ring follows a recorded run."
  },
  "next": {
-  "heading": "Read more or get in touch",
+  "heading": "About the author",
   "href": "run.html",
-  "label": "Read one complete run"
+  "label": "Read one complete run",
+  "sister": "auto-FDE, by the same author, is an early prototype: where FPGA Force takes a written request towards a bitstream, it would build a small specialist agent for one routine job of a team."
+ },
+ "passes": {
+  "cases": [
+   {
+    "alt": "A chip whose own checks pass. Its sound output goes to the pin of a light. The audio jack, ringed, gets nothing.",
+    "by": "A general coding agent built the design.",
+    "fine": "Simulation and every check inside the chip passed.",
+    "href": "expertise.html#hil",
+    "id": "pin",
+    "title": "Pin moved on purpose",
+    "wrong": "No sound reached the audio jack; only measuring there showed it."
+   },
+   {
+    "alt": "A register on clock A drives a register on clock B directly, with no synchroniser between them. The crossing is ringed.",
+    "fine": "Vivado's own report, used alone, missed about half of the planted mistakes.",
+    "href": "verification.html#caught",
+    "id": "crossing",
+    "title": "Clock crossing",
+    "wrong": "The flow's check, written with them in mind, flagged them all and passed the correct designs."
+   },
+   {
+    "alt": "Clock A and clock B enter a mux, whose output clocks a register. A path from a register on clock A to that one, which may be running on clock B, is ringed: it is no longer timed.",
+    "fine": "Declaring the clocks exclusive made the timing pass.",
+    "href": "expertise.html#clocking",
+    "id": "mux",
+    "title": "Clock mux",
+    "wrong": "It also hid a real crossing."
+   }
+  ],
+  "heading": "What a pass does not tell you",
+  "lead": "Measured in this project. The ring marks the fault."
  },
  "problem": {
   "heading": "A request leaves gaps",
@@ -98,19 +133,19 @@
   "who": "By one engineer, Brendan Lynskey."
  },
  "shown": {
-  "heading": "What has been shown, and what has not",
+  "heading": "Shown, and not shown",
   "points": [
-   "It has taken small designs from a written request to a bitstream that meets timing. Those runs were started from a terminal and ran unattended, with a model answering for the customer.",
+   "It has taken small designs from a written request to a bitstream that meets timing. Those runs were started from a terminal and ran unattended.",
    "One small design it built has passed its checks on a real board.",
    "The test of asking compared a short round of questions with none. The questions were a plain model's, not FPGA Force's own. The tasks were small and public, with one run each, in simulation.",
-   "The measurement can be judged. The hidden tests were proved on planted bugs, the rules were written first, and the misses are published. The benchmark was audited, and its faults were then mended."
+   "The measurement can be judged. The hidden tests, which no agent sees, were proved on planted bugs, the rules were written first, and the misses are published. The benchmark was audited, and its faults were then mended."
   ]
  },
  "status": {
   "lines": [
    {
     "label": "That it is reliable",
-    "text": "Fewer than half of the runs on benchmark tasks (set problems) pass both the agents' own checks and the hidden tests, which no agent sees. The tasks are public, so a model may have seen them. The fixes made since have shown no gain."
+    "text": "Fewer than half of the runs on benchmark tasks (set problems) pass both the agents' own checks and the hidden tests. The tasks are public, so a model may have seen them. The fixes made since have shown no gain."
    },
    {
     "label": "That it beats a general agent",
@@ -199,7 +234,7 @@
     "title": "The tools already in use"
    }
   ],
-  "heading": "What a team of FPGA engineers would get",
+  "heading": "What a team would get",
   "know": "How would you know it is right? Read each requirement against the check named for it, and ask whether that check could fail. A design that misreads the request can still pass every check."
  }
 }

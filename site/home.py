@@ -31,7 +31,7 @@ def build() -> dict:
         assert g["state"] == "Design aim" or g["records"], f"{g['id']}: {g['state']} without a record"
         assert not re.search(r"\d", " ".join(g[k] for k in ("title", "text", "how", "catch"))), f"{g['id']}: a figure typed in the prose"
         g["records"] = [expertise.link(r) for r in g["records"]]
-    front = [*y["problem"].values(), *(y["adds"][k] for k in ("heading", "link", "gain")), *(x["text"] for k in ("adds", "progress") for x in y[k]["points"]), y["progress"]["who"], *y["shown"]["points"], y["author"]["who"], y["example"]["request"], y["example"]["open"], *(c[k] for c in y["example"]["choices"] for k in ("choice", "see")), *(x["text"] for x in y["status"]["lines"])]
+    front = [*y["problem"].values(), *(y["adds"][k] for k in ("heading", "link")), *(x["text"] for k in ("adds", "progress") for x in y[k]["points"]), y["progress"]["who"], *y["shown"]["points"], y["author"]["who"], y["example"]["request"], y["example"]["open"], *(c[k] for c in y["example"]["choices"] for k in ("choice", "see")), *(x["text"] for x in y["status"]["lines"]), y["passes"]["heading"], y["passes"]["lead"], *(c[k] for c in y["passes"]["cases"] for k in ("title", "fine", "wrong")), y["next"]["sister"]]
     assert not any(re.search(r"\d", t) for t in front), "the home page states the aim and holds no figure (brief 436)"
     j = lambda p: json.loads((ROOT / p).read_text())                                    # noqa: E731
     bring = j("site/data/board.json")["agent_bringups"]
@@ -46,7 +46,23 @@ def build() -> dict:
     cdc = j("results/16_cdc_gate_2026_1/mutant_table.json")["rows"]                        # brief 488
     bad = [r for r in cdc if r["kind"] == "mutant"]
     assert all(r["gate_flags"] for r in bad) and 0.4 <= sum(not r["report_cdc_alone_flags"] for r in bad) / len(bad) <= 0.6, "the sentence on clock crossings"
+    check_passes(cdc, j)
     return y
+
+
+def check_passes(cdc: list, j) -> None:
+    """Brief 491: each sentence under "What a pass does not tell you" against its record."""
+    good = [r for r in cdc if r["kind"] == "correct"]
+    assert good and not any(r["gate_flags"] for r in good), "crossing: the check passed the correct designs"
+    V = j("results/208/measured.json")["vivado"]
+    for part in ("a7", "k26"):
+        none, grouped, kept = (V[f"{part}_u_{k}"]["route"] for k in ("none", "srclog", "genphys"))
+        assert none["timing"]["wns"] < 0 < grouped["timing"]["wns"] and kept["timing"]["wns"] < 0, "mux: only declaring the source clocks exclusive made the timing pass"
+        assert none["cdc"]["crossings"] and kept["cdc"]["crossings"] and not grouped["cdc"]["crossings"], "mux: the crossing is there and is no longer reported"
+    jack = {k: c["pass"] for k, c in j("results/b30/hil_runs/b30_hil_audio_pinfault.hil.json")["checks"].items()}
+    assert [k for k, ok in jack.items() if not ok] == ["tone_at_the_jack"] and len(jack) > 1, "pin: only the measurement at the jack fails"
+    assert all(c["pass"] for c in j("results/b30/hil_runs/b30_hil_audio.hil.json")["checks"].values()), "pin: the unmoved design passes"
+    assert "It passes simulation and every check made inside the FPGA" in (ROOT / "designs/b30_hil_audio_pinfault/AGENT.md").read_text(), "pin: simulation passes"
 
 
 # ---- pieces ---------------------------------------------------------------------------------------------------------------------------------
@@ -77,16 +93,39 @@ def about(H: dict) -> str:
     """Under the headline (brief 478): the problem, drawn; the idea; and the one statement of how far it is, with its detail in a drawer."""
     Q, D, W, X, L = H["problem"], H["adds"], H["progress"], H["shown"], H["progress"]["figures"]
     return (f'<h2 id="problem">{e(Q["heading"])}</h2><p>{e(Q["known"])}</p><p>{e(Q["text"])}</p>{example(H)}'
-            f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["link"])} <strong>{e(D["gain"])}</strong></p>{_rows(D["points"])}'
+            f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["link"])}</p>{_rows(D["points"])}<p><a href="{e(D["habits"]["href"])}">{e(D["habits"]["label"])}</a>, and <a href="why.html#aims" id="why-cta">the aims</a>.</p>'
             f'<h2 id="progress">{e(W["heading"])}</h2><div class="nextstep"><p>{e(W["who"])}</p>{_rows(W["points"])}<p><a href="{e(L["href"])}">{e(L["label"])}</a></p></div>'
             f'<details class="more" id="shown"><summary>{e(X["heading"])}</summary><h4>Shown</h4><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in X["points"])
-            + f'</ul><h4>Not shown</h4>{_rows(H["status"]["lines"])}</details>')
+            + f'</ul><h4>Not shown</h4>{_rows(H["status"]["lines"])}</details>{passes(H)}')
+
+
+def _fault(c: dict) -> str:
+    """One small drawing for each case (brief 491); the ring marks the fault."""
+    def cell(x, y, w, h, t):
+        return f'<rect x="{x}" y="{y}" width="{w}" height="{h}"/><text x="{x + w / 2:g}" y="{y + h / 2 + 4.5:g}" text-anchor="middle">{e(t)}</text>'
+    ring = lambda x, y, r=13: f'<circle class="ring" cx="{x}" cy="{y}" r="{r}"/>'           # noqa: E731
+    body = {
+        "crossing": '<text x="52" y="14" text-anchor="middle">clock A</text><text x="200" y="14" text-anchor="middle">clock B</text><line class="split" x1="126" y1="4" x2="126" y2="92"/>'
+                    + cell(16, 34, 72, 34, "register") + cell(164, 34, 72, 34, "register") + _head(88, 51, 164, 51) + ring(126, 51),
+        "mux": cell(22, 4, 78, 30, "on clock A") + cell(170, 4, 78, 30, "on A or B") + _head(100, 19, 170, 19) + '<text x="2" y="60">clock A</text><text x="2" y="90">clock B</text>'
+               '<path class="run" d="M54 55 H104 M54 85 H104 M76 55 V42"/><path d="M76 34 L72 42 L80 42 Z"/><path class="shape" d="M104 46 L144 56 L144 84 L104 94 Z"/>'
+               '<text x="124" y="75" text-anchor="middle">mux</text><path class="run" d="M144 70 H213 V42"/><path d="M213 34 L209 42 L217 42 Z"/>' + ring(135, 19),
+        "pin": cell(4, 20, 104, 56, "chip: all pass") + _head(108, 34, 166, 34) + '<text x="172" y="38">light</text><text x="172" y="70">audio jack</text>'
+               '<line class="split" x1="108" y1="65" x2="166" y2="65"/>' + ring(137, 65),
+    }[c["id"]]
+    return _svg("ps" + c["id"], 252, 96, c["title"], c["alt"], body)
+
+
+def passes(H: dict) -> str:
+    X = H["passes"]
+    cards = "".join(f'<li>{_fault(c)}<p><strong><a href="{e(c["href"])}">{e(c["title"])}</a></strong></p><p>{e(c["fine"])}</p><p><b>{e(c["wrong"])}</b>{" " + e(c["by"]) if c.get("by") else ""}</p></li>'
+                    for c in X["cases"])
+    return f'<h2 id="passes">{e(X["heading"])}</h2><p>{e(X["lead"])}</p><ul class="passes">{cards}</ul>'
 
 
 def next_step(H: dict) -> str:
     N, A = H["next"], H["author"]
-    return (f'<h2 id="next-step">{e(N["heading"])}</h2><p>{e(A["who"])} <a href="{e(A["url"])}" rel="me">{e(A["label"])}</a>.</p>'
-            f'<p><a class="bigstep" href="{e(N["href"])}">{e(N["label"])} &rarr;</a></p>')
+    return (f'<h2 id="next-step">{e(N["heading"])}</h2><p>{e(N["sister"])}</p><p>{e(A["who"])} <a href="{e(A["url"])}" rel="me">{e(A["label"])}</a>.</p>')
 
 
 def _svg(ident: str, w: int, h: int, title: str, desc: str, body: str) -> str:
@@ -149,6 +188,9 @@ AT_WIDE = {0: [48, 52], 1: [164, 52], 2: [298, 4], **{r: [454, 52] for r in rang
 AT_NARROW = {0: [180, 2], 1: [180, 60], 2: [82, 128], **{r: [180, 228] for r in range(3, 9)}, 9: [180, 366], 10: [180, 366]}
 
 
+OPENING = "The interview comes first."
+
+
 def job_picture(J: dict) -> str:
     desc = ("The engineer writes the request and answers the agents' questions. The engineer agrees the specification. One agent writes the tests and another "
             "the design, with a wall between them. Code reads the tool reports. The engineer judges the evidence and approves loading the board.")
@@ -185,10 +227,10 @@ def job_picture(J: dict) -> str:
         o.append(f'<g class="marker" data-at="{e(json.dumps(at))}" style="transform:translate({x}px,{y}px)"><circle r="8"/></g>')
         svg = _svg("job" + ("w" if wide else "n"), w, h - top, "One job from request to board", desc, "".join(o))
         return svg.replace(f'viewBox="0 0 {w} {h - top}"', f'viewBox="0 {top} {w} {h - top}"')
-    steps = json.dumps([[s["row"], s["ok"], s["cap"]] for s in run["steps"]])
+    steps = json.dumps([[run["steps"][0]["row"], True, OPENING], *([s["row"], s["ok"], s["cap"]] for s in run["steps"])])       # brief 491: it opens on the request, not on a check
     return (f'<div class="player jobplay" id="job-play" role="group" aria-label="The recorded run that reached the board, on the job picture" data-steps="{e(steps)}">'
             '<figure class="hmfig">' + agent_page.both(draw(True), draw(False)) + "</figure>"
-            '<p class="cap">The interview comes first.</p></div>')
+            '<p class="cap">' + OPENING + "</p></div>")
 
 
 def strips(J: dict) -> str:
@@ -221,9 +263,10 @@ def job(H: dict, J: dict, replay: str) -> str:
     return (f'<h2 id="journey">{e(X["heading"])}</h2><p>{e(X["intro"])}</p>{job_picture(J)}<p class="small">{e(X["marker"])}</p>'
             '<details class="more"><summary>Replay the two recorded runs</summary>'
             '<p>The request: a small memory design, to &ldquo;prove that block RAM contents survive configuration exactly&rdquo;.</p>' + strips(J) + replay
-            + '<p class="small">In the run that reached the board a model answered the questions, and nobody judged the evidence. The board step was started separately, at the project owner\'s request; the run did not carry on by itself. '
+            + '<p class="small">In the run that reached the board nobody judged the evidence. The board step was started separately, at the project owner\'s request; the run did not carry on by itself. '
               'The two runs used different versions of FPGA Force, so they are not a comparison. The one that reached the board is from an earlier set and is '
-              'not counted in the results; the one that stopped is. The board run made one pass of the memory test, where the request asks for many more.</p></details>')
+              'not counted in the results; the one that stopped is. The board run made one pass of the memory test, where the request asks for many more.</p></details>'
+            f'<p><a class="bigstep" href="{e(H["next"]["href"])}">{e(H["next"]["label"])} &rarr;</a></p>')
 
 
 def checking(H: dict) -> str:
@@ -231,7 +274,7 @@ def checking(H: dict) -> str:
     return (f'<details class="more" id="checking"><summary>{e(C["heading"])}</summary><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in C["points"])
             + "<li><b>No gain from the fixes.</b> Two rounds of the same tasks are too close to tell apart.</li>"
               "<li><b>No score on unseen tasks.</b> Every result so far is on tasks used while building it.</li></ul>"
-              "<p>A first comparison is in: with a model as customer, at the asking stage, FPGA Force's new way of asking did no better than a plain model's, and scored slightly lower. "
+              "<p>A first comparison is in: at the asking stage, FPGA Force's new way of asking did no better than a plain model's, and scored slightly lower. "
               "That comparison built no designs.</p>"
               "<p>In a first test with a simulated customer, a short round of questions led to many more correct designs. That was partly because the customer corrected the agent's own choices. "
               "That test compared asking with not asking. The questions were a plain model's, not FPGA Force's own. The tasks were small and public, with one run each, in simulation.</p>"

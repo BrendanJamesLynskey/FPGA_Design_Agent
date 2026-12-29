@@ -25,11 +25,12 @@ def test_the_data_is_the_yaml_checked_against_the_records():
         assert json.loads((SITE / "data" / f"{name}.json").read_text()) == json.loads(json.dumps(mod.build())), name
 
 
-def test_one_picture_on_both_pages_gives_every_state_in_words_and_by_shape():
+def test_one_picture_on_why_gives_every_state_in_words_and_by_shape():
     P = practices.build()
     fig = re.search(r'<figure class="hmfig practices">.*?</figure>', practices.section(P), re.S)[0]
-    for page in ("index.html", "why.html"):
-        assert (PUB / page).read_text().count(fig) == 1, page
+    assert (PUB / "why.html").read_text().count(fig) == 1
+    home = (PUB / "index.html").read_text()                                    # brief 491: readers skimmed it on home, which now links to it
+    assert 'id="practices"' not in home and 'href="why.html#practices"' in home
     for r in P["rows"]:
         assert fig.count(html.escape(f'{P["states"][r["state"]]["label"]}: {r["practice"]}. {r["does"]}')) == 2, r["id"]          # the wide and the narrow drawing
     for state in practices.STATES:
@@ -53,6 +54,8 @@ def test_each_idea_says_what_would_keep_it_and_what_would_end_it_and_home_leads_
         assert f'id="{i["id"]}"' in page and all(i[k] in page for k in ideas.FIELDS), i["id"]
         assert i["line"] in view("ideas.html")
     home = (PUB / "index.html").read_text()
+    for i in (i for i in I["ideas"] if i.get("home")):
+        assert i["home"] in view("index.html") and "dropped if" in i["home"], i["id"]
     assert 'href="ideas.html"><strong>Ideas not yet tested' in home and home.index('id="going"') < home.index('id="next-step"')
 
 
