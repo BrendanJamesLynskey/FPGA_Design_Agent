@@ -951,6 +951,11 @@ def _yaml_strings(text: str) -> str:
     return "\n".join(out)
 
 
+def choices_of(q: Any) -> list[dict[str, Any]] | None:
+    """The offered choices of a question; None for the questions of the readiness rounds (``readiness.Q``), which never carry any."""
+    return getattr(q, "choices", None)
+
+
 class SpecOracle:
     """Answers only from a hidden full spec file. ``llm`` is a callable (system, user) -> dict with keys
     ``answer`` and ``quote``; the quote must appear verbatim in the hidden spec (or every line or sentence of it), else the answer is refused and
@@ -979,9 +984,9 @@ class SpecOracle:
 
     def _read(self, out: dict[str, Any], q: Question | None = None) -> tuple[str, Any]:
         a, quote = str(out.get("answer", NOT_SPECIFIED)), out.get("quote")
-        if q is not None and q.choices is not None:                # brief 487: a picked choice, or the customer's own words
+        if q is not None and choices_of(q) is not None:            # brief 487: a picked choice, or the customer's own words
             from agent.graph import ask_form
-            a, self.pick, self.means = ask_form.taken(q.choices, out.get("pick"), a)
+            a, self.pick, self.means = ask_form.taken(choices_of(q), out.get("pick"), a)
             a = a if a.strip() else NOT_SPECIFIED                  # neither a choice that is there nor words: no answer
         if self._quote_mend and isinstance(quote, list) and quote and all(isinstance(x, str) for x in quote):
             quote = "\n".join(quote)                              # brief 407: several places given as a list; each is still checked
@@ -998,12 +1003,12 @@ class SpecOracle:
             ans, quote = register_map_answer(self._rendered)
             self.log.append({"question": q.text, "answer": ans, "by": "register map"})
             return ans, quote
-        system = self.SYSTEM + ("\n" + self.PARTIAL if self._partial else "") + ("\n" + self.CHOICES if q.choices is not None else "")
+        system = self.SYSTEM + ("\n" + self.PARTIAL if self._partial else "") + ("\n" + self.CHOICES if choices_of(q) is not None else "")
         system += "\n\n--- specification ---\n" + self._text
         asked = {"question": q.text, "proposed_default": q.default}
-        if q.choices is not None:                                  # brief 487: neither our own choice nor a mark on one is shown
+        if choices_of(q) is not None:                              # brief 487: neither our own choice nor a mark on one is shown
             from agent.graph import ask_form
-            asked = {"question": q.text, "choices": ask_form.for_customer(q.choices)}
+            asked = {"question": q.text, "choices": ask_form.for_customer(choices_of(q))}
         out = self._llm(system, json.dumps(asked))
         a, quote = self._read(out, q)
         if a.strip().lower() != NOT_SPECIFIED and not self._quoted(quote):
