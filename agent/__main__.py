@@ -528,6 +528,7 @@ def pickup_cmd(a) -> int:
         print(f"resume: {e}", file=sys.stderr)
         return 2
     report["run_id"] = rt.run_id
+    report["change"] = a.change                                # brief 477: the Result page says what was asked beside what changed
     from flow import srcorder as _so
     report["settings"]["no_shell_in_effect"] = bool(_so.no_shell(Path(rt.design)))      # brief 275: the flag, the design's marker or the board
     _ci = Path(rt.design) / "docs" / "change_inputs"           # brief 275: what every role may read besides its own inputs (read-only)

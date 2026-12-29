@@ -18,8 +18,11 @@ The stage-choice rule (:func:`entry_stage`): the entry stage is the earliest of
   request that names both a behaviour and a signal goes back to the spec (conservative). Brief 149 added the goal
   classes (area, latency, retarget, fmax, power, language, mapping). A request that matches no class is not guessed:
   :func:`entry_stage` returns a question (``stage`` None, ``question`` set) and ``resume`` stops; ``--kind`` overrides
-  the classifier, ``--from-stage`` overrides the whole rule);
-- each changed or deleted file's stage (:data:`FILE_STAGE`);
+  the classifier, ``--from-stage`` overrides the whole rule). A constraints request with a change verb ("add a pipeline stage to meet the input
+  delay") still reopens the RTL, unless all it asks to change is constraints (:func:`only_constraints`, brief 477). What a request says must stay
+  ("do not change the RTL") is not read as a change (:func:`without_kept`);
+- each changed or deleted file's stage (:data:`FILE_STAGE`), and each file added since. A file the handover does not list is added only if the run's
+  last snapshot does not hold it with the same content (brief 477);
 - each stale record's stage (the evidence activity or measurement category that cites it, :data:`ACTIVITY_STAGE`,
   :data:`CATEGORY_STAGE`);
 - stage 3 (constraints, the first Vivado build) when the handover's builds used another Vivado release
@@ -69,7 +72,8 @@ CHANGE_RULES: tuple[tuple[str, int, tuple[str, ...]], ...] = (
                     "shift register", "ram style", "ram_style")),
     ("rtl", 2, ("rtl", "bug", "fix", "rename", "refactor", "lint", "comment", "signal", "testbench", "test bench",
                 "coverage", "mutant", "assertion")),
-    ("constraints", 3, ("pin", "xdc", "constraint", "iostandard", "i/o standard", "input delay", "output delay")),
+    ("constraints", 3, ("pin", "xdc", "constraint", "iostandard", "i/o standard", "input delay", "output delay",
+                       "clock uncertainty", "setup uncertainty", "hold uncertainty", "false path", "multicycle path", "clock group", "drive strength", "slew rate")),
     ("fmax", 3, ("fmax", "frequency", "clock period", "faster clock", "clock must be", r"re:\brun (the core|it|the design) at\b",
                  r"re:\b\d+ ?(mhz|ghz)\b")),
     ("power", 3, ("power", "watt", "thermal", "junction temperature", "battery", r"re:\b\d+ ?(mw|w)\b")),
@@ -88,6 +92,22 @@ STAGE_OF_KIND = {k: s for k, s, _ in CHANGE_RULES}
 #: words that make a request a change to what is built, so a late class (constraints, timing, board) still reopens the RTL
 CHANGE_VERBS = re.compile(r"\b(add|adds|adding|change|changes|increase|decrease|remove|widen|narrow|replace|pipeline|"
                           r"insert|new|extend|reduce|retime|split|merge)\b")
+#: Brief 477: what a request about the constraints file may ask to add or change. Used by :func:`only_constraints`, never to pick a class.
+CONSTRAINT_THING = re.compile(r"\b(xdc|constraints?|iostandards?|i/o standards?|(input|output) delays?|clock (period|frequency|uncertainty|groups?)|(setup|hold) "
+                              r"(uncertainty|margin)|false paths?|multicycle paths?|drive strengths?|slew rates?|pins?|[a-z]{1,2}\d{1,2})\b")
+#: "add a pin" is a new port, not a constraint; "add a pin constraint" or "the new pin H17" is one
+NEW_PIN = re.compile(r"\b(add|adds|adding|insert|new|extend|remove|split|merge)\b(?: \w+){0,3} pins?\b(?! (constraints?|assignments?|locations?|[a-z]{1,2}\d{1,2}\b))")
+#: a word for something built in the RTL: with one of these a request is not about constraints alone
+BUILT_THING = re.compile(r"\b(pipelines?|stages?|registers?|flops?|flip-?flops?|fsm|state machines?|states?|counters?|logic|modules?|blocks?|bits?|fifos?|"
+                         r"buffers?|synchroni[sz]ers?|debounc\w*|filters?|delay lines?|resets?(?! (?:button|pin|input|port))|enables?|mux\w*|outputs? (?!delays?\b)\w+ (?:when|if))\b")
+#: a clause that only gives a reason or says what stays
+ASIDE = re.compile(r"^(so|because|since|as|for|to|please|only|nothing|everything|keep|leave|no|not|do not|don't|without)\b")
+#: "do not change the RTL", "leave the tests as they are": what a request says stays is not what it asks to change
+KEPT = (re.compile(r"\b(?:do not|don't|never|without) (?:chang|touch|edit|modify|alter|mov)\w*\b(?:(?!\b(?:but|and|then|instead)\b)[^.;,:])*"),
+        re.compile(r"\b(?:leave|keep)\b(?:(?!\b(?:but|then|instead)\b)[^.;,:])*?\b(?:unchanged|untouched|alone|the same|as (?:it|they) (?:is|are|was|were))\b"),
+        re.compile(r"\b(?:no|without) (?:any )?(?:rtl|design|logic|code|behaviou?r) changes?\b"),
+        re.compile(r"\b(?:the )?(?:rtl|design|logic|code|behaviou?r|tests?)(?: (?:and|or) (?:the )?(?:rtl|design|logic|code|behaviou?r|tests?))* "
+                   r"(?:stays?|remains?|must (?:stay|remain|not change)) ?(?:unchanged|untouched|the same|as (?:it|they) (?:is|are))?"))
 #: files never treated as design inputs when looking for added files
 NOT_INPUTS = ("handover.yaml", "README.md", "AGENT.md", "docs/*", "build/*", "__pycache__/*", "*.pyc", "BUILD_NOTE.md")
 #: the role that owns each entry stage's work (gets the change request as the owner's note)
@@ -118,13 +138,34 @@ def _hit(word: str, low: str) -> str | None:
     return m.group(0) if m else None
 
 
+def without_kept(low: str) -> str:
+    """The request without the parts that only say what must stay as it is (brief 477): "do not change the RTL" is not an RTL change."""
+    for rx in KEPT:
+        low = rx.sub(" ", low)
+    return low
+
+
+def only_constraints(low: str) -> bool:
+    """Is everything this request asks to add or change a constraint (brief 477)? Read clause by clause, and in doubt the answer is no, which enters earlier:
+    a clause must name a constraint and nothing that is built in the RTL, or only give a reason, or be a bare name that carries on a list."""
+    if NEW_PIN.search(low) or BUILT_THING.search(low):
+        return False
+    for c in re.split(r"[;,:]|\.(?!\d)|\b(?:and|then|but|also)\b", low):
+        c = c.strip()
+        if not c or CONSTRAINT_THING.search(c) or ASIDE.search(c):
+            continue
+        if CHANGE_VERBS.search(c) or len([w for w in c.split() if w not in ("the", "a", "an", "of", "on", "both", "all")]) > 1:
+            return False
+    return True
+
+
 def classify_change(text: str | None) -> tuple[str | None, int | None, list[str]]:
     """(kind, stage, matched words): the earliest stage any class matches. No request: (None, None, []). A request that
     matches no class (or only the docs class) is also (None, None, []): the caller asks a question (:func:`question_for`)
     instead of guessing stage 0 (brief 149; before it, an unmatched request silently re-ran from the interview)."""
     if not text or not text.strip():
         return None, None, []
-    low = text.lower()
+    low = without_kept(text.lower())
     hits, docs = [], False
     for k, s, words in CHANGE_RULES:
         ws = [h for h in (_hit(w, low) for w in words) if h]
@@ -139,7 +180,7 @@ def classify_change(text: str | None) -> tuple[str | None, int | None, list[str]
     if not hits:
         return None, None, []
     s, k, words = min(hits, key=lambda h: h[0])
-    if s > 2 and k in ("constraints", "timing", "board") and CHANGE_VERBS.search(low):   # "add a pipeline stage" under a timing word changes the RTL
+    if s > 2 and k in ("constraints", "timing", "board") and CHANGE_VERBS.search(low) and not (k == "constraints" and only_constraints(low)):   # "add a pipeline stage" under a timing word changes the RTL
         return "rtl", 2, words + ["(a change verb: the RTL changes too)"]
     return k, s, words
 
@@ -240,6 +281,25 @@ def _files_tokens(ddir: Path, h: dict) -> int:
     return n // 4
 
 
+def _run_manifest(ddir: Path) -> dict[str, str]:
+    """{path in the design: SHA-256} at the end of the last stage of the run that made this design, from the run's own snapshot record; {} without one."""
+    try:
+        m = json.loads((ddir.parent / "snapshots.json").read_text())[-1]["manifest"]
+        return m if isinstance(m, dict) else {}
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return {}
+
+
+def _was_there(p: Path, ddir: Path, before: dict[str, str]) -> bool:
+    """Is a file the handover does not list one that was there, the same, when the handover was written (brief 477)? The handover lists the files a reader
+    needs, not every file, so "not listed" alone does not mean "added": the package marker ``__init__.py`` and the supplied files under ``data/`` made every
+    finished run look edited. The run's last snapshot decides; without one, only an empty ``__init__.py``, which holds nothing, is let through."""
+    rel = p.relative_to(ddir).as_posix()
+    if rel in before:
+        return before[rel] == H.sha256(p)
+    return p.name == "__init__.py" and p.stat().st_size == 0
+
+
 def load(ddir: Path, deep: bool = True) -> dict[str, Any]:
     """AGENT.md, its token size against the design's files, the handover and the freshness report."""
     ddir = ddir.resolve()
@@ -252,11 +312,19 @@ def load(ddir: Path, deep: bool = True) -> dict[str, Any]:
         raise PickupError(f"{H.rel(ddir)}: the handover cannot be read or checked: {type(ex).__name__}: {ex}"[:600])
     fresh["ddir"] = str(ddir)
     listed = {f.get("path") for f in h.get("files") or [] if isinstance(f, dict)}
+    before = _run_manifest(ddir)
     fresh["added_files"] = sorted(H.rel(p) for p in ddir.rglob("*") if p.is_file() and not p.is_symlink()
-                                  and H.rel(p) not in listed
+                                  and H.rel(p) not in listed and not _was_there(p, ddir, before)
                                   and not any(fnmatch.fnmatch(str(p.relative_to(ddir)), x) for x in NOT_INPUTS))
     return {"agent_md": (ddir / "AGENT.md").read_text(), "agent_tokens": H.agent_tokens(ddir),
             "files_tokens": _files_tokens(ddir, h), "handover": h, "fresh": fresh}
+
+
+def moved(p: Path, old: str, new: str) -> bytes:
+    """The bytes of a design file once its design has moved from the directory ``old`` to ``new``: that path is rewritten in the files that name it."""
+    if p.suffix in (".yaml", ".yml", ".py", ".tcl", ".sh", ".md") and old in (t := p.read_text(errors="replace")):
+        return re.sub(re.escape(old) + r"(?=[/\s'\",\]]|$)", new, t, flags=re.M).encode()   # the whole path only
+    return p.read_bytes()
 
 
 def copy_design(src: Path, dst: Path) -> list[str]:
@@ -271,8 +339,8 @@ def copy_design(src: Path, dst: Path) -> list[str]:
         q = dst / r
         q.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(p, q)
-        if p.suffix in (".yaml", ".yml", ".py", ".tcl", ".sh", ".md") and old in (t := q.read_text(errors="replace")):
-            q.write_text(re.sub(re.escape(old) + r"(?=[/\s'\",\]]|$)", new, t, flags=re.M))   # the whole path only
+        if (b := moved(p, old, new)) != p.read_bytes():
+            q.write_bytes(b)
         out.append(r)
     return out
 
@@ -340,6 +408,10 @@ def missing_layout(ddir: Path) -> list[str]:
     return [f for f in ("spec.md", "spec.yaml") if not (Path(ddir) / f).is_file()]
 
 
+#: Brief 477: said to the role that owns the constraints stage, which could also write the RTL
+CONSTRAINTS_ONLY_NOTE = " (This request is about the constraints only: change the constraints file, and leave the RTL, the model and the tests as they are.)"
+
+
 def prepare(ddir: Path, rt, entry: dict, change: str | None, attach: list[Path] | None = None) -> dict[str, Any]:
     """Rebuild the graph state for ``rt`` (a new run named after the design): copy the design, carry the architecture
     approval when the entry is after stage 1, and build the initial graph state."""
@@ -359,6 +431,8 @@ def prepare(ddir: Path, rt, entry: dict, change: str | None, attach: list[Path] 
             gates.get("board-and-device-planning") == "pass" or not set(gates) <= set(STAGE_NAMES) or not gates):
         arch_mod.write_approval(rt.design, "handover", "owner", f"carried from the handover of {H.rel(ddir)} (resume)")
     kind = entry.get("kind")
+    if change and kind == "constraints" and n >= STAGE_OF_KIND["constraints"]:
+        change += CONSTRAINTS_ONLY_NOTE
     state: dict[str, Any] = {"run_id": rt.run_id, "stage": n, "visits": {}, "history": [], "resumed_from": H.rel(ddir)}
     carried = [s for s in STAGE_NAMES[:n] if gates.get(s) == "pass"]     # passed in the handover; inputs unchanged (rule)
     if carried:

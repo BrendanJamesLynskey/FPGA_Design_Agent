@@ -86,7 +86,8 @@ leaves the results alone: the design's files did not change.
   (`agent/graph/pickup.py`). It reads `AGENT.md`, runs `flow.handover.freshness(deep=True)` and refuses a handover with
   errors. It then enters the graph at the earliest of: the change request's stage (keyword classes, earliest match;
   `--kind` overrides; goal classes area, latency, retarget, fmax, power, language and mapping since brief 149; a request that
-  matches none is a question, `resume` exits 2 and stage 0 is no longer a silent default), the stage of every changed file and stale record, stage 3 when the recorded builds used another
+  matches none is a question, `resume` exits 2 and stage 0 is no longer a silent default; a request that asks to change nothing but constraints enters at stage 3, and words on what must
+  stay, "do not change the RTL", do not count as a change, brief 477), the stage of every changed file and stale record, stage 3 when the recorded builds used another
   Vivado release or the build ID changed, and the first stage not yet passed (`--from-stage N` overrides the rule;
   `--dry-run` only reports). Every later stage runs again, so stale evidence is re-run, never trusted. The design is
   copied into a new run (renderings and `build/` left out, its old path rewritten in `build.yaml` and the test plan), the
@@ -94,6 +95,10 @@ leaves the results alone: the design's files did not change.
   note and, for stage-2 roles, as a repair reason. Only designs in the agent's layout (`spec.md` and `spec.yaml`) can be
   resumed. A changed knowledge-bank pin is reported, not re-run. The minimal stage entry is the initial graph state
   (`stage`, `owners`, `note`, `note_role`, `resumed_from`); brief 62B's closure loop should reuse it.
+- **Which files count as added since the handover (brief 477).** The handover lists the files a reader needs, not all of them. A file it does not list
+  counts as added only when the run's last snapshot (`snapshots.json`) does not hold it with the same content; without a snapshot, only an empty
+  `__init__.py` is let through. The Navigator's Start page offers this command for any finished run, with the dry run shown as the plan
+  ([navigator/README.md](../navigator/README.md#change-a-finished-design-brief-477)).
 - **`resume` straight on a design a run left behind (brief 273).** A run that ends at or after stage 2 writes `handover.yaml`
   itself. With `--docs on` the DOC step writes it, with the Designer's prose. With `--docs off`, or when the DOC step ended
   without one, the graph's last node writes a **partial** handover from code alone (`document.partial_handover`): same
