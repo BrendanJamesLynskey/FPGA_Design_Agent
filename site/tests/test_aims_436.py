@@ -39,6 +39,7 @@ def test_the_first_screen_says_that_it_does_not_work_reliably_yet():
     for t in (D["heading"], D["link"], D["gain"], W["who"], *(x["text"] for x in [*D["points"], *W["points"]])):
         assert html.escape(t) in hero, t
     assert "This is a work in progress." in page[page.index('<section class="hero">'):page.index("</section>")]   # the owner, 29 December: said at the top
+    assert "poor requirements capture is the root cause" in hero
     assert "acts as a specialist FDE" in D["link"] and D["gain"].startswith("The aim:") and "That it is reliable: a design can pass its own checks and still be wrong." in view("index.html")
     assert hero.count("results.html") == 1
     assert not re.search(r"frontier|open[- ]weights?|smaller model|\b(?:is|makes it) (?:more )?dependable", view("index.html"), re.I)
