@@ -13,7 +13,7 @@ import runfull  # noqa: E402
 PUB = SITE / "public"
 HOME = (PUB / "index.html").read_text()
 SEEN = " ".join(t for tag, view, t in rc.read(HOME).blocks if view)
-HEADLINE = "Agents write the FPGA design. Engineers keep the specification and the sign-off."
+HEADLINE = "Models can write the RTL. The hard part is knowing what to build, and proving that it's right."
 OWNERS = "You specify, verify and validate. The agent implements. The board closes the loop."
 
 

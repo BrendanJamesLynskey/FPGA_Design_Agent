@@ -1,6 +1,6 @@
 # FPGA Force
 
-**Agents write the FPGA design. Engineers keep the specification and the sign-off.**
+**Models can write the RTL. The hard part is knowing what to build, and proving that it's right. FPGA Force is aimed at requirements capture and verification.**
 
 An agentic FPGA design environment: from a plain-English request to a checked bitstream. It was developed as the
 FPGA Design Agent; the repository and the Python package keep that name. Site: **[fpgaforce.vercel.app](https://fpgaforce.vercel.app)** (built from [site/](site)).
