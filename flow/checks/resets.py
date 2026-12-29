@@ -31,6 +31,9 @@ Recognised synchronisers: ``xpm_cdc_async_rst``, ``xpm_cdc_sync_rst``, the shell
 ``reset.async_inputs`` (top-level port names). Vendor IP internals (cells under an IP core, a debug core or any
 ``xpm_`` macro other than the reset synchronisers) are not ours to change and are left out, except for RST-LUT-01 when
 the LUT itself is outside the IP.
+
+Inside a recognised synchroniser only the marked registers are exempt: ``ASYNC_REG``, and on a board that Quartus builds also Altera's
+``SYNCHRONIZER_IDENTIFICATION`` attribute (brief 471).
 """
 
 from __future__ import annotations
@@ -122,7 +125,12 @@ def reset_config(design: Path) -> dict[str, Any]:
     except (OSError, yaml.YAMLError):
         arch = {}
     r = arch.get("reset") or {}
-    return {"synchronisers": set(RECOGNISED) | set(r.get("synchronisers") or []),
+    try:
+        from flow import vendor
+        altera = vendor.vendor_for_design(design) == "quartus"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, yaml.YAMLError):
+        altera = False                    # no readable build.yaml: AMD's mark only, as before brief 471
+    return {"altera": altera, "synchronisers": set(RECOGNISED) | set(r.get("synchronisers") or []),
             "declared": set(r.get("synchronisers") or []), "async_inputs": set(r.get("async_inputs") or [])}
 
 
@@ -304,10 +312,15 @@ def _modname(m: str) -> str:
     return m.split("$")[0]
 
 
-def _async_reg_marked(mod: dict[str, Any], c: dict[str, Any]) -> bool:
-    """True when the storage cell is a marked synchroniser stage: ASYNC_REG on the cell, or on the net its Q output drives."""
+def _altera_mark(attrs: dict[str, Any]) -> bool:
+    """Altera's synchroniser mark, ``(* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED..." *)`` (brief 471): counts on a Quartus board only."""
+    return bool(re.search(r'-name\s+SYNCHRONIZER_IDENTIFICATION\s+"?FORCED(_IF_ASYNCHRONOUS)?\b', _str(attrs.get("altera_attribute", "")), re.I))
+
+
+def _async_reg_marked(mod: dict[str, Any], c: dict[str, Any], altera: bool = False) -> bool:
+    """True when the storage cell is a marked synchroniser stage: ASYNC_REG (or, with ``altera``, Altera's mark) on the cell, or on the net its Q output drives."""
     def on(attrs: dict[str, Any]) -> bool:
-        return "ASYNC_REG" in attrs and "FALSE" not in _str(attrs["ASYNC_REG"]).upper()
+        return "ASYNC_REG" in attrs and "FALSE" not in _str(attrs["ASYNC_REG"]).upper() or altera and _altera_mark(attrs)
     if on(c.get("attributes", {})):
         return True
     qbits = {b for p in ("Q", "O") for b in c["connections"].get(p, []) if isinstance(b, int)}
@@ -393,6 +406,8 @@ def elab_findings(el: Any, design: Path, cfg: dict[str, Any], root: Path, parts:
     net = _Net(el.modules, el.top)
     out: dict[tuple[str, int, str], dict[str, Any]] = {}
     declared = cfg.get("declared", set())
+    altera = bool(cfg.get("altera"))
+    mark = "ASYNC_REG or SYNCHRONIZER_IDENTIFICATION" if altera else "ASYNC_REG"
     shell = {(root / x).resolve() for x in SHELL_SYNCS}
     top = net.top
 
@@ -418,10 +433,10 @@ def elab_findings(el: Any, design: Path, cfg: dict[str, Any], root: Path, parts:
                 _rel(Path(mfile), design), _src(mod["attributes"])[1], "RST-ASYNC-01",
                 f"{'entity' if mfile.lower().endswith(('.vhd', '.vhdl')) else 'module'} {base} takes the name of a recognised synchroniser or XPM macro; the "
                 "netlist rules would exempt it: rename it, or declare it in architecture.yaml reset.synchronisers")
-        if base in declared and not _has_sync_content(net, mname):
+        if base in declared and not _has_sync_content(net, mname, altera=altera):
             out[(mfile, 0, "declared")] = _f(_rel(Path(mfile), design) if mfile else base, _src(mod["attributes"])[1],
                                              "RST-ASYNC-01", f"module {base} is declared a reset synchroniser but has no "
-                                             "ASYNC_REG register and no xpm_cdc instance: a synchroniser exempts its whole "
+                                             f"{mark} register and no xpm_cdc instance: a synchroniser exempts its whole "
                                              "subtree, so it must be one")
     # walk the instance tree from the top (a module may be reached more than once)
     visited: set[tuple[str, tuple[str, ...], bool]] = set()
@@ -476,7 +491,7 @@ def elab_findings(el: Any, design: Path, cfg: dict[str, Any], root: Path, parts:
                     pins += [("async", b, 0 if inv else 1) for b in cc.get(p, [])]
                 what = f"{t} primitive ({cn})"
             elif t == "$dlatch":
-                if not here or not _async_reg_marked(mod, c):
+                if not here or not _async_reg_marked(mod, c, altera):
                     add(rel, ln, "RST-ASYNC-01", f"module {base}: a latch (an LDCE/LDPE-style cell: its enable and data are "
                         "asynchronous controls): treated as an asynchronous element whatever its signals are called")
                 continue
@@ -495,14 +510,14 @@ def elab_findings(el: Any, design: Path, cfg: dict[str, Any], root: Path, parts:
                 if kd == "const":                         # x or z: an undriven signal reaching a reset pin
                     kd, nm = "undriven", "(an undriven signal)"
                 eff = hi ^ inv
-                decoy = here and kind == "async" and not _async_reg_marked(mod, c)   # inside a synchroniser, only its marked stages are exempt
+                decoy = here and kind == "async" and not _async_reg_marked(mod, c, altera)   # inside a synchroniser, only its marked stages are exempt
                 if kind == "async" and (not here or decoy):
                     if kd == "port" and re.sub(r"\[\d+\]$", "", nm) in cfg["async_inputs"] and len(frames) >= 1:
                         pass                                  # a declared external asynchronous input (top-level port)
                     else:
                         add(rel, ln, "RST-ASYNC-01", f"module {base}: {what} has an asynchronous reset or set from {kd} "
                             f"{nm}: an asynchronous reset outside a recognised synchroniser"
-                            + (" (this one is inside a declared synchroniser but is not an ASYNC_REG stage)" if decoy else ""))
+                            + (f" (this one is inside a declared synchroniser but is not an {mark} stage)" if decoy else ""))
                 if not here and kd != "undriven" and not nm.endswith("<unnamed net>"):
                     # an unnamed net is a different signal at every place, so two of them say nothing about one reset (brief
                     # 70: b59a's data mux `sel < N ? x : 0` became a synchronous-reset flop that shared the unnamed key
@@ -522,14 +537,14 @@ def elab_findings(el: Any, design: Path, cfg: dict[str, Any], root: Path, parts:
     return list(out.values())
 
 
-def _has_sync_content(net: _Net, mname: str, depth: int = 0) -> bool:
+def _has_sync_content(net: _Net, mname: str, depth: int = 0, altera: bool = False) -> bool:
     mod = net.m[mname]
-    if any("ASYNC_REG" in v.get("attributes", {}) for v in mod["netnames"].values()):
+    if any("ASYNC_REG" in v.get("attributes", {}) or altera and _altera_mark(v.get("attributes", {})) for v in mod["netnames"].values()):
         return True
     for c in mod["cells"].values():
-        if _modname(c["type"]) in ("xpm_cdc_async_rst", "xpm_cdc_sync_rst") or "ASYNC_REG" in c.get("attributes", {}):
+        if _modname(c["type"]) in ("xpm_cdc_async_rst", "xpm_cdc_sync_rst") or "ASYNC_REG" in c.get("attributes", {}) or altera and _altera_mark(c.get("attributes", {})):
             return True
-        if net.is_inst(c) and depth < 8 and _has_sync_content(net, c["type"], depth + 1):
+        if net.is_inst(c) and depth < 8 and _has_sync_content(net, c["type"], depth + 1, altera):
             return True
     return False
 

@@ -5,7 +5,8 @@ module f19_bound_refined_top (
     output logic [3:0] LEDR
 );
     logic [3:0] bin = '0, gray_q = '0;
-    logic [3:0] s1 = '0, s2 = '0;
+    (* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *) logic [3:0] s1 = '0;
+    (* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *) logic [3:0] s2 = '0;
     always_ff @(posedge MAX10_CLK1_50) begin
         bin    <= bin + 4'd1;
         gray_q <= bin ^ (bin >> 1);

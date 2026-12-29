@@ -33,13 +33,22 @@ def table(title: str, head: list[str], *rows: list[str]) -> str:
     return "\n".join(["+---+", f"; {title} ;", "+---+", "; " + " ; ".join(head) + " ;", "+---+", *("; " + " ; ".join(r) + " ;" for r in rows), "+---+"]) + "\n"
 
 
-def meta(*corners: dict[str, str], found: int | None = None) -> str:
-    """``report_metastability`` with one ``{first register: MTBF}`` per operating condition."""
+MARKED, LISTED = "User Specified", "Automatic"
+
+
+def section(i: int, node: str, how: str | None, stages: int | None) -> str:
+    """One chain's own section, with the three rows that are read; None leaves a row out."""
+    rows = [["Synchronization Node", node]] + ([["Method of Synchronizer Identification", how]] if how else []) + ([["Number of Synchronization Registers in Chain", str(stages)]] if stages is not None else [])
+    return f"Synchronizer Chain #{i}: Worst-Case MTBF is typed\n===\n" + table("Chain", ["Property", "Value"], *rows) + "\n"
+
+
+def meta(*corners: dict[str, str], found: int | None = None, how: str | dict | None = MARKED, stages: int | None = 2) -> str:
+    """``report_metastability`` with one ``{first register: MTBF}`` per operating condition. ``how``: the way the chains were found, for all or by first register."""
     out = ""
     for c in corners:
         out += "---\n; MTBF Summary ;\n---\n" + f"Number of Synchronizer Chains Found: {len(c) if found is None else found}\nShortest Synchronizer Chain: 2 Registers\n\n"
         out += table("Synchronizer Summary", ["Source Node", "Synchronization Node", "Worst-Case MTBF (Years)", "Typical MTBF (Years)", "Included in Design MTBF"],
-                     *([f"src_{n}", n, v, v, "Yes"] for n, v in c.items())) + "\n" + "".join(f"Synchronizer Chain #{i}: Worst-Case MTBF is typed\n" for i in range(1, len(c) + 1))
+                     *([f"src_{n}", n, v, v, "Yes"] for n, v in c.items())) + "\n" + "".join(section(i, n, how.get(n, MARKED) if isinstance(how, dict) else how, stages) for i, n in enumerate(c, 1))
     return out
 
 
