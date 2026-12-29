@@ -44,10 +44,10 @@ rows:
     proof: "Part of the same switch, used in the same single run. The block tests found no fault in that design, so how well they find faults is not shown."
     records: [docs/hier_method.md, results/455_several_blocks/README.md]
   - id: reuse
-    state: built
+    state: used
     practice: "Reuse proven blocks"
-    does: "A verified block can be taken from the library unchanged, then tested again in place."
-    proof: "Behind a switch that is off by default. No live run has chosen a block."
+    does: "A verified block can be taken from the library unchanged, then tested again in place. Used in one live run."
+    proof: "Behind a switch that is off by default. In one live run a block that fitted was copied in, and the design passed the flow's checks and its hidden tests, in simulation only. In another, where a tempting block did not fit, the agent left it alone; that design passed its hidden tests and failed the flow's own checks over a reset the request had not asked for. No saving is measured."
     records: [docs/reuse.md]
   - id: planted
     state: doing

@@ -34,7 +34,7 @@ def test_one_picture_on_both_pages_gives_every_state_in_words_and_by_shape():
         assert fig.count(html.escape(f'{P["states"][r["state"]]["label"]}: {r["practice"]}. {r["does"]}')) == 2, r["id"]          # the wide and the narrow drawing
     for state in practices.STATES:
         n = sum(r["state"] == state for r in P["rows"])
-        assert n and fig.count(f'class="b-{state}"') == 2 * n and fig.count(f'>{P["states"][state]["label"]}</text>') == 2      # the key, once in each drawing
+        assert fig.count(f'class="b-{state}"') == 2 * n and fig.count(f'>{P["states"][state]["label"]}</text>') == (2 if n else 0)      # the key, once in each drawing; no empty band
 
 
 def test_a_state_the_records_do_not_hold_stops_the_build(monkeypatch):
