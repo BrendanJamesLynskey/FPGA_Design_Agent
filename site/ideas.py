@@ -61,8 +61,8 @@ def body(I: dict) -> str:
     return "".join(out) + ('</div><p class="next">Next: <a href="index.html#practices">what is used, built or in progress</a>, and <a href="questions.html">which ideas about agents have been tried</a>.</p>')
 
 
-def going(I: dict, nxt: str) -> str:
-    """The home page's "Where it is going": what is being built, then the first of the ideas."""
-    top = "".join(f'<li><b><a href="ideas.html#{e(i["id"])}">{e(i["title"])}</a></b></li>' for i in I["ideas"][:3])
-    return (f'<h2 id="going">Where it is going</h2><p>{e(nxt)} Untested ideas beyond it include:</p><ul class="limits3">{top}</ul>'
-            f'<p><a href="ideas.html"><strong>{e(I["title"])}</strong></a></p>')
+def going(I: dict) -> str:
+    """The home page's "Where it is going" (brief 478): the direction, the first of the ideas, and the way to the aims. No trial is reported here."""
+    top = "".join(f'<li><b><a href="ideas.html#{e(i["id"])}">{e(i["title"])}</a>.</b> {e(i["line"])}</li>' for i in I["ideas"][:3])
+    return (f'<h2 id="going">Where it is going</h2><p>{e(I["direction"])}</p><ul class="limits3">{top}</ul>'
+            f'<p><a href="ideas.html"><strong>{e(I["title"])}</strong></a>, and <a href="why.html#aims" id="why-cta">the aims, with how far each has got</a>.</p>')

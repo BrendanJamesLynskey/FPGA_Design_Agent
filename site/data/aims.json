@@ -19,7 +19,7 @@
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/design_standards.md"
     }
    ],
-   "short": "Knowledge that prevents mistakes, misunderstandings and omissions.",
+   "so_far": "the agent has a private bank of FPGA know-how. In a first test, given as written notes while asking about requirements, it made no visible difference. Finished designs have not been compared.",
    "text": "Knowledge that prevents mistakes, misunderstandings and omissions. It is the main reason for a specialised agent beside a general one.",
    "title": "What an experienced FPGA engineer brings",
    "today": "the agent has a private bank of FPGA know-how."
@@ -39,16 +39,17 @@
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/227_requirements_readiness/README.md"
     }
    ],
-   "short": "Can the block be built, unambiguously? Requirements first, then checks, then design.",
-   "text": "Before a block is started: can it be built to a successful conclusion, unambiguously? The requirements are completed first, then the checks are fixed, then the design is written.",
+   "so_far": "the agent asks about gaps in a request. In an early trial, few designs reached agreed requirements.",
+   "text": "Can the block be built, unambiguously? The requirements are completed first, then the checks are fixed, then the design is written.",
    "title": "Knowing when enough is known",
    "today": "the agent asks about gaps in a request; a stricter check is off by default.",
+   "trial": "A new way of asking about requirements, tried with a model as customer, did no better than a plain model's and scored slightly lower; no designs were built.",
    "why_first": "A model on its own, given the full specification, built every small task tried so that it passed the hidden tests. From the specification the agent's interview reached with a simulated customer, it lost some designs. In some of the lost ones the simulated customer had itself given a wrong answer. Small tasks, one builder model, simulation only."
   },
   {
    "gain": "a fault is found in a small block, cheap to mend.",
    "id": "levels",
-   "longer": "With the route switched on, each block has a written contract for its signals and timing, and its tests are written by an agent that sees the contract and not the block. The whole design is simulated only when every block has passed. In its one live run the design passed every hidden test, but a fault in the flow's own checks kept it from being signed off. The block tests found no fault in that design; planted faults show that they can. Splitting a module again, and asking at each level whether enough is known, are still aims.",
+   "longer": "With the route switched on, each block has a written contract for its signals and handshakes, and its tests are written by an agent that sees the contract and not the block. The whole design is simulated only when every block has passed. In its one live run the design passed every hidden test, but a fault in the flow's own checks kept it from being signed off. The block tests found no fault in that design; planted faults show that they can. Splitting a module again, and asking at each level whether enough is known, are still aims.",
    "not_shown": "that it gives better designs, or how often it succeeds.",
    "records": [
     {
@@ -60,7 +61,7 @@
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/455_several_blocks/README.md"
     }
    ],
-   "short": "Design, modules, sub-modules: each tested at its own level, then put together.",
+   "so_far": "one design made of blocks has been built in a live run, in simulation. Whether its designs are better is not known.",
    "text": "The design, its modules, their sub-modules: each is specified and tested at its own level, then put together.",
    "title": "Working through the levels, as an engineer does",
    "today": "a route for designs made of blocks has built one design in a live run, in simulation. It is off by default."
@@ -80,8 +81,8 @@
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/design_standards.md"
     }
    ],
-   "short": "Latches, unregistered pin-to-pin paths, asynchronous clock edges: questioned early, with cost and alternative.",
-   "text": "Latches, logic straight from pin to pin with no register, logic clocked by asynchronous edges: each is questioned while the requirements are set, with an alternative and its cost.",
+   "so_far": "an asynchronous reset is questioned at the start. Latches, and clocks made in logic, are refused only once the code is written.",
+   "text": "Latches, logic straight from pin to pin with no register, logic clocked by asynchronous edges: each should be questioned while the requirements are set, with an alternative and its cost.",
    "title": "Questioning what an FPGA does badly",
    "today": "an asynchronous reset is questioned; latches and clocks made in logic are refused in the code."
   },
@@ -104,7 +105,7 @@
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/ip_variants.md"
     }
    ],
-   "short": "Reuse a verified block. Leave a choice open until a measurement settles it.",
+   "so_far": "a library of measured blocks exists. Reuse has been tried in two live runs, in simulation only.",
    "text": "A block that has been verified is picked up, not written again. An internal choice nobody has fixed, such as the type of memory, stays open until a measurement can settle it.",
    "title": "Reusing verified blocks, leaving choices open",
    "today": "a library of measured blocks; the route that reuses them is off by default."
@@ -120,7 +121,7 @@
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/quartus_back_end.md"
     }
    ],
-   "short": "One request and checks should serve more than one vendor's devices.",
+   "so_far": "a flow for a second vendor stands beside the first, with fewer checks. No result of the agents is claimed for it.",
    "text": "The same request, and the same checks on the result, should serve devices from more than one vendor. Each design should still follow its own vendor's advice.",
    "title": "More than one vendor's devices",
    "today": "a flow for a second vendor stands beside the first, with fewer checks."
@@ -128,6 +129,5 @@
  ],
  "heading": "What it aims at",
  "intro": "These are aims, not results.",
- "next": "A new way of asking about requirements, tried with a model as customer, did no better than a plain model's and scored slightly lower; no designs were built.",
  "picture": "The aim, not a result."
 }

@@ -4,19 +4,19 @@
 # When a use is newly shown, replace its `limit` and its picture here: each is one sentence or one file.
 title: "The Navigator"
 lede: "One page on your own computer, where you ask for a design, answer the agent's questions, watch the work and ask for changes."
-benefit: "You decide and steer; the agent does the work in between. When you ask for a change during a run, the run goes on from where it is and does not begin again."
+benefit: "You decide and steer; the agent does the work in between. The Navigator is new: most of what it offers was tried from a terminal first."
 uses:
   - id: new-design
-    title: "Start a new design and take it through to the file for the board"
+    title: "Start a new design and take it towards the board"
     text: "Say what you want in ordinary words. The agent asks about what is unclear, then writes the design and its tests, runs them and builds it. The result page starts with what was not checked."
-    limit: "Tried on one small design: the work passed every check up to the last step. That step, which writes the bitstream (the file a board loads), failed; it was mended and run again alone, and it worked. No run has yet gone from Start to that file without help. The Navigator never loads a board."
+    limit: "Runs started from a terminal have reached the bitstream, the file a board loads, without help. No run started from this page has got there unaided. In the closest one the last step failed, and worked only after a fault in FPGA Force was mended. The Navigator never loads a board."
     pictures:
       - name: request
         alt: "The page Your request: a short name, a choice of board, a choice of target, and a box holding a request in ordinary words for a counter shown on lights."
         caption: "Asking. The request is that of a public practice design, typed in as an example."
       - name: question
         alt: "A question from the agent: what should happen when a write over the serial link and a button press reach the counter in the same clock cycle? Below it are the proposed answer, that the write wins, the reason for asking, a box for another answer, and buttons to use the proposed answer or send your own."
-        caption: "Answering. Example data: a question and its proposed answer from an earlier run of the same practice design, put back on the page. In that run a model stood in for the customer, and added that the press must still be counted."
+        caption: "Answering. Example data: a question from an earlier run of the same practice design, put back on the page."
       - name: map
         alt: "A map of the stages of a run. Clarify, planning, design and constraints have passed, synthesis is at work, and the later stages are not reached."
         caption: "Watching. A recorded run of another practice design, played back on the page. A stage that fails its check is done again."
@@ -26,15 +26,15 @@ uses:
   - id: change
     title: "Change your mind while the work is going on"
     text: "Write what should change. The agent takes it up when the stage in progress ends. You can also pause the run, carry on later, or have it stop after a chosen stage."
-    limit: "A finished design can be changed only by a command in a terminal, not from this page. During real runs, changes have been requested only from a terminal; the page's own button puts the same request in the same place, but has been tried only with a stand-in for the agent."
+    limit: "This has worked in real runs when the change was asked for from a terminal. The page's own button has been tried only with a stand-in for the agent. A finished design can be changed only from a terminal."
     pictures:
       - name: change
         alt: "The box Ask the agent to change something, with a list of requests below it. One request, to prefer a sorting network, is marked done."
         caption: "A recorded run of a practice design. Its request was sent from a terminal; the page shows what became of it."
   - id: part
     title: "Ask for a whole design, or only the part you need"
-    text: "Beside a whole design, you can ask for one block that is not tied to a make of chip, or have a design you already have checked against its specification. The agent does not edit your files; it reports what fails."
-    limit: "Only the whole design has had a real run from this page. The other two have had real runs from a terminal, on small blocks; the checking, by simulation, missed some of the faults planted to test it. Working on the constraints alone (clocks and pins) can be asked for only from a terminal, and has had no real run."
+    text: "You can ask for one block that is not tied to a make of chip. Or you can have an existing design checked against its specification. The agent does not edit your files; it reports what fails."
+    limit: "Only a whole design has had a real run from this page. The single block and the check of an existing design have had real runs from a terminal, on small blocks. That check, by simulation, missed some of the faults planted to test it. Work on the constraints alone (clocks and pins) has had no real run."
     pictures:
       - name: verify
         alt: "The Start page with Verify existing RTL chosen, a specification and a folder of design files picked from lists, and a note that the agent never touches your files and that the check is by simulation only."
@@ -43,7 +43,7 @@ details:
   title: "Each use in detail, with its evidence"
   head: ["What you want", "Where", "How far it has been tried"]
   rows:
-    - ["A new design from your own words", "The Your request page", "A real run from the page. An earlier one stopped early on a fault in FPGA Force itself, since mended."]
+    - ["A new design from your own words", "The Your request page", "A real run from the page, on one small design. It passed every check up to the last step, which writes the bitstream. That step failed, was mended and run again alone, and worked. An earlier run stopped early on a fault in FPGA Force itself, since mended."]
     - ["An answer to the agent's question", "The Live page", "A real run from the page. The agent proposes an answer; you can use it or write your own."]
     - ["A change during a run", "The Live page", "Real runs from a terminal. Going back to an earlier stage at such a request has been tried only with scripted answers in place of a model."]
     - ["Pause, carry on, stop after a stage", "The Live page", "The page's buttons send the right commands, tried with a stand-in for the agent."]
@@ -59,10 +59,11 @@ details:
     - {label: "A change to a finished design", path: results/278_attach_live/README.md}
     - {label: "Blocks for any system", path: results/268_portable/README.md}
     - {label: "Existing designs checked", path: results/261_rtl_given/README.md}
-  note: "The page starts the same commands that can be typed in a terminal. A real run uses the model and the design tools. The one from this page is not in the public repository, so there is no picture of it here. What each picture shows is said under it."
+  note: "The page starts the same commands that can be typed in a terminal. A real run uses the model and the design tools. The one from this page is not in the public repository, so there is no picture of it here. What each picture shows is said under it. In the run behind the question picture a model stood in for the customer, and added that the press must still be counted."
 home:
   heading: "Steer the work from one page"
-  text: "Ask for a design, answer the agent's questions and ask for changes while it works."
-  label: "The Navigator, and what it cannot do yet"
+  text: "In the Navigator you ask for a design, answer questions and ask for changes while it works."
+  limit: "Runs started from a terminal have reached a bitstream. None started from the Navigator has done so without help yet."
+  label: "More on the Navigator"
   picture: question
   caption: "Example data: a question from a recorded run."

@@ -127,7 +127,7 @@ def test_complete_set_gives_a_rate_with_an_interval(monkeypatch):
 def test_home_and_results_on_main_state_what_is_recorded():
     home = (SITE / "public" / "index.html").read_text()
     res = (SITE / "public" / "results.html").read_text()
-    assert home.index('id="aims"') < home.index('id="judgement"') < home.index('id="premise"')      # the aim, then what is not shown (brief 436)
+    assert home.index('id="adds"') < home.index('id="progress"') < home.index('id="premise"')      # the aim, then what is not shown (briefs 436 and 478)
     for t in ("A request becomes a verified bitstream, reliably", "Scored on tasks the agent has never seen", "Hard designs"):
         assert t in res and t not in home
     assert 'id="set333"' in res and 'id="dev-nov"' in res

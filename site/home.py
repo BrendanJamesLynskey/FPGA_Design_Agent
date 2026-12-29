@@ -31,13 +31,13 @@ def build() -> dict:
         assert g["state"] == "Design aim" or g["records"], f"{g['id']}: {g['state']} without a record"
         assert not re.search(r"\d", " ".join(g[k] for k in ("title", "text", "how", "catch"))), f"{g['id']}: a figure typed in the prose"
         g["records"] = [expertise.link(r) for r in g["records"]]
-    front = [*(y["adds"][k] for k in ("heading", "given", "link", "gain")), *(x["text"] for x in y["adds"]["points"]), *(v for k, v in y["intent"].items() if k != "figures"), *y["shown"]["points"], y["author"]["who"], y["author"]["built"], y["example"]["request"], y["example"]["open"], *(c[k] for c in y["example"]["choices"] for k in ("choice", "see")), y["status"]["cannot"], *(x["text"] for x in y["status"]["lines"])]
+    front = [*y["problem"].values(), *(y["adds"][k] for k in ("heading", "link", "gain")), *(x["text"] for k in ("adds", "progress") for x in y[k]["points"]), y["progress"]["who"], *y["shown"]["points"], y["author"]["who"], y["example"]["request"], y["example"]["open"], *(c[k] for c in y["example"]["choices"] for k in ("choice", "see")), *(x["text"] for x in y["status"]["lines"])]
     assert not any(re.search(r"\d", t) for t in front), "the home page states the aim and holds no figure (brief 436)"
     j = lambda p: json.loads((ROOT / p).read_text())                                    # noqa: E731
     bring = j("site/data/board.json")["agent_bringups"]
     assert (bring["n"], bring["passed"]) == (1, 1), "the status says that one design has passed on a board"
     for r in j("site/data/journey.json")["rounds"]:
-        assert 2 * sum(x["state"] == "both" for x in r["dev"]) < len(r["dev"]), "the status says fewer than half pass both"
+        assert 2 * sum(x["state"] == "both" for x in r["dev"]) < len(r["dev"]), "the detail says fewer than half pass both"
     passed = {n: [r for r in rows if r[1]] for n, rows in stand.dev_runs().items()}
     assert all(any(ok < tests for _, _, ok, tests in rows) for rows in passed.values()), "the first screen says that a design can pass its own checks and be wrong"
     assert not (ROOT / "site/data/eval1.json").exists(), "the status says there is no score on unseen tasks"
@@ -66,31 +66,24 @@ def example(H: dict) -> str:
             f'<ul>{cards}</ul><figcaption>{e(X["label"])}</figcaption></figure>')
 
 
+def _rows(points: list) -> str:
+    return '<dl class="stand3">' + "".join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["text"])}</dd></div>' for x in points) + "</dl>"
+
+
 def about(H: dict) -> str:
-    """Under the headline: what the project adds to a capable model, how far it is from that, and who made it."""
-    D, F, A, L = H["adds"], H["intent"], H["author"], H["intent"]["figures"]
-    points = "".join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["text"])}</dd></div>' for x in D["points"])
-    return (f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["given"])}</p><p>{e(D["link"])}</p><dl class="stand3">{points}</dl>'
-            f'{example(H)}<div class="compare"><p><strong>{e(D["gain"])}</strong></p>'
-            f'<p>{e(F["today"])} {e(F["compare"])} <a href="{e(L["href"])}">{e(L["label"])}</a>.</p></div>'
-            f'<p class="small">{e(A["who"])} {e(A["built"])}</p>')
-
-
-def shown(H: dict) -> str:
-    X = H["shown"]
-    return f'<h2 id="shown">{e(X["heading"])}</h2><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in X["points"]) + "</ul>"
-
-
-def status(H: dict) -> str:
-    S = H["status"]
-    return (f'<h2 id="judgement">{e(S["heading"])}</h2><p class="answer"><strong>{e(S["answer"])}</strong></p><dl class="stand3">'
-            + "".join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["text"])}</dd></div>' for x in S["lines"]) + f'</dl><p>{e(S["cannot"])}</p>')
+    """Under the headline (brief 478): the problem, drawn; the idea; and the one statement of how far it is, with its detail in a drawer."""
+    Q, D, W, X, L = H["problem"], H["adds"], H["progress"], H["shown"], H["progress"]["figures"]
+    return (f'<h2 id="problem">{e(Q["heading"])}</h2><p>{e(Q["text"])}</p>{example(H)}'
+            f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["link"])} <strong>{e(D["gain"])}</strong></p>{_rows(D["points"])}'
+            f'<h2 id="progress">{e(W["heading"])}</h2><div class="nextstep"><p>{e(W["who"])}</p>{_rows(W["points"])}<p><a href="{e(L["href"])}">{e(L["label"])}</a></p></div>'
+            f'<details class="more" id="shown"><summary>{e(X["heading"])}</summary><h4>Shown</h4><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in X["points"])
+            + f'</ul><h4>Not shown</h4>{_rows(H["status"]["lines"])}</details>')
 
 
 def next_step(H: dict) -> str:
     N, A = H["next"], H["author"]
-    return (f'<div class="nextstep"><p><a class="bigstep" href="{e(N["href"])}">{e(N["label"])} &rarr;</a></p>' +
-            f'<p class="small"><a href="{e(A["url"])}" rel="me">{e(A["label"])}</a>.</p></div>')
+    return (f'<h2 id="next-step">{e(N["heading"])}</h2><p>{e(A["who"])} <a href="{e(A["url"])}" rel="me">{e(A["label"])}</a>.</p>'
+            f'<p><a class="bigstep" href="{e(N["href"])}">{e(N["label"])} &rarr;</a></p>')
 
 
 def _svg(ident: str, w: int, h: int, title: str, desc: str, body: str) -> str:
@@ -192,7 +185,7 @@ def job_picture(J: dict) -> str:
     steps = json.dumps([[s["row"], s["ok"], s["cap"]] for s in run["steps"]])
     return (f'<div class="player jobplay" id="job-play" role="group" aria-label="The recorded run that reached the board, on the job picture" data-steps="{e(steps)}">'
             '<figure class="hmfig">' + agent_page.both(draw(True), draw(False)) + "</figure>"
-            f'<p class="cap">{e(run["steps"][0]["cap"].split(". ")[0])}.</p></div>')
+            '<p class="cap">The interview comes first.</p></div>')
 
 
 def strips(J: dict) -> str:
@@ -217,9 +210,7 @@ def team(H: dict) -> str:
     records = "".join(f'<li><b>{e(g["title"])}</b> ' + " ".join(f'<a class="evsrc" href="{e(r["url"])}">{e(r["path"])}</a>' for r in g["records"]) + "</li>"
                       for g in T["gains"] if g["records"])
     return (f'<details class="more" id="gains"><summary>{e(T["heading"])}</summary>{desk_picture(T["know"])}<div class="gains">{cards}</div>'
-            f'<h4>The records behind each</h4><ul>{records}</ul></details>'
-            '<p><a href="why.html" id="why-cta">Why FPGA Force</a>, <a href="questions.html">what has not been tried</a> and '
-            '<a href="story.html">what has not worked</a>.</p>')
+            f'<h4>The records behind each</h4><ul>{records}</ul></details>')
 
 
 def job(H: dict, J: dict, replay: str) -> str:
@@ -227,7 +218,7 @@ def job(H: dict, J: dict, replay: str) -> str:
     return (f'<h2 id="journey">{e(X["heading"])}</h2><p>{e(X["intro"])}</p>{job_picture(J)}<p class="small">{e(X["marker"])}</p>'
             '<details class="more"><summary>Replay the two recorded runs</summary>'
             '<p>The request: a small memory design, to &ldquo;prove that block RAM contents survive configuration exactly&rdquo;.</p>' + strips(J) + replay
-            + '<p class="small">The board step was started separately, at the project owner\'s request; the run did not carry on by itself. '
+            + '<p class="small">In the run that reached the board a model answered the questions, and nobody judged the evidence. The board step was started separately, at the project owner\'s request; the run did not carry on by itself. '
               'The two runs used different versions of FPGA Force, so they are not a comparison. The one that reached the board is from an earlier set and is '
               'not counted in the results; the one that stopped is. The board run made one pass of the memory test, where the request asks for many more.</p></details>')
 

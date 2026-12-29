@@ -18,7 +18,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-HOME_WORDS = 930       # about 700, 150 for the section on what a business would gain, and 60 for the strip that says what exists (brief 423)
+HOME_WORDS = 650       # brief 478: one line of thought from top to bottom; it was 930
 PARA_WORDS = 66        # about sixty, with ten per cent to spare
 VOID = {"br", "img", "input", "meta", "link", "hr", "source", "path", "rect", "circle", "line", "use", "polyline", "polygon", "ellipse", "col", "wbr", "stop"}
 QUIET = {"script", "style", "pre", "code", "template", "td", "option"}          # table cells and code hold data, not framing

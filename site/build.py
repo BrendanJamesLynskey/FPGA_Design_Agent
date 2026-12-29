@@ -250,16 +250,13 @@ def block(name, d):
             return home.job(H, d["journey"], pictures.journey(d["journey"]))
         if name == "home_checking":
             return home.checking(H)
-        if name == "home_aims":
-            import aims
-            return aims.section(d["aims"])
         if name == "home_practices":                             # brief 457
             import practices
             return practices.section(d["practices"])
         if name == "home_going":
             import ideas
-            return ideas.going(d["ideas"], d["aims"]["next"])
-        return {"home_about": home.about, "home_shown": home.shown, "home_status": home.status, "home_next": home.next_step, "home_team": home.team}[name](H)
+            return ideas.going(d["ideas"])
+        return {"home_about": home.about, "home_next": home.next_step, "home_team": home.team}[name](H)
     if name == "short_figures":
         import short
         return short.section(d["short"])
@@ -272,7 +269,7 @@ def block(name, d):
         import aims
         import gains
         import practices
-        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), aims.section(d["aims"], long=True) + practices.section(d["practices"], long=True) + gains.section(d["gains"], long=True))
+        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), gains.section(d["gains"], long=True) + practices.section(d["practices"], long=True), aims.section(d["aims"]))
     if name == "questions_body":
         import questions_page
         return questions_page.body(d["questions"]["content"])
@@ -549,7 +546,7 @@ def layout(fname, title, desc, body, keys, d, css, js, prefix="", current=None, 
 {body}
 {pager}
 </main>
-<footer><div class="wrap"><p>Designed by Brendan Lynskey. Code and results: <a href="{REPO}">{REPO.split('//')[1]}</a> (all rights reserved; source visible for review, see LICENSE). Every number on these pages is read from a committed result file; development results are labelled as such and are not the held-out score.</p></div></footer>
+<footer><div class="wrap"><p>Designed by Brendan Lynskey. Code and results: <a href="{REPO}">{REPO.split('//')[1]}</a> (all rights reserved; source visible for review, see LICENSE). Every number on these pages is read from a committed result file; development results are labelled as such, and there is no held-out score yet.</p></div></footer>
 {scripts}
 <script>{js}</script>
 </body>

@@ -1,6 +1,6 @@
 # The habits of a good engineering team (brief 457): what a good hardware team does, what FPGA Force does about it, and how far that has got. One source for the
 # picture on the home page and on why.html. Nothing here is a result. The prose holds no figure (site/practices.py refuses a digit).
-# `state`: used, built, doing (In progress) or idea; `means` is the key, shown once, in the picture. The labels match the author's other site. Each state that a file can show is asserted in
+# `state`: used, once (Used once), built, doing (In progress) or idea; `means` is the key, shown once, in the picture. The labels match the author's other site. Each state that a file can show is asserted in
 # site/practices.py, so that the build stops when a record no longer agrees: change the row in the same pull request as the record that moves it.
 heading: "The habits of a good engineering team, and how far each has got"
 intro: "The agents are meant to work by these habits."
@@ -8,7 +8,8 @@ caption: "A longer line means nearer to use. It is not a measurement."
 left: "What a good team does"
 right: "What FPGA Force does about it"
 states:
-  used: {label: "Used", means: "done in recorded runs, which does not say that it helped"}
+  used: {label: "Used", means: "done in the recorded runs; no gain from it has been shown"}
+  once: {label: "Used once", means: "done in one live run, in simulation"}
   built: {label: "Built", means: "the code exists, and no live run has used it"}
   doing: {label: "In progress", means: "being tried now, with no result yet"}
   idea: {label: "Idea", means: "nothing is built"}
@@ -32,19 +33,19 @@ rows:
     proof: "Runs in both measured rounds made such requests, mostly to correct how a clock was declared. The changes were approved automatically: no person reviewed them."
     records: [docs/methodology.md, results/333_rate_baseline/records/p3_crc_engine_r1/summary.json, results/361_rate_round2/records/p4_fir_dsp_r1/summary.json]
   - id: contracts
-    state: used
+    state: once
     practice: "Agree and freeze the interfaces between blocks first"
-    does: "A written contract for each block's signals and timing, checked by code first. Used in one live run."
+    does: "A written contract for each block's signals and handshakes, checked by code. One live run, in simulation; no person has agreed one."
     proof: "Off by default. One live run of one design used it, in simulation only; no person reviewed the contract."
     records: [docs/hier_method.md, results/455_several_blocks/README.md]
   - id: blocktests
-    state: used
+    state: once
     practice: "Test each block alone, then the whole"
     does: "Every block passes its own tests before the flow judges the whole. Used in one live run."
     proof: "Part of the same switch, used in the same single run. The block tests found no fault in that design, so how well they find faults is not shown."
     records: [docs/hier_method.md, results/455_several_blocks/README.md]
   - id: reuse
-    state: used
+    state: once
     practice: "Reuse proven blocks"
     does: "A verified block can be taken from the library unchanged, then tested again in place. Used in one live run."
     proof: "Behind a switch that is off by default. In one live run a block that fitted was copied in, and the design passed the flow's checks and its hidden tests, in simulation only. In another, where a tempting block did not fit, the agent left it alone; that design passed its hidden tests and failed the flow's own checks over a reset the request had not asked for. No saving is measured."
