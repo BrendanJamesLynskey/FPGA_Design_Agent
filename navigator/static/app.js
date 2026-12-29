@@ -523,7 +523,8 @@
         h("p", { class: "mute" }, "Allow lets the run do these things for the rest of the run. Deny stops the run here, with the reason in its record. The answer is saved with the run, with the time."),
         h("div", { class: "toolbar" }, h("button", { type: "button", on: { click: function () { answerPerm("allow"); } } }, "Allow and resume"), h("button", { type: "button", on: { click: function () { answerPerm("deny"); } } }, "Deny"), pout)));
     }
-    if (s.pending && s.pending.kind === "question") {
+    if (s.pending && s.pending.round) add(ask, h("div", { class: "banner" }, h("strong", null, "The agent has questions before it builds."), " They are at the top of this page."));
+    else if (s.pending && s.pending.kind === "question") {
       var p = s.pending, inp = h("textarea", { rows: 2, maxlength: 400, class: "fullw", "aria-label": "Your answer", placeholder: "Leave empty and use the proposed answer, or write your own" }), out = h("div", { "aria-live": "polite", id: "answer-out" });
       var send = function (v) {
         if (!v.trim()) { out.textContent = "Write an answer first, or use the proposed one."; return; }
@@ -551,6 +552,116 @@
           post("/api/run/answer", { id: s.id, answer: "resume", confirm: "answer" }).then(function (j) { cout.textContent = j.queued ? "Queued: " + holdersText(j.holders) : j.ok ? "Carrying on." : "Not started: " + (j.refused || "refused"); }, function (e) { cout.textContent = e.message; });
         } } }, "Carry on"), cout));
     }
+  }
+  /* ---------- a round of short questions with choices, one a screen (brief 487) ---------- */
+  function marked(req, place) {
+    /* the request with the words the question is about marked; white space may differ */
+    var words = (place || "").trim().split(/\s+/).filter(Boolean).map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['\u2018\u2019]/g, "['\u2018\u2019]").replace(/["\u201c\u201d]/g, "[\"\u201c\u201d]"); });
+    var m = words.length ? new RegExp(words.join("\\s+"), "i").exec(req) : null;
+    return m ? [req.slice(0, m.index), h("mark", null, m[0]), req.slice(m.index + m[0].length)] : [req];
+  }
+  function roundPanel(box, s) {
+    var r = s.pending && s.pending.round, key = r ? s.id + " " + r.no + " " + r.items.map(function (q) { return q.n + q.ask + q.note; }).join("|") : "";
+    if (box.getAttribute("data-key") === key) return;               /* redrawn only when the questions change, so nothing typed is lost */
+    box.setAttribute("data-key", key); box.textContent = "";
+    if (box.onkey) { document.removeEventListener("keydown", box.onkey); box.onkey = null; }
+    if (!r) return;
+    var store = "fda-round " + s.id + " " + r.no, kept = {}, at = 0, sent = false;
+    try { kept = JSON.parse(localStorage.getItem(store)) || {}; } catch (e) { kept = {}; }
+    var ans = {}; r.items.forEach(function (q) { if (kept[q.n] && !q.note) ans[q.n] = kept[q.n]; });
+    function keep() { try { localStorage.setItem(store, JSON.stringify(ans)); } catch (e) { /* private window: the answers live as long as the page */ } }
+    function ok(q) {
+      var a = ans[q.n]; if (!a) return false;
+      if (a.dont_care) return true;
+      if (a.pick) return !q.opts[a.pick - 1].own || !!(a.words || "").trim();
+      return !!(a.words || "").trim();
+    }
+    function said(q) { var a = ans[q.n]; return !ok(q) ? "not answered" : a.dont_care ? "Don't care" : a.pick ? q.opts[a.pick - 1].label + (q.opts[a.pick - 1].own ? ": " + a.words : "") : a.words; }
+    while (at < r.items.length && ok(r.items[at])) at++;            /* after a reload: go on where it stopped */
+    var card = h("section", { class: "round", id: "round", "aria-label": "Questions before the build" }); box.appendChild(card);
+    function go(n) { at = n; draw(true); }
+    function draw(focus) {
+      card.textContent = "";
+      if (at >= r.items.length) return review(focus);
+      var q = r.items[at], a = ans[q.n], left = r.items.length - at - 1, buttons = [];
+      var head = h("h2", { tabindex: "-1", id: "round-ask" }, q.ask);
+      var next = h("button", { type: "button", class: "primary", id: "round-next", disabled: !ok(q), on: { click: function () { if (ok(q)) go(at + 1); } } }, left ? "Next" : "Look over your answers");
+      var words = h("textarea", { rows: 2, maxlength: 400, class: "fullw", id: "round-words", on: { input: function () { ans[q.n].words = this.value; keep(); next.disabled = !ok(q); } } });
+      var wlabel = h("label", { class: "round-own", hidden: true }, h("span", null, ""), words);
+      function pick(v) {
+        var old = ans[q.n] || {};
+        ans[q.n] = v === "own" ? { words: old.words || "", own: true } : v === "idle" ? { dont_care: true } : { pick: v, words: old.words || "" };
+        keep(); show(true);
+      }
+      function show(moved) {
+        var a = ans[q.n], opt = a && a.pick ? q.opts[a.pick - 1] : null, writes = !!a && !a.dont_care && (!a.pick || opt.own);
+        buttons.forEach(function (b) { b.el.setAttribute("aria-pressed", a && (b.v === "own" ? !a.pick && !a.dont_care : b.v === "idle" ? !!a.dont_care : a.pick === b.v) ? "true" : "false"); });
+        wlabel.hidden = !writes; wlabel.firstChild.textContent = opt ? "Write it here" : "Your own words";
+        if (writes && words.value !== (a.words || "")) words.value = a.words || "";
+        next.disabled = !ok(q);
+        if (moved) (writes ? words : next).focus();
+      }
+      function big(v, n, label, see, tag) {
+        var el = h("button", { type: "button", class: "choice", "aria-pressed": "false", on: { click: function () { pick(v); } } }, h("span", { class: "n", "aria-hidden": "true" }, String(n)),
+          h("span", null, h("strong", null, label), see ? h("span", { class: "see" }, see) : null, tag ? h("span", { class: "likely" }, tag) : null));
+        buttons.push({ el: el, v: v }); return el;
+      }
+      var list = q.opts.map(function (o, i) { return big(i + 1, i + 1, o.label, o.see, q.likely && q.likely.n === i + 1 ? "Most likely: " + q.likely.because : ""); });
+      list.push(big("own", q.opts.length + 1, q.opts.length ? "None of these: write your own" : "Write your answer", ""), big("idle", q.opts.length + 2, "Don't care", "Any behaviour will do; the simplest one is built."));
+      if (!q.opts.length && !a) ans[q.n] = { words: "", own: true };
+      var wide = window.matchMedia("(min-width:901px)").matches, text = h("div", { class: "req" }, marked(r.req, q.place));
+      add(card, [
+        h("p", { class: "mute flush", id: "round-left" }, (r.no === 2 ? "Your answers opened " + (r.total === 1 ? "one more point" : r.total + " more points") + ". " : at === 0 ? "A few questions before the build. " : "") + (left ? left + " more after this one" : "This is the last one")),
+        h("div", { class: "round-cols" },
+          h("div", null, head, q.place ? h("p", { class: "place" }, r.req.toLowerCase().replace(/\s+/g, " ").indexOf(q.place.toLowerCase().replace(/\s+/g, " ")) >= 0 ? "You wrote: " : "You answered: ", h("q", null, q.place)) : null, q.why ? h("p", { class: "mute" }, q.why) : null, q.note ? h("p", { role: "alert" }, h("strong", null, q.note)) : null,
+            h("div", { class: "choices", role: "group", "aria-labelledby": "round-ask" }, list), wlabel,
+            h("div", { class: "toolbar" }, h("button", { type: "button", id: "round-back", disabled: at === 0, on: { click: function () { go(at - 1); } } }, "Back"), next),
+            h("p", { class: "mute keys" }, "Keyboard: a number picks, Enter goes on.")),
+          h("details", { class: "round-req", open: wide }, h("summary", null, "Your request"), text))]);
+      show(false);
+      if (focus) { head.focus(); if (!wide) card.scrollIntoView({ block: "start" }); }
+      var mk = text.querySelector("mark"); if (mk && wide && mk.offsetTop + mk.offsetHeight - text.offsetTop > text.clientHeight) text.scrollTop = Math.max(0, mk.offsetTop - text.offsetTop - text.clientHeight / 3);
+      card.pick = function (n) { if (buttons[n - 1]) pick(buttons[n - 1].v); };
+      card.next = function () { if (ok(q)) go(at + 1); };
+    }
+    function review(focus) {
+      card.pick = card.next = function () {};
+      var out = h("div", { "aria-live": "polite", id: "round-out" }), missing = r.items.filter(function (q) { return !ok(q); });
+      var send = h("button", { type: "button", class: "primary", id: "round-send", disabled: missing.length > 0, on: { click: function () {
+        var body = {}; r.items.forEach(function (q) { var a = ans[q.n]; body[q.n] = a.dont_care ? { dont_care: true } : a.pick ? { pick: a.pick, words: q.opts[a.pick - 1].own ? a.words : "" } : { words: a.words }; });
+        send.disabled = true; out.textContent = "Sending";
+        post("/api/run/answer", { id: s.id, answers: body, confirm: "answer" }).then(function (j) {
+          if (!j.ok) { out.textContent = "Not sent: " + (j.refused || "refused"); send.disabled = false; return; }
+          sent = true; card.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+          try { localStorage.setItem(store + " sent", "1"); } catch (e) { /* nothing kept */ }
+          out.textContent = j.queued ? "Saved and queued: " + holdersText(j.holders) + ". The run carries on by itself; keep this Navigator running."
+            : "Sent. The agent reads your answers; " + (r.no === 1 ? "if one of them opened a new point, at most three short questions appear here in a few minutes." : "there are no more questions like these.");
+        }, function (e) { out.textContent = "Not sent: " + e.message; send.disabled = false; });
+      } } }, "Send my answers");
+      var head = h("h2", { tabindex: "-1" }, "Your answers");
+      add(card, [head, h("ol", { class: "answers" }, r.items.map(function (q, i) {
+        return h("li", null, h("div", { class: "mute" }, q.ask), h("div", null, h("strong", null, said(q)), " ", h("button", { type: "button", class: "link", "aria-label": "Change the answer to: " + q.ask, on: { click: function () { go(i); } } }, "Change"))); })),
+        h("div", { class: "toolbar" }, h("button", { type: "button", id: "round-back", on: { click: function () { go(r.items.length - 1); } } }, "Back"), send), out]);
+      try { if (localStorage.getItem(store + " sent")) out.textContent = "You sent these answers. If the run is not queued or carrying on, send them again."; } catch (e) { /* nothing kept */ }
+      if (focus) head.focus();
+    }
+    box.onkey = function (e) {
+      if (!document.body.contains(card)) { document.removeEventListener("keydown", box.onkey); return; }
+      var t = e.target.tagName;
+      if (sent || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key === "Enter" && e.target.id === "round-words" && !e.shiftKey) { e.preventDefault(); card.next(); return; }
+      if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT") return;
+      if (/^[1-9]$/.test(e.key)) { e.preventDefault(); card.pick(parseInt(e.key, 10)); }
+      else if (e.key === "Enter" && e.target.id === "round-ask") card.next();
+    };
+    document.addEventListener("keydown", box.onkey);
+    draw(false);
+  }
+  function askFormBox(o, f) {
+    /* on for a new design started from a page; off, with the reason, while its prompts are missing */
+    if (f.shortForm === undefined) f.shortForm = o.ask_form.on;
+    return h("label", { class: "inl fullrow", id: "ask-form" }, h("input", { type: "checkbox", checked: f.shortForm && o.ask_form.on, disabled: !o.ask_form.on, on: { change: function () { f.shortForm = this.checked; } } }),
+      " Ask me short questions with choices: at most eight, then at most three that my answers open", o.ask_form.on ? null : h("span", { class: "mute" }, " (not available: " + o.ask_form.why_not + ")"));
   }
   function questionHint(p) {
     if (/^(sim|formal|hardware|inspection|synthesis|timing)(\s*,\s*\w+)*$/i.test(p.default || "")) return "This asks how one requirement should be checked (sim: simulation; formal: mathematical proof). If you have no view, use the proposed answer.";
@@ -704,13 +815,13 @@
     return { el: det, refresh: function () {} };
   }
   function pageLive() {
-    var root = h("div", null, h("h1", null, "Live"), loading()), sel = state.liveRun || null, detail = h("div", { "aria-live": "polite" }), statusBox = h("div", { class: "panel mt2" }), mapBox = h("div", { class: "mt2" }), panels = h("div", null), shown = null, parts = [], mapPanel = null, holder = h("div", null);
+    var root = h("div", null, h("h1", null, "Live"), loading()), sel = state.liveRun || null, detail = h("div", { "aria-live": "polite" }), statusBox = h("div", { class: "panel mt2" }), mapBox = h("div", { class: "mt2" }), roundBox = h("div", null), panels = h("div", null), shown = null, parts = [], mapPanel = null, holder = h("div", null);
     main.textContent = ""; main.appendChild(root);
     function loadDetail() {
-      if (!sel) { detail.textContent = ""; statusBox.textContent = ""; panels.textContent = ""; mapBox.textContent = ""; if (mapPanel) mapPanel.destroy(); mapPanel = null; shown = null; return; }
+      if (!sel) { detail.textContent = ""; statusBox.textContent = ""; roundPanel(roundBox, {}); panels.textContent = ""; mapBox.textContent = ""; if (mapPanel) mapPanel.destroy(); mapPanel = null; shown = null; return; }
       if (shown !== sel) { shown = sel; if (mapPanel) mapPanel.destroy(); mapBox.textContent = ""; mapPanel = window.FdaStageMap.create({ h: h, s: s, api: api, runId: sel }); mapBox.appendChild(mapPanel.el); parts = [requestsPanel(sel), docsPanel(sel), lanesPanel(sel), askPanel(sel), consolePanel(sel)]; panels.textContent = ""; add(panels, parts.map(function (x) { return x.el; })); }
       else { parts.forEach(function (x) { x.refresh(); }); if (mapPanel) mapPanel.refresh(); }
-      api("/api/live/summary?id=" + encodeURIComponent(sel)).then(function (s) { statusPanel(statusBox, s); }, function () {});
+      api("/api/live/summary?id=" + encodeURIComponent(sel)).then(function (s) { statusPanel(statusBox, s); roundPanel(roundBox, s); }, function () {});
       api("/api/live/run?id=" + encodeURIComponent(sel)).then(function (p) { detail.textContent = ""; add(detail, [h("h2", null, p.id + (p.name ? "  " + p.name : "")), runDetail(p)]); }, function (e) { detail.textContent = ""; add(detail, fail(e)); });
     }
     function load() {
@@ -733,7 +844,7 @@
         var waiting = d.started.filter(function (r) { return r.status === "queued"; })[0];
         if (waiting) list.insertBefore(h("div", { class: "banner", id: "queued" }, h("strong", null, "Queued: waiting for a heavy slot. "), (waiting.why || "") + " It starts by itself; keep this Navigator running. Cancel it in the table below."), list.firstChild);
         if (dead) list.insertBefore(h("div", { class: "banner", role: "alert" }, h("strong", null, "The run's process has ended without finishing"), " (exit " + newest.exit_code + "). Nothing is running now, even if a step below still says it is. Its output is in " + newest.log + "."), list.firstChild);
-        if (!holder.parentNode) { root.textContent = ""; add(root, [h("h1", null, "Live"), holder, mapBox, statusBox, detail, panels]); }
+        if (!holder.parentNode) { root.textContent = ""; add(root, [h("h1", null, "Live"), roundBox, holder, mapBox, statusBox, detail, panels]); }
         holder.textContent = ""; holder.appendChild(list); loadDetail();
       }, function (e) { root.textContent = ""; add(root, [h("h1", null, "Live"), fail(e)]); });
     }
@@ -870,7 +981,7 @@
           if (whyNot) fields.push(h("div", { class: "banner fullrow", id: "cannot-resume" }, h("strong", null, "This project cannot be changed from here. "), whyNot + "."));
         }
         if (f.kind === "change") changeFields(fields);
-        if (f.kind === "verify" || f.kind === "services") { givenFields(fields); }
+        if (f.kind === "verify" || f.kind === "services") { givenFields(fields); if (f.kind === "verify" || f.svc.req) fields.push(askFormBox(o, f)); }
         if (f.kind === "task") { fields.push(profileBlock(), targetBlock(), settingsNote()); }
         fields.push(sel("Harness", ["claude_code", "deepagents"], f.harness, function (v) { f.harness = v; render(); }), sel("Model (from the resolved table)", models, f.model, function (v) { f.model = v; f.modelPicked = true; }),
           sel("Effort", o.efforts, f.effort, function (v) { f.effort = v; }),
@@ -882,7 +993,7 @@
           else if (f.kind === "change") { var cb = changeBody(); body.run = cb.run; body.request = cb.request; body.from_stage = cb.from_stage; body.shown_stage = f.plan.stage; body.queue = true; }
           else if (f.kind === "project") { body.project = f.project; body.components = f.components; body.request = f.request; }
           else { body.kind = "given"; body.services = f.kind === "verify" ? { req: true, design: false, verif: true } : f.svc; body.board = f.board; body.arms = f.arms; body.verif_level = f.vlevel || "V2";
-            var sv2 = body.services, pk = f.pick; if (sv2.req) body.spec_file = pk.spec_file; else body.given_spec = pk.given_spec;
+            var sv2 = body.services, pk = f.pick; if (sv2.req) { body.spec_file = pk.spec_file; body.ask_form = f.shortForm ? "choices" : "proposed"; } else body.given_spec = pk.given_spec;
             if (!sv2.design) body.given_rtl = pk.given_rtl; if (!sv2.verif) body.given_tests = pk.given_tests; }
           if (f.permMode) body.permissions = { mode: f.permMode, overrides: {} };
           if (!confirm("Start this run? It spends up to $" + f.usd + " (provider-reported), takes a heavy slot, and runs until it ends or you stop it.")) return;
@@ -1141,7 +1252,7 @@
       showTarget();
       var out = h("div", { class: "panel", "aria-live": "polite", id: "own-out" });
       var go = h("button", { type: "button", id: "own-start", on: { click: function () {
-        var body = { kind: "own", name: f.name.trim(), request: f.request, board: f.board, harness: "claude_code", model: f.model, effort: f.effort, max_usd: f.usd, profile: f.profile, switches: { verif_level: f.level }, choices: f.choices, target: f.target, queue: true, confirm: "start" };
+        var body = { kind: "own", name: f.name.trim(), request: f.request, board: f.board, harness: "claude_code", model: f.model, effort: f.effort, max_usd: f.usd, profile: f.profile, switches: { verif_level: f.level }, choices: f.choices, target: f.target, ask_form: f.shortForm ? "choices" : "proposed", queue: true, confirm: "start" };
         if (f.permMode) body.permissions = { mode: f.permMode, overrides: {} };
         go.disabled = true; out.textContent = "Starting (the usage check takes a few seconds)";
         post("/api/run/start", body).then(function (j) {
@@ -1156,7 +1267,7 @@
         h("p", null, "Say in ordinary words what you want the FPGA to do. The agent asks you about anything unclear, writes the design and its tests, runs them, builds it in Vivado and writes a bitstream. It does not load anything onto a board."),
         own.requests.length ? h("label", null, "Start from a saved request ", h("select", { "aria-label": "Saved requests", on: { change: function () { var n = this.value; own.requests.forEach(function (q) { if (q.name === n) { f.name = q.name; f.request = q.request_md; name.value = q.name; box.value = q.request_md; } }); } } }, [h("option", { value: "" }, "choose...")].concat(own.requests.map(function (q) { return h("option", { value: q.name }, q.name); })))) : null,
         h("div", { class: "formgrid" }, h("label", null, "Short name (lower-case, digits, _)", name), sel("Board", "own-board", o.boards, f.board, function (v) { f.board = v; }), target),
-        tnote, box,
+        tnote, box, askFormBox(o, f),
         h("p", { class: "mute" }, "Saved on this PC in " + own.folder + ", outside the code repository."),
         h("details", { class: "drawer" }, h("summary", null, "More choices (the usual ones are already picked)"),
           h("div", { class: "formgrid" }, sel("Model", "own-model", models, f.model, function (v) { f.model = v; }), sel("Effort", "own-effort", o.efforts, f.effort, function (v) { f.effort = v; }),

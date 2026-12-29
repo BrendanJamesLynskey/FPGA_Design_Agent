@@ -292,7 +292,7 @@ class App:
         except Exception as e:
             return self.json(403, {"ok": False, "refused": "access gate: " + redact.text(str(e))[:160]})
         spec = {"/api/run/ask": ("ask", {"id", "question", "confirm"}), "/api/run/request": ("request", {"id", "kind", "action", "stage", "text", "confirm"}),
-                "/api/run/answer": ("answer", {"id", "answer", "confirm"}), "/api/run/approve_doc": ("approve", {"id", "doc", "name", "version", "confirm"})}[path]
+                "/api/run/answer": ("answer", {"id", "answer", "answers", "confirm"}), "/api/run/approve_doc": ("approve", {"id", "doc", "name", "version", "confirm"})}[path]
         extra = sorted(set(body) - spec[1])
         if extra:
             return self.json(200, {"ok": False, "refused": "the request has fields this action does not take: " + ", ".join(redact.text(str(k))[:20] for k in extra[:5])})
@@ -327,7 +327,7 @@ class App:
                 else:
                     raise rq.RequestError("kind must be control or design")
                 return self.json(200, {"ok": True, "request": {k: r.get(k) for k in ("id", "kind", "action", "stage", "status", "applies", "affects")}, "what": r.get("text")})
-            r = self.runctl.start({"kind": "answer", "run": rid, "answer": body.get("answer"), "confirm": "start", "queue": True})
+            r = self.runctl.start({"kind": "answer", "run": rid, "answer": body.get("answer"), "answers": body.get("answers"), "confirm": "start", "queue": True})
             return self.json(200, {**r, "ok": bool(r.get("started") or r.get("queued"))})
         except (NA.AskError, DV.DocViewError, ValueError) as e:                    # AskError and RequestError (both ValueError): the reason, nothing was done
             return self.json(200, {"ok": False, "refused": redact.text(str(e))[:300]})

@@ -65,6 +65,7 @@ TABLE: dict[str, list[tuple[str, str, str]]] = {
         (OFFERED, "Your request page, More choices", " ".join(EXTRA)),
         (OFFERED, "set by the Navigator: questions on, stops before the board, documents off", "--interview --stop-after --docs"),
         (OFFERED, "Start page", "--harness --harness-arm --set --services --given-spec --given-rtl --given-tests"),
+        (OFFERED, "Your request page and Start page; on there for a new design", "--ask-form"),
         (OFFERED, "Permissions page", "--permissions --allow --ask --deny --ask-above-usd"),
         (COPY, "it pauses after every stage for a decision the Live page cannot give yet", "--review"),
         (COPY, "needs a settings file that `agent propose` writes", "--settings"),

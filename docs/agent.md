@@ -350,6 +350,11 @@ The Start page offers "Build from a spec", "Verify existing RTL" (requirements a
 Before the build a page of requirement lines, each with the customer's words, its check and what the check must catch, for a signature; after stage 2 each line is broken on purpose in a
 copy, and a second page says whether the design's own bench noticed. One extra graph node after `review`; not a gate. [customer_pages.md](customer_pages.md).
 
+## Short questions with choices (brief 487, `--ask-form choices`, off by default)
+
+The interview puts at most eight short questions with choices, "None of these" and "Don't care", then at most three that an answer opened; the rest it settles
+itself and lists as its own choice. For a person, the Navigator and the simulated customer alike. [ask_form.md](ask_form.md).
+
 ## A second read of the request (brief 390, `--judge on`, off by default)
 
 Once the design's tests pass, a fresh context reads the request against the RTL; whenever the bench has run, another reads it against the agent's tests. A statement read as

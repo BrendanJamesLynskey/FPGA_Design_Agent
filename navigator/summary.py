@@ -49,6 +49,13 @@ def _pending(rd: Path) -> dict[str, Any] | None:
     out: dict[str, Any] = {"kind": str(p.get("kind"))[:20], "stage": p.get("stage") if isinstance(p.get("stage"), int) else None, "stage_name": p.get("stage_name") if isinstance(p.get("stage_name"), str) else None}
     if p.get("kind") == "question":
         out.update(qid=str(p.get("id"))[:12], ask=redact.text(str(p.get("question") or ""))[:400], default=redact.text(str(p.get("default") or ""))[:200], why=redact.text(str(p.get("reason") or ""))[:300])
+    if p.get("form") == "choices":                                    # brief 487: a round of short questions with choices, one a screen
+        t = lambda v, n: redact.text(str(v or ""))[:n]                 # noqa: E731
+        out["round"] = {"no": p.get("round"), "total": p.get("total"), "req": t(p.get("request"), 20000), "items": [
+            {"n": q.get("n"), "ask": t(q.get("ask"), 300), "place": t(q.get("place"), 200), "why": t(q.get("why"), 300), "note": t(q.get("note"), 200),
+             "likely": {"n": q["likely"].get("choice"), "because": t(q["likely"].get("reason"), 200)} if isinstance(q.get("likely"), dict) else None,
+             "opts": [{"label": t(c.get("text"), 200), "see": t(c.get("see"), 300), "own": bool(c.get("write"))} for c in q.get("choices") or [] if isinstance(c, dict)]}
+            for q in p.get("questions") or [] if isinstance(q, dict)][:12]}
     if p.get("kind") == "paused":
         out.update(resume=str(p.get("resume") or "")[:120])
     if p.get("kind") == "permission":                                  # brief 222: what the run needs and why; answered allow or deny

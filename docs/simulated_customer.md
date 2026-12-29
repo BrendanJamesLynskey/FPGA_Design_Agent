@@ -22,6 +22,12 @@ A quote of blank characters only is refused, whatever the switches.
 **Runs from before brief 472 are not comparable with later ones at the interview:** more answers are taken, and a refused one is recorded
 differently. A later run's summary holds `customer_check: "asks twice"`. A run resumed with this code uses the new behaviour.
 
+## A question with choices
+
+With `--ask-form choices` ([ask_form.md](ask_form.md)) the customer sees the question and its numbered choices, without the agent's mark or own choice. It picks one
+only if its file says what the choice says; else it answers in the file's words, or says not specified. A pick needs its quote like any answer, and a second
+pick that differs from the first counts as a changed answer.
+
 ## Switches
 
 `--customer NAME` may be repeated; the run's `config.json` and summary record the names.

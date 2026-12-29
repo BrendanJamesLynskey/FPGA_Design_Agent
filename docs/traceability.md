@@ -88,12 +88,15 @@ A requirement passes the gates when a passing test carries its number in a tag. 
 
 | Word | Means |
 |---|---|
-| shown | the requirement was broken on purpose and a test that names it failed. Only a run with `--customer-pages on` can say this; the option is off by default because it takes from most of an hour to several hours a design, and [not every design can have it](customer_pages.md#what-it-does-not-do). A broken line that covers several requirements shows none of them, unless the words of exactly one stand in it |
-| test passed, not shown to fail | there is a tag and a pass, and nothing more; the reason stands beside it |
+| shown | the requirement was broken on purpose and a test that names it failed. Only a run with `--customer-pages on` can say this; the option is off by default because it takes from most of an hour to several hours a design, and [not every design can have it](customer_pages.md#what-it-does-not-do). The line and the requirement are matched by the customer's statement both are linked to, never by likeness of words (brief 485). Where several requirements rest on that statement, the output that was broken must belong to one alone; else none of them is shown, and the reason says so |
+| test passed, not shown to fail | there is a tag and a pass, and no record that the test fails when just this is broken; the reason stands beside it |
 | partly checked | the bench was changed after it had run, and now checks this requirement less, or that cannot be told; both passages are quoted |
 | not checked | the bench itself says that it cannot test this requirement |
 
 A requirement with several tests or methods reads as its weakest simulation evidence. Formal proofs, analyses and board results keep their own words.
+
+**Where a requirement came from** is the customer's statement it is linked to (`from`). "A default (nobody answered)" is said only where there is no link, or where the linked
+answers say no more than that the point is open. A figure that stands in a default and nowhere in the customer's words is named beside the link, and counts as unconfirmed.
 
 **In the files that programs read nothing has moved.** `result: pass` in `build/requirements/report.json`, `trace.json`, the stage gates, `VERIFIED.md` and the project
 site still means a passing test with the tag. The new fields are `word` and `word_why` for each requirement and method, and `words` (the counts).

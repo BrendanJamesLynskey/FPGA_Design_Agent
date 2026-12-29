@@ -69,6 +69,8 @@ SITES: list[dict[str, object]] = [
     {"file": "agent/graph/readiness.py", "fn": "gate_step and main (the reviewer, probe writer and amender; the readers; the third reader)", "purposes": ["reqreview", "reqreader", "reqreader3"],
      "needs": "text", "prompts": ["public: agent/graph/readiness.py REVIEWER_SYSTEM", "public: agent/graph/readiness.py PROBE_SYSTEM", "public: agent/graph/readiness.py READER_SYSTEM",
                                    "public: agent/graph/readiness.py L2_SYSTEM", "public: agent/graph/readiness.py AMEND_SYSTEM", "public: agent/graph/readiness.py FORMALISE_SYSTEM", "public: agent/graph/readiness.py REVIEWER_SYSTEM_V2"], "before": "new in brief 227"},
+    {"file": "agent/graph/ask_form.py", "fn": "run (the question writer, both rounds)", "purposes": ["asker"], "needs": "text",
+     "prompts": ["graph/ask_form/first_system", "graph/ask_form/second_system", "graph/ask_form/mend"], "before": "new in brief 487"},
     {"file": "agent/graph/judge.py", "fn": "gate_step (the design read and the bench read)", "purposes": ["judge"], "needs": "text",
      "prompts": ["graph/judge/design_system", "graph/judge/bench_system"], "before": "new in brief 390"},
     {"file": "agent/graph/fault_step.py", "fn": "call (page 1, the faults, their judge and the readings of page 2)", "purposes": ["judge"], "needs": "text",

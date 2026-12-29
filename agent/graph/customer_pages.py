@@ -24,7 +24,7 @@ from typing import Any, Callable
 from agent.core.prompts import load as _p
 from agent.graph import answers_kept, fault_step
 from agent.graph.fault_step import line_sha, read, sha
-from flow import planned_fault
+from flow import line_claims, planned_fault
 
 WRITER, MEND, EARLIER = "graph/customer_pages/page_system", "graph/customer_pages/page_mend", "graph/customer_pages/page_earlier"
 READINGS = "graph/customer_pages/readings_system"
@@ -197,6 +197,202 @@ def number(rows: list[dict], earlier: dict | None) -> None:
         taken.add(k)
 
 
+# ---- what page 1 takes from the record (brief 485) ---------------------------------------------------------------------------------------
+
+_PIN = r"([A-HJ-NPR-WY]{1,2}\d{1,2})"
+
+
+def _spec(rt: Any) -> dict:
+    import yaml
+    try:
+        s = yaml.safe_load((Path(rt.design) / "spec.yaml").read_text())
+        return s if isinstance(s, dict) else {}
+    except (OSError, yaml.YAMLError):
+        return {}
+
+
+def pins_of(rt: Any, spec: dict) -> dict[str, str]:
+    """``{port, or port[bit]: package pin}`` for the ports whose board resource the specification names (``role: JB[1]``), by the board's own pin file. A port it does not
+    settle is left out."""
+    from agent.core import constraints as con
+    from tools.inventory_check import parse_xdc
+    try:
+        board = Path(rt.session.root) / "boards" / str(spec.get("board"))
+        import yaml
+        master = parse_xdc((board / yaml.safe_load((board / "board.yaml").read_text())["master_xdc"]).read_text())[0]
+        cat = con.resource_catalogue(board)
+    except Exception:                                         # noqa: BLE001 (a board without a readable pin file: no pin is printed)
+        return {}
+    out: dict[str, str] = {}
+    for p in spec.get("ports") or []:
+        if not isinstance(p, dict) or not p.get("name"):
+            continue
+        said = next((str(p[k]).strip() for k in ("role", "pin", "board_port", "resource") if p.get(k)), "")
+        m = re.fullmatch(r"(\w+)(?:\[(\d+)(?::(\d+))?\])?", said)
+        if re.fullmatch(_PIN, said):
+            out[p["name"]] = said
+        elif m and m.group(1).lower() in cat:
+            have = cat[m.group(1).lower()]
+            lo, hi = sorted((int(m.group(2)), int(m.group(3) or m.group(2)))) if m.group(2) else (min(have), max(have))
+            got = [have.get(i) for i in range(lo, hi + 1)]
+            if all(g in master for g in got):
+                out.update({(p["name"] if len(got) == 1 else f"{p['name']}[{i}]"): master[g][0] for i, g in enumerate(got)})
+    return out
+
+
+def _pairs(text: str, pins: dict[str, str]) -> list[tuple[re.Match, str]]:
+    """Each place where a text gives a package pin for a port: ``(the match, the port)``; group 1 is the pin as written."""
+    return [(m, n) for n in pins for m in re.finditer(r"(?<![\w.])" + re.escape(n) + r"(?![\w\[])`?\s*(?:=|:|->|\b(?:is|on|at|to|uses|drives)\b)?\s*(?:the\s+)?(?:pin\s+)?" + _PIN + r"\b", str(text))]
+
+
+def _pins_right(text: str, pins: dict[str, str], ws: list[dict], wrong: list[dict], where_: str) -> str:
+    """``text`` with every pin that the record gives otherwise put right, unless the customer's own words name that pin; both cases go into ``wrong``."""
+    for m, n in sorted(_pairs(text, pins), key=lambda x: -x[0].start(1)):
+        if m.group(1) != pins[n]:
+            own = any(re.search(r"\b" + m.group(1) + r"\b", w["text"]) for w in ws)
+            wrong.append({"where": where_, "written": f"{n} {m.group(1)}", "record": f"{n} {pins[n]}", "printed": "the customer's own words" if own else "the record"})
+            if not own:
+                text = text[:m.start(1)] + pins[n] + text[m.end(1):]
+    return text
+
+
+def _facts_right(x: dict, spec: dict, pins: dict[str, str], ws: list[dict], wrong: list[dict]) -> None:
+    """The figures a "files" line is compared with: the customer's own, or else the record's."""
+    from flow import witness
+    period = {str(c.get("port") or c.get("name")): c.get("period_ns") or (1000 / float(c["freq_mhz"]) if c.get("freq_mhz") else None) for c in spec.get("clocks") or [] if isinstance(c, dict)}
+    params = {k: witness._value(v) for k, v in (spec.get("parameters") or {}).items()} if isinstance(spec.get("parameters"), dict) else {}
+    for f in x.get("facts") or []:
+        have = {"pin": pins, "clock_period_ns": period, "parameter_default": params}[f["what"]].get(str(f["name"]))
+        if have is not None and not planned_fault._same(have, f["value"]):
+            own = any(re.search(r"(?<![\w.])" + re.escape(str(f["value"])) + r"(?![\w.])", q) for q in x.get("quotes") or [])
+            wrong.append({"where": x["line"], "written": f"{f['name']} {f['value']}", "record": f"{f['name']} {have}", "printed": "the customer's own words" if own else "the record"})
+            if own:
+                x["note"] = f"the specification holds {have}, not {f['value']}"
+            else:
+                x["note"] = f"{f['name']}: {have}, from the specification"
+                f["value"] = str(have)
+
+
+def _covers(x: dict, q: dict) -> bool:
+    """Is a writer's assumed row about the point that this recorded question settled? Two or more figures that all stand in the record, or half of the row's words."""
+    from flow.requirements_report import _coverage, _tokens
+    row, rec = f"{x['line']} {x['value']}", f"{q.get('question')} {q.get('answer')}"
+    figs = lambda t: set(re.findall(r"(?<![\w.])\d+(?:\.\d+)?", t))     # noqa: E731
+    return (len(figs(row)) >= 2 and figs(row) <= figs(rec)) or _coverage(_tokens(row), _tokens(rec)) >= 0.5
+
+
+def from_record(rt: Any, rows_: list[dict], ws: list[dict]) -> tuple[list[dict], list[dict], list[dict]]:
+    """``(rows, what is left off the table, disagreements)``: the writer's rows with the record put in the place of its own words. Every default that nobody confirmed is a row of its
+    own, the high-risk ones first; every question the specification leaves open is a decision; what the writer assumed about the same points is replaced; what it assumed
+    beyond them is kept and marked as its own proposal. Code only, and no line of the customer's is dropped or reworded, but for a pin that the record gives otherwise."""
+    spec, wrong, left = _spec(rt), [], []
+    pins = pins_of(rt, spec)
+    kept = answers_kept.load(rt.run_dir)
+    from flow.requirements_report import LEFT_OPEN
+    taken = [q for q in spec.get("resolved_questions") or [] if isinstance(q, dict) and q.get("status") == "defaulted" and q.get("question")]
+    kept = [k for k in kept if not (k.get("question") in {q["question"] for q in taken} and LEFT_OPEN.search(str(k.get("answer"))))]      # "not specified" is no answer: what was taken instead is
+    kept += [q for q in taken if q["question"] not in {k.get("question") for k in kept}]
+    record = [q for q in kept if q.get("status") not in answers_kept.SETTLED and q.get("answer") is not None]
+    record += [{"question": q.get("question"), "answer": q.get("default"), "risk": q.get("risk"), "open": q["unsettled"]} for q in kept
+               if q.get("unsettled") and q.get("default") and q.get("status") in answers_kept.SETTLED]
+    loose = [q for q in spec.get("open_questions") or [] if isinstance(q, dict) and q.get("question")]
+    from agent.graph import requirements as RQ
+    record += [{"question": q["question"], "answer": q.get("default") or q.get("proposed_default"), "risk": q.get("risk") or RQ.classify(str(q["question"])).cls} for q in loose
+               if (q.get("default") or q.get("proposed_default")) and q["question"] not in {r["question"] for r in record}]       # nobody was asked: the proposal stands
+    rank = {"high": 0, "medium": 1, None: 1, "low": 2}
+    record.sort(key=lambda q: rank.get(q.get("risk"), 1))
+    names = [str(p["name"]) for p in spec.get("ports") or [] if isinstance(p, dict) and p.get("name")]
+    on_pins = next((q for q in record if re.search(r"\bpins?\b", str(q["question"]), re.I) and sum(bool(re.search(r"\b" + re.escape(n) + r"\b", str(q["answer"]))) for n in names) >= 2), None)
+    table = ", ".join(f"{k} {v}" for k, v in pins.items())
+    out = []
+    for x in rows_:
+        for k in ("line", "check", "must_fail_if"):
+            if x.get(k):
+                x[k] = _pins_right(x[k], pins, ws, wrong, x["line"])
+        if x["kind"] == "settled":
+            _facts_right(x, spec, pins, ws, wrong)
+        if x["kind"] == "assumed":
+            text = f"{x['line']} {x['value']}"
+            hit = ({"question": "the board pins", "answer": table} if _pairs(text, pins) else next((q for q in record if q is not on_pins and _covers(x, q)), None))
+            if hit:
+                _pins_right(text, pins, ws, wrong, x["line"])
+                wrong.append({"where": x["line"], "written": str(x["value"]), "record": f"{hit['question']}: {hit['answer']}", "printed": "the record"})
+                continue
+            x["source"] = "writer"
+        out.append(x)
+    ask = lambda q: t if len((t := " ".join(str(q["question"]).split())).split()) <= 45 or "?" not in t else t[:t.index("?") + 1]     # noqa: E731 (a long question: its first sentence)
+    low = [q for q in record if q.get("risk") == "low"]
+    for q in record:
+        if q in low and q is not on_pins:
+            left.append({"what": f"{ask(q)} Taken: {q['answer']}", "why": "from the record: nobody answered; low risk"})
+            continue
+        value = str(q["answer"]) + (f" Package pins, by the board's own file: {table}." if q is on_pins and table else "")
+        out.append({"kind": "assumed", "line": ask(q), "value": value, "quotes": [], "source": "record", "risk": q.get("risk") or "not classed",
+                    **({"open": str(q["open"])} if q.get("open") else {})})
+    if table and not on_pins:
+        out.append({"kind": "assumed", "line": "Board pins, as the specification has them", "value": table, "quotes": [], "source": "record", "risk": "not classed"})
+    out += [{"kind": "decision", "line": str(q["question"]), "quotes": [], "source": "record", "choices": ["say it in your own words"]} for q in loose
+            if not (q.get("default") or q.get("proposed_default"))]
+    return out, left, wrong
+
+
+def assumptions(rt: Any) -> list[str]:
+    """What the specification says it assumes, in its words."""
+    a = _spec(rt).get("assumptions") or []
+    return [" ".join(str(x.get("assumption") if isinstance(x, dict) else x).split()) for x in a if (x.get("assumption") if isinstance(x, dict) else x)]
+
+
+# ---- what a role asks the customer to confirm (brief 485) ----------------------------------------------------------------------------------
+
+_WHO = r"\b(?:owner|customer|user|you)\b"
+_ASKS = re.compile(r"(?i)" + _WHO + r"[^.\n]{0,60}\bconfirm|\bconfirm(?:ation|ed)?\b[^.\n]{0,40}\b(?:by|from)\b[^.\n]{0,10}" + _WHO + r"|" + _WHO + r"(?:'s)? confirmation\b|\bbefore approving\b")
+
+
+def asks_in(text: str) -> list[str]:
+    """The passages of a role's last message that ask the customer to confirm something: a heading with the list under it, one item each point, or else the sentence itself."""
+    lines_, heads, plain = str(text or "").splitlines(), [], []
+    for i, ln in enumerate(lines_):
+        if not _ASKS.search(ln):
+            continue
+        clean = lambda s: " ".join(re.sub(r"^\s*(?:[-*]|\d+\.)\s+|[*`#]", "", s).split())     # noqa: E731
+        if re.match(r"\s*(?:#+\s|\*\*)", ln):
+            under = []
+            for x in lines_[i + 1:]:
+                if re.match(r"\s*(?:[-*]|\d+\.)\s+\S", x):
+                    under.append(clean(x))
+                elif x.strip() or under:
+                    break
+            head = clean(ln)
+            numbered = bool(re.search(r"(?m)^\s*1\.\s", "\n".join(lines_[i + 1:i + 3])))
+            heads += [f"{head.rstrip(':')}: {u}" for u in under] if numbered else [f"{head.rstrip(':')}: {' '.join(under)}".rstrip(": ")]
+        else:
+            plain += [clean(s) for s in re.split(r"(?<=[.!?])\s+", ln) if _ASKS.search(s)]
+    return heads or plain
+
+
+def note_asks(rt: Any, role: str, stage: str, text: str) -> None:
+    """Keep what a role's last message asks the customer to confirm; a later message of the same role at the same stage takes its place."""
+    try:
+        p = folder(rt) / "asked.json"
+        kept = [x for x in read(p) or [] if (x["role"], x["stage"]) != (role, stage)]
+        new = [{"role": role, "stage": stage, "text": t} for t in asks_in(text)]
+        if new or p.is_file():
+            fault_step._write(p, kept + new)
+    except Exception as e:                                    # noqa: BLE001 (the pages must never stop a run)
+        _log(rt, "customer_page_asks_missing", role=role, error=f"{type(e).__name__}: {e}"[:200])
+
+
+def asked(rt: Any) -> list[dict]:
+    return read(folder(rt) / "asked.json") or []
+
+
+ROLE_NAMES = {"clarify": "The writer of the specification", "rtl": "The designer", "model": "The writer of the reference model", "tests": "The writer of the bench"}
+
+
+def _asked_rows(rt: Any, words_: int | None = None) -> list[tuple[str, str]]:
+    return [("", f"{ROLE_NAMES.get(x['role'], x['role'])}: " + (_short(x["text"], words_) if words_ else x["text"])) for x in asked(rt)]
+
+
 def make_page1(rt: Any, st: dict, ask: Callable[[str, str, str], str]) -> dict:
     """Page 1 for the customer's words as they are now; written once for the same words. Raises :class:`fault_step.NoAnswer` when no usable page came."""
     ws = words(rt)
@@ -206,7 +402,7 @@ def make_page1(rt: Any, st: dict, ask: Callable[[str, str, str], str]) -> dict:
     earlier = page1(rt, st)
     src = "# THE CUSTOMER'S WORDS\n\n" + words_text(ws)
     if earlier:
-        shown = [{k: v for k, v in x.items() if k != "was"} for x in earlier["lines"]]
+        shown = [{k: v for k, v in x.items() if k != "was"} for x in earlier["lines"] if x.get("source") != "record"]
         src += _p(EARLIER).replace("{page}", json.dumps({"title": earlier["title"], "lines": shown, "left_out": earlier["left_out"]}, indent=1))
     say, best = src, None
     for n in range(1, ASKS + 1):
@@ -242,14 +438,18 @@ def make_page1(rt: Any, st: dict, ask: Callable[[str, str, str], str]) -> dict:
     over = good[MAX_LINES:]
     left += [{"what": x["line"], "why": "taken off by code: it does not rest on your words, or names no check"} for x in p["lines"] if x not in good]
     left += [{"what": x["line"], "why": "taken off by code: the page is full"} for x in over]
-    good = good[:MAX_LINES]
+    good, off, wrong_figures = from_record(rt, good[:MAX_LINES], ws)
+    left += off
+    good.sort(key=lambda x: ORDER[x["kind"]])
     number(good, earlier)
     st.update(version=st["version"] + 1, words_sha=key, signed=None)
     page = {"title": str(p.get("title") or rt.design.name), "version": st["version"], "words_sha": key, "lines": good, "left_out": left,
             "ids_used": sorted({*(earlier or {}).get("ids_used", []), *[x["id"] for x in (earlier or {}).get("lines", [])], *[x["id"] for x in good]}),
             "refs": {x["id"]: list(dict.fromkeys(r for q in x["quotes"] for r in where(ws, q)[:1])) for x in good},
             "quoted": {x["id"]: [[(where(ws, q) or ["?"])[0], q] for q in x["quotes"]] for x in good if x.get("conflict")},
-            "faults_left": wrong}
+            "faults_left": wrong, "assumptions": assumptions(rt), "disagreements": wrong_figures}
+    if wrong_figures:
+        _log(rt, "customer_page1_figures", version=page["version"], disagreements=wrong_figures)
     fault_step._write(folder(rt) / f"page1_v{st['version']}.json", page)
     save_state(rt, st)
     return page
@@ -308,10 +508,16 @@ def shown(rt: Any, x: dict, kind: str, step: dict | None) -> dict[str, Any]:
     if not r or not r.get("status") or r.get("bench_sha") != f["bench_sha"] or r.get("rtl_sha") != f.get("changed_rtl_sha") or r["rtl_sha"] == f["rtl_sha"]:
         return {"mark": "not shown", "text": "not shown: the bench's result on the fault is missing, or is of another design (harness fault)", "tests": [], "fault": said}
     if r["status"] == "fail" and r.get("failed"):
-        return {"mark": "yes", "text": "yes", "tests": r["failed"], "fault": said}
+        seen = line_claims.recorded(a, b)
+        return {"mark": "yes", "text": "yes", "tests": r["failed"], "fault": said, "seen": seen, "cover": line_claims.cover(x["line"], [seen], _outputs(rt))}
     if r["status"] == "pass":
         return {"mark": "not shown", "text": "NOT SHOWN, every test still passed", "tests": [], "fault": said}
     return {"mark": "not shown", "text": f"not shown: the bench gave no verdict on the fault ({r['status']})", "tests": [], "fault": said}
+
+
+def _outputs(rt: Any) -> list[str]:
+    from flow import requirement_words as rw
+    return rw.outputs_of(_spec(rt))
 
 
 def _short(s: str, n: int) -> str:
@@ -357,6 +563,20 @@ def _weaker(rt: Any, page: dict) -> tuple[dict[str, str], dict[str, list[str]]]:
     return whole, part
 
 
+#: what a line's result starts with when the bench noticed its fault, by how much of the line that fault broke (:mod:`flow.line_claims`)
+SAYS = {line_claims.WHOLE: "shown", line_claims.PART: "shown in part", line_claims.UNKNOWN: "shown for some of the line"}
+
+
+def _result(cov: dict, tests: list[str], n: int) -> str:
+    say = cov["say"].replace("the line says more than one thing, and the record does not tell which was broken", "which part is not known")
+    say = say.replace("the line says more than one thing of it, and the record does not tell which was broken", "which of its claims is not known")
+    return SAYS[cov["cover"]] + (f" ({say})" if say else "") + ": " + ", ".join(tests[:n]) + (f" and {len(tests) - n} more" if len(tests) > n else "")
+
+
+def _seen_by(r: dict) -> list[str]:
+    return sorted({t for k in ("first", "small") if (r.get(k) or {}).get("mark") == "yes" for t in r[k].get("tests") or []})
+
+
 def rows(rt: Any, st: dict, page: dict) -> list[dict]:
     """Page 2's rows, worked out from the records now."""
     out, step, (whole, part) = [], st.get("step"), _weaker(rt, page)
@@ -373,7 +593,8 @@ def rows(rt: Any, st: dict, page: dict) -> list[dict]:
             else:
                 b = planned_fault.file_fault(x, rt.design, _top(rt.design))
                 fault_step._write(folder(rt) / "faults" / x["id"] / "files.json", {"line_sha": line_sha(x), "delivered": r, "changed": b})
-                row.update(result="shown, by comparison only" if b.get("caught") else "read in the design's files, not shown to fail", first={"tests": [], "mark": "yes" if b.get("caught") else "no fault made" if not b["made"] else "not shown",
+                rest = [str(f["name"]) for f in x["facts"][1:]]       # one figure is changed: the others are compared and no more
+                row.update(result=("shown, by comparison only" if not rest else f"shown in part, by comparison only ({x['facts'][0]['name']} was changed; {line_claims._and(rest)} only compared)") if b.get("caught") else "read in the design's files, not shown to fail", first={"tests": [], "mark": "yes" if b.get("caught") else "no fault made" if not b["made"] else "not shown",
                            "fault": b.get("edit"), "text": "yes, by comparison only" if b.get("caught") else f"no fault made: {b['why']}" if not b["made"] else "NOT SHOWN, the comparison still passed"})
         else:
             row["first"] = shown(rt, x, "first", step)
@@ -384,8 +605,9 @@ def rows(rt: Any, st: dict, page: dict) -> list[dict]:
             d = read(folder(rt) / "faults" / "delivered" / "bench.json")
             now = bool(d and d["status"] == "pass" and (d["rtl_sha"], d["bench_sha"]) == (fault_step.rtl_sha(rt.design), fault_step.bench_sha(rt.design)))
             row["tests"] = tests
+            row["cover"] = cov = line_claims.cover(x["line"], [row[k]["seen"] for k in ("first", "small") if (row[k] or {}).get("mark") == "yes"], _outputs(rt)) if "yes" in marks else None
             row["result"] = ("not run on the design as it is now" if not now else whole[x["id"]] if x["id"] in whole
-                             else "shown: " + ", ".join(tests[:2]) + (f" and {len(tests) - 2} more" if len(tests) > 2 else "") if "yes" in marks
+                             else _result(cov, tests, 2) if cov
                              else f"tests passed, not shown to fail: {why}" if (why := NOT_SHOWN_WHY.get(marks[0])) else "tests passed, not shown to fail")
             if now and x["id"] in part and x["id"] not in whole:
                 row["result"] += f"; the bench checks less, or not at all, for {', '.join(part[x['id']][:4])}"
@@ -403,12 +625,17 @@ def counts(rs: list[dict]) -> dict[str, dict[str, int]]:
     return out
 
 
+def points_sha(page: dict) -> str:
+    """The open points of a page as they stand: a reading of others is not a reading of these."""
+    return sha(json.dumps([[x["id"], x["line"], x.get("choices"), x.get("value")] for x in page["lines"] if x["kind"] != "settled"]))
+
+
 def read_openings(rt: Any, st: dict, page: dict, ask: Callable[[str, str, str], str]) -> list[dict]:
     """What the finished design does on the points that page 1 left open or assumed: one call, each reading with a fragment that stands in the RTL."""
     from flow import witness
     op = [x for x in page["lines"] if x["kind"] != "settled"]
     out = folder(rt) / "readings.json"
-    key = {"rtl_sha": fault_step.rtl_sha(rt.design), "page": page["version"]}
+    key = {"rtl_sha": fault_step.rtl_sha(rt.design), "page": page["version"], "points": points_sha(page)}
     if (old := read(out)) and {k: old.get(k) for k in key} == key:
         return old["readings"]
     if not op:
@@ -434,8 +661,8 @@ def signature(st: dict) -> str:
             f"{UNSIGNED}.")
 
 
-def print1(page: dict, st: dict) -> dict[str, Any]:
-    """Page 1 as blocks; :func:`to_md` and :func:`to_html` print them."""
+def print1(page: dict, st: dict, asked_: list[tuple[str, str]] = (), full: bool = True) -> dict[str, Any]:
+    """Page 1 as blocks; :func:`to_md` and :func:`to_html` print them. ``full`` False leaves out the specification's own assumptions and says how many there are."""
     def ref(x: dict) -> str:
         return ", ".join(page["refs"].get(x["id"]) or [])
 
@@ -443,15 +670,29 @@ def print1(page: dict, st: dict) -> dict[str, Any]:
         both = "; but ".join(f'{r} says "{_norm(q)}"' for r, q in page["quoted"].get(x["id"], []))
         return (f"{x['line']} " + (f"Your words contradict each other: {both}. " if both else f"({ref(x)}) " if ref(x) else "")
                 + "Choices: " + "; or ".join(str(c).rstrip(".") for c in x["choices"]) + ".")
+
+    def check(x: dict) -> str:
+        return x["check"] + HOW.get(x["judge"], "") + (f" [{x['note']}]" if x.get("note") else "")
+
+    def assumed(x: dict) -> str:
+        line = str(x["line"]).rstrip(".")
+        if x.get("source") == "record":
+            risk = f"{x['risk'].capitalize()} risk. " if x.get("risk") in ("high", "medium", "low") else ""
+            return f"{risk}{line}{'' if line.endswith('?') else '.'} " + (f"Your answer leaves open: {x['open'].rstrip('.')}. " if x.get("open") else "") + f"Value: {x['value']}"
+        return f"{line}. Value: {x['value']}" + (" (proposed by the writer of this page; not in the record of the questions)" if x.get("source") == "writer" else "")
     kind = {k: [x for x in page["lines"] if x["kind"] == k] for k in ORDER}
+    more = page.get("assumptions") or []
+    also = [] if not more or not full else [("The specification also assumes (the design is built to this, also where a proposal above says otherwise)", [("", " ".join(f"({i}) {t.rstrip('.')}." for i, t in enumerate(more, 1)))])]
+    ask = [("Before the build you were asked to confirm", asked_)] if asked_ else []
     return {"title": f"{page['title']}: requirements and checks, before the build",
             "head": f"Page 1, version {page['version']}. R = your request; A1, A2, ... = your answers, in your words. {signature(st)}",
             "lists": [("Needs your decision", [(x["id"], decision(x)) for x in kind["decision"]])],
             "columns": ["Line", "Requirement", "From", "Check", "Must fail if"],
-            "rows": [[x["id"], x["line"], ref(x), x["check"] + HOW.get(x["judge"], ""), x["must_fail_if"]] for x in kind["settled"]],
-            "after": [("Assumed by the engineer: say no to any", [(x["id"], f"{str(x['line']).rstrip('.')}. Value: {x['value']}") for x in kind["assumed"]]),
-                      ("Not on this table", [("", f"{x['what'].rstrip('.')}" + (f" ({x['why'].rstrip('.')})" if x["why"] else "")) for x in page["left_out"]])],
-            "foot": [] if st.get("signed") else ["Signed: ____________________  Date: ____________"]}
+            "rows": [[x["id"], x["line"], ref(x), check(x), x["must_fail_if"]] for x in kind["settled"]],
+            "after": [("Assumed by the engineer: say no to any", [(x["id"], assumed(x)) for x in kind["assumed"]]), *ask, *also,
+                      ("Not on this table (notes of the writer of this page, not checked)", [("", f"{x['what'].rstrip('.')}" + (f" ({x['why'].rstrip('.')})" if x["why"] else "")) for x in page["left_out"]])],
+            "foot": ([f"The specification makes {len(more)} more assumptions, listed in page1.md."] if more and not full else [])
+            + ([] if st.get("signed") else ["Signed: ____________________  Date: ____________"])}
 
 
 def cell(c: dict, words_: int) -> str:
@@ -461,19 +702,25 @@ def cell(c: dict, words_: int) -> str:
     return c["text"] + (f": {_short(c['fault'], words_)}" if c.get("fault") else "")
 
 
-def print2(rt: Any, page: dict, st: dict, rs: list[dict], readings: list[dict], words_: int = 40) -> dict[str, Any]:
+NO_SMALL = "- (no time, count, limit or wait in the line)"
+
+
+def print2(rt: Any, page: dict, st: dict, rs: list[dict], readings: list[dict], words_: int = 40, short: bool = False) -> dict[str, Any]:
     step, table = st.get("step"), []
     for r in rs:
-        table.append([r["id"], r["line"], r["result"], cell(r["first"], words_), cell(r["small"], words_) if r["small"] else "-"])
+        table.append([r["id"], r["line"], _result(r["cover"], _seen_by(r), 1) if short and r.get("cover") and r["result"].startswith("shown") else r["result"], cell(r["first"], words_), cell(r["small"], words_) if r["small"] else "-" if r["judge"] != "simulation" else NO_SMALL])
     by = {x["id"]: x for x in page["lines"]}
-    said = [(y["id"], f"{by[y['id']]['line']} The design: {y['reading']}") for y in readings if y["id"] in by]
+    said = [(y["id"], f"{_short(by[y['id']]['line'], 7) if short else by[y['id']]['line']} The design: {y['reading']}") for y in readings if y["id"] in by]
     unread = [x["id"] for x in page["lines"] if x["kind"] != "settled" and x["id"] not in {y["id"] for y in readings}]
     if unread:
         said.append(("", "Not read from the design: " + ", ".join(unread) + "."))
     seeds = read(folder(rt) / "faults" / "delivered" / "bench.json")
     foot = ["Ran: " + ("the design's own bench in simulation, on the design and on each copy with a fault" if seeds else "nothing in this step")
             + ("; comparison with the design's files" if any(r["judge"] == "files" and not r["result"].startswith("not run") for r in rs) else "")
-            + ". Not run: formal proof of these lines, the hardware."]
+            + ". Not run: formal proof of these lines, the hardware. This page says nothing of synthesis and timing."]
+    if any((r.get("cover") or {}).get("cover") in (line_claims.PART, line_claims.UNKNOWN) for r in rs):
+        foot.append("\"In part\" and \"for some of the line\": the line says more than one thing and not all of it was broken, or the record does not tell. "
+                    "It is worked out from the line's words and from the outputs that changed.")
     if not step:
         foot.append("The fault step has not run.")
     elif step["status"] != "done":
@@ -484,7 +731,7 @@ def print2(rt: Any, page: dict, st: dict, rs: list[dict], readings: list[dict], 
              "Signed: ____________________  Date: ____________"]
     return {"title": f"{page['title']}: what the checks showed", "head": f"Page 2, built to page 1, version {page['version']}. {signature(st)}", "lists": [],
             "columns": ["Line", "Requirement", "Result", "Shown to fail when broken", "The smallest fault noticed too"], "rows": table,
-            "after": [("Open or assumed on page 1, and what the design does", said)], "foot": foot}
+            "after": [("You were asked to confirm, while it was built; a later stage may have settled it" + (" (in full in page2.md)" if short else ""), _asked_rows(rt, words_ + 8 if short else None)), ("Open or assumed on page 1, and what the design does", said)], "foot": foot}
 
 
 def to_md(b: dict) -> str:
@@ -502,7 +749,7 @@ SIZES = (9.0, 8.5, 8.0, 7.5, 7.0)
 SHEET_MM = 277
 #: words of a fault's description on page 2, tried in this order until the page fits
 FAULT_WORDS = (40, 24, 16, 12, 9)
-WIDTHS = {1: (5, 36, 7, 32, 20), 2: (5, 29, 18, 24, 24)}
+WIDTHS = {1: (5, 36, 7, 32, 20), 2: (5, 27, 24, 22, 22)}
 
 
 def _height_mm(b: dict, pt: float, n: int) -> float:
@@ -522,7 +769,7 @@ def fit(makes: list[Callable[[], dict]], n: int) -> tuple[dict, float]:
     """The first of several ways of printing a page, longest first, that fits one A4 sheet, and the type size it needs."""
     for make in makes:
         b = make()
-        for pt in SIZES if len(makes) == 1 or make is makes[-1] else SIZES[:-1]:
+        for pt in SIZES if len(makes) == 1 or make is makes[-1] or n == 1 else SIZES[:-1]:
             if _height_mm(b, pt, n) <= SHEET_MM:
                 return b, pt
     return b, SIZES[-1]
@@ -554,10 +801,14 @@ th, td {{ border: 0.2mm solid #888; padding: 0.3mm 0.9mm; text-align: left; vert
 """
 
 
+def _with_n(b: tuple[dict, float], n: int) -> tuple[dict, int, float]:
+    return b[0], n, b[1]
+
+
 def write1(rt: Any, st: dict, page: dict) -> Path:
-    b = print1(page, st)
-    (folder(rt) / "page1.md").write_text(to_md(b))
-    (folder(rt) / "page1.html").write_text(to_html(b, 1))
+    said = [r for r, x in zip(_asked_rows(rt), asked(rt)) if x["stage"] == "clarify"]
+    (folder(rt) / "page1.md").write_text(to_md(print1(page, st, said)))
+    (folder(rt) / "page1.html").write_text(to_html(*_with_n(fit([lambda: print1(page, st, said), lambda: print1(page, st, said, False)], 1), 1)))
     return folder(rt) / "page1.html"
 
 
@@ -573,10 +824,10 @@ def write2(rt: Any, st: dict) -> dict:
     else:
         rs = rows(rt, st, page)
         kept = read(folder(rt) / "readings.json") or {}
-        fresh = kept.get("rtl_sha") == fault_step.rtl_sha(rt.design) and kept.get("page") == page["version"]
+        fresh = kept.get("rtl_sha") == fault_step.rtl_sha(rt.design) and kept.get("page") == page["version"] and kept.get("points") == points_sha(page)
         said = kept.get("readings", []) if fresh else []
         b = print2(rt, page, st, rs, said)
-        short, pt = fit([lambda w=w: print2(rt, page, st, rs, said, w) for w in FAULT_WORDS], 2)
+        short, pt = fit([lambda w=w: print2(rt, page, st, rs, said, w, True) for w in FAULT_WORDS], 2)
     folder(rt).mkdir(parents=True, exist_ok=True)
     (folder(rt) / "page2.md").write_text(to_md(b))
     (folder(rt) / "page2.html").write_text(to_html(short, 2, pt))

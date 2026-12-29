@@ -107,8 +107,19 @@ def origin_of(req: dict[str, Any], spec: dict[str, Any], request: str) -> dict[s
     return {"kind": "unrecorded", "detail": "the request or the Clarifier's reading of it (spec.yaml does not record which)", "risk": None, "unconfirmed": False}
 
 
+def _figures_of(text: Any, guess: str, said: str) -> list[str]:
+    """The figures of a requirement that a default holds and the customer's own words do not (0 and 1 tell nothing)."""
+    figs = lambda t: set(re.findall(r"(?<![\w.\-])\d+(?:\.\d+)?(?![\w\-]*\()", re.sub(r"CUST-\d+|line \d+|question \S+", " ", str(t))))     # noqa: E731
+    return sorted((figs(text) & figs(guess)) - figs(said) - {"0", "1"})
+
+
+#: a statement of the customer's that settles nothing: a requirement that is linked to nothing else rests on a guess
+LEFT_OPEN = re.compile(r"(?i)\bnot\s+(?:specified|stated|confirmed|settled)\b|\b(?:does\s+not|doesn't)\s+(?:say|mention|specify|state)\b|\bsays\s+nothing\b|\bno\s+preference\b")
+
+
 def linked_origin(req: dict[str, Any], entries: dict[str, dict[str, Any]], request: str) -> dict[str, Any] | None:
-    """Brief 420: the origin from the requirement's own link (``from: [CUST-nn]``) to the customer's statements; None when it has none that is on record."""
+    """Brief 420: the origin from the requirement's own link (``from: [CUST-nn]``) to the customer's statements; None when it has none that is on record.
+    Where all that those statements say is that the point is open, it is a default, and unconfirmed (brief 485)."""
     f = req.get("from")
     mine = [entries[str(i)] for i in (f if isinstance(f, list) else [f]) if str(i) in entries]
     if not mine:
@@ -123,6 +134,8 @@ def linked_origin(req: dict[str, Any], entries: dict[str, dict[str, Any]], reque
             out.append(f'your request{f", line {at}" if at else ""} ({e["id"]}): "{quote}"')
         else:
             out.append(f'the {str(e.get("source")).replace("answer ", "answer to question ")} ({e["id"]}): "{quote}"')
+    if all(LEFT_OPEN.search(str(e["text"])) for e in mine):
+        return {"kind": "default", "detail": "a default, left open by " + "; ".join(out), "risk": None, "unconfirmed": True}
     asked = all(e.get("source") != "request" for e in mine)
     return {"kind": "answered" if asked else "spec", "detail": "; ".join(out), "risk": None, "unconfirmed": False}
 
@@ -297,8 +310,11 @@ def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request:
     for r in t.get("requirements") or []:
         src = by_id.get(r["id"], {"id": r["id"], "text": r["text"]})
         og = origin_of(src, spec, request)
-        if not src.get("origin") and not og["unconfirmed"]:                  # a guess nobody confirmed stays marked, whatever the requirement is linked to
-            og = linked_origin(src, entries, request) or og
+        if not src.get("origin") and og["kind"] != "waiver":                 # brief 485: the link first; a default is found by likeness of words, and only where there is no link
+            guess, og = og, linked_origin(src, entries, request) or og
+            taken = " ".join(str(q.get("answer")) for q in (spec or {}).get("resolved_questions") or [] if isinstance(q, dict) and str(q.get("question") or "-")[:60] in guess["detail"])
+            if guess["unconfirmed"] and not og["unconfirmed"] and (only := _figures_of(src.get("text"), taken, " ".join([request, *(str(e.get("text")) for e in entries.values())]))):
+                og = {**og, "detail": og["detail"] + f"; {', '.join(only)} is not in the customer's words but in a default that nobody confirmed: {taken[:160]}", "unconfirmed": True}
         res, why = _result(r, conflicts.get(r["id"]))
         lab = labs.get(r["id"])
         if lab and lab["status"] == "fail" and res != "fail":                  # an independent instrument check that fails fails the requirement
@@ -339,6 +355,7 @@ def _say(design: Path, rep: dict[str, Any], spec: dict[str, Any]) -> None:
     rows = rep["requirements"]
     rep["words"] = rw.mark(design, rows, spec)
     rep["headline"] = rw.headline(len(rows), rep["words"])
+    rep["lines_broken"] = rw.lines_broken(design)
     empty, unread = rw.empty_names(design)
     rep["empty_names"] = [{k: r.get(k) for k in ("requirement", "kind", "name", "state", "why")} for r in empty]
     rep["names_not_read"] = unread
@@ -412,9 +429,10 @@ def to_markdown(rep: dict[str, Any]) -> str:
            + (f" {rep['unconfirmed_passes']} of the requirements whose checks passed rest on a default or an assumption you did not confirm (marked below): "
               "the test passing shows the design matches that guess, not that the guess is what you want." if rep["unconfirmed_passes"] else ""), ""]
     if (rep.get("words") or {}).get(rw.UNSHOWN):
-        out += [f"\"{rw.UNSHOWN}\": a test that names the requirement passed. Nothing shows that this test would fail if the design did not meet it. "
-                "Only a run with `--customer-pages on` can show it: it breaks the customer's lines on purpose, one by one, and runs the bench on each broken copy. "
-                "docs/customer_pages.md says which designs it takes and how long it needs.", ""]
+        out += [f"\"{rw.UNSHOWN}\": a test that names the requirement passed, and no record shows that it fails when just this requirement is broken. "
+                + ("In this run the customer's lines were broken on purpose, one by one (`customer_pages/page2.md`); the reason beside each row says what that showed." if rep.get("lines_broken") else
+                   "A run with `--customer-pages on` can show it: it breaks the customer's lines on purpose, one by one, and runs the bench on each broken copy. "
+                   "docs/customer_pages.md says which designs it takes and how long it needs."), ""]
     if rep.get("names_not_read"):
         out += [f"The names that requirements create were not read ({rep['names_not_read']}): nothing is said of them here.", ""]
     if rep.get("empty_names"):
@@ -473,7 +491,7 @@ def to_markdown(rep: dict[str, Any]) -> str:
         out += [f"- {c['requirement']} ({_c(c.get('requirement_text'))}): the fix for {c['code']} ({c['fix_kind']}) {c['why']}. "
                 f"Level {c.get('level')}, action: {c.get('action')}." for c in rep["conflicts"]]
     if rep["assumptions"]:
-        out += ["", "## Assumptions you did not confirm", "", "| Risk | Question | The design used | How it was settled |", "|---|---|---|---|"]
+        out += ["", "## Assumptions you did not confirm", "", "| Risk | Question | Taken by the specification | How it was settled |", "|---|---|---|---|"]
         out += [f"| {a['risk']} | {_c(a['question'])} | {_c(a['used'])} | {_c(a['how'])} |" for a in rep["assumptions"]]
     return "\n".join(out) + "\n"
 

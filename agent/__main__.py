@@ -202,7 +202,7 @@ def _drive(graph, rt, cfg_lg, first_input, replies: list) -> dict:
             break
         if not replies:
             again = answered is not None and pending[0].get("kind") == answered["question"].get("kind") and pending[0].get("stage") == answered["question"].get("stage")
-            if again and (answered["reply"] or {}).get("decision") == "approve" and pending[0].get("hardware"):
+            if again and isinstance(answered["reply"], dict) and answered["reply"].get("decision") == "approve" and pending[0].get("hardware"):
                 last = ((snap.values.get("history") or [{}])[-1].get("approval") or {})     # brief 348: the approval was read but did not approve: say what it became
                 msg = (f"resume: the reply (approve) was received but did not approve the hardware pause: the review recorded "
                        f"'{last.get('decision')}'{(' (' + str(last.get('note'))[:160] + ')') if last.get('note') else ''} and asked again. No board action was offered.")
@@ -217,6 +217,9 @@ def _drive(graph, rt, cfg_lg, first_input, replies: list) -> dict:
                 out = {"status": NEEDS_PERMISSION, **out, "needs": pending[0].get("needs"), "how": pending[0].get("resume"),
                        "or": "python -m agent resume " + rt.run_id + " --allow <action> (or --permissions auto|full)"}
             print(json.dumps(out, indent=1))
+            if pending[0].get("form") == "choices":                # brief 487: the round in plain words, for a person at the terminal
+                from agent.graph.ask_form import as_text
+                print(as_text(pending[0]), file=sys.stderr)
             if answered and answered.get("unapplied"):
                 return {"paused": pending[0], "status": REPLY_NOT_APPLIED, "why": answered["unapplied"]}
             return {"paused": pending[0], **({"status": NEEDS_PERMISSION} if pending[0].get("kind") == "permission" else {})}
@@ -338,6 +341,7 @@ def config_from_json(c: dict):
                   oracle=c.get("oracle", "openrouter"), oracle_cc_model=c.get("oracle_cc_model", "claude-haiku-5-5"),
                   judge=c.get("judge", "off") or "off",        # brief 390
                   answers_note=c.get("answers_note", "off") or "off",   # brief 444
+                  ask_form=c.get("ask_form", "proposed") or "proposed",   # brief 487
                   customer_pages=c.get("customer_pages", "off") or "off", customer_pages_limits=tuple(_literal(c.get("customer_pages_limits")) or ()),   # brief 461
                   checks_off=switches.parse(c.get("checks_off")),     # brief 396
                   customer=__import__("agent.graph.customer", fromlist=["x"]).parse(c.get("customer")),     # brief 407
@@ -858,6 +862,9 @@ def build_parser() -> argparse.ArgumentParser:
                         "report gates are left out (needs --stop-after 0, 1 or 2). It says nothing about timing or resources; default off")
     r.add_argument("--max-tokens", type=int, metavar="N",
                    help="brief 455: run limit on tokens (input with cache reads and writes, plus output); no model call starts past it, the call in progress is finished (default: none)")
+    r.add_argument("--ask-form", choices=["proposed", "choices"], default="proposed",
+                   help="brief 487: how the interview asks: proposed (default) = one question at a time with one proposed answer; choices = at most eight short "
+                        "questions with choices, then at most three that your answers opened (docs/ask_form.md)")
     r.add_argument("--answers-note", choices=["on", "off"], default="off",
                    help="brief 444: end the request of the Clarifier, the Modeller, the Verifier and the Designer with the customer's request and answered "
                         "questions, word for word; needs the harness's record (switch answers_kept, on by default); default off")
@@ -1097,6 +1104,8 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
         why += _hier.refusals(SimpleNamespace(hier=a.hier, services=svc_on, hdl=hdl_flag or "sv", concurrency=a.concurrency))
         from agent.graph import judge as _judge             # brief 390: among them, prompts the pinned commit does not have
         why += _judge.refusals(SimpleNamespace(judge=a.judge, services=svc_on, concurrency=a.concurrency))
+        from agent.graph import ask_form as _ask             # brief 487
+        why += _ask.refusals(SimpleNamespace(ask_form=a.ask_form, interview=a.interview))
         from agent.graph import customer_pages as _pages     # brief 461
         why += _pages.refusals(SimpleNamespace(customer_pages=a.customer_pages, customer_pages_limits=tuple(a.customer_pages_limit), services=svc_on, hdl=hdl_flag or "sv",
                                                concurrency=a.concurrency, hier=a.hier, soc=a.soc))
@@ -1159,6 +1168,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      sim_only=a.sim_only,                                                 # brief 455
                      judge=a.judge,                                                       # brief 390
                      answers_note=a.answers_note,                                         # brief 444
+                     ask_form=a.ask_form,                                                 # brief 487
                      customer_pages=a.customer_pages, customer_pages_limits=tuple(a.customer_pages_limit),          # brief 461
                      checks_off=tuple(sorted(set(a.switch_off))),                         # brief 396
                      customer=tuple(sorted(set(a.customer))),                             # brief 407
