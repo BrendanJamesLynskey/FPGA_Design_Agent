@@ -1,7 +1,7 @@
 # "Have you tried ...?" (brief 402): the ideas someone who builds agents would raise, and where each stands. Prose holds no typed figure: a {name} is read from a
 # committed file (site/questions.py). `state` is one of: running, not_tried, part, built, undecided. Change a row in the same pull request as the record that
 # moves it, and set `reviewed`. A trial whose results are not published is named only as far as "running", "built" or, once it is over, "undecided", and no figure of it is given.
-reviewed: "2026-12-27"
+reviewed: "2026-12-29"
 title: "Have you tried ...?"
 lede: "The ideas someone who builds agents would raise first, and where each stands. Several obvious ones have not been tried on this project yet."
 note: "\"The other project\" is the author's CVDP RTL Agent, a different agent on small RTL problems. Its results suggest what to expect here. They do not measure FPGA Force."
@@ -31,8 +31,8 @@ groups:
     rows:
       - id: plain
         q: "Is it better than a plain coding agent with the same tools?"
-        state: not_tried
-        a: "This is the largest gap on the list, and the next comparison planned: the same tasks, model, tools and simulated customer, without the stages, gates or knowledge bank. In the other project, Claude Code and the project's own loop could not be told apart on the same model: {harness_points} points ({harness_lo} to {harness_hi})."
+        state: part
+        a: "Not shown. One part has been compared, at the asking stage and with a model as customer: FPGA Force's new way of asking did no better than a plain model's, and scored slightly lower. No built designs were compared. That is still the largest gap on the list, and the next comparison planned: the same tasks, model, tools and simulated customer, without the stages, gates or knowledge bank. In the other project, Claude Code and the project's own loop could not be told apart on the same model: {harness_points} points ({harness_lo} to {harness_hi})."
         other: harness
       - id: bestof
         q: "Why not run it several times and keep the best?"
@@ -47,14 +47,14 @@ groups:
       - id: blocks
         q: "Can it split a large design, or reuse proven blocks?"
         state: built
-        a: "Both exist behind switches that are off by default. One live run has split a design into blocks; it passed its hidden tests in simulation, and the flow did not sign it off because of a fault in its own checks. No live run has reused a block. No gain is claimed for either."
+        a: "Both exist behind switches that are off by default. One live run has split a design into blocks; it passed its hidden tests in simulation, and the flow did not sign it off because of a fault in its own checks. Reuse has had single live runs, in simulation only. Where a library block fitted, it was copied in and the design passed the flow's checks and its hidden tests. Where a tempting block did not fit, it was left alone; that design passed its hidden tests and failed the flow's own checks over a reset the request had not asked for. No gain is claimed for either."
         ev: {docs/hier_method.md: "designs in blocks", results/455_several_blocks/README.md: "the one live run", docs/reuse.md: "reusing blocks"}
   - title: "Knowledge and learning"
     rows:
       - id: knowledge
         q: "Does the knowledge bank help?"
-        state: not_tried
-        a: "The knowledge bank is the FPGA design know-how the agent is given. Runs with and without it have not been compared here. In the other project, a pack of RTL know-how made no difference that could be seen: {skills_points} points ({skills_lo} to {skills_hi})."
+        state: part
+        a: "The knowledge bank is the FPGA design know-how the agent is given. At the asking stage, with a model in place of the customer, FPGA knowledge given as written notes made no visible difference. It has not been compared on built designs. In the other project, a pack of RTL know-how made no difference that could be seen: {skills_points} points ({skills_lo} to {skills_hi})."
         other: skills
       - id: learning
         q: "Does it learn from its own mistakes?"
@@ -68,8 +68,12 @@ groups:
         a: "Prompts are edited by hand. With {dev_n} development tasks, automatic tuning would mostly fit those tasks."
       - id: asking
         q: "Could it ask the user better questions?"
-        state: undecided
-        a: "It is now the main work, with no result yet. One trial was stopped because its scoring method failed its own accuracy check, so it says nothing either way."
+        state: part
+        a: "Tried: no better than a plain model so far, and slightly lower in score, with a model as customer, at the asking stage; no built designs were compared. It is still the main work. An earlier trial was stopped because its scoring method failed its own accuracy check, so it says nothing either way."
+      - id: specification
+        q: "Does the specification decide whether a design comes out right?"
+        state: part
+        a: "It matters. A model on its own, with no agent around it, given the full specification, built every small task tried so that it passed the hidden tests. From the specification the agent's interview reached with a simulated customer, the same model lost some designs. In some of the lost ones the simulated customer had itself given a wrong answer. So the requirements are settled first. Limits: small tasks, one builder model, one run each, simulation only, and the hidden tests were written from the full specification."
   - title: "The evidence"
     rows:
       - id: unseen

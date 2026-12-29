@@ -9,7 +9,10 @@ and commit what both wrote. CI refuses a committed record that the generator wou
 
 Shown so far with a scripted stand-in for the model and real Icarus simulations
 ([test_386_reuse_rtl.py](../agent/tests/test_386_reuse_rtl.py), [unit tests](../agent/tests/test_386_reuse.py),
-[fixture](../agent/tests/fixtures/386_stream)). No live model has used the switch.
+[fixture](../agent/tests/fixtures/386_stream)). Live runs with a model, one of each kind, in simulation only and with no
+build: where a library block fitted, it was copied in, and the design passed the run's stage-2 checks and its hidden tests. Where a tempting block
+did not fit, it was left alone; that design passed its hidden tests and failed the stage-2 checks on a reset rule, over a requirement the request had not
+asked for. No rate and no saving are measured.
 
 ## The design standards rules and a copied block
 

@@ -31,7 +31,7 @@ def test_order_and_headline():
 
 
 def test_the_limits_are_said_in_view():
-    for must in ("It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet.",
+    for must in ("It has not been shown to beat a general coding agent on a strong model; on finished designs the two have not been compared.",
                  "In every measured run a model stood in for the engineer.", "No saving of time or money has been measured."):
         assert must in SEEN, must
 
@@ -60,7 +60,7 @@ def test_the_run_page_shows_what_was_not_checked():
 
 def test_amendment_2():
     """The comparison not yet run is said once, on the first screen's side of the status; the run page shows a piece of each part in view."""
-    said = "It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet."
+    said = "It has not been shown to beat a general coding agent on a strong model; on finished designs the two have not been compared."
     assert SEEN.count(said) == 1 and HOME.index(said) < HOME.index('id="judgement"')
     view = " ".join(t for tag, v, t in rc.read((PUB / "run.html").read_text()).blocks if v)
     R = runfull.build()
