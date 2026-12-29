@@ -4,7 +4,8 @@
 One row per requirement of ``spec.yaml``: its id and text, **where it came from** (a line of the user's request, an answered question,
 a default with its risk class, a waiver, or "unrecorded": the request or the Clarifier's reading of it, which spec.yaml does not tell apart), the method(s) that verify it, the evidence as links
 (test, formal job, gate or bring-up step) and the result: ``pass``, ``fail``, ``pending`` (the evidence is not produced yet, for example a
-board check before the visit) or ``not shown`` (brief 420: only a gate passed, and it does not look at the statement; ``flow/gate_scope.py``). The headline line counts them: "N of M requirements verified and passed; K pending; F failed".
+board check before the visit) or ``not shown`` (brief 420: only a gate passed, and it does not look at the statement; ``flow/gate_scope.py``). Brief 467: ``result: pass`` is
+what the gates read; the page prints the row's ``word`` (``flow/requirement_words.py``), which says "shown" only where a test failed when the requirement was broken.
 
 A requirement that rests on a default the user did not confirm is marked, so a pass is never read as confirming a guess. A requirement
 that a gate's fix broke at ``loose`` (``build/requirements/state.json`` ``conflicts``) is marked ``fail`` with the reason.
@@ -32,9 +33,11 @@ import yaml
 
 try:
     from flow import gate_scope
+    from flow import requirement_words as rw
     from flow import traceability as tr
 except ImportError:                                  # run as a script: flow/ itself is on sys.path
     import gate_scope                                # type: ignore[no-redef]
+    import requirement_words as rw                   # type: ignore[no-redef]
     import traceability as tr                        # type: ignore[no-redef]
 
 ROOT = tr.ROOT
@@ -314,24 +317,48 @@ def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request:
         r["assertion"] = sva.get(r["id"])
     n = {k: sum(r["result"] == k for r in rows) for k in ("pass", "pending", "fail", NOT_SHOWN)}
     from agent.graph import requirements as RQ
-    from flow import readiness as RDY
-    vcrm = None
-    srows = RDY.reqs_of(spec)
-    if any(k in r for r in srows for k in ("modal", "l2", "method", "validated_by_user", "derived", "compliance", "formalised_by")) or design.joinpath(*RDY.STATE_DIR, RDY.READINESS_FILE).is_file():
-        vcrm = RDY.vcrm_markdown(spec, {"requirements": rows}, independent={r["id"]: RDY.independence_of(r) for r in rows})     # brief 227: the report as a VCRM
-    rep = {"schema": SCHEMA, "design": design.name, "vcrm": vcrm, "generated": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    rep = {"schema": SCHEMA, "design": design.name, "vcrm": None, "generated": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "level": state.get("level"), "level_source": state.get("source"),
             "total": len(rows), "passed": n["pass"], "pending": n["pending"], "failed": n["fail"],
             "not_shown": [r["id"] for r in rows if r["result"] == NOT_SHOWN],
             "unconfirmed_passes": sum(r["rests_on_unconfirmed"] for r in rows),
-            "headline": headline(len(rows), n["pass"], n["pending"], n["fail"], n[NOT_SHOWN]),
+            "headline": "", "words": {},
             "assertions": _sva_summary(rows, sva),
             "unverified": [r["id"] for r in rows if not any(m["evidence"] for m in r["methods"])],
             "requirements": rows, "conflicts": list(conflicts.values()),
             "assumptions": RQ.assumptions_of(spec),
             "evidence_sources": t.get("evidence_sources"), "trace_pass": t.get("pass")}
+    _say(design, rep, spec)
     _mark_doubts(design, rep, spec)
     return rep
+
+
+def _say(design: Path, rep: dict[str, Any], spec: dict[str, Any]) -> None:
+    """The words of the page (brief 467), worked out again from the records as they are now: each row's, the first line's and the cross-reference matrix's."""
+    from flow import readiness as RDY
+    rows = rep["requirements"]
+    rep["words"] = rw.mark(design, rows, spec)
+    rep["headline"] = rw.headline(len(rows), rep["words"])
+    rep["empty_names"] = [{k: r.get(k) for k in ("requirement", "kind", "name", "why")} for r in rw.empty_names(design)]
+    if any(k in r for r in RDY.reqs_of(spec) for k in ("modal", "l2", "method", "validated_by_user", "derived", "compliance", "formalised_by")) \
+            or design.joinpath(*RDY.STATE_DIR, RDY.READINESS_FILE).is_file():
+        rep["vcrm"] = RDY.vcrm_markdown(spec, {"requirements": rows}, independent={r["id"]: RDY.independence_of(r) for r in rows})     # brief 227: the report as a VCRM
+
+
+def reword(design: Path) -> None:
+    """Bring a report already written up to the records of the run (a line was broken on purpose, a changed bench was read). No result changes. A report from before
+    brief 467 is left as it is."""
+    design = Path(design)
+    jp = design.joinpath(*JSON_REL)
+    if not jp.is_file():
+        return
+    rep = json.loads(jp.read_text())
+    if "words" not in rep:
+        return
+    spec = yaml.safe_load((design / "spec.yaml").read_text()) if (design / "spec.yaml").is_file() else {}
+    _say(design, rep, spec or {})
+    jp.write_text(json.dumps(rep, indent=1, default=str) + "\n")
+    (design / REPORT).write_text(to_markdown(rep))
 
 
 def _sva_rows(design: Path) -> dict[str, dict[str, Any]]:
@@ -361,12 +388,13 @@ def _sva_summary(rows: list[dict[str, Any]], sva: dict[str, dict[str, Any]]) -> 
     return {"tried": sum(1 for a in sva.values() if a["status"] != "skipped"), "with_evidence": len(ev), "ids_with_evidence": ev, "by_status": c}
 
 
-def headline(m: int, ok: int, pending: int, failed: int, unshown: int = 0) -> str:
-    return f"{ok} of {m} requirements verified and passed; {pending} pending; {failed} failed" + (f"; {unshown} not shown" if unshown else "")
-
-
 def _but(e: dict[str, Any]) -> str:
     return f", but it looks at {e['looks_at']}: it does not show this statement by itself" if e.get("looks_at") else ""
+
+
+def _method(m: dict[str, Any]) -> str:
+    """How a method stands on the page: for a simulation that passed, its word."""
+    return m["word"] if m.get("word") and m["status"] == "pass" else tr.method_text(m) + (f": {m['word']}" if m.get("word") else "")
 
 
 def _c(x: Any) -> str:
@@ -379,8 +407,14 @@ def to_markdown(rep: dict[str, Any]) -> str:
            f"**{rep.get('level') or 'not recorded'}**" + (f" ({rep['level_source']})" if rep.get("level_source") else "") + ". "
            "The matrix underneath is `build/trace/trace.md`.", "",
            f"**{rep['headline']}.**"
-           + (f" {rep['unconfirmed_passes']} of the passes rest on a default or an assumption you did not confirm (marked below): "
+           + (f" {rep['unconfirmed_passes']} of the requirements whose checks passed rest on a default or an assumption you did not confirm (marked below): "
               "the test passing shows the design matches that guess, not that the guess is what you want." if rep["unconfirmed_passes"] else ""), ""]
+    if (rep.get("words") or {}).get(rw.UNSHOWN):
+        out += [f"\"{rw.UNSHOWN}\": a test that names the requirement passed. Nothing shows that this test would fail if the design did not meet it. "
+                "A run with `--customer-pages on` breaks the customer's lines on purpose, one by one, and runs the bench on each broken copy.", ""]
+    if rep.get("empty_names"):
+        out += ["Names that a requirement creates and that do not count as its evidence:", ""]
+        out += [f"- {r['requirement']}, {r['kind']} `{r['name']}`: {r['why']}" for r in rep["empty_names"]] + [""]
     if rep["unverified"]:
         out += [f"No test or check cites: {', '.join(rep['unverified'])}.", ""]
     out += ["| Id | Requirement | Where it came from | Method | Evidence | Result |", "|---|---|---|---|---|---|"]
@@ -389,10 +423,11 @@ def to_markdown(rep: dict[str, Any]) -> str:
         came = f"{og['kind']}: {og['detail']}" + (f" ({og['risk']} risk)" if og.get("risk") and og["kind"] in ("default", "waiver", "answered") else "")
         if og["unconfirmed"]:
             came += " **[not confirmed" + (", high risk" if r["high_risk_default"] else "") + "]**"
-        meth = "<br>".join([f"{m['method']}: {_c(tr.method_text(m))}" for m in r["methods"]] + ([lab_text(r["lab"])] if r.get("lab") else [])) or "none"
+        meth = "<br>".join([f"{m['method']}: {_c(_method(m))}" for m in r["methods"]] + ([lab_text(r["lab"])] if r.get("lab") else [])) or "none"
         ev = "<br>".join((", ".join((f"[{_c(e['name'])}]({e['link']}) {e['result']}" if e["link"] else f"{_c(e['name'])} {e['result']}") + _but(e) for e in m["evidence"]) or "none")
                          for m in r["methods"]) or "none"
-        res = r["result"] + (f" ({_c(r['reason'])})" if r["reason"] else "") + (" **[on an unconfirmed default]**" if r["rests_on_unconfirmed"] else "")
+        word, why = r.get("word", r["result"]), r.get("word_why", r["reason"])
+        res = word + (f" ({_c(why)})" if why else "") + (" **[on an unconfirmed default]**" if r["rests_on_unconfirmed"] else "")
         if r.get("doubted"):
             res += f" **[an independent reader doubted {', '.join(r['doubted'])}; it was not tested]**"
         if r.get("failing"):
@@ -495,7 +530,7 @@ def main(argv: list[str] | None = None) -> int:
     rep = refresh(Path(a.design), hw=p(a.hw), runs=p(a.runs), formal=p(a.formal), gates=p(a.gates))
     print(rep["headline"])
     for r in rep["requirements"]:
-        print(f"  {r['id']:8} {r['result']:8} {r['origin']['kind']}")
+        print(f"  {r['id']:8} {r['word']:30} {r['origin']['kind']}")
     print(f"wrote {Path(a.design) / REPORT}")
     return 0 if rep["failed"] == 0 else 1
 

@@ -80,6 +80,31 @@ Each gate fails with the ids it is missing.
 | `waivers_complete` | every waiver, justification, lint waiver and inline `std-waive` comment has an owner, a reason and a date |
 | `changed_requirements_reverified` | with `--baseline`: no requirement whose text changed while its evidence did not, unless re-confirmed (`reconfirmed:` in `verif/justifications.yaml`, with owner, reason and date) |
 
+## What a passed test is called
+
+A requirement passes the gates when a passing test carries its number in a tag. That does not say that the test looks at the requirement, so the pages for people
+(`REQUIREMENTS_REPORT.md`, the generated README, `handover.yaml`, page 2 of the [customer pages](customer_pages.md)) use these words for a simulation that passed
+(`flow/requirement_words.py`, brief 467):
+
+| Word | Means |
+|---|---|
+| shown | the requirement was broken on purpose and a test that names it failed. Only a run with `--customer-pages on` can say this; one is started with that option because it takes from most of an hour to several hours a design. A broken line that covers several requirements shows none of them, unless the words of exactly one stand in it |
+| test passed, not shown to fail | there is a tag and a pass, and nothing more; the reason stands beside it |
+| partly checked | the bench was changed after it had run, and now checks this requirement less, or that cannot be told; both passages are quoted |
+| not checked | the bench itself says that it cannot test this requirement |
+
+A requirement with several tests or methods reads as its weakest simulation evidence. Formal proofs, analyses and board results keep their own words.
+
+**In the files that programs read nothing has moved.** `result: pass` in `build/requirements/report.json`, `trace.json`, the stage gates, `VERIFIED.md` and the project
+site still means a passing test with the tag. The new fields are `word` and `word_why` for each requirement and method, and `words` (the counts).
+
+**A bench that is changed after it has run** (`agent/graph/bench_change.py`, switch `bench_change`, on by default). A failure can also be mended by checking less. The
+harness keeps each bench that the gate has simulated, outside the design. When a later visit changes the tests of a requirement, code lists what changed (tests and
+tags gone, loops, counts, tolerances, waits) and one model call reads both versions beside the requirement's text: as strong, narrower with a quote from each, or
+cannot tell. A quote that is not in the file voids the answer. The Verifier is told once which checks it narrowed and may put them back; the run goes on either way. A requirement
+is held against the last version that was not narrower, so two small steps down count as one. When the reader's prompt is not in the pinned knowledge commit, or a call
+fails, the report says "not checked for narrowing". The reader can be wrong in both directions: "partly checked" is a reason to look, not a verdict.
+
 ## Requirement quality (the clarify stage)
 
 The clarify gate checks each requirement of the agent's `spec.yaml` with `requirement_quality_errors`

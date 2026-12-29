@@ -31,6 +31,15 @@ A test can only count for a thing that is in the design. Two places:
 What it does not do: a register is not looked for in the RTL (a design that decodes by address holds no register's name), a name in plain prose is not taken as a
 signal, VHDL and designs Icarus cannot elaborate are "not judged" and logged, and existing is not working.
 
+**A created name has to do something (brief 467, `agent/graph/created.py`).** A port or signal in a requirement's `creates` counts only if something other than a constant drives it,
+read from the simulator's own elaboration. A name that is tied to a constant is
+
+- **right** when the requirement's words ask for a constant ("tied to 0", "always 1", "reads", a version);
+- **an omission** when they describe something that changes ("goes high when", "counts", "pulses") and the design has no program;
+- **not checked** otherwise, and whenever what drives the name cannot be read. The requirements report lists these names; no gate fails and nobody is told to mend them.
+
+In a design with a program the name is also looked for in the program and in the supplied block, where it counts. The hardware's writer is never asked to add a wire for it.
+
 ## A bench that cannot fail (`vacuous_bench`)
 
 Stage 2 fails when **no** test module of the bench can fail: no `assert` with a condition, no `raise` or cocotb failure in the modules or the design's own helpers

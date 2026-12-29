@@ -13,6 +13,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
+from agent.graph import created
 from agent.graph.interview import _offset_int
 from flow import customer_ledger, gate_scope, sources, spec_read
 
@@ -125,6 +126,7 @@ def told(errors: list[str]) -> str:
 def parse_vvp(text: str) -> dict[str, set[str]]:
     """The top module's ports and parameters, and every signal and parameter name of the elaborated design (lower case)."""
     ports: set[str] = set()
+    inputs: set[str] = set()
     params: set[str] = set()
     names: set[str] = set()
     top = False
@@ -134,19 +136,21 @@ def parse_vvp(text: str) -> dict[str, set[str]]:
             top = m[1] == "module" and not m[3]
             names.add(m[2].lower())
             continue
-        if m := re.match(r'\s+\.port_info \d+ /\w+ \d+ "([^"]+)"', line):
-            names.add(m[1].lower())
+        if m := re.match(r'\s+\.port_info \d+ /(\w+) \d+ "([^"]+)"', line):
+            names.add(m[2].lower())
             if top:
-                ports.add(m[1].lower())
-        elif m := re.match(r'\w+ \.(?:var|net|param)[\w/]* "([^"]+)"', line):
+                ports.add(m[2].lower())
+                if m[1] != "OUTPUT":
+                    inputs.add(m[2].lower())
+        elif m := re.match(r'\w+ \.(?:var|net|param|array)[\w/]* "([^"]+)"', line):
             names.add(m[1].lower())
             if top and re.match(r'\w+ \.param[\w/]* "[^"]+" 0 ', line):                        # 1 marks a localparam
                 params.add(m[1].lower())
-    return {"ports": ports, "params": params, "names": names}
+    return {"ports": ports, "inputs": inputs, "params": params, "names": names}
 
 
-def elaborate(design: Path, top: str, run: Run) -> tuple[dict[str, set[str]] | None, str]:
-    """``(ports and names, "")`` or ``(None, why)``."""
+def elaborate(design: Path, top: str, run: Run) -> tuple[dict[str, Any] | None, str]:
+    """``(ports, names and the compiler's text, "")`` or ``(None, why)``."""
     files = sources.design_rtl(design)
     if not files or any(sources.language(p) == "vhdl" for p in files):
         return None, "no RTL" if not files else "VHDL: not elaborated"
@@ -156,7 +160,8 @@ def elaborate(design: Path, top: str, run: Run) -> tuple[dict[str, set[str]] | N
                         *[str(p) for p in files]])
         if rc != 0 or not out.is_file():
             return None, "the design did not elaborate: " + " ".join(text.split())[-300:]
-        found = parse_vvp(out.read_text(errors="replace"))
+        text = out.read_text(errors="replace")
+        found = {**parse_vvp(text), "vvp": text}
     return (found, "") if found["ports"] else (None, f"no port found on the top module {top}")
 
 
@@ -178,11 +183,13 @@ def _constrained(design: Path, root: Path, board: str) -> set[str]:
 def design_check(design: Path, root: Path, board: str, top: str, run: Run) -> dict[str, Any]:
     """``{problems, not_checked, checked}`` for the elaborated design: the ports the statements name and the ports and signals the requirements
     say they create. A register is judged against the specification's map (:func:`spec_errors`) and by the tests, not here: a design that decodes
-    by address holds no register's name, so a name rule accuses right designs (measured on the kept runs)."""
+    by address holds no register's name, so a name rule accuses right designs (measured on the kept runs). ``names`` (with ``creates`` entries only,
+    brief 467): what drives each created name; one that only a constant drives does not count (:mod:`agent.graph.created`)."""
     spec = _spec(design)
     known = board_ports(root, board) | {str(p.get("name")) for p in spec.get("ports") or [] if isinstance(p, dict) and str(p.get("name", "")).isupper()}
     wanted = [(e["id"], "port", n) for e in statements(design) for n in ports_named(str(e["text"]), known)]
-    wanted += [c for c in creates_of(spec) if c[1] != "register"]
+    made = [c for c in dict.fromkeys(creates_of(spec)) if c[1] != "register"]
+    wanted += made
     if not wanted:
         return {"problems": [], "not_checked": "no must-have statement names a port", "checked": 0}
     found, why = elaborate(design, top, run)
@@ -190,10 +197,21 @@ def design_check(design: Path, root: Path, board: str, top: str, run: Run) -> di
         return {"problems": [], "not_checked": why, "checked": 0}
     gate_scope.record_names(design, top, found, board_ports(root, board))         # brief 420: the evidence of a statement that only names things
     pins = {n.lower() for n in _constrained(design, root, board)}
+    texts = {str(r.get("id")): str(r.get("text") or "") for r in spec.get("requirements") or [] if isinstance(r, dict)}
+    rows = created.judge(design, found["vvp"], found["inputs"], found["names"], [c for c in made if not (c[1] == "port" and c[2].lower() in pins)], texts) if made else []
+    judged = {(r["requirement"], r["kind"], r["name"]): r for r in rows}
     problems = []
     for rid, kind, name in dict.fromkeys(wanted):
         n = name.lower()
-        ok = (n in found["ports"] or n in pins) if kind == "port" else n in found["names"]
+        row = judged.get((rid, kind, name))
+        if row and row["state"] == created.CONSTANT:
+            if row["accuse"]:
+                problems.append(f"{PREFIX}{rid} creates the {kind} {name}, but only a constant drives it, so nothing in the design stands for it")
+            continue
+        if row and kind == "signal":
+            ok = not row["accuse"]
+        else:
+            ok = (n in found["ports"] or n in pins) if kind == "port" else n in found["names"]
         if not ok:
             problems.append(f"{PREFIX}{rid} names the {kind} {name}, which the elaborated design does not have")
-    return {"problems": problems, "not_checked": "", "checked": len(dict.fromkeys(wanted))}
+    return {"problems": problems, "not_checked": "", "checked": len(dict.fromkeys(wanted)), **({"names": rows} if made else {})}

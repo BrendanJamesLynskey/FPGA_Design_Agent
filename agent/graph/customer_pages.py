@@ -327,9 +327,33 @@ def _top(design: Path) -> str:
         return ""
 
 
+#: why a line whose tests passed is not "shown", by the mark of its fault (brief 467)
+NOT_SHOWN_WHY = {"not shown": "a fault made on purpose went unnoticed", "no fault made": "no fault was made", "not tried": "it was not tried", "void": "what was tried is void"}
+
+
+def _narrowed(rt: Any, page: dict) -> dict[str, str]:
+    """``{line id: what to say}`` for the lines whose requirement the bench checks less than an earlier bench did (brief 467)."""
+    import yaml
+
+    from flow import requirement_words as rw
+    try:
+        spec = yaml.safe_load((Path(rt.design) / "spec.yaml").read_text()) or {}
+        entries = {str(e.get("id")): e for e in (read(Path(rt.design) / "build" / "trace" / "customer_ledger.json") or {}).get("entries") or []}
+        rec, out = rw.records(rt.design, spec), {}
+        for rid, mine in rw.lines_of([r for r in spec.get("requirements") or [] if isinstance(r, dict)], entries, page).items():
+            change = (rec["changes"].get("requirements") or {}).get(rid) or {}
+            for lid in (k for k, same in mine.items() if same):
+                if change.get("verdict") in ("narrower", "cannot tell"):
+                    out[lid] = f"{rw.PARTLY}: {change.get('why')}"
+        return out
+    except Exception as e:                                    # noqa: BLE001 (the page is still written; the report says it row by row)
+        _log(rt, "customer_pages_words_missing", error=f"{type(e).__name__}: {e}"[:200])
+        return {}
+
+
 def rows(rt: Any, st: dict, page: dict) -> list[dict]:
     """Page 2's rows, worked out from the records now."""
-    out, step = [], st.get("step")
+    out, step, narrowed = [], st.get("step"), _narrowed(rt, page)
     for x in (x for x in page["lines"] if x["kind"] == "settled"):
         row: dict[str, Any] = {"id": x["id"], "line": x["line"], "judge": x["judge"], "small": None}
         if x["judge"] == "hardware":
@@ -343,18 +367,20 @@ def rows(rt: Any, st: dict, page: dict) -> list[dict]:
             else:
                 b = planned_fault.file_fault(x, rt.design, _top(rt.design))
                 fault_step._write(folder(rt) / "faults" / x["id"] / "files.json", {"line_sha": line_sha(x), "delivered": r, "changed": b})
-                row.update(result="pass (read in the design's files)", first={"tests": [], "mark": "yes" if b.get("caught") else "no fault made" if not b["made"] else "not shown",
+                row.update(result="shown, by comparison only" if b.get("caught") else "read in the design's files, not shown to fail", first={"tests": [], "mark": "yes" if b.get("caught") else "no fault made" if not b["made"] else "not shown",
                            "fault": b.get("edit"), "text": "yes, by comparison only" if b.get("caught") else f"no fault made: {b['why']}" if not b["made"] else "NOT SHOWN, the comparison still passed"})
         else:
             row["first"] = shown(rt, x, "first", step)
             if planned_fault.wants_small(x):
                 row["small"] = shown(rt, x, "small", step)
             tests = sorted({t for k in ("first", "small") for t in (row[k] or {}).get("tests", [])})
+            marks = [(row[k] or {}).get("mark") for k in ("first", "small")]
             d = read(folder(rt) / "faults" / "delivered" / "bench.json")
             now = bool(d and d["status"] == "pass" and (d["rtl_sha"], d["bench_sha"]) == (fault_step.rtl_sha(rt.design), fault_step.bench_sha(rt.design)))
             row["tests"] = tests
-            row["result"] = ("not run on the design as it is now" if not now else "pass: " + ", ".join(tests[:2]) + (f" and {len(tests) - 2} more" if len(tests) > 2 else "") if tests
-                             else "all tests pass; none was shown to check this line")
+            row["result"] = ("not run on the design as it is now" if not now else narrowed[x["id"]] if x["id"] in narrowed
+                             else "shown: " + ", ".join(tests[:2]) + (f" and {len(tests) - 2} more" if len(tests) > 2 else "") if "yes" in marks
+                             else f"tests passed, not shown to fail: {why}" if (why := NOT_SHOWN_WHY.get(marks[0])) else "tests passed, not shown to fail")
         out.append(row)
     return out
 
@@ -547,6 +573,11 @@ def write2(rt: Any, st: dict) -> dict:
     (folder(rt) / "page2.md").write_text(to_md(b))
     (folder(rt) / "page2.html").write_text(to_html(short, 2, pt))
     fault_step._write(folder(rt) / "page2.json", {"page1_version": st["version"], "signed": st.get("signed"), "step": st.get("step"), "rows": rs, "counts": counts(rs), "used": st["used"]})
+    from flow import requirements_report as rr
+    try:
+        rr.reword(rt.design)                                  # brief 467: a "yes" here is what lets a requirement read "shown" there
+    except Exception as e:                                    # noqa: BLE001
+        _log(rt, "requirements_report_error", error=f"{type(e).__name__}: {e}"[:200])
     return {"rows": rs, "counts": counts(rs)}
 
 

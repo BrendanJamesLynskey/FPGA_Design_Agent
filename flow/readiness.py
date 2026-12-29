@@ -816,7 +816,7 @@ def vcrm_markdown(spec: dict[str, Any], report: dict[str, Any] | None = None, *,
         m = (modal_of(r) or "shall").upper()
         v = _valid_record(r.get("validated_by_user"))
         vtxt = (f"yes ({v['who']}, {v['when']})" if v and v["who"] != "?" else "yes") if v else ("no (derived)" if r.get("derived") else "no")
-        ver = "never (WILL)" if m == "WILL" else (res.get(rid, {}).get("result") or "pending") + (" (SHOULD: not mandatory)" if m == "SHOULD" else "")
+        ver = "never (WILL)" if m == "WILL" else (res.get(rid, {}).get("word") or res.get(rid, {}).get("result") or "pending") + (" (SHOULD: not mandatory)" if m == "SHOULD" else "")
         c = r.get("compliance")
         ctxt = (c.get("status") if isinstance(c, dict) else c) or "not assessed"
         out.append("| " + " | ".join(_c(x) for x in (rid, m, r.get("text"), method_of(r) or "none", r.get("evidence") or "-", vtxt, ver, ctxt, ind.get(rid, "none recorded"))) + " |")
