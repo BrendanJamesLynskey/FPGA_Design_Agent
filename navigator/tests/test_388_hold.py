@@ -88,7 +88,7 @@ def test_a_dozen_questions_with_both_slots_held_then_one_slot_for_the_build(env,
     assert wait_for(lambda: len(sp.calls) == 14)
     build = sp.calls[13]
     assert RQ.HOLD_ENV not in build["env"] and json.loads(build["argv"][build["argv"].index("--reply") + 1]) == {"resume": True}
-    assert (env["handoff"] / "heavy_slot.lock").read_text().startswith("103S2:")
+    assert (env["handoff"] / "heavy_slot.lock").read_text().startswith("navigator-run:")
 
 
 def test_an_answer_after_stage_0_takes_a_slot(env):

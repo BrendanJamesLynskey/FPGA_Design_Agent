@@ -67,7 +67,7 @@
       })));
     return h("div", { class: "scroll" }, t);
   }
-  function stat(status) { return h("span", { class: "st " + status }, status === "not-run" ? "NOT RUN" : status.toUpperCase()); }
+  function stat(status) { return h("span", { class: "st " + status }, /^not-/.test(status) ? status.replace("-", " ").toUpperCase() : status.toUpperCase()); }
 
   /* ---------- drawer ---------- */
   var drawer = document.getElementById("drawer"), scrim = document.getElementById("scrim");
@@ -1173,7 +1173,7 @@
   }
 
   /* ---------- result (brief 388) ---------- */
-  function mark(x) { return stat(x === "passed" || x === "pass" ? "ok" : x === "kept" ? "kept" : /^(not[ _]run|not_in_run|pending|skipped|awaiting)$/.test(x) ? "not-run" : "fail"); }
+  function mark(x) { return stat(x === "passed" || x === "pass" ? "ok" : x === "kept" ? "kept" : x === "not recorded" ? "not-recorded" : /^(not[ _]run|not_in_run|pending|skipped|awaiting)$/.test(x) ? "not-run" : "fail"); }
   function resultView(v) {
     var ver = v.verification, viv = v.vivado, you = v.assumed.filter(function (q) { return q.by_you; }), agent = v.assumed.filter(function (q) { return !q.by_you; });
     function points(list) { return list.length ? table(["asked", "used"], list.map(function (q) { return [q.asked, q.used]; })) : h("p", { class: "mute" }, "none recorded"); }
@@ -1185,7 +1185,7 @@
       h("h3", null, "Not checked"), h("ul", null, v.not_checked.map(function (x) { return h("li", null, x); })),
       h("h3", null, "Stage by stage"), table(["stage", "what checks it", "result"], v.stages.map(function (x) { return [x.n + " " + x.stage, x.checks, mark(x.state)]; })),
       ver ? [h("h3", null, "The agent's tests: " + (ver.asked ? "level asked for " + ver.asked + ", " : "") + "level reached " + (ver.reached || "none")), table(["level", "means", "result"], ver.levels.map(function (l) { return [l.level, l.means + (l.failing.length ? " (failing: " + l.failing.join(", ") + ")" : ""), stat(l.state === "passed" ? "ok" : l.state === "not run" ? "not-run" : "fail")]; })),
-        h("h3", null, "Requirement by requirement"), ver.requirements.length ? table(["id", "requirement", "checked by", "result"], ver.requirements.map(function (q) { return [q.requirement, q.says, q.method, mark(q.result)]; })) : h("p", { class: "mute" }, "no requirement has recorded evidence")] : h("p", null, v.changed && !v.changed.missing && v.stages.some(function (x) { return x.stage === "rtl-design-creation" && x.state === "kept"; }) ? "The tests were not run again. They passed in the earlier run; the list above says whether the RTL and the tests are still the same." : "No verification record: the tests were not run."),
+        h("h3", null, "Requirement by requirement"), ver.requirements.length ? table(["id", "requirement", "checked by", "result"], ver.requirements.map(function (q) { return [q.requirement, q.says, q.method, mark(q.result)]; })) : h("p", { class: "mute" }, "no requirement has recorded evidence")] : h("p", null, v.changed && !v.changed.missing && v.stages.some(function (x) { return x.stage === "rtl-design-creation" && x.state === "kept"; }) ? "The tests were not run again. They passed in the earlier run; the list above says whether the RTL and the tests are still the same." : v.changed && v.stages.some(function (x) { return x.stage === "rtl-design-creation" && x.state === "not recorded"; }) ? "No verification record here. The records of this run do not say whether the tests passed in the earlier run." : "No verification record: the tests were not run."),
       viv ? [h("h3", null, "Vivado"), v.stages.some(function (x) { return x.stage === "synthesis" && x.state === "not run"; }) ? h("p", null, "From an early build made while the design was being tested. The run did not reach its own Vivado stages.") : null, viv.timing ? h("p", null, "Timing (" + viv.timing.at + "): " + (viv.timing.met ? "met" : "NOT met") + ", worst setup slack " + num(viv.timing.wns_ns) + " ns, hold " + num(viv.timing.whs_ns) + " ns.") : null,
         Object.keys(viv.not_timed).length ? h("p", null, "Not timed: " + Object.keys(viv.not_timed).map(function (k) { return viv.not_timed[k] + " ports with " + k.replace(/_/g, " "); }).join(", ") + ".") : null,
         table(["check", "result"], viv.gates.map(function (g) { return [g.check, mark(g.state)]; }))] : h("p", null, "Vivado did not run."),
@@ -1198,8 +1198,18 @@
         h("dt", null, "started at"), h("dd", null, c.entered)),
       c.missing ? h("p", null, "The earlier design is no longer on this PC, so the files cannot be compared.") : [
         h("ul", null, c.groups.map(function (g) { return h("li", null, g.group + ": " + (g.changed ? g.changed + " of " + g.files + " files changed" : "all " + g.files + " files as before, byte for byte")); })),
+        c.constraints ? constraintsView(c.constraints) : null,
         c.files.map(function (x) { return h("details", { class: "drawer" }, h("summary", null, h("span", { class: "mono" }, x.file), " " + x.state), h("pre", { class: "cmd" }, x.lines.join("\n"))); }),
         c.files.length ? null : h("p", null, "No design file differs from the earlier design.")]];
+  }
+  function constraintsView(rows) {          /* brief 481: each constraint command that differs, beside the request */
+    return h("div", { id: "constraint-commands" }, h("h4", null, "Constraint commands, beside what you asked"),
+      rows.length ? [h("p", { class: "mute" }, "Code found the commands that differ and marked each from the words of your request. It can misread them: you decide. Nothing was stopped."),
+        table(["command", "beside your request", "the agent's reason"], rows.map(function (r) {
+          return [h("div", null, h("span", { class: "mute" }, r.op + (r.file ? " in " + r.file : "")), h("div", { class: "mono" }, r.command), r.was ? h("div", { class: "mono mute" }, "was: " + r.was) : null),
+            h("strong", null, r.verdict),
+            r.reasons.length ? h("div", null, r.reasons.map(function (t) { return h("div", null, t); })) : r.verdict === "asked for" ? null : h("span", { class: "mute" }, "none given")];
+        }))] : h("p", null, "No constraint command was added, removed or changed."));
   }
   function pageResult() {
     var root = h("div", null, h("h1", null, "Result"), loading()), body = h("div", { id: "result-body" }); main.textContent = ""; main.appendChild(root);

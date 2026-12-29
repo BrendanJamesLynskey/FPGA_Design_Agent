@@ -54,7 +54,29 @@ def _design_dir(rd: Path, name: str | None) -> Path | None:
     return d if d and d.is_dir() and not d.is_symlink() else None
 
 
-def _stages(summary: dict[str, Any] | None, rd: Path) -> list[dict[str, Any]]:
+def _kept(summary: dict[str, Any] | None, rd: Path, design: Path | None) -> tuple[list[str], list[str]]:
+    """(stages kept from an earlier run, stages before the start of which this run's records say nothing). Brief 477: kept means passed earlier and not run again.
+    Brief 481: a summary made before it was written on both routes has no ``gates_carried``; the run's own handover then says which stages before its entry passed."""
+    from agent.core.session import STAGES
+    if summary and isinstance(summary.get("gates_carried"), list):
+        return summary["gates_carried"], []
+    rec = _json(rd / "resume.json")
+    n = ((rec or {}).get("entry") or {}).get("stage") if isinstance(rec, dict) else None
+    if not isinstance(n, int):
+        return [], []
+    before, gates = list(STAGES[:n]), {}
+    try:
+        import yaml
+        h = yaml.safe_load((design / "handover.yaml").read_text()) if design else None
+        if h["agent_run"]["run_id"] == rd.name:            # the earlier run's handover, or another's, is not this run's record
+            gates = h["state"]["gates"]
+    except Exception:                                      # noqa: BLE001  (no handover, or an odd one: nothing is recorded)
+        gates = {}
+    kept = [s for s in before if gates.get(s) == "pass"]
+    return kept, [s for s in before if s not in kept]
+
+
+def _stages(summary: dict[str, Any] | None, rd: Path, design: Path | None = None) -> list[dict[str, Any]]:
     from agent.core.session import STAGES
     passed: dict[str, bool] = {}
     if summary and isinstance(summary.get("gates_last"), dict):
@@ -63,8 +85,9 @@ def _stages(summary: dict[str, Any] | None, rd: Path) -> list[dict[str, Any]]:
         for e in PG._rows(rd / "trace.jsonl"):
             if e.get("kind") == "event" and e.get("event") == "stage_end" and isinstance(e.get("stage"), str):
                 passed[e["stage"]] = bool(e.get("passed"))
-    kept = (summary or {}).get("gates_carried") or []                 # brief 477: passed in the earlier run this one changed, and not run again
-    return [{"n": i, "stage": s, "checks": STAGE_PLAIN.get(s, ""), "state": "passed" if passed.get(s) else "failed" if s in passed else "kept" if s in kept else "not run"}
+    kept, unknown = _kept(summary, rd, design)
+    return [{"n": i, "stage": s, "checks": STAGE_PLAIN.get(s, ""),
+             "state": "passed" if passed.get(s) else "failed" if s in passed else "kept" if s in kept else "not recorded" if s in unknown else "not run"}
             for i, s in enumerate(STAGES)]
 
 
@@ -139,7 +162,7 @@ def view(runs_dir: Path, run_id: str) -> dict[str, Any] | None:
     design = _design_dir(rd, cfg.get("name"))
     pend = (_json(rd / "pending.json") or {}).get("paused")
     bit = _json(rd / BS.RECORD)
-    stages = _stages(summary, rd)
+    stages = _stages(summary, rd, design)
     stop = str(summary.get("stop") or "") if summary else ""
     drc = next(s for s in stages if s["stage"] == "drc-closure")["state"] == "passed"
     failed = [s for s in stages if s["state"] == "failed"]

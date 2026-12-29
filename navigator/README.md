@@ -97,6 +97,9 @@ public tasks alike; the others are shown greyed with the reason.
    more and refuses if the answer is no longer the one shown.
 4. The run works on a copy and stops before the board; after a clean end the bitstream is written as for your own request. **Result** shows what was
    asked, each design file that differs from the earlier design, line by line, and whether the RTL and the tests are the same byte for byte.
+5. For a change of the constraints only, **Result** also lists each constraint command that was added, removed or changed (brief 481,
+   `constraints_diff.py`: comments, order and layout are no difference), marked "asked for", "added, not asked for" (or "removed" / "changed") or
+   "check this one", with the agent's comment in the file and what its closing message says. No model, no gate and no stop: a person decides.
 
 | Guess | What happens |
 |---|---|
@@ -106,6 +109,8 @@ public tasks alike; the others are shown greyed with the reason.
 | Starting later than the agent would is quicker and safe | It is allowed, and the plan lists what is then not checked again |
 | Any pin or clock can be asked for | The board's rules still hold: a pin or clock period that is not the board's fails the constraints stage |
 | It asks questions when the change reaches the requirements | No: new points are settled with the agent's proposal and listed under "What the agent assumed" |
+| "asked for" means the line is right | No: code reads the words of the request (the command's name, its figures, its ports). It can misread them, and where it cannot tell it says "check this one" |
+| A kept stage was checked again | No. For a run made before brief 481 the kept stages are taken from the run's own handover; where it does not say, the stage is "not recorded" |
 | The choices of the earlier run come along | The board and the checking level do. "More choices" and the model are this run's own |
 
 ## Health: free checks and actions
@@ -143,7 +148,7 @@ Guards, in order; each refuses with its reason and starts nothing:
 | access gate | the server calls it on every request, and `runctl` calls it again before a start |
 | one navigator run at a time | the registry; the PC allows two heavy jobs in all, shared with other sessions |
 | usage | `_handoff/usage_check.sh` is run, the new line must be at most 15 min old, and a weekly (all models) figure at or above the stop (90 % until the 23 Nov reset) refuses; a failed or unreadable check refuses (fail closed) |
-| heavy slot | `_handoff/take_heavy_slot.sh "103S2: agent run ..., expected end hh:mm"` (the script holds the admission rules); refused if none is free |
+| heavy slot | `_handoff/take_heavy_slot.sh "navigator-run: agent run ..., expected end hh:mm"` (the script holds the admission rules), a normal run in the slot queue; refused if none is free |
 
 The slot is released when the process ends, on every path, only if the lock file still holds the exact text written (another session's lock is never
 touched). `Stop` signals only the process group of a run this navigator started: the registry keeps pid, start time (`/proc/<pid>/stat`) and group, all

@@ -847,7 +847,7 @@ class RunControl:
         return self._launch(sid, argv, summary, reading, slot)
 
     def _slot(self, summary: dict[str, Any]) -> guards.HeavySlot:
-        text = guards.lock_text(f"agent run {summary.get('target', '')[:40]} (Vivado impl, peak 6G)", RUN_HOURS)
+        text = guards.lock_text(f"agent run {summary.get('target', '')[:40]} (Vivado impl, peak 6G)", RUN_HOURS, guards.RUN_PREFIX)
         return guards.HeavySlot(self.handoff, self.runner, text)
 
     def _spawn(self, argv: list[str], log: Path, hold: bool = False, slot: Path | None = None) -> Proc:
