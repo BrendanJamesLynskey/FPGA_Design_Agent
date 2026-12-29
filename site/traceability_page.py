@@ -115,7 +115,7 @@ def _standing(designs: list) -> str:
     assert sum(n.values()) == sum(g["summary"]["requirements"] for g in designs), "every requirement is in one state"
     assert n["partially_verified"] == max(n.values()) and n["verified"] < sum(n.values()) / 4 and 0 < n["fail"] == min(n.values())
     return pictures.bars([(lab, n[k]) for k, lab in STATES], "Requirements by state",
-                         "Every requirement of every design on this page, by state today. Most are only partly verified: some evidence passes, and more is still needed.")
+                         "Every requirement of every design on this page, by state today. For most, some checks that name them pass, and more is still needed.")
 
 
 def body(S: dict) -> str:
