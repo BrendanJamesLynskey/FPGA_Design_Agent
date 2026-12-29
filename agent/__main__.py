@@ -345,6 +345,7 @@ def config_from_json(c: dict):
                   hier=c.get("hier", "off") or "off",      # brief 382
                   sim_only=flag("sim_only"),               # brief 455
                   reuse=c.get("reuse", "off") or "off",    # brief 386
+                  library_trial=flag("library_trial"),     # brief 465
                   spec_tests=flag("spec_tests"), spectest_model=c.get("spectest_model", "claude-sonnet-5-5"),
                   spectest_effort=c.get("spectest_effort", "medium"), spectest_max_loops=int(c.get("spectest_max_loops", 2)),
                   skill_routing=c.get("skill_routing", "off"),
@@ -868,6 +869,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--reuse", choices=["on", "off"], default="off",
                    help="brief 386: the architecture may name a verified library block; code checks its record, copies it in frozen and re-runs its "
                         "re-test list (docs/reuse.md); refused in scored runs; default off")
+    r.add_argument("--library-trial", action="store_true",
+                   help="brief 465: this run measures how the library is used, so --reuse on and ip_lookup stay available with a stand-in customer (--interview oracle, "
+                        "--hidden-spec); the summary says so; still refused for a benchmark task, --spec-tests and FDA_SCORED_RUN; needs --reuse on; default off")
     r.add_argument("--hdl", choices=["sv", "vhdl"], default="sv",
                    help="the design language; vhdl = VHDL-2008 RTL (GHDL lint, GHDL netlist or GHDL simulation, "
                         "read_vhdl -vhdl2008 in Vivado); the test shell stays SystemVerilog")
@@ -1097,6 +1101,8 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                                                concurrency=a.concurrency, hier=a.hier, soc=a.soc))
         if a.customer_pages_limit and a.customer_pages != "on":
             why.append("--customer-pages-limit needs --customer-pages on")
+        if a.library_trial and a.reuse != "on":                    # brief 465
+            why.append("--library-trial needs --reuse on")
         if a.sim_only and (a.stop_after is None or a.stop_after > 2):          # brief 455
             why.append("--sim-only ends at stage 2: pass --stop-after 2 (the later stages need Vivado)")
         if why:
@@ -1156,6 +1162,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      checks_off=tuple(sorted(set(a.switch_off))),                         # brief 396
                      customer=tuple(sorted(set(a.customer))),                             # brief 407
                      reuse=a.reuse,                                                       # brief 386
+                     library_trial=a.library_trial,                                       # brief 465
                      concurrency=a.concurrency,                                           # brief 265
                      target=a.target or "",                                               # brief 268
                      services=svc_on, given_spec=given.spec, given_rtl=given.rtl, given_tests=given.tests,    # brief 261
@@ -1235,6 +1242,9 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
     first = Command(resume=replies.pop(0)) if replies else None
     if a.rewind is not None:
         res = rt.snaps.rewind(a.rewind)
+        if cfg.reuse == "on":                           # brief 465: the frozen files are those of the stage gone back to
+            from agent.graph import reuse as _reuse_route
+            _reuse_route.install(rt)
         from agent.graph import waiting                 # brief 395: a rewound run is not waiting for the old pause's answer
         waiting.clear(rt.run_dir)
         print(json.dumps({"rewind": a.rewind, "verified": res["verified"], "commit": res["commit"]}))

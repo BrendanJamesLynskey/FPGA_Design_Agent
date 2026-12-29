@@ -56,6 +56,25 @@ def failed_tests(text: str, limit: int = 3000) -> tuple[list[str], str]:
     return [t for _, t in hits], ("\n".join(lines[hits[0][0]:hits[0][0] + 30])[:limit] if hits else "")
 
 
+_REASON = re.compile(r"^\s*([\w.]*(?:Error|Exception|Failure|Timeout|Exit)\b.*)$")
+
+
+def each_failure(text: str) -> list[dict]:
+    """Brief 463: every cocotb test that had failed in a log cut before its end, each with its own reason (the last exception its lines name): ``failed_text`` is cut
+    after the first one's lines."""
+    out, block = [], []
+    for line in _ANSI.sub("", text).splitlines():
+        m = _FAILED.search(line)
+        if m:
+            why = [x.group(1).strip() for x in map(_REASON.match, block) if x] or [x.strip() for x in block if re.search(r"\b(?:WARNING|ERROR)\b", x)][-1:]
+            out.append({"test": m.group(1), "why": why[-1][:240] if why else ""})
+        if "cocotb.regression" in line:
+            block = []
+        else:
+            block.append(line)
+    return out
+
+
 def newest_log(root: str) -> str | None:
     logs = glob.glob(os.path.join(root, "build", "**", "sim.log"), recursive=True)
     return max(logs, key=os.path.getmtime) if logs else None
@@ -79,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--heartbeat", type=float, default=5.0)
     ap.add_argument("--stall", type=float, default=0.0, help="stop when the log's simulation time has not changed for this many wall seconds (0: off)")
     ap.add_argument("--progress", default=None, help="file rewritten with the latest simulation time at every heartbeat that shows a new one")
+    ap.add_argument("--each-failure", action="store_true", help="brief 463: the line also lists every failed test with its reason (each_failure)")
     ap.add_argument("--root", default=os.getcwd())
     ap.add_argument("cmd", nargs=argparse.REMAINDER)
     a = ap.parse_args(argv)
@@ -123,7 +143,8 @@ def main(argv: list[str] | None = None) -> int:
     failed, failed_text = failed_tests(snap.get("text") or "")
     print("\nFDA_HANG " + json.dumps({"limit_s": a.limit, "reason": reason, "wall_s": round(time.monotonic() - t0, 1), "test": snap["test"], "sim_time_ns": snap["sim_time_ns"],
                                     "sim_time_advancing": advancing, "quiet_s": None if last_change is None else round(now - last_change, 1),
-                                    "longest_quiet_s": round(longest_quiet, 1), "failed": failed, "failed_text": failed_text, "tail": snap["tail"]}), flush=True)
+                                    "longest_quiet_s": round(longest_quiet, 1), "failed": failed, "failed_text": failed_text,
+                                    **({"each_failure": each_failure(snap.get("text") or "")} if a.each_failure else {}), "tail": snap["tail"]}), flush=True)
     return 124
 
 

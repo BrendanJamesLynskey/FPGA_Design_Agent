@@ -28,8 +28,13 @@ points:
 - {W: 4, STAGES: 2, M: 2}
 - {W: 8, STAGES: 2, M: 1}
 - {W: 8, STAGES: 2, M: 2}
+constraints:
+  check: ce_sync
+  says: >-
+    the build (flow/build.tcl) writes a false path to the D pins of the first stage and, for M > 1, a multicycle path of M clocks (hold M - 1)
+    between the stages, for every instance, after synthesis (constraints/ce_sync.tcl). Do not write them in the design's XDC. A build outside
+    this flow must write them itself. From stage 3 on, a build without them stops the run
 known_limits:
-- "REUSE COPIES THE RTL ONLY: the false path to the first stage and the multicycle path between stages (constraints/ce_sync.tcl) are not written into the design; the design's XDC must do it"
 - levels only, never a single-cycle pulse; bits are synchronised one by one, so a multi-bit value is not coherent
 - no reset input; registers take INIT at configuration
 - no board run; MTBF is not established by simulation

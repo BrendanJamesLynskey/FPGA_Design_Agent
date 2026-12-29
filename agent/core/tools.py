@@ -802,7 +802,7 @@ def _simulate_started(s: Session, sim: str, coverage: bool) -> dict:
         base = _baseline(s.design, sim)
         limit = min(limit, h2_wall_limit(s.design / "tests", base, coverage)[0])
     argv = [PY, str(s.root / "flow" / "sim_watchdog.py"), "--limit", str(limit), "--stall", str(SIM_STALL_S), "--root", str(s.root),
-            "--progress", str(s.design / "build" / "verif" / "sim_progress.json"), "--", *argv]
+            "--progress", str(s.design / "build" / "verif" / "sim_progress.json"), *(["--each-failure"] if soc_agent.is_soc(s.design) else []), "--", *argv]
     (s.design / "build" / "verif").mkdir(parents=True, exist_ok=True)
     # the V2/V3 gate reads <design>/build/verif/sim/seed<N>/results.xml; flow.cocotb_run.run writes it there when this
     # variable is set (05h: a bench that passed `simulate` left the gate with no seeded results). Cleared per call so
@@ -823,20 +823,25 @@ def _simulate_started(s: Session, sim: str, coverage: bool) -> dict:
     fault: dict[str, str] = {}
     no_parameter: list[str] = []
     if r.returncode not in (0, 124) and os.environ.get("FDA_SIM_REASONS") != "0":        # brief 395: the bench does not fit the top: nothing ran
-        from agent.core.bench_params import bench_parameter_error
+        from agent.core.bench_params import asked_for, bench_parameter_error, missing_parameters
         no_parameter = bench_parameter_error(out, s.design)
         if no_parameter:
             fault = {"kind": "bench_build", "no_parameter": no_parameter}
-    if r.returncode not in (0, 124) and not no_parameter and soc_agent.is_soc(s.design):     # brief 337B2: is it the program or the hardware? Our own program on the same RTL
+        elif soc_agent.is_soc(s.design) and (lacks := missing_parameters(out)):     # brief 463: the request names it, so the top lacks it: no program can answer that
+            asked = asked_for(lacks, s.design)
+            fault = {"top_lacks": asked, "bench_invents": [x for x in lacks if x not in asked]}
+    if r.returncode not in (0, 124) and not fault and soc_agent.is_soc(s.design):     # brief 337B2: is it the program or the hardware? Our own program on the same RTL
         st = s.runner.run("simulate", [PY, str(s.root / "flow" / "softcpu" / "selftest" / "run.py"), str(s.design), str(load_build_cfg(s)["top"])],
                           s.root, {"SIM": "icarus"}, timeout=600)
         if st.returncode in (0, 1):
             verdict = "firmware" if st.returncode == 0 else "rtl"
             line = next((x for x in _text_out(st).splitlines() if x.startswith("SELFTEST")), "")
             why = next((x.strip() for x in _text_out(st).splitlines() if "AssertionError:" in x and "cocotb run failed" not in x), "")
-            fault = {"fault_owner": verdict}
+            fault = {"fault_owner": verdict, "self_test": "passed" if verdict == "firmware" else "failed", **({"self_test_why": why[:300]} if why else {})}
             out = (f"[self-test] a known-good program on this RTL {'passes: look at the program (fw/) first' if verdict == 'firmware' else 'FAILS: the RTL wiring is wrong'}"
                    f"{' (' + why[:300] + ')' if why else ''}\n" + out)
+        else:                                    # brief 463: no verdict: the router asks both writers
+            fault = {"self_test": "did not run"}
     res: dict[str, Any] = {"ok": r.returncode == 0, **fault}
     hang = _parse_hang(out)
     if hang:                                # brief 42 H2: a structured result instead of a silent timeout
@@ -1362,7 +1367,7 @@ QUARTUS_DESCRIPTIONS = {
     "check_constraints": "Check design.sdc and the top's ports against the board: the board clock and its period, clock uncertainty, every port named as a "
                          "board pin, no .xdc file in the build.",
     "board_constraints": "Write design.sdc from the board's resource names. 'map' is a list of {resource, port}: resource is a board resource, port is YOUR "
-                         "design's port name, which must be the board's own name (the pin follows the name). It writes the board clock, the clock uncertainty and "
+                         "design's port name, which must be the board's own name (the pin follows the name; KEY0 also stands for KEY[0]). It writes the board clock, the clock uncertainty and "
                          "the timing of slow and asynchronous ports. With no 'map', returns the board's resource list.",
     "program": "Load the approved .sof into the attached board's SRAM (never flash) over its USB-Blaster. Needs stage configuration-and-debug, a passing build and the "
                "owner's approval of that file.",
@@ -1645,8 +1650,8 @@ def board_constraints_sdc(s: Session, board_dir: Path, map: list[dict[str, str]]
     if not map:
         cat = sdc.resource_catalogue(board_dir)
         return {"output": "board resources (name[first:last]):\n" + con.describe_catalogue(cat) + "\nThis board is built by Quartus: the tool writes design.sdc "
-                "(timing only) and the flow assigns the pins by port name, so each top-level port uses the board's own name in capitals (LEDR, KEY; a "
-                "connector bit may be a scalar, ARDUINO_IO0).", "resources": sorted(cat)}
+                "(timing only) and the flow assigns the pins by port name, so each top-level port uses the board's own name in capitals (LEDR, KEY; one "
+                "bit may be a one-bit port without the brackets: KEY0 is KEY[0], ARDUINO_IO0 is ARDUINO_IO[0]).", "resources": sorted(cat)}
     r = sdc.generate_sdc(board_dir, map)
     if not r["ok"]:
         return {"ok": False, "output": "not written:\n" + "\n".join(r["errors"]), "errors": r["errors"]}

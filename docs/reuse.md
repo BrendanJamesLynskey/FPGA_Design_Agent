@@ -102,6 +102,11 @@ block that is named but not instantiated, or left out of the build, is the Desig
 Scored runs (the existing rule that withholds `ip_lookup`, unchanged), `--hier on` (a frozen block would still need a
 contract and a block bench), a Quartus board, VHDL, a design with its own `project.yaml`, a run without all three services.
 
+A run whose questions a stand-in customer answers (`--interview oracle`, `--hidden-spec`) counts as scored, so it is refused too. For a
+run whose subject is the use of the library itself, `--library-trial` beside `--reuse on` lifts that one sign: the reuse route and
+`ip_lookup` are then offered as an ordinary user gets them, and `summary.json` says `library_trial: true`. `--spec-tests`, a request
+under `benchmark/` and `FDA_SCORED_RUN` still refuse it. Such a run says nothing about what the agent does without the library.
+
 ## What could make a run worse
 
 - **A near miss forced in.** The Designer names the nearest entry and bends the design to fit it. The checks above cannot
@@ -111,8 +116,10 @@ contract and a block bench), a Quartus board, VHDL, a design with its own `proje
 - **A wrapper harder than the block.** Adapting widths, reset polarity or handshake around a frozen block can cost more
   turns than writing it, and the Designer cannot edit the block out of trouble.
 - **The record is narrower than it looks.** "Verified" here means these tests passed at these points. Timing, resources
-  and constraints are not covered: `ce_sync` needs its timing exceptions written in the design's XDC, and this route does
-  not write them.
+  and constraints are not covered by the record. The timing exceptions of `ce_sync` are written by the build itself
+  (`flow/build.tcl`, by cell name after synthesis); the Designer is told so, and from stage 3 on the run stops when the
+  build's exception report lacks one for any instance (`reuse-exceptions`). An instance that synthesis removes also counts as
+  lacking them.
 - **A lint or standards finding inside a frozen block** would be unrepairable. CI lints the four blocks with the flow's
   own options.
 - **Wiring faults are not the record's business.** Wrong reset polarity or a stream wired to the wrong neighbour is found

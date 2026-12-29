@@ -80,6 +80,18 @@ endmodule
     assert "STD-CLK-01" in failing(run(tmp_path, rtl))
 
 
+@pytest.mark.parametrize("ports", [".clk, .d, .q", ".*", ".clk(clk), .*", ". clk, .d(d), .q"])
+def test_clk_01_reads_implicit_port_connections(tmp_path, ports):
+    """Brief 460B: `.clk` and `.*` were read as an unconnected clock port, so a right design failed with "connected to an expression (nothing): a derived clock"."""
+    leaf = "module leaf (input logic clk, input logic d, output logic q);\n  always_ff @(posedge clk) q <= d;\nendmodule\n"
+    good = f"module m (input logic clk, input logic d, output logic q);\n  leaf u ({ports});\nendmodule\n"
+    assert "STD-CLK-01" not in failing(run(tmp_path / "a", leaf + good))
+    bad = f"module m (input logic clk_in, input logic d, output logic q);\n  logic clk;\n  assign clk = clk_in & d;\n  leaf u ({ports});\nendmodule\n"
+    assert "STD-CLK-01" in failing(run(tmp_path / "b", leaf + bad))
+    none = good.replace(f"({ports})", "(.d, .q)")
+    assert "STD-CLK-01" in failing(run(tmp_path / "c", leaf + none))
+
+
 def test_clk_01_gating_primitive(tmp_path):
     rtl = """module m (input logic clk, input logic en, output logic q);
     logic g;

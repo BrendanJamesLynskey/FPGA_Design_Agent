@@ -85,6 +85,7 @@ TABLE: dict[str, list[tuple[str, str, str]]] = {
         (OUT, "changes how the simulated customer of a scored run answers; a person's interview never uses it", "--customer"),
         (OUT, "off by default: changes what the Modeller and the Verifier are given; no live run", "--answers-note"),
         (OUT, "off by default: ends stage 2 at simulation, or adds a stop on tokens; used by experiments", "--sim-only --max-tokens"),
+        (OUT, "off by default: only for an experiment about how the library is used, with a stand-in customer", "--library-trial"),
     ],
 }
 # commands the parsers have besides ``run``: filled from the parsers in NOTES below, one reason per command

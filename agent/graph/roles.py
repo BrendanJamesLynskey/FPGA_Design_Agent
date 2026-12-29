@@ -83,6 +83,27 @@ EXTRA_ROLES["blocktests"] = {"read": ("build/hier/block_packet.yaml", "blocktest
 EXTRA_ROLE_TOOLS["blocktests"] = {"read_file", "write_file"}
 
 
+#: every role that writes a file of the design (brief 463: the lists of roles elsewhere are checked against this one, agent/tests/test_463_role_lists.py)
+ALL_ROLES = (*ROLES, *EXTRA_ROLES)
+#: a role with no model entry of its own -> the role whose model it runs on (briefs 337B2 and 382)
+MODEL_OF = {"firmware": "rtl", "blocktests": "tests"}
+
+
+def model_role(role: str) -> str:
+    """The role whose model entry ``role`` uses."""
+    return MODEL_OF.get(role, role)
+
+
+#: brief 463: on a design with a supplied processor the bench's writer reads the interface sheet, which holds the supplied system's own figures (its bit time), made
+#: by code from the parameters the Designer chose in build.yaml; the sheet says that the requirements come first. Kept out of ROLES, whose hash is in the request golden.
+SOC_SHEET = "build/soc/interface.md"
+
+
+def reads_sheet(design: Path, role: str) -> bool:
+    from flow.softcpu.agent import is_soc
+    return role == "tests" and is_soc(design)
+
+
 def tools_of(role: str):
     """The tool names a role may call at all (None: whatever the stage allows)."""
     return EXTRA_ROLE_TOOLS[role] if role in EXTRA_ROLE_TOOLS else ROLE_TOOLS[role]
@@ -158,6 +179,8 @@ class RoleJail(PathJail):
             return real
         if not write and inside in DOC_READ_ALLOW.get(self.role, ()):
             return real
+        if not write and inside == SOC_SHEET and reads_sheet(self.root, self.role):
+            return real
         if write and self.role == "rtl" and inside == "design.sdc":
             return real                                        # brief 352: design.xdc's counterpart on a Quartus board; kept out of ROLES for the same reason as the next line
         if write and self.role == "rtl" and inside == "contracts.yaml" and contracts.is_on(self.root):
@@ -222,6 +245,8 @@ def role_inputs(s: Session, role: str, previous: bool = False) -> dict[str, str]
     if role == "tests" and s.stage == "configuration-and-debug":      # stage 9: the bring-up files (probe names, guide)
         want = want + ["probes.yaml", "BRINGUP.md", "hw_checks.py"] + sorted(
             str(p.relative_to(s.design)) for p in (s.design / "tests").glob("test_*_hw.py"))
+    if s.stage != "configuration-and-debug" and reads_sheet(s.design, role):
+        want = want + [SOC_SHEET]                                       # brief 463
     if previous and role == "model":
         want = want + ["model.py"]
     if previous and role == "tests":

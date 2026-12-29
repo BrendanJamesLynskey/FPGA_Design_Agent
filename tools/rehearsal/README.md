@@ -18,6 +18,19 @@ server that did not start, an allowed tool it does not serve, or a refusal of a 
 Needs what a live run needs except a model: the private prompts, the access key (the tool server's gate), docker with the sandbox image, and Vivado with a
 heavy-job slot held. The scripted files are written for the soft-processor console (`pilots/337/mbv_console`); another design needs its own.
 
+## With planted faults
+
+`--faults` rehearses the mending (brief 463). The scripted stage 2 files hold three faults, one behind the other: a bench that passes a parameter the top does
+not have, a bench that is cut at the time limit after a failure, and a program that answers one command wrongly. The stand-in mends a fault only when the role
+that can mend it is called and its message says what is wrong, so a failure sent to the wrong role, or sent without its reason, shows as a fault in
+`verdict.json`. `ok` then means: all three mended, by the roles named in `mended_by`, and stage 2 passed.
+
+```
+FDA_SIM_WALL_CAP_S=240 python tools/rehearsal/rehearse.py --faults --out /some/new/folder -- python -m agent run <spec.md> --soc on --interview off --stop-after 2 ...
+```
+
+Stage 2 of a soft-processor design synthesises the processor once (about five minutes of Vivado), so this needs a heavy-job slot too.
+
 Tests that need no Vivado, image or key: `agent/tests/test_376_standin.py`.
 
 ## Limits

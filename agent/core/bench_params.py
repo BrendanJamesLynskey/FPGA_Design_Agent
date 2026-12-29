@@ -18,11 +18,14 @@ def missing_parameters(text: str) -> list[str]:
     return sorted(set(out))
 
 
+def asked_for(names: list[str], design: Path) -> list[str]:
+    """Those of ``names`` that the request or the approved architecture names."""
+    asked = "\n".join(f.read_text(errors="replace") for f in (design / "spec.md", design / "architecture.yaml") if f.is_file())
+    return [n for n in names if re.search(rf"\b{re.escape(n)}\b", asked)]
+
+
 def bench_parameter_error(text: str, design: Path) -> list[str]:
     """The parameters the bench passes that the top does not have and that nothing asked for. One the request or the approved architecture names may be
     missing from the RTL through the design's fault, so then nothing is said."""
     names = missing_parameters(text)
-    asked = "\n".join(f.read_text(errors="replace") for f in (design / "spec.md", design / "architecture.yaml") if f.is_file())
-    if not names or any(re.search(rf"\b{re.escape(n)}\b", asked) for n in names):
-        return []
-    return names
+    return [] if asked_for(names, design) else names
