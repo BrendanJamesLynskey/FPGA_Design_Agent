@@ -98,9 +98,9 @@ def pins_used(ports: dict[str, dict[str, Any]], board: str, xdc_text: str | None
         by_base.setdefault(_norm(n), []).append(n)
     for port, p in ports.items():
         have = by_base.get(_norm(port), [])
-        m = re.fullmatch(r"([A-Za-z_]\w*?)(\d+)", port)
-        if not have and m and f"{m.group(1)}[{m.group(2)}]" in names:  # ARDUINO_IO0 for ARDUINO_IO[0]
-            have = [f"{m.group(1)}[{m.group(2)}]"]
+        bits = [n for n in names if _BIT.match(n) and re.sub(r"[\[\]]", "", n) == port]
+        if not have and len(bits) == 1:                                # ARDUINO_IO0 for ARDUINO_IO[0], KEY0 for KEY[0]
+            have = bits
         for n in have:
             bit = _BIT.match(n)
             if not bit or len(have) == 1 or p["bits"] is None or int(bit.group(2)) in p["bits"]:

@@ -57,7 +57,7 @@ def test_a_connector_bit_may_be_written_as_a_scalar_and_nothing_else_may():
     pins = qp.board_pins("de10_lite")
     assert qp.board_port("ARDUINO_IO0", pins) == "ARDUINO_IO[0]" and qp.board_port("GPIO35", pins) == "GPIO[35]"
     assert qp.board_port("LEDR[3]", pins) == "LEDR[3]"
-    assert qp.board_port("LEDR3", pins) is None and qp.board_port("GPIO36", pins) is None and qp.board_port("led", pins) is None
+    assert qp.board_port("LEDR3", pins) == "LEDR[3]" and qp.board_port("GPIO36", pins) is None and qp.board_port("led", pins) is None
 
 
 def test_the_project_places_a_scalar_connector_port_under_its_own_name(design, tmp_path, monkeypatch):
@@ -263,3 +263,67 @@ def test_an_earlier_builds_reports_do_not_pass_for_a_design_that_would_be_refuse
     if fault in ("xdc", "period", "no_uncertainty"):
         b = T.build(built)                                     # the runner fixture asserts that no build starts
         assert not b["ok"] and b["not_run"].startswith("FDA-SDC-")
+
+
+# ---- one-bit ports of any group (brief 460B): a customer's KEY0 and LEDR0 are KEY[0] and LEDR[0] ---------------------------------------------
+
+ONE_BIT = """module t352_top (
+    input  logic MAX10_CLK1_50,
+    input  logic {key},
+    output logic {led}{extra}
+);
+  logic q;
+  always_ff @(posedge MAX10_CLK1_50) q <= 1'b1;
+endmodule
+"""
+
+
+def one_bit(design, monkeypatch, key="KEY0", led="LEDR0", extra=""):
+    """The session of a design with these ports, declared in its spec too."""
+    monkeypatch.setattr(qp, "ROOT", design.parents[1])
+    (design / "rtl" / "t352_top.sv").write_text(ONE_BIT.format(key=key, led=led, extra=extra))
+    (design / "spec.yaml").write_text(yaml.safe_dump({"ports": [{"name": p.split()[-1]} for p in ("MAX10_CLK1_50", key, led)]}))
+    return session(design)
+
+
+@pytest.mark.parametrize("key, led", [("KEY0", "LEDR0"), ("[0:0] KEY", "[0:0] LEDR"), ("KEY1", "HEX07")])
+def test_a_one_bit_port_reaches_its_pin_under_the_customers_name(design, tmp_path, monkeypatch, key, led):
+    s = one_bit(design, monkeypatch, key, led)
+    names = [x.split()[-1] + ("[0]" if x.startswith("[") else "") for x in (key, led)]
+    board = [{"KEY0": "KEY[0]", "KEY1": "KEY[1]", "LEDR0": "LEDR[0]", "HEX07": "HEX0[7]"}.get(n, n) for n in names]
+    r = T.board_constraints(s, map=[{"resource": "clk50", "port": "MAX10_CLK1_50"}, *({"resource": b.lower(), "port": n} for b, n in zip(board, names))])
+    assert r["ok"], r["output"]
+    assert T.check_constraints(s)["ok"], T.check_constraints(s)["output"]
+    rec = qp.generate(design, tmp_path / "out")
+    qsf, pins = (tmp_path / "out" / "t352_top.qsf").read_text().splitlines(), qp.board_pins("de10_lite")
+    assert rec["unassigned_ports"] == []
+    for b, n in zip(board, names):
+        assert f"set_location_assignment PIN_{pins[b]['pin']} -to {n}" in qsf
+
+
+@pytest.mark.parametrize("key, led, extra", [
+    ("KEY2", "LEDR0", ""), ("KEY0", "LEDR10", ""),                           # an index the board does not have
+    ("KEY0", "LEDR0", ",\n    input logic [1:0] KEY")])                       # two ports on one pin
+def test_a_one_bit_port_the_board_cannot_serve_still_fails(design, tmp_path, monkeypatch, key, led, extra):
+    s = one_bit(design, monkeypatch, key, led, extra)
+    (design / "design.sdc").write_text(cs.generate_sdc(BOARD, MAP)["sdc"].replace("ARDUINO_IO", "GPIO"))
+    r = T.check_constraints(s)
+    assert "FDA-CON-7" in {x["rule"] for x in r["findings"] if key in x["message"] or led in x["message"]}, r["output"]
+    if extra:
+        with pytest.raises(SystemExit, match="used by two"):
+            qp.generate(design, tmp_path / "out")
+    else:
+        assert qp.generate(design, tmp_path / "out")["unassigned_ports"] == [key if key == "KEY2" else led]
+
+
+def test_a_one_bit_port_on_the_wrong_pin_is_refused():
+    clk = {"resource": "clk50", "port": "MAX10_CLK1_50"}
+    r = cs.generate_sdc(BOARD, [clk, {"resource": "ledr[1]", "port": "LEDR0"}])
+    assert not r["ok"] and "LEDR[1] (or LEDR1), not LEDR0" in r["errors"][0]
+    assert not cs.generate_sdc(BOARD, [clk, {"resource": "key", "port": "KEY"}, {"resource": "key[0]", "port": "KEY0"}])["ok"]
+    assert "FDA-CON-7" in {x["rule"] for x in cs.check_sdc("# why\nset_false_path -from [get_ports {KEY2}]\n", BOARD)}
+
+
+def test_a_name_that_could_be_two_ports_is_neither():
+    pins = {"JA1[0]": {}, "JA[10]": {}, "JA[2]": {}}
+    assert qp.board_port("JA10", pins) is None and qp.board_port("JA2", pins) == "JA[2]"
