@@ -148,6 +148,17 @@ def test_rate_to_cycles():
     assert r["DEBOUNCE_MS"]["cycles"] == 1_000_000 and r["DEBOUNCE_MS"]["new_name"] == "DEBOUNCE_CYCLES"
 
 
+def test_a_count_per_unit_of_time_is_kept_as_it_is(rt):
+    """Brief 473: CLKS_PER_MS = 100000 was read as 100000 ms: asked about, and written back as CLKS_PER_CYCLES = 10,000,000,000."""
+    spec = {**GOOD, "open_questions": [], "parameters": {"CLKS_PER_MS": 100000, "TICKS_PER_US": 100}}
+    assert rate_params(spec) == [] and validate(spec) == validate(GOOD)
+    (rt.design / "spec.md").write_text("A PWM dimmer counter for the board.\n")
+    (rt.design / "spec.yaml").write_text(yaml.safe_dump(spec))
+    out = gr.node_gate({"run_id": rt.run_id, "stage": 0})
+    assert out["interview"]["questions"] == [] and out["fails"] == []
+    assert yaml.safe_load((rt.design / "spec.yaml").read_text())["parameters"] == spec["parameters"]
+
+
 def test_interview_asks_for_the_cycle_count_and_rewrites_the_parameter(rt):
     (rt.design / "spec.md").write_text("A PWM dimmer counter for the board.\n")     # 07a2 fix 1: no register wording
     spec = {**GOOD, "open_questions": [], "parameters": {"PWM_HZ": 1000, "CLKS_PER_BIT": 868}}
