@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from flow import customer_ledger, sources
+from agent.graph.interview import QUOTE_REFUSED
 
 SCHEMA = "fpga-design-agent/requirements-record/v1"
 _NICE = re.compile(r"(?i)\b(?:ideally|if possible|if you can|nice[- ]to[- ]have|would be nice|would be good|optionally|optional|preferably|if it fits|"
@@ -40,9 +41,14 @@ def priority(text: str) -> str:
     return "excluded" if _EXCLUDED.search(text) else "nice" if _NICE.search(text) else "must"
 
 
+def _refused(q: dict) -> dict:
+    """Brief 472: the customer did answer this one; the value used is ours all the same."""
+    return {"quote_refused": True} if q.get("quote_refused") else {}
+
+
 def invented_defaults(spec: dict) -> list[dict]:
     """Questions whose value is the agent's own proposal that nobody answered or waived."""
-    return [{"question": " ".join(str(q.get("question") or "").split())[:300], "value": " ".join(str(q.get("answer") or "").split())[:300]}
+    return [{"question": " ".join(str(q.get("question") or "").split())[:300], "value": " ".join(str(q.get("answer") or "").split())[:300], **_refused(q)}
             for q in spec.get("resolved_questions") or [] if isinstance(q, dict) and q.get("status") == "defaulted"]
 
 
@@ -56,7 +62,7 @@ def open_assumptions(questions: Any) -> list[dict]:
             continue
         part = q.get("unsettled")
         out.append({"question": " ".join(str(q.get("text") or q.get("question") or "").split())[:300],
-                    "value": " ".join(str((q.get("default") if part else q.get("answer")) or "").split())[:300], **({"unsettled": part} if part else {})})
+                    "value": " ".join(str((q.get("default") if part else q.get("answer")) or "").split())[:300], **({"unsettled": part} if part else {}), **_refused(q)})
     return out
 
 
@@ -245,8 +251,10 @@ def _html(rec: dict) -> str:
         return f"<h2>{title}</h2>" + ("<ul>" + "".join(f"<li>{html.escape(r)}</li>" for r in rows) + "</ul>" if rows else "<p>None.</p>")
     return ("<!doctype html><meta charset=\"utf-8\"><title>Requirements record</title><h1>Requirements record</h1>"
             + block("High-risk questions that rest on an assumption", [f"{q['question']} Used: {q['value']}" + (f" (not settled: {q['unsettled']})" if q.get("unsettled") else "")
+                                                                    + (f" ({QUOTE_REFUSED})" if q.get("quote_refused") else "")
                                                                     for q in rec.get("open_assumptions") or []])
-            + block("Defaults nobody answered (the agent's own values)", [f"{q['question']} Used: {q['value']}" for q in rec["invented_defaults"]])
+            + block("Defaults nobody answered (the agent's own values)", [f"{q['question']} Used: {q['value']}" + (f" ({QUOTE_REFUSED})" if q.get("quote_refused") else "")
+                                                                             for q in rec["invented_defaults"]])
             + block("Tolerances in the bench that the request does not give", [f"{t['name']} = {t['value']} ({t['file']} line {t['line']}): is this acceptable?"
                                                                               for t in rec["invented_tolerances"]])
             + block("Readings a role chose", [f"{r['text']} ({r['file']} line {r['line']})" + (": settled by your words" if r["settled"] else ": OPEN")

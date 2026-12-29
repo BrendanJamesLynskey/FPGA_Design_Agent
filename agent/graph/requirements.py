@@ -334,7 +334,7 @@ def needed_markdown(level: str, source: str, qs: list[Any], conflicts: list[dict
                 f"answer it with `--interview on`, or record a waiver in `{WAIVERS_FILE}` (question or id, value, who, when, why).", "",
                 "| Id | Risk | Question | The agent would have used | Why it matters |", "|---|---|---|---|---|"]
         for q in qs:
-            out.append(f"| {q.id} | {q.risk} | {_c(q.text)} | {_c(q.default)} | {_c(q.risk_reason)} |")
+            out.append(f"| {q.id} | {q.risk} | {_c(q.text)}{' (customer answered, quote refused)' if getattr(q, 'quote_refused', False) else ''} | {_c(q.default)} | {_c(q.risk_reason)} |")
         out.append("")
     if conflicts:
         out += ["A fix asked for by a gate conflicts with a stated requirement:", ""]
@@ -377,7 +377,7 @@ def assumptions_of(spec: dict[str, Any]) -> list[dict[str, str]]:
         rk = q.get("risk") if q.get("risk") in RANK else classify(str(q.get("question", "")), "", str(q.get("default_reason", ""))).cls
         out.append({"question": str(q.get("question", "")), "risk": rk, "used": str(q.get("answer", "")),
                     "how": ("waived by " + str((q.get("waiver") or {}).get("who", "?")) + ": " + str((q.get("waiver") or {}).get("why", "")))
-                    if q.get("status") == "waived" else {"limit": "defaulted: the question limit was reached", "oracle": "defaulted: the oracle did not know"
+                    if q.get("status") == "waived" else "defaulted: the customer answered, the quote was refused" if q.get("quote_refused") else {"limit": "defaulted: the question limit was reached", "oracle": "defaulted: the oracle did not know"
                                                          }.get(str(q.get("by")), "defaulted: nobody answered"),
                     "reason": str(q.get("default_reason", ""))})
     return sorted(out, key=lambda a: -RANK[a["risk"]])

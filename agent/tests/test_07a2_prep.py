@@ -94,7 +94,8 @@ def test_oracle_prompt_carries_the_register_map_and_quotes_are_checked() -> None
     replies = iter([
         {"answer": "0x08", "quote": "Y: offset 0x08, RO, reset 0: [7:0] limited answer (two's complement); [31:8] read 0"},
         {"answer": "0x09", "quote": "{offset: 0x09,   name: ACC, access: RO,\n reset: 0, bits: \"[31:0] the signed accumulator including the bias\"}"},
-        {"answer": "0x0B", "quote": "RESULT: offset 0x0B"}])
+        {"answer": "0x0B", "quote": "RESULT: offset 0x0B"},
+        {"answer": "0x0B", "quote": "RESULT: offset 0x0B"}])                   # brief 472: asked once more, the same again
 
     def llm(system, user):
         seen["system"] = system

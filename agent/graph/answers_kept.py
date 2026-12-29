@@ -42,6 +42,7 @@ def entry(q: dict[str, Any]) -> dict[str, Any]:
     """One interview question (``Interview.summary()``) in the shape ``Interview.resolve_into`` writes to ``resolved_questions``."""
     return {"question": q.get("text"), "answer": q.get("answer"), "status": q.get("status"), "by": q.get("by"), "default_reason": q.get("reason"),
             "risk": q.get("risk"), **({"unsettled": q["unsettled"], "default": q.get("default")} if q.get("unsettled") else {}),
+            **({"quote_refused": True} if q.get("quote_refused") else {}),
             **({"waiver": q["waiver"]} if q.get("waiver") else {})}
 
 

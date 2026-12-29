@@ -15,6 +15,7 @@ def test_oracle_answers_only_with_a_real_quote(tmp_path):
     hidden.write_text("reset:\n  polarity: active low (CPU_RESETN)\n")
     replies = iter([{"answer": "active low", "quote": "polarity: active low (CPU_RESETN)"},
                     {"answer": "add a UART at 1 Mbaud", "quote": "uart: 1 Mbaud"},          # invented: refused
+                    {"answer": "add a UART at 1 Mbaud", "quote": "uart: 1 Mbaud"},          # brief 472: asked once more, the same again
                     {"answer": NOT_SPECIFIED, "quote": None}])
     o = SpecOracle(hidden, lambda sys, user: next(replies))
     iv = Interview()
