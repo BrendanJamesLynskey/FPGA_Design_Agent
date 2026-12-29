@@ -35,7 +35,7 @@ aims:
     records: [docs/hier_method.md, results/455_several_blocks/README.md]
   - id: challenge
     title: "Questioning what an FPGA does badly"
-    text: "Latches, logic straight from pin to pin with no register, logic clocked by asynchronous edges: each is questioned while the requirements are set, with an alternative and its cost."
+    text: "Latches, logic straight from pin to pin with no register, logic clocked by asynchronous edges: each should be questioned while the requirements are set, with an alternative and its cost."
     gain: "an expensive request is settled in a conversation, not in timing closure."
     so_far: "an asynchronous reset is questioned at the start. Latches, and clocks made in logic, are refused only once the code is written."
     today: "an asynchronous reset is questioned; latches and clocks made in logic are refused in the code."
@@ -46,7 +46,7 @@ aims:
     title: "Reusing verified blocks, leaving choices open"
     text: "A block that has been verified is picked up, not written again. An internal choice nobody has fixed, such as the type of memory, stays open until a measurement can settle it."
     gain: "work is paid for once, with no choice locked in by accident."
-    so_far: "a library of measured blocks exists. Reuse has been tried only in single live runs, in simulation."
+    so_far: "a library of measured blocks exists. Reuse has been tried in two live runs, in simulation only."
     today: "a library of measured blocks; the route that reuses them is off by default."
     not_shown: "that reuse saves work, or how often it works; it has had single live runs, in simulation only. No run has carried an open choice through."
     longer: "The library's blocks were built by a general coding agent, and each entry gives its interface, its variants and what they cost on a named part. With the route switched on, a chosen block is copied in unchanged, checked against its record and tested again inside the new design. Tools exist that build several variants of a block and compare them. Nothing yet records which choices are still open and hands them down from stage to stage."
