@@ -102,8 +102,10 @@ site still means a passing test with the tag. The new fields are `word` and `wor
 harness keeps each bench that the gate has simulated, outside the design. When a later visit changes the tests of a requirement, code lists what changed (tests and
 tags gone, loops, counts, tolerances, waits) and one model call reads both versions beside the requirement's text: as strong, narrower with a quote from each, or
 cannot tell. A quote that is not in the file voids the answer. The Verifier is told once which checks it narrowed and may put them back; the run goes on either way. A requirement
-is held against the last version that was not narrower, so two small steps down count as one. When the reader's prompt is not in the pinned knowledge commit, or a call
-fails, the report says "not checked for narrowing". The reader can be wrong in both directions: "partly checked" is a reason to look, not a verdict.
+is held against the last version that was not narrower, so two small steps down count as one. The reader is on by default
+(`--switch-off bench_change` takes it out) and its prompt is in the pinned knowledge commit since brief 473: a bench that changes after it has run costs one reading call,
+and one message to the Verifier if a check got narrower. Runs from before that pin asked neither, so the two are not comparable where a bench changed after it had run.
+When the prompt cannot be read, or a call fails, the report says "not checked for narrowing". The reader can be wrong in both directions: "partly checked" is a reason to look, not a verdict.
 
 ## Requirement quality (the clarify stage)
 
