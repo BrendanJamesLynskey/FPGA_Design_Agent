@@ -86,7 +86,8 @@ leaves the results alone: the design's files did not change.
   (`agent/graph/pickup.py`). It reads `AGENT.md`, runs `flow.handover.freshness(deep=True)` and refuses a handover with
   errors. It then enters the graph at the earliest of: the change request's stage (keyword classes, earliest match;
   `--kind` overrides; goal classes area, latency, retarget, fmax, power, language and mapping since brief 149; a request that
-  matches none is a question, `resume` exits 2 and stage 0 is no longer a silent default; a request that asks to change nothing but constraints enters at stage 3, and words on what must
+  matches none is a question, `resume` exits 2 and stage 0 is no longer a silent default; a request enters at stage 3 as constraints-only when every word of it is about constraints, and an unknown word or a new
+  clock period means the RTL; a plain new clock frequency is still the fmax class, stage 3; words on what must
   stay, "do not change the RTL", do not count as a change, brief 477), the stage of every changed file and stale record, stage 3 when the recorded builds used another
   Vivado release or the build ID changed, and the first stage not yet passed (`--from-stage N` overrides the rule;
   `--dry-run` only reports). Every later stage runs again, so stale evidence is re-run, never trusted. The design is

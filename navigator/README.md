@@ -102,6 +102,7 @@ public tasks alike; the others are shown greyed with the reason.
 |---|---|
 | The earlier run is changed | No: the change is a new run with its own folder. It can be changed again in turn |
 | A change of constraints runs the tests again | No: they are kept from the earlier run, and the Result page says so. Every stage from the entry on runs again |
+| A new clock speed is a change of constraints only | "Change the clock to 50 MHz" starts at constraints, and the plan warns that parts that count clocks to measure time are not worked out again. Start at Design and tests if there are any |
 | Starting later than the agent would is quicker and safe | It is allowed, and the plan lists what is then not checked again |
 | Any pin or clock can be asked for | The board's rules still hold: a pin or clock period that is not the board's fails the constraints stage |
 | It asks questions when the change reaches the requirements | No: new points are settled with the agent's proposal and listed under "What the agent assumed" |

@@ -18,8 +18,8 @@ The stage-choice rule (:func:`entry_stage`): the entry stage is the earliest of
   request that names both a behaviour and a signal goes back to the spec (conservative). Brief 149 added the goal
   classes (area, latency, retarget, fmax, power, language, mapping). A request that matches no class is not guessed:
   :func:`entry_stage` returns a question (``stage`` None, ``question`` set) and ``resume`` stops; ``--kind`` overrides
-  the classifier, ``--from-stage`` overrides the whole rule). A constraints request with a change verb ("add a pipeline stage to meet the input
-  delay") still reopens the RTL, unless all it asks to change is constraints (:func:`only_constraints`, brief 477). What a request says must stay
+  the classifier, ``--from-stage`` overrides the whole rule). A constraints request reopens the RTL ("add a pipeline stage to meet the input
+  delay"), unless every word of it is about constraints (:func:`only_constraints`, brief 477; a new clock period is not). What a request says must stay
   ("do not change the RTL") is not read as a change (:func:`without_kept`);
 - each changed or deleted file's stage (:data:`FILE_STAGE`), and each file added since. A file the handover does not list is added only if the run's
   last snapshot does not hold it with the same content (brief 477);
@@ -92,16 +92,29 @@ STAGE_OF_KIND = {k: s for k, s, _ in CHANGE_RULES}
 #: words that make a request a change to what is built, so a late class (constraints, timing, board) still reopens the RTL
 CHANGE_VERBS = re.compile(r"\b(add|adds|adding|change|changes|increase|decrease|remove|widen|narrow|replace|pipeline|"
                           r"insert|new|extend|reduce|retime|split|merge)\b")
-#: Brief 477: what a request about the constraints file may ask to add or change. Used by :func:`only_constraints`, never to pick a class.
-CONSTRAINT_THING = re.compile(r"\b(xdc|constraints?|iostandards?|i/o standards?|(input|output) delays?|clock (period|frequency|uncertainty|groups?)|(setup|hold) "
-                              r"(uncertainty|margin)|false paths?|multicycle paths?|drive strengths?|slew rates?|pins?|[a-z]{1,2}\d{1,2})\b")
-#: "add a pin" is a new port, not a constraint; "add a pin constraint" or "the new pin H17" is one
-NEW_PIN = re.compile(r"\b(add|adds|adding|insert|new|extend|remove|split|merge)\b(?: \w+){0,3} pins?\b(?! (constraints?|assignments?|locations?|[a-z]{1,2}\d{1,2}\b))")
-#: a word for something built in the RTL: with one of these a request is not about constraints alone
-BUILT_THING = re.compile(r"\b(pipelines?|stages?|registers?|flops?|flip-?flops?|fsm|state machines?|states?|counters?|logic|modules?|blocks?|bits?|fifos?|"
-                         r"buffers?|synchroni[sz]ers?|debounc\w*|filters?|delay lines?|resets?(?! (?:button|pin|input|port))|enables?|mux\w*|outputs? (?!delays?\b)\w+ (?:when|if))\b")
-#: a clause that only gives a reason or says what stays
-ASIDE = re.compile(r"^(so|because|since|as|for|to|please|only|nothing|everything|keep|leave|no|not|do not|don't|without)\b")
+#: Brief 477: the words a constraints-only request is made of, each replaced by its tag, in this order. A word that is in no list means that the request says
+#: more than constraints, which enters earlier: a list of forbidden words would always miss some. Used by :func:`only_constraints`, never to pick a class.
+_PORT = (r"(?:leds?|buttons?|btn[a-z]?|switch(?:es)?|sw|displays?|anodes?|segments?|uart|txd?|rxd?|sda|scl|mosi|miso|sclk|cs|data|bus|buzzer|speaker|ports?|inputs?|"
+         r"outputs?|nets?|pmod|header|connector)")
+_SITE = r"(?:a[a-w]|[a-y])\d{1,2}"                                     # a package pin: H17, AB12
+CONSTRAINT_WORDS: tuple[tuple[re.Pattern[str], str], ...] = tuple((re.compile(rx), tag) for rx, tag in (
+    (r"\b(?:setup |hold )?(?:clock )?uncertainty\b(?: constraints?\b)?(?: (?:for|on) (?:setup|hold)\b)?|\b(?:setup|hold) margin\b|\b(?:input|output) delays?\b(?: constraints?\b)?", "DELAY"),
+    (r"\b(?:false|multicycle) paths?\b(?: constraints?\b)?|\bclock groups?\b(?: constraints?\b)?", "PATH"),
+    (r"\bdrive strengths?\b", "DRIVE"), (r"\bslew rates?\b", "SLEW"), (r"\b(?:iostandards?|i/o standards?)\b", "STANDARD"),
+    (r"\bpins? (?:constraints?|assignments?|locations?)\b", "PINC"), (r"\b(?:xdc|(?:timing )?constraints?)\b(?: file\b)?", "FILE"),
+    (r"\b(?:on|for|of) the \d+(?:\.\d+)? ?mhz clock\b(?!\s+(?:FILE|period|frequency))", "CLOCK"),                     # which clock, not a new frequency
+    (r"\b\d+(?:\.\d+)? ?[np]s\b", "TIME"), (r"\b\d+ ?ma\b", "CURRENT"), (r"\b(?:lvcmos\d+|lvttl|lvds(?:_25)?|tmds_33|(?:sstl|hstl)\w*)\b", "LEVEL"),
+    (rf"\bresets?(?= (?:button|pin|input|port)\b| (?:to|on|at) (?:pin )?{_SITE}\b)|\bclock(?= (?:pin|input|port)\b)", "PORT"),
+    (rf"\b(?:{_PORT}(?:_\w+)?|\w+_{_PORT})\d*\b(?:\[\d+(?::\d+)?\])?", "PORT"), (r"\bpins?\b", "PIN"), (rf"\b{_SITE}\b", "SITE"), (r"\b\d+\b", "NUMBER"),
+))
+CONSTRAINT_FILL = frozenset("the a an of on in for to from by with at as both all each every spare please instead now its".split())
+CONSTRAINT_VERBS = frozenset("change set move put place assign reassign swap use apply give update correct adjust specify".split())
+AMOUNT_VERBS = frozenset("increase decrease reduce raise lower tighten relax".split())             # of a delay, a margin, a drive strength: not of a pin count
+ADD_VERBS = frozenset("add adding remove".split())                                                 # what is added or removed must itself be a constraint
+#: a reason ("so that timing keeps some margin") names no behaviour: "so the LEDs are off at start" asks for one
+REASON_WORDS = frozenset("so that because since the design timing keeps keep has have some more margin meets meet closes close is easier".split())
+#: "Tighten the clock constraint: add 0.5 ns of setup uncertainty": a heading, said again in full after the colon
+CONSTRAINT_HEADING = re.compile(r"\b(?:tighten|relax|adjust|change) (?:the )?(?:(?:timing|clock) )?constraints?:")
 #: "do not change the RTL", "leave the tests as they are": what a request says stays is not what it asks to change
 KEPT = (re.compile(r"\b(?:do not|don't|never|without) (?:chang|touch|edit|modify|alter|mov)\w*\b(?:(?!\b(?:but|and|then|instead)\b)[^.;,:])*"),
         re.compile(r"\b(?:leave|keep)\b(?:(?!\b(?:but|then|instead)\b)[^.;,:])*?\b(?:unchanged|untouched|alone|the same|as (?:it|they) (?:is|are|was|were))\b"),
@@ -145,18 +158,35 @@ def without_kept(low: str) -> str:
     return low
 
 
-def only_constraints(low: str) -> bool:
-    """Is everything this request asks to add or change a constraint (brief 477)? Read clause by clause, and in doubt the answer is no, which enters earlier:
-    a clause must name a constraint and nothing that is built in the RTL, or only give a reason, or be a bare name that carries on a list."""
-    if NEW_PIN.search(low) or BUILT_THING.search(low):
-        return False
-    for c in re.split(r"[;,:]|\.(?!\d)|\b(?:and|then|but|also)\b", low):
-        c = c.strip()
-        if not c or CONSTRAINT_THING.search(c) or ASIDE.search(c):
-            continue
-        if CHANGE_VERBS.search(c) or len([w for w in c.split() if w not in ("the", "a", "an", "of", "on", "both", "all")]) > 1:
+def _constraint_clause(c: str) -> bool:
+    """Does this clause ask for nothing but a constraint? Every word is known, and the shape is one that only a constraint has: "the clock constraint to 20 ns"
+    and "the data bus to 16 pins" are made of known words and change the design."""
+    for rx, tag in CONSTRAINT_WORDS:
+        c = rx.sub(f" {tag} ", c)
+    ws = c.split()
+    if not ws or (ws[0] in ("so", "because", "since") and set(ws) <= REASON_WORDS):
+        return True
+    tags = {w for w in ws if w.isupper()}
+    verbs = set(ws) & (CONSTRAINT_VERBS | AMOUNT_VERBS | ADD_VERBS)
+    if set(ws) - tags - verbs - CONSTRAINT_FILL:
+        return False                                                                        # a word it does not know
+    needs = (("TIME", {"DELAY"}), ("CLOCK", {"DELAY", "PATH"}), ("CURRENT", {"DRIVE"}), ("NUMBER", {"DRIVE"}))
+    if any(tag in tags and not tags & with_ for tag, with_ in needs) or (verbs & AMOUNT_VERBS and not tags & {"DELAY", "DRIVE", "SLEW"}):
+        return False                                                                        # a number that is no delay is a clock period or a count
+    for i, w in enumerate(ws):
+        rest = [x for x in ws[i + 1:] if x not in CONSTRAINT_FILL]
+        if w == "to" and (not rest or (rest[0] if rest[0] != "PIN" else (rest[1:] or [""])[0]) not in ("SITE", "LEVEL", "TIME", "CURRENT", "NUMBER")):
+            return False                                                                    # "to use ...", "to the switch": it does something else then
+        if w in ADD_VERBS and next((x for x in rest if x not in ("TIME", "CURRENT")), "") not in ("DELAY", "PATH", "DRIVE", "SLEW", "STANDARD", "PINC", "FILE"):
             return False
-    return True
+    return bool(tags - {"PORT"}) or not verbs                                               # a bare name carries on a list; "change led1" alone does not say what
+
+
+def only_constraints(low: str) -> bool:
+    """Is everything this request asks for a constraint (brief 477)? Read clause by clause; in doubt the answer is no, which enters earlier."""
+    low = re.sub(r"\bslew rate\b(.*?)\bto (?:slow|fast)\b", r"slew rate\1", low)
+    low = CONSTRAINT_HEADING.sub(" ", low)
+    return all(_constraint_clause(c) for c in re.split(r"[;,:!?](?!\d)|\.(?!\d)|\b(?:and|then|but|also)\b|\b(?=(?:so|because|since)\b)", low))
 
 
 def classify_change(text: str | None) -> tuple[str | None, int | None, list[str]]:
@@ -180,7 +210,9 @@ def classify_change(text: str | None) -> tuple[str | None, int | None, list[str]
     if not hits:
         return None, None, []
     s, k, words = min(hits, key=lambda h: h[0])
-    if s > 2 and k in ("constraints", "timing", "board") and CHANGE_VERBS.search(low) and not (k == "constraints" and only_constraints(low)):   # "add a pipeline stage" under a timing word changes the RTL
+    if k == "constraints" and not only_constraints(low):                                        # brief 477: with or without a change verb
+        return "rtl", 2, words + ["(it says more than constraints: the RTL may change too)"]
+    if k in ("timing", "board") and CHANGE_VERBS.search(low):                                    # "add a pipeline stage" under a timing word changes the RTL
         return "rtl", 2, words + ["(a change verb: the RTL changes too)"]
     return k, s, words
 

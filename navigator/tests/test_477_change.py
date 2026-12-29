@@ -119,6 +119,12 @@ def test_the_chosen_stage_is_the_entry_stage(env, finished, stage):  # noqa: F81
     assert any("later than the agent would" in n for n in p["notes"]) == (stage > 3)        # never later than the rule without saying so
 
 
+def test_a_new_clock_speed_says_what_is_not_worked_out_again(env, finished):  # noqa: F811
+    p = make(env, finished)[0].change_plan({**REQ, "request": "Change the clock to 50 MHz"})
+    assert p["enters"] == "Constraints" and any("count clocks to measure time" in n and "Design and tests" in n for n in p["notes"])
+    assert make(env, finished)[0].change_plan({**REQ, "request": "Change the clock constraint to 50 MHz"})["enters"] == "Design and tests"
+
+
 def test_words_the_agent_cannot_place_become_a_question_not_a_guess(env, finished):  # noqa: F811
     p = make(env, finished)[0].change_plan({**REQ, "request": "make it better please"})
     assert p["ok"] is False and "cannot tell what kind of change" in p["asks"]

@@ -111,7 +111,7 @@ def _plain(why: str, where: str = "") -> str:
     m = re.match(r"change request is a (\w+) change(?: \(matched: (.*)\))?$", why)
     if m:
         found = [w for w in (m.group(2) or "").split(", ") if w and not w.startswith(("(", "--"))]
-        verb = ", and to add or change something that may reach the RTL" if "a change verb" in why else ""
+        verb = ", and to add or change something that may reach the RTL" if "a change verb" in why or "more than constraints" in why else ""
         return f"your words ask for a change to {KIND_PLAIN.get(m.group(1), m.group(1))}" + (f" (seen in: {', '.join(found)})" if found else "") + verb
     m = re.match(r"file changed since the handover: (.*)$", why)
     if m:
@@ -164,7 +164,9 @@ def plan(code: int, out: str, err: str) -> dict[str, Any]:
     return {"ok": True, "stage": n, "enters": STAGE_NAMES[n], "why": say([r for r in rs if r["stage"] == n])[:12],
             "later": say([r for r in rs if n < r["stage"] <= LAST_STAGE])[:12], "again": list(STAGE_NAMES[n:LAST_STAGE + 1]), "kept": list(STAGE_NAMES[:n]),
             "notes": [redact.text(_plain_note(str(x), where))[:900] for x in e.get("notes") or []]
-            + (["New points in the requirements are settled with the agent's own proposal and listed on the Result page; it does not stop to ask."] if n == 0 else [])}
+            + (["New points in the requirements are settled with the agent's own proposal and listed on the Result page; it does not stop to ask."] if n == 0 else [])
+            + (["Only the clock constraint and the build are looked at again. Parts of the design that count clocks to measure time (a baud rate, a blink, a debounce) are not "
+                "worked out again: if there are any, start at Design and tests."] if e.get("kind") == "fmax" and n > 2 else [])}
 
 
 def first_interview(run_dir: Path, summary: dict[str, Any] | None) -> dict[str, Any] | None:
