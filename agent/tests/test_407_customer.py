@@ -1,4 +1,4 @@
-"""Brief 407: the mends of the simulated customer (``--customer quote_mend|partial``, both off by default) and the count of high-risk assumptions.
+"""Brief 407: the mends of the simulated customer (``--customer quote_mend|partial``; since brief 472 ``quote_mend`` is on by default) and the count of high-risk assumptions.
 Every planted fault has a clean twin. No model is called: the customer's model is a stub."""
 
 import pytest
@@ -36,7 +36,7 @@ def _q(text="Does the frame counter stop when the output is off?"):
 def test_a_right_quote_in_these_shapes_is_taken_only_with_quote_mend(tmp_path, quote):
     reply = {"answer": "yes", "quote": quote}
     assert _oracle(tmp_path, reply, quote_mend=True)[0].answer(_q())[0] == "yes"
-    assert _oracle(tmp_path, reply)[0].answer(_q())[0] == NOT_SPECIFIED                             # the default: as before
+    assert _oracle(tmp_path, reply, quote_mend=False)[0].answer(_q())[0] == NOT_SPECIFIED           # without it: as before
 
 
 @pytest.mark.parametrize("quote", [
@@ -118,9 +118,10 @@ def test_switches_are_off_unless_named_and_read_back_from_a_config():
         customer.parse(["volunteer"])
 
 
-def test_a_blank_quote_is_taken_without_the_mend_as_before(tmp_path):
-    """Found by this brief and left as it was by default: blank text is a substring of every file."""
-    assert _oracle(tmp_path, {"answer": "yes", "quote": "   "})[0].answer(_q())[0] == "yes"
+def test_a_blank_quote_is_refused_with_or_without_the_mend(tmp_path):
+    """Found by brief 407; brief 472 refuses it always: blank text is a substring of every file."""
+    for mend in (True, False):
+        assert _oracle(tmp_path, {"answer": "yes", "quote": "   "}, quote_mend=mend)[0].answer(_q())[0] == NOT_SPECIFIED
 
 
 def test_a_run_summary_holds_the_count_and_keeps_how_the_run_stopped(tmp_path):

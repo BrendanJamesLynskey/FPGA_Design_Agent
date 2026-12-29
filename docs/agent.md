@@ -350,8 +350,9 @@ No live run yet; details and limits: [judge.md](judge.md).
 The other parts of the independent check (what a statement names must exist, a bench that cannot fail, waiting for answers, the requirements record, the
 cross-check profiles) are in [independent_check.md](independent_check.md); each is on by default and `--switch-off NAME` takes one out.
 
-The simulated customer of an oracle interview has two mends, off by default (`--customer quote_mend|partial`), and every run lists and counts the
-high-risk questions that rest on an assumption: [simulated_customer.md](simulated_customer.md).
+The simulated customer of an oracle interview is asked once more when its quote is not in its file, and a still refused answer is recorded as
+that (`--customer as_before` takes this out; `--customer partial` is off by default). Every run lists and counts the high-risk questions that rest
+on an assumption: [simulated_customer.md](simulated_customer.md).
 
 ## Hierarchical design and verification (brief 382, `--hier on`, off by default)
 

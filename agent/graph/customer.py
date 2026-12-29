@@ -1,12 +1,13 @@
-"""Brief 407: mends of the simulated customer. Each is **off** unless named in ``--customer NAME`` (``Config.customer``), so that a run without the
-flag asks and accepts exactly as before and stays comparable with the recorded rounds (docs/simulated_customer.md)."""
+"""Brief 407: switches of the simulated customer (``--customer NAME``, ``Config.customer``; docs/simulated_customer.md). Since brief 472 ``quote_mend``
+and a second asking after a refused quote are on by default; ``as_before`` takes both out, for repeating a run from before."""
 
 from __future__ import annotations
 
 from typing import Any
 
 SWITCHES = {
-    "quote_mend": "the quote check also takes a quote given as a list, places joined by a slash, and a short part that is a whole line of the file",
+    "as_before": "one asking and the quote check from before brief 472, a refused answer recorded as not specified (name quote_mend too to repeat a run that did)",
+    "quote_mend": "on by default: the quote check also takes a quote given as a list, places joined by a slash, and a short part that is a whole line of the file",
     "partial": "the customer may answer the part its file settles and name the part it does not (needs the prompt graph/interview/oracle_partial)",
 }
 
