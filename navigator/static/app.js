@@ -113,6 +113,7 @@
         api(q).then(function (r) {
           cmdBox.textContent = r.command.map(function (a) { return /[\s<>]/.test(a) ? "\"" + a + "\"" : a; }).join(" ");
           res.textContent = "";
+          if (r.cannot_resume) add(res, h("div", { class: "banner" }, h("strong", null, "This command would be refused. "), r.cannot_resume + "."));
           if (r.ask) add(res, [h("h3", null, "The agent would ask"), h("p", null, r.ask)]);
           else add(res, [h("h3", null, "What this scope allows"),
             h("dl", null, h("dt", null, "may edit"), h("dd", null, (r.will_touch || []).join(", ") || "nothing"),
@@ -826,10 +827,11 @@
         } else if (f.kind === "project") {
           var names = o.projects.map(function (p) { return p.name; });
           if (!f.project) f.project = names[0];
-          var cl = o.owned_components[f.project] || [];
+          var cl = o.owned_components[f.project] || [], whyNot = (o.projects.filter(function (p) { return p.name === f.project; })[0] || {}).cannot_resume;
           fields.push(sel("Managed project", names, f.project, function (v) { f.project = v; f.components = []; render(); }),
             h("fieldset", null, h("legend", null, "Components the request may touch (none ticked: the agent resolves the scope from the request)"), cl.map(function (c) { return h("label", { class: "inl" }, h("input", { type: "checkbox", checked: f.components.indexOf(c.name) >= 0, on: { change: function () { var i = f.components.indexOf(c.name); if (this.checked && i < 0) f.components.push(c.name); if (!this.checked && i >= 0) f.components.splice(i, 1); } } }), c.name); })),
             h("label", null, "Change request ", h("input", { type: "text", class: "fullw", value: f.request, maxlength: 400, on: { input: function () { f.request = this.value; } } })));
+          if (whyNot) fields.push(h("div", { class: "banner fullrow", id: "cannot-resume" }, h("strong", null, "This project cannot be changed from here. "), whyNot + "."));
         }
         if (f.kind === "verify" || f.kind === "services") { givenFields(fields); }
         if (f.kind === "task") { fields.push(profileBlock(), targetBlock(), settingsNote()); }
@@ -852,6 +854,7 @@
             else add(out, h("div", { class: "banner" }, h("strong", null, "Refused: nothing was started. "), j.refused)); }, function (e) { go.disabled = false; out.textContent = ""; add(out, fail(e)); });
         } } }, "Start the run");
         if ((f.kind === "verify" || f.kind === "services") && f.invalid) { go.disabled = true; go.title = f.invalid; }
+        if (f.kind === "project" && whyNot) { go.disabled = true; go.title = whyNot; }
         form.textContent = ""; add(form, [h("div", { class: "formgrid" }, fields), go]);
       }
       var form = h("div", null);
@@ -1076,7 +1079,7 @@
     var root = h("div", null, h("h1", null, "Your request"), loading()); main.textContent = ""; main.appendChild(root);
     Promise.all([api("/api/own"), api("/api/start/options")]).then(function (r) {
       var own = r[0], o = r[1];
-      var f = state.own = state.own || { name: "", request: "", board: null, model: null, effort: "medium", usd: o.default_usd, profile: "standard", level: "V2", permMode: "", choices: {} };
+      var f = state.own = state.own || { name: "", request: "", board: null, model: null, effort: "medium", usd: o.default_usd, profile: "standard", level: "V2", permMode: "", choices: {}, target: o.target.default };
       var groups = [];
       own.extra.forEach(function (x) { if (groups.indexOf(x.group) < 0) groups.push(x.group); });
       function choice(x) {
@@ -1089,9 +1092,16 @@
       var name = h("input", { type: "text", id: "own-name", maxlength: 40, value: f.name, placeholder: "door_chime", on: { input: function () { f.name = this.value; } } });
       var box = h("textarea", { id: "own-request", rows: 14, class: "fullw", maxlength: own.max_chars, placeholder: EXAMPLE, "aria-label": "Your request", on: { input: function () { f.request = this.value; } } });
       box.value = f.request;
+      var tnote = h("p", { class: "mute", id: "own-target-note" });
+      function showTarget() {            // brief 476: the same choice the Start page has for a course task
+        tnote.textContent = o.target.choices.filter(function (c) { return c.value === f.target; })[0].note + (f.target === "portable" ? " The run still builds the block for the board above, as a cross-check." : "");
+      }
+      var target = h("label", null, "Target", h("select", { id: "own-target", on: { change: function () { f.target = this.value; showTarget(); } } },
+        o.target.choices.map(function (c) { return h("option", { value: c.value, selected: c.value === f.target }, c.label); })));
+      showTarget();
       var out = h("div", { class: "panel", "aria-live": "polite", id: "own-out" });
       var go = h("button", { type: "button", id: "own-start", on: { click: function () {
-        var body = { kind: "own", name: f.name.trim(), request: f.request, board: f.board, harness: "claude_code", model: f.model, effort: f.effort, max_usd: f.usd, profile: f.profile, switches: { verif_level: f.level }, choices: f.choices, queue: true, confirm: "start" };
+        var body = { kind: "own", name: f.name.trim(), request: f.request, board: f.board, harness: "claude_code", model: f.model, effort: f.effort, max_usd: f.usd, profile: f.profile, switches: { verif_level: f.level }, choices: f.choices, target: f.target, queue: true, confirm: "start" };
         if (f.permMode) body.permissions = { mode: f.permMode, overrides: {} };
         go.disabled = true; out.textContent = "Starting (the usage check takes a few seconds)";
         post("/api/run/start", body).then(function (j) {
@@ -1105,8 +1115,8 @@
       add(root, [h("h1", null, "Your request"),
         h("p", null, "Say in ordinary words what you want the FPGA to do. The agent asks you about anything unclear, writes the design and its tests, runs them, builds it in Vivado and writes a bitstream. It does not load anything onto a board."),
         own.requests.length ? h("label", null, "Start from a saved request ", h("select", { "aria-label": "Saved requests", on: { change: function () { var n = this.value; own.requests.forEach(function (q) { if (q.name === n) { f.name = q.name; f.request = q.request_md; name.value = q.name; box.value = q.request_md; } }); } } }, [h("option", { value: "" }, "choose...")].concat(own.requests.map(function (q) { return h("option", { value: q.name }, q.name); })))) : null,
-        h("div", { class: "formgrid" }, h("label", null, "Short name (lower-case, digits, _)", name), sel("Board", "own-board", o.boards, f.board, function (v) { f.board = v; })),
-        box,
+        h("div", { class: "formgrid" }, h("label", null, "Short name (lower-case, digits, _)", name), sel("Board", "own-board", o.boards, f.board, function (v) { f.board = v; }), target),
+        tnote, box,
         h("p", { class: "mute" }, "Saved on this PC in " + own.folder + ", outside the code repository."),
         h("details", { class: "drawer" }, h("summary", null, "More choices (the usual ones are already picked)"),
           h("div", { class: "formgrid" }, sel("Model", "own-model", models, f.model, function (v) { f.model = v; }), sel("Effort", "own-effort", o.efforts, f.effort, function (v) { f.effort = v; }),

@@ -170,7 +170,20 @@ def test_start_builds_the_cli_command_and_takes_then_releases_a_slot(env):
     assert locks_in(env) == []
 
 
-def test_project_resume_command_uses_the_agents_scope_resolution(env):
+def test_a_project_the_agent_would_refuse_is_refused_before_anything_starts(env):
+    """Brief 476: the three managed designs have no spec.md and no spec.yaml, so ``agent resume`` refuses them; the page used to say "Started" first."""
+    from agent.graph import pickup
+    rc, _, sp = make_rc(env)
+    r = rc.start(dict(PROJ))
+    assert r["started"] is False and "no spec.md and no spec.yaml" in r["refused"]
+    assert sp.calls == [] and locks_in(env) == []
+    for p in rc.options()["projects"]:                                     # the page's reason and the agent's refusal are one rule
+        assert bool(p["cannot_resume"]) == bool(pickup.missing_layout(ROOT / "designs" / p["name"])), p["name"]
+
+
+def test_project_resume_command_uses_the_agents_scope_resolution(env, monkeypatch):
+    from agent.graph import pickup
+    monkeypatch.setattr(pickup, "missing_layout", lambda d: [])             # as for a design that has the agent's files
     rc, _, sp = make_rc(env)
     assert rc.start(dict(PROJ))["started"]
     argv = sp.calls[0]["argv"]
@@ -868,10 +881,12 @@ def test_a_resolved_table_that_sends_a_purpose_to_opus_over_the_network_blocks_t
     assert r["started"] is False and "forbidden model" in r["refused"] and sp.calls == [] and locks_in(env) == []
 
 
-def test_navigator_runs_never_reach_the_hardware_stage(env):
+def test_navigator_runs_never_reach_the_hardware_stage(env, monkeypatch):
     """Planner, 2026-11-20: stage 9 (configuration-and-debug) has the board tools (program, bringup, capture), which need
     _handoff/board.lock; a navigator-started run holds only a heavy slot, so both run kinds stop after stage 8."""
     from navigator import runctl
+    from agent.graph import pickup
+    monkeypatch.setattr(pickup, "missing_layout", lambda d: [])             # as for a design that has the agent's files
     assert runctl.NAV_STOP_AFTER == 8
     for req in (TASK, PROJ):
         rc, _, sp = make_rc(env)

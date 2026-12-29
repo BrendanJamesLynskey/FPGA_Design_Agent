@@ -61,10 +61,10 @@ _ROUTING = "model-routing experiment; the Navigator sends one model"
 #: command -> [(state, reason, "option option ...")]. A command with no option of its own is written "(command)".
 TABLE: dict[str, list[tuple[str, str, str]]] = {
     "agent run": [
-        (OFFERED, "Your request page", "spec --name --board --max-usd --verif-profile --cc-model --cc-effort"),
+        (OFFERED, "Your request page", "spec --name --board --max-usd --verif-profile --cc-model --cc-effort --target"),
         (OFFERED, "Your request page, More choices", " ".join(EXTRA)),
         (OFFERED, "set by the Navigator: questions on, stops before the board, documents off", "--interview --stop-after --docs"),
-        (OFFERED, "Start page", "--harness --harness-arm --set --target --services --given-spec --given-rtl --given-tests"),
+        (OFFERED, "Start page", "--harness --harness-arm --set --services --given-spec --given-rtl --given-tests"),
         (OFFERED, "Permissions page", "--permissions --allow --ask --deny --ask-above-usd"),
         (COPY, "it pauses after every stage for a decision the Live page cannot give yet", "--review"),
         (COPY, "needs a settings file that `agent propose` writes", "--settings"),

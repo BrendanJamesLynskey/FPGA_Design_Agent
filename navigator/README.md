@@ -39,7 +39,7 @@ It is not a defence against someone who can edit the code or read your terminal 
 | Measurements | the 96D eye viewer (eye, bathtub, 3-D bathtub with two slice sliders, compare with a difference map) for one or two captures; board sessions (CDR and block-lock time, E and L histograms); the frequency-offset sweeps (board and simulated); the rate-match buffer latency by phase; supply and temperature at the start and end of each record | `fda-capture-eye/1` files found under `results/` (and `--captures`), `results/*/hw/*/*/stage3.json`, `ppm_session.json`, `ppm_sim_*.json`, `rm_latency_sim.json` |
 | Health | live checks (see below) | local files, version queries, `/proc`, `/sys/bus/usb` |
 | Live | every run directory (started from this page or the command line): stage, visit, the stage track, provider-reported cost against the run's budget and the plan's estimate, gate results, the tail of the audit log; refreshes every 5 s | `runs/<id>/config.json`, `role_usage.jsonl`, `trace.jsonl`, `snapshots.json`, `<design>/build/audit.jsonl`, `summary.json` (`progress.py`) |
-| Start | start an agent run: a course task (`benchmark/course/tasks`) or a managed project change request, with arm, board, harness, model (from the resolved table), effort and a budget cap; shows the guards | `runctl.py` |
+| Start | start an agent run: a course task (`benchmark/course/tasks`) or a managed project change request (refused, with the reason, for a design the agent cannot resume because it has no `spec.md` or `spec.yaml`: today all three), with arm, board, harness, model (from the resolved table), effort and a budget cap; shows the guards | `runctl.py` |
 | Permissions | (brief 222) what a run may do without asking: a mode picker (Plan, Ask, Auto within limits, Full auto), the table of the twelve gated actions with each mode's value and a per-action override, the fixed list of what is never allowed, and the command-line flags the settings amount to; saved per project | `agent/core/permissions.py`, `permissions.yaml` in the config folder |
 | Examples | (brief 195) a few development tasks with reference runs; re-run one with the pinned setup and compare it: what should match (tool results for the same RTL), what varies with the model (RTL, loops, tokens, cost, time), and the hidden-test verdict | `agent/repro/examples.yaml`, `results/195_repro_examples`, a run's `example_result.json` |
 | Board | locked, read-only actions on a board in `boards.yaml`: list JTAG targets, read the build ID and FEATURES, SYSMON, link status | `boardops.py` |
@@ -52,7 +52,7 @@ is (one implementation); this brief added the difference map to its Compare tab 
 
 ## Your own request (brief 388)
 
-1. **Your request** page: a short name, the board, and the request in ordinary words. It is saved to `~/.local/share/fpga_design_agent/requests/<name>/spec.md`
+1. **Your request** page: a short name, the board, the target (FPGA, or portable RTL for any system: the choice the Start page has for a course task; default FPGA) and the request in ordinary words. It is saved to `~/.local/share/fpga_design_agent/requests/<name>/spec.md`
    (or `$FDA_REQUESTS_DIR`), readable by you only. It is deliberately outside the repository: `inputs/` is inside it, and a repository can be public.
    A folder inside the repository is refused.
 2. Start runs `python -m agent run <that file> --interview on --stop-after 8 --docs off --verif-profile standard --set verif_level=V2`, Claude Code and
@@ -325,10 +325,10 @@ view in a page. `command`: copy and run it in a terminal. `left out`: with the r
 <!-- coverage: begin (python -m navigator.coverage --write) -->
 | Command | Options | In the Navigator | Why, or where |
 |---|---|---|---|
-| `agent run` | `spec` `--name` `--board` `--max-usd` `--verif-profile` `--cc-model` `--cc-effort` | offered | Your request page |
+| `agent run` | `spec` `--name` `--board` `--max-usd` `--verif-profile` `--cc-model` `--cc-effort` `--target` | offered | Your request page |
 | `agent run` | `--hdl` `--design-plan` `--hier` `--soc` `--requirements` `--req-sva` `--coverage-loop` `--closure` `--concurrency` | offered | Your request page, More choices |
 | `agent run` | `--interview` `--stop-after` `--docs` | offered | set by the Navigator: questions on, stops before the board, documents off |
-| `agent run` | `--harness` `--harness-arm` `--set` `--target` `--services` `--given-spec` `--given-rtl` `--given-tests` | offered | Start page |
+| `agent run` | `--harness` `--harness-arm` `--set` `--services` `--given-spec` `--given-rtl` `--given-tests` | offered | Start page |
 | `agent run` | `--permissions` `--allow` `--ask` `--deny` `--ask-above-usd` | offered | Permissions page |
 | `agent run` | `--review` | command | it pauses after every stage for a decision the Live page cannot give yet |
 | `agent run` | `--settings` | command | needs a settings file that `agent propose` writes |

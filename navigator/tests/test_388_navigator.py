@@ -70,6 +70,17 @@ def test_an_own_request_builds_the_run_command_with_the_interview_on(env, reques
     assert "--allow-fable" not in argv and summary["target"] == "led_toggle"
 
 
+def test_an_own_request_can_ask_for_portable_rtl(env):
+    """Brief 476: the Start page's Target choice, on Your request. FPGA is the default and adds nothing to the command."""
+    rc, _, sp = make_rc(env)
+    own = {k: v for k, v in OWN.items() if k != "confirm"}
+    argv, summary = rc.build({**own, "target": "portable"})
+    assert argv[argv.index("--target") + 1] == "portable" and summary["rtl_target"] == "portable"
+    assert "--target" not in rc.build({**own, "target": "fpga"})[0] and "--target" not in rc.build(own)[0]
+    r = rc.start({**OWN, "target": "asic"})
+    assert r["started"] is False and "target must be one of" in r["refused"] and sp.calls == []
+
+
 def test_a_busy_slot_queues_and_starts_later_and_can_be_cancelled(env):
     for n in ("heavy_slot.lock", "heavy_slot2.lock"):
         (env["handoff"] / n).write_text("other: a job, 10:00, expected end 11:30\n")
