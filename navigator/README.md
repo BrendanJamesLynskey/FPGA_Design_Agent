@@ -378,6 +378,7 @@ view in a page. `command`: copy and run it in a terminal. `left out`: with the r
 | `agent run` | `--switch-off` | left out | takes one of the checks of the independent check out; the Navigator leaves them all on |
 | `agent run` | `--judge` `--reuse` | left out | needs prompts that are not pinned yet; no live run |
 | `agent run` | `--customer-pages` `--customer-pages-limit` | left out | needs prompts that are not pinned yet, and it pauses for a signature the Live page cannot take yet; no live run |
+| `agent run` | `--claims` | left out | needs prompts that are not pinned yet, and works only with --customer-pages; no live run |
 | `agent run` | `--customer` | left out | changes how the simulated customer of a scored run answers; a person's interview never uses it |
 | `agent run` | `--answers-note` | left out | off by default: changes what the Modeller and the Verifier are given; no live run |
 | `agent run` | `--sim-only` `--max-tokens` | left out | off by default: ends stage 2 at simulation, or adds a stop on tokens; used by experiments |

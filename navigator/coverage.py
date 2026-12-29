@@ -83,6 +83,7 @@ TABLE: dict[str, list[tuple[str, str, str]]] = {
         (OUT, "takes one of the checks of the independent check out; the Navigator leaves them all on", "--switch-off"),
         (OUT, "needs prompts that are not pinned yet; no live run", "--judge --reuse"),
         (OUT, "needs prompts that are not pinned yet, and it pauses for a signature the Live page cannot take yet; no live run", "--customer-pages --customer-pages-limit"),
+        (OUT, "needs prompts that are not pinned yet, and works only with --customer-pages; no live run", "--claims"),
         (OUT, "changes how the simulated customer of a scored run answers; a person's interview never uses it", "--customer"),
         (OUT, "off by default: changes what the Modeller and the Verifier are given; no live run", "--answers-note"),
         (OUT, "off by default: ends stage 2 at simulation, or adds a stop on tokens; used by experiments", "--sim-only --max-tokens"),
