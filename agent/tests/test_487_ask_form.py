@@ -433,7 +433,7 @@ def test_the_run_is_refused_when_the_pinned_prompts_lack_the_forms(monkeypatch):
 
 def test_the_private_prompts_give_the_form_the_code_reads():
     if why := af.missing_prompts():
-        pytest.skip(f"the knowledge branch b487-ask-form is not pinned yet: {why[:160]}")
+        pytest.skip(f"no knowledge checkout with the form's prompts: {why[:160]}")
     from agent.core.prompts import load
     first, second = load("graph/ask_form/first_system"), load("graph/ask_form/second_system")
     assert f"at most {af.FIRST}," in first and f"at most {af.SECOND}," in second and f"at most {af.MAX_WORDS} plain words" in first

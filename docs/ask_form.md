@@ -52,5 +52,5 @@ An answer is stored as the text of the choice with what it said you would see, o
 ## Records and prompts
 
 `runs/<id>/ask_form.json` holds the questions as written, what code found wrong with them and what was not put. A paused run starts its stage again when it is
-answered, and reads the questions from there, so they stay the same. The prompts are private (`graph/ask_form/*`): until the pinned set holds them, a run
-with this form is refused at the start with that reason and the Navigator's box is greyed.
+answered, and reads the questions from there, so they stay the same. The prompts are private (`graph/ask_form/*`): with a knowledge checkout that
+does not hold them, a run with this form is refused at the start with that reason and the Navigator's box is greyed.
