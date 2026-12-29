@@ -1,0 +1,68 @@
+# The Navigator page (brief 476): what the Navigator can be used for, with pictures of the real page. site/navigator_page.py lays it out.
+# It says only what the page, or a kept record, has been seen to do. `limit` stands in plain view. `pictures` are names in site/src/navigator/
+# (<name>_w.png wide, <name>_n.png for a phone), taken of the page itself on public practice designs; nothing in them is drawn or edited.
+# When a use is newly shown, replace its `limit` and its picture here: each is one sentence or one file.
+title: "The Navigator"
+lede: "One page on your own computer, where you ask for a design, answer the agent's questions, watch the work and ask for changes."
+benefit: "You decide and steer; the agent does the work in between. When you ask for a change during a run, the run goes on from where it is and does not begin again."
+uses:
+  - id: new-design
+    title: "Start a new design and take it through to the file for the board"
+    text: "Say what you want in ordinary words. The agent asks about what is unclear, then writes the design and its tests, runs them and builds it. The result page starts with what was not checked."
+    limit: "Tried on one small design: the work passed every check up to the last step. That step, which writes the bitstream (the file a board loads), failed; it was mended and run again alone, and it worked. No run has yet gone from Start to that file without help. The Navigator never loads a board."
+    pictures:
+      - name: request
+        alt: "The page Your request: a short name, a choice of board, a choice of target, and a box holding a request in ordinary words for a counter shown on lights."
+        caption: "Asking. The request is that of a public practice design, typed in as an example."
+      - name: question
+        alt: "A question from the agent: what should happen when a write over the serial link and a button press reach the counter in the same clock cycle? Below it are the proposed answer, that the write wins, the reason for asking, a box for another answer, and buttons to use the proposed answer or send your own."
+        caption: "Answering. Example data: a question and its proposed answer from an earlier run of the same practice design, put back on the page. In that run a model stood in for the customer, and added that the press must still be counted."
+      - name: map
+        alt: "A map of the stages of a run. Clarify, planning, design and constraints have passed, synthesis is at work, and the later stages are not reached."
+        caption: "Watching. A recorded run of another practice design, played back on the page. A stage that fails its check is done again."
+      - name: result
+        alt: "The result page of a finished run. It says that every check up to the design-rule checks passed, that no bitstream was written and that nothing was tried on a board, and lists what was not checked."
+        caption: "Judging. The result of the recorded run above, which was not started from this page."
+  - id: change
+    title: "Change your mind while the work is going on"
+    text: "Write what should change. The agent takes it up when the stage in progress ends. You can also pause the run, carry on later, or have it stop after a chosen stage."
+    limit: "A finished design can be changed only by a command in a terminal, not from this page. During real runs, changes have been requested only from a terminal; the page's own button puts the same request in the same place, but has been tried only with a stand-in for the agent."
+    pictures:
+      - name: change
+        alt: "The box Ask the agent to change something, with a list of requests below it. One request, to prefer a sorting network, is marked done."
+        caption: "A recorded run of a practice design. Its request was sent from a terminal; the page shows what became of it."
+  - id: part
+    title: "Ask for a whole design, or only the part you need"
+    text: "Beside a whole design, you can ask for one block that is not tied to a make of chip, or have a design you already have checked against its specification. The agent does not edit your files; it reports what fails."
+    limit: "Only the whole design has had a real run from this page. The other two have had real runs from a terminal, on small blocks; the checking, by simulation, missed some of the faults planted to test it. Working on the constraints alone (clocks and pins) can be asked for only from a terminal, and has had no real run."
+    pictures:
+      - name: verify
+        alt: "The Start page with Verify existing RTL chosen, a specification and a folder of design files picked from lists, and a note that the agent never touches your files and that the check is by simulation only."
+        caption: "Choosing to have an existing design checked. A public practice block, picked as an example."
+details:
+  title: "Each use in detail, with its evidence"
+  head: ["What you want", "Where", "How far it has been tried"]
+  rows:
+    - ["A new design from your own words", "The Your request page", "A real run from the page. An earlier one stopped early on a fault in FPGA Force itself, since mended."]
+    - ["An answer to the agent's question", "The Live page", "A real run from the page. The agent proposes an answer; you can use it or write your own."]
+    - ["A change during a run", "The Live page", "Real runs from a terminal. Going back to an earlier stage at such a request has been tried only with scripted answers in place of a model."]
+    - ["Pause, carry on, stop after a stage", "The Live page", "The page's buttons send the right commands, tried with a stand-in for the agent."]
+    - ["A change to a finished design", "Not offered on the page; a command in a terminal", "Real runs, through design and simulation."]
+    - ["Going back to a stage of a finished run", "Not offered on the page; a command in a terminal", "Seen in one real run, while a run waited at a review; not on a finished run."]
+    - ["One block for any system", "The Target choice on the Your request page", "Real runs from a terminal, checked by simulation and open tools. Not a sign-off for a chip."]
+    - ["An existing design checked", "The Start page, Verify existing RTL", "Real runs from a terminal. The files must first be put in the inputs folder."]
+    - ["Constraints only", "Not offered on the page; a command in a terminal", "No real run. The command starts at the constraints and then does every later stage again."]
+    - ["A change to a project made elsewhere, kept in the agent's project format", "Refused, with the reason", "The example projects lack the specification files that the agent needs."]
+  records:
+    - {label: "How to start and use the Navigator", path: navigator/README.md}
+    - {label: "Changes requested during a run", path: results/182_navigator_s3/README.md}
+    - {label: "A change to a finished design", path: results/278_attach_live/README.md}
+    - {label: "Blocks for any system", path: results/268_portable/README.md}
+    - {label: "Existing designs checked", path: results/261_rtl_given/README.md}
+  note: "The page starts the same commands that can be typed in a terminal. A real run uses the model and the design tools. The one from this page is not in the public repository, so there is no picture of it here. What each picture shows is said under it."
+home:
+  heading: "Steer the work from one page"
+  text: "Ask for a design, answer the agent's questions and ask for changes while it works."
+  label: "The Navigator, and what it cannot do yet"
+  picture: question
+  caption: "Example data: a question from a recorded run."

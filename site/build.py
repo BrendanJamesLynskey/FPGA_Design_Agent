@@ -33,6 +33,7 @@ PAGES = [  # file, nav label, title, description, data keys inlined
     ("index.html", "Home", "FPGA Force", "An agentic FPGA design environment: from a plain-English request to a checked bitstream. Language-model agents write the spec, tests and RTL; checks run by code judge them, and a person approves anything that touches a board.", []),
     ("why.html", "Why", "Why FPGA Force", "The one-page summary: what makes this agent different; each claim opens to what it means, an example from this project with its numbers, what it does not do yet, and where to read more.", []),
     ("agent.html", "The agent", "The agent", "The agent itself: a LangGraph controller over Deep Agents or Claude Code role agents, drawn from its code, with a recorded run replayed through the diagrams.", ["agent_graph"]),
+    ("navigator.html", "The Navigator", "The Navigator", "The page an engineer uses to work with the agent: start a design, answer its questions, ask for changes while it works, or ask for only a part. Pictures of the real page, and what it cannot do yet.", []),
     ("changes.html", "What's new", "What changed in the agent since 23 November", "Every merged change to the agent since 23 November 2026, in plain words: what it does, what a committed record shows and with which model, what it does not show, and the evidence, each linked to its pull request.", []),
     ("story.html", "How it was built", "How the agent was built", "How the agent was designed, measured and corrected: a timeline, an experiment card for every test including the nulls and the stopped evaluation, the method, the improvement loop and the lessons, with every number read from a committed result file.", ["dev"]),
     ("worked-example.html", "Worked example", "Worked example: a 10G trading path on the KR260", "One design end to end, seen as who did what: what the human specified, what the agent built, what verified it, what the board measured, and where human judgement mattered, each linked to its committed record.", ["kr260"]),
@@ -55,7 +56,7 @@ PAGES = [  # file, nav label, title, description, data keys inlined
 
 
 # the pager at the foot of each page follows the menu
-_ORDER = ["index", "why", "agent", "story", "changes", "ideas", "how", "verification", "verified", "flow-notes", "expertise", "inspect", "results", "evaluation", "questions",
+_ORDER = ["index", "why", "agent", "navigator", "story", "changes", "ideas", "how", "verification", "verified", "flow-notes", "expertise", "inspect", "results", "evaluation", "questions",
           "traceability", "problems", "run", "worked-example", "examples", "showcase"]
 PAGES.sort(key=lambda p: _ORDER.index(p[0].removesuffix(".html")))
 
@@ -275,6 +276,9 @@ def block(name, d):
     if name == "questions_body":
         import questions_page
         return questions_page.body(d["questions"]["content"])
+    if name in ("navigator_body", "navigator_home"):              # brief 476
+        import navigator_page
+        return {"navigator_body": navigator_page.body, "navigator_home": navigator_page.home}[name](d["navigator"])
     if name == "ideas_body":
         import ideas
         return ideas.body(d["ideas"])
@@ -459,7 +463,7 @@ def render_template(text, d):
 
 
 NAV_GROUPS = [   # brief 237: one header nav, the pages in four groups (file names; labels come from PAGES)
-    ("What it is", ["why.html", "agent.html", "story.html", "changes.html", "ideas.html"]),
+    ("What it is", ["why.html", "agent.html", "navigator.html", "story.html", "changes.html", "ideas.html"]),
     ("How it works", ["how.html", "verification.html", "verified.html", "flow-notes.html", "expertise.html", "inspect.html"]),
     ("Evidence", ["results.html", "evaluation.html", "questions.html", "traceability.html", "problems.html"]),
     ("Examples", ["run.html", "worked-example.html", "examples.html", "showcase.html"]),
@@ -602,7 +606,7 @@ def build(outdir: Path, d, check_numbers=True):
     js = (SRC / "app.js").read_text()
     # the showcase projects' own text never enters the number check (it would vouch for its own numbers); the showcase
     # pages are checked against the shared data plus each project's resolved values and hero data
-    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes", "stand", "questions", "journey", "gains", "home", "fullrun", "aims", "short", "practices", "ideas")}
+    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes", "stand", "questions", "journey", "gains", "home", "fullrun", "aims", "short", "practices", "ideas", "navigator")}
     sc_values = {P["id"]: {"values": P["values"], "hero": P["hero"]["data"]}
                  for P in d.get("showcase", {}).get("projects", []) if P["status"] == "published"}
     if "catalogue" in d:
@@ -704,7 +708,7 @@ def crawl_files(pages) -> dict:
 def static_files(d, pages=()):
     """Binary and download files written beside the pages: the code of each development task, for its Download links."""
     out = {"favicon.svg": (SRC / "favicon.svg").read_bytes(),
-           **{f"icons/{p.name}": p.read_bytes() for p in sorted((SRC / "icons").glob("*.png"))}, "t1_on_nexys_a7.jpg": (ROOT / "docs/img/t1_on_nexys_a7.jpg").read_bytes(),
+           **{f"icons/{p.name}": p.read_bytes() for p in sorted((SRC / "icons").glob("*.png"))}, **{f"navigator/{p.name}": p.read_bytes() for p in sorted((SRC / "navigator").glob("*.png"))}, "t1_on_nexys_a7.jpg": (ROOT / "docs/img/t1_on_nexys_a7.jpg").read_bytes(),
            "vercel.json": b'{"cleanUrls": true, "trailingSlash": false}\n', **crawl_files(pages)}
     for tid, T in d.get("tasks", {}).items():
         for grp in T["files"].values():
