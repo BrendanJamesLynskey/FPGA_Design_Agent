@@ -10,8 +10,8 @@ A bench's writer can also mend a failure by checking less, and every test still 
 4. The bench's writer is told once which checks it narrowed. It may restore them or leave them; a changed bench is then read once more. The run is never stopped.
 
 The version a requirement is held against moves on only when the new one was read as strong, so two small steps down are still seen as one. The verdicts are in
-``state.json`` there; ``flow/requirement_words.py`` turns "narrower" and "cannot tell" into "partly checked". Without the private prompts (the pinned knowledge commit
-does not hold them yet) nothing is read, and the requirements are recorded as not checked for narrowing, never as strong."""
+``state.json`` there; ``flow/requirement_words.py`` turns "narrower" and "cannot tell" into "partly checked". Without the private prompts (a
+knowledge checkout from before brief 473's pin) nothing is read, and the requirements are recorded as not checked for narrowing, never as strong."""
 
 from __future__ import annotations
 
@@ -332,7 +332,7 @@ def _read(rt: Any, st: dict, old: Bench, new: Bench, rids: list[str], texts: dic
         fault_step._write(folder(rt) / "answers" / f"{tag}.txt", text)
         return answers(text, old, new, rids)
     except PromptUnavailable:
-        why = "the pinned knowledge commit does not hold the reader's prompt yet"
+        why = "the reader's prompt could not be read from the knowledge checkout"
     except (fault_step.NoAnswer, fault_step.Limit) as e:
         why = str(e)[:200]
     return {r: {"verdict": UNREAD, "why": why, "again": True} for r in rids}              # no reading took place: the next visit asks again

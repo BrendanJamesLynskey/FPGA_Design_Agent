@@ -117,7 +117,9 @@ Goldens, oldest first:
   offered it: only the firmware writer of a design with ``soc:`` in build.yaml. Every hash other than ``tool_registry`` equals the b356a golden's.
 - ``b420_request_golden.json`` (brief 420, 2026-12-26): the design rule on unused signals, in the rules shown to the Designer, says to read an unused input in a named sink instead of
   asking for a waiver, which the write tool refuses (``flow/hdl_rules.yaml``). The pin moved with it, so the conventions say the same:
-  ``conventions``, ``conventions_text_noshell_*`` and ``stage2_rules_note`` differ from the b406 golden, nothing else.
+  ``conventions``, ``conventions_text_noshell_*`` and ``stage2_rules_note`` differ from the b406 golden, nothing else. Still the newest golden after brief 473
+  (2026-12-29) moved the pin to knowledge d11c10c1 (KB PRs #147, #149, #150): no hash here changed. Outside this golden, the reuse note to the Designer
+  (``--reuse on``) has new words, and the reader of a changed bench (brief 467, on by default) has its prompt, so a run whose bench changes after it ran asks more.
 - ``b406_request_golden.json`` (brief 406, 2026-12-25): the pin moved to knowledge 01a39c81 (KB PR #143, brief 396): the Clarifier is asked what each requirement creates
   (port, register or signal). Only ``prompts`` and ``prompts_formatted_*`` changed. The same step pins the skill registry as required (brief 393).
   what the test shell's parameters are for, and the Clarifier proposes no limit where the request gives none; the standards list shown to the Designer has STD-SHELL-01; and the shell's
