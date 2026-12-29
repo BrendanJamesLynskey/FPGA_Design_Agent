@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from navigator import constraints_diff as CD
 from navigator import progress as PG
 from navigator import redact
 from navigator import sources as S
@@ -215,7 +216,7 @@ def changed(run_dir: Path, design: Path | None) -> dict[str, Any] | None:
         return None
     n = e.get("stage")
     out: dict[str, Any] = {"before": rec["design"], "asked": redact.text(str(rec.get("change") or ""))[:MAX_CHARS],
-                           "entered": STAGE_NAMES[n] if isinstance(n, int) and n < len(STAGE_NAMES) else "", "files": [], "groups": [], "missing": False}
+                           "entered": STAGE_NAMES[n] if isinstance(n, int) and n < len(STAGE_NAMES) else "", "files": [], "groups": [], "constraints": None, "missing": False}
     src = H.ROOT / rec["design"]
     if not src.is_dir():
         return {**out, "missing": True}
@@ -232,4 +233,9 @@ def changed(run_dir: Path, design: Path | None) -> dict[str, Any] | None:
         mine = [r for r in {*old, *new} if any(fnmatch.fnmatch(r, x) for x in pats)]
         if mine:
             out["groups"].append({"group": g, "files": len(mine), "changed": sum(r in diff for r in mine)})
+    if e.get("kind") == "constraints":                       # brief 481: a change of the constraints only: each command that differs, beside what was asked
+        text = lambda b: b.decode(errors="replace")          # noqa: E731
+        xdc = lambda r: any(fnmatch.fnmatch(r, x) for x in CD.FILES)                                                       # noqa: E731
+        out["constraints"] = CD.compare({r: text(was[r]) for r in old if xdc(r)}, {r: text(p.read_bytes()) for r, p in new.items() if xdc(r)},
+                                        str(rec.get("change") or ""), CD.closing_message(run_dir))
     return out

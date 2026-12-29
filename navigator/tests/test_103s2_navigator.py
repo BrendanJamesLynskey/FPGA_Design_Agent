@@ -157,7 +157,7 @@ def test_start_builds_the_cli_command_and_takes_then_releases_a_slot(env):
         assert argv[argv.index(flag) + 1] == val
     assert "--allow-fable" not in argv and sp.calls[0]["cwd"] == str(ROOT) and sp.calls[0]["log"].endswith(".log")
     text = (env["handoff"] / "heavy_slot.lock").read_text().strip()
-    assert text.startswith("103S2: agent run c10_dds_sine") and "expected end" in text
+    assert text.startswith("navigator-run: agent run c10_dds_sine") and "expected end" in text
     assert any("usage_check.sh" in c[1] for c in runner.calls if c[0] == "bash")
     assert rc.records()[0]["status"] == "running"
     sp.procs[0].finish(0)
@@ -651,7 +651,7 @@ def web(env):
 def test_http_start_live_and_board_round_trip(web):
     make_run(web.env["runs"])
     st, j = web.post("/api/run/start", dict(TASK))
-    assert st == 200 and j["started"] is True and j["record"]["slot"]["job"].startswith("103S2:")
+    assert st == 200 and j["started"] is True and j["record"]["slot"]["job"].startswith("navigator-run:")
     web.sp.procs[0].finish()
     live = json.loads(web.get("/api/live")[2])
     assert live["runs"][0]["stage"] == "rtl-design-creation" and live["started"][0]["id"] == j["id"]

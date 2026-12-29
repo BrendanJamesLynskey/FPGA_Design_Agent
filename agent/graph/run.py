@@ -3995,8 +3995,6 @@ def _doc_step(rt: Runtime, state: dict, stop: str, paused: dict | None = None) -
     s = summary(rt, state)
     if paused:
         s.update(paused=paused, stop=stop, clean_stop=False)
-    if state.get("resumed_from"):                          # brief 68 D: what the DOC step and doccheck need to re-derive
-        s.update(resumed_from=state["resumed_from"], gates_carried=list(state.get("carried") or []))
     (rt.run_dir / "summary.json").write_text(json.dumps(s, indent=1))
     from agent.graph import document
     gl = gates_last(state)
@@ -4757,6 +4755,8 @@ def summary(rt: Runtime, state: dict) -> dict:
             "vivado_busy": __import__("agent.core.vivado_busy", fromlist=["x"]).summarise(rt.run_dir),      # brief 314: refusals for the Vivado limit, apart from agent failures
             "harness_fault": state["stop_detail"] if (state.get("stop_detail") or {}).get("kind") == "harness_fault" else None,      # brief 280: a fault of the harness, not a design failure
             "last_rtl_message": (getattr(rt, "last_role_message", None) or {}).get("rtl"),
+            # brief 68 D: what the DOC step and doccheck need to re-derive; brief 481: on every route that writes a summary (with --docs off the field was missing)
+            **({"resumed_from": state["resumed_from"], "gates_carried": list(state.get("carried") or [])} if state.get("resumed_from") else {}),
             "routing_events": (events := routing_events(rt)), "told": told.summary(events),      # brief 411: failing lines no role was given
             **_built_check_summary(rt),                      # brief 316: the waivers in force (file and hash), the agent's proposals, the re-checks of changed RTL
             **({"cost_routing": cost_routing_summary(rt, usage)} if (rt.cfg.routing == "on" or rt.cfg.kway > 1) else {}),     # brief 214

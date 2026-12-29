@@ -20,7 +20,9 @@ from typing import Any, Callable
 
 USAGE_STOP_PCT = int(os.environ.get("FDA_USAGE_STOP_PCT", "90") or 90)
 USAGE_FRESH_MIN = 15                      # a reading older than this, taken right after running the check, is not a reading
-PREFIX = "103S2:"                         # the session prefix of every lock text this module writes
+PREFIX = "103S2:"                         # the session prefix of the board actions' lock texts: slot_priority.conf ranks it as a board job
+RUN_PREFIX = "navigator-run:"             # brief 481: an agent run started from the page is a normal run, so it takes its slot under its own neutral name
+OWN = (PREFIX, RUN_PREFIX)                # every lock text this module writes starts with one of these
 
 
 def now_text() -> str:
@@ -31,10 +33,10 @@ def end_text(hours: float) -> str:
     return (dt.datetime.now() + dt.timedelta(hours=hours)).strftime("%H:%M")
 
 
-def lock_text(job: str, hours: float) -> str:
-    """``103S2: <job>, <start>, expected end <hh:mm>``: the format every lock text of this PC has."""
+def lock_text(job: str, hours: float, prefix: str = PREFIX) -> str:
+    """``<prefix> <job>, <start>, expected end <hh:mm>``: the format every lock text of this PC has."""
     job = re.sub(r"[^A-Za-z0-9 _.,/()+=-]", "", job)[:120]
-    return f"{PREFIX} {job} #{secrets.token_hex(3)}, {now_text()}, expected end {end_text(hours)}"      # the nonce makes two takes in one minute differ, so one can never release the other's lock
+    return f"{prefix} {job} #{secrets.token_hex(3)}, {now_text()}, expected end {end_text(hours)}"      # the nonce makes two takes in one minute differ, so one can never release the other's lock
 
 
 # --- usage ----------------------------------------------------------------------------------------------------------------------
@@ -85,8 +87,8 @@ class OwnedLock:
     """One lock file, taken by exclusive create and released only if it still holds the exact text written."""
 
     def __init__(self, path: Path, text: str):
-        if not text.startswith(PREFIX):
-            raise ValueError(f"lock text must start with {PREFIX!r}")
+        if not text.startswith(OWN):
+            raise ValueError(f"lock text must start with one of {OWN}")
         self.path, self.text, self.held = Path(path), text, False
 
     def take(self) -> None:
@@ -119,7 +121,7 @@ def release_if_ours(path: Path, text: str) -> bool:
         cur = Path(path).read_text().strip()
     except (OSError, ValueError):
         return False
-    if cur != text.strip() or not cur.startswith(PREFIX):
+    if cur != text.strip() or not cur.startswith(OWN):
         return False
     try:
         Path(path).unlink()
@@ -132,8 +134,8 @@ class HeavySlot:
     """A heavy-job slot through ``take_heavy_slot.sh``. ``take`` returns the lock file path it printed (checked to be one of the two slot files)."""
 
     def __init__(self, handoff: Path, runner: Any, text: str):
-        if not text.startswith(PREFIX):
-            raise ValueError(f"lock text must start with {PREFIX!r}")
+        if not text.startswith(OWN):
+            raise ValueError(f"lock text must start with one of {OWN}")
         self.handoff, self.runner, self.text = Path(handoff), runner, text
         self.lock: Path | None = None
 

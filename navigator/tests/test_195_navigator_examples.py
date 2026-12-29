@@ -34,7 +34,7 @@ def test_an_example_start_builds_the_pinned_command_and_nothing_else(env):
     argv = sp.calls[0]["argv"]
     assert argv[1:] == ["-m", "agent", "example", "run", "gray_stepper", "--no-slot", "--max-usd", "6"]
     assert r["record"]["summary"]["model"] == "claude-sonnet-5-5" and r["record"]["summary"]["target"] == "ex_gray_stepper"
-    assert (env["handoff"] / "heavy_slot.lock").read_text().startswith("103S2: agent run ex_gray_stepper")
+    assert (env["handoff"] / "heavy_slot.lock").read_text().startswith("navigator-run: agent run ex_gray_stepper")
     sp.procs[0].finish(0)
     for _ in range(100):
         if rc.records()[0]["status"] == "ended":

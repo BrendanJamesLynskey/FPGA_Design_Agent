@@ -60,7 +60,7 @@ pre.cmd{margin:8px 0;padding:10px 12px;background:var(--bg);border:1px solid var
 .st.ok{background:var(--bg);color:var(--ink)}
 .st.warn{background:var(--fill2);color:var(--on-fill);border-color:var(--fill2)}
 .st.fail{background:var(--ink);color:var(--bg)}
-.st.unknown,.st.not-run,.st.kept{border-style:dashed;color:var(--mute);border-color:var(--rule2)}
+.st.unknown,.st.not-run,.st.not-recorded,.st.kept{border-style:dashed;color:var(--mute);border-color:var(--rule2)}
 .health-row{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:4px 14px;padding:9px 0;border-bottom:1px solid var(--rule);align-items:start}
 .health-row .how{color:var(--mute);font-size:.8rem}
 @media (max-width:640px){.health-row{grid-template-columns:84px minmax(0,1fr)}.health-row .act{grid-column:1 / -1}}
@@ -165,6 +165,9 @@ svg [hidden]{display:none}
   table td:first-child{display:block;text-align:left;font-weight:600;border-bottom:1px solid var(--rule);padding-bottom:4px;margin-bottom:2px}
   table td:first-child::before{content:none}
   table td:empty{display:none}
+  #constraint-commands td:last-child{display:block;text-align:left}          /* brief 481: the agent's reason is prose: full width under its label */
+  #constraint-commands td:last-child::before{display:block}
+  #constraint-commands td:last-child:empty{display:none}
 }
 /* brief 267: the generated documents' view */
 .docbody{overflow-wrap:anywhere;margin-top:8px}
