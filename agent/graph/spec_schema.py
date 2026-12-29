@@ -27,7 +27,8 @@ PROOF_METHODS = ("simulation", "formal", "hardware", "analysis")
 #: parameter-name suffix -> seconds per unit (a rate is a frequency: 1/value)
 _RATE = {"HZ": ("rate", 1.0), "KHZ": ("rate", 1e3), "MHZ": ("rate", 1e6), "BAUD": ("rate", 1.0),
          "MS": ("period", 1e-3), "US": ("period", 1e-6), "NS": ("period", 1e-9)}
-_SUFFIX = re.compile(r"_(" + "|".join(_RATE) + r")$")
+#: not ``CLKS_PER_MS``: a count for each unit of time is a whole number already, and no duration (brief 473)
+_SUFFIX = re.compile(r"(?<!_PER)_(" + "|".join(_RATE) + r")$")
 
 
 class SpecError(Exception):
