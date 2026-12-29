@@ -17,7 +17,7 @@ import yaml
 
 from agent.core.runner import RunResult
 from agent.core.session import ROOT, Session
-from agent.core.tools import lint
+from agent.core.tools import CURRENT_GATE, lint
 from flow import verif_gates as G
 from flow.quartus.gates import MAPPING, STAGES
 
@@ -72,14 +72,15 @@ def test_a_wrong_stage_a_wrong_name_and_a_gate_a_full_build_has_not_are_refused(
 
 def test_the_names_come_from_the_back_ends_own_mapping():
     have = {f"{m['stage']}:{m['quartus']}" for m in MAPPING if m["quartus"]}
-    assert set(G.analysis_gates("de10_lite")) == {x for x in have if not x.startswith("rtl:")} and all(x.split(":")[0] in STAGES for x in have)
-    assert G.analysis_gates("nexys_a7_100t") is None and G.analysis_gates(None) is None
+    current = {f"{s}:{CURRENT_GATE}" for s in ("post_synth", "post_place", "post_route", "bitstream") if any(x.startswith(s) for x in have)}      # brief 493: added by the agent's tools
+    assert set(G.analysis_gates("de10_lite")) == {x for x in have if not x.startswith("rtl:")} | current and all(x.split(":")[0] in STAGES for x in have)
+    assert VIVADO_ONLY in G.analysis_gates("nexys_a7_100t") and VIVADO_ONLY not in G.analysis_gates("de10_lite")      # brief 493: every board has its list
 
 
-@pytest.mark.parametrize("board, n", [("de10_lite", 26), ("nexys_a7_100t", None)])
+@pytest.mark.parametrize("board, n", [("de10_lite", len(G.analysis_gates("de10_lite"))), ("nexys_a7_100t", len(G.analysis_gates("nexys_a7_100t")))])
 def test_the_names_are_found_when_the_gate_runs_as_a_script(board, n):
     """The gates tool starts ``flow/verif_gates.py`` as a script, with only ``flow/`` on the path."""
-    code = f"import verif_gates as G; g = G.analysis_gates({board!r}); print(None if g is None else len(g))"
+    code = f"import verif_gates as G; g = G.analysis_gates({board!r}); print(len(g))"
     r = subprocess.run([sys.executable, "-c", code], cwd=ROOT / "flow", capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"})
     assert r.stdout.strip() == str(n), r.stderr[-400:]
 

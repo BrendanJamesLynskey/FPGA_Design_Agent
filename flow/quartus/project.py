@@ -10,7 +10,8 @@ Reads the design's ``build.yaml`` (the same keys the Vivado flow reads: ``top``,
 * every source by its kind (``.sv`` SYSTEMVERILOG_FILE, ``.v`` VERILOG_FILE, ``.vhd``/``.vhdl`` VHDL_FILE) and every ``.sdc`` as SDC_FILE.
   An ``.xdc``, listed or lying beside build.yaml, is refused: Quartus does not read XDC, and silently dropping it would leave the design
   unconstrained (the agent writes design.sdc instead: agent/core/constraints_sdc.py);
-* one ``set_location_assignment`` and one ``IO_STANDARD`` per bit of every top-level port whose name is in the board's pin list. A
+* one ``set_location_assignment`` and one ``IO_STANDARD`` per bit of every top-level port whose name is in the board's pin list, or whose
+  entry in the design's spec.yaml ties it to a connector pin (brief 493, flow/connector_ports.py: a signal on a cable keeps its own name). A
   port the board does not have is listed in ``unassigned_ports`` and left without a location, never guessed: the fitter then places it
   anywhere and the ``pins_assigned`` gate (flow/quartus/gates.py) fails on the fitter's own report;
 * for MAX 10, the internal configuration mode "single image with memory initialisation" (``INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE
@@ -38,6 +39,10 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from flow import connector_ports  # noqa: E402
 KINDS = {".sv": "SYSTEMVERILOG_FILE", ".svh": None, ".v": "VERILOG_FILE", ".vh": None, ".vhd": "VHDL_FILE", ".vhdl": "VHDL_FILE"}
 
 
@@ -70,13 +75,18 @@ def scalar_name(port: str) -> str | None:
     return m.group(1) + m.group(2) if m else None
 
 
-def board_port(name: str, pins: dict[str, dict[str, Any]]) -> str | None:
+def board_port(name: str, pins: dict[str, dict[str, Any]], tied: dict[str, Any] | None = None) -> str | None:
     """The board port a top-level port bit is, or None: its own name, or the scalar spelling of one bit (brief 352 for connectors; brief 460B for every group with an
-    index: a customer's one-bit ``KEY0`` is ``KEY[0]``). An index the board does not have, or a spelling that could mean two of its ports, is None. The name is never changed."""
+    index: a customer's one-bit ``KEY0`` is ``KEY[0]``). An index the board does not have, or a spelling that could mean two of its ports, is None. The name is never changed.
+    ``tied`` (brief 493, ``flow.connector_ports.ties``): a port with a name of its own that spec.yaml ties to a connector pin is that pin's board port; a near miss of a board
+    name is not."""
     if name in pins:
         return name
     hits = [p for p in pins if scalar_name(p) == name]
-    return hits[0] if len(hits) == 1 else None
+    if hits:
+        return hits[0] if len(hits) == 1 else None
+    tie = (tied or {}).get(name)
+    return tie.port if tie and tie.port in pins and not connector_ports.near_board_name(name, pins) else None
 
 
 # ---- the top's ports ------------------------------------------------------------------------------------------------------
@@ -241,8 +251,9 @@ def assigned_pins(design: Path) -> dict[str, dict[str, Any]]:
     pins, top = board_pins(str(vendor.board_of(cfg))), str(cfg["top"])
     text = next((t for t in (s.read_text(errors="replace") for s in _expand(cfg.get("sources") or [])) if re.search(rf"\bmodule\s+{re.escape(top)}\b", t)), None)
     out: dict[str, dict[str, Any]] = {}
+    tied = connector_ports.of_design(Path(design), ROOT / "boards" / str(vendor.board_of(cfg)))
     for _, p in top_ports(text, top) if text else []:
-        b = board_port(p, pins)
+        b = board_port(p, pins, tied)
         if b:
             out[p] = {**pins[b], "port": b}
     return out
@@ -278,7 +289,8 @@ def generate(design: Path, out: Path, threads: int = 1) -> dict[str, Any]:
     except ValueError as e:
         raise SystemExit(f"quartus project: {e}") from None
     pins = board_pins(board)
-    where = {p: board_port(p, pins) for _, p in ports}
+    tied = connector_ports.of_design(design, ROOT / "boards" / board)
+    where = {p: board_port(p, pins, tied) for _, p in ports}
     twice = sorted({b for b in where.values() if b and list(where.values()).count(b) > 1})
     if twice:
         raise SystemExit(f"quartus project: board port {twice[0]} is used by two top-level ports: {', '.join(p for p, b in where.items() if b == twice[0])}")

@@ -317,16 +317,31 @@ def _yaml_file(path: Path, what: str) -> Any:
         raise PlanError(f"{what} cannot be read: {e.strerror or e}")
 
 
-def analysis_gates(board: str | None) -> list[str] | None:
-    """Brief 352: every ``stage:gate`` an ``analysis`` proof can name on a board Quartus builds (the back end's own mapping; ``rtl`` is left out, a full build
-    has no such stage). None on every other board: there the reference is judged when the gate has run, as before."""
+def _gate_names():
     if str(ROOT) not in sys.path:                  # the gates tool runs this file as a script: only flow/ is on the path then
         sys.path.append(str(ROOT))
-    from flow.vendor import vendor_for_board
-    if vendor_for_board(board) != "quartus":
-        return None
-    from flow.quartus.gates import MAPPING
-    return [f"{m['stage']}:{m['quartus']}" for m in MAPPING if m["quartus"] and m["stage"] != "rtl"]
+    from flow import gate_names
+    return gate_names
+
+
+def analysis_gates(board: str | None) -> list[str]:
+    """Every ``stage:gate`` an ``analysis`` proof can name: brief 352 for a board Quartus builds, brief 493 for every board (``flow/gate_names.py`` reads them from the
+    code that judges them; a board that is not known gets the names of both flows)."""
+    return list(_gate_names().gates_of(board))
+
+
+def unknown_analysis_refs(plan: Any, board: str | None) -> list[str]:
+    """Brief 493: the analysis proofs of a test plan (its ``proof`` list, and a formal proof re-planned to analysis) that name a gate no build has, one line each with
+    the names that exist. Read when the plan is written (``agent/core/artefacts.py``) and by V1; such a name must never be waited for."""
+    if not isinstance(plan, dict):
+        return []
+    rows = [(e, e.get("method")) for e in plan.get("proof") or [] if isinstance(e, dict)] if isinstance(plan.get("proof"), list) else []
+    rows += [(e, e.get("replaced_by")) for e in plan.get("replan") or [] if isinstance(e, dict)] if isinstance(plan.get("replan"), list) else []
+    refs = [(str(e.get("requirement")), str(e.get("artefact"))) for e, m in rows if m == "analysis" and e.get("artefact")]
+    if not refs:
+        return []
+    G, names = _gate_names(), analysis_gates(board)
+    return [f"{r}:{G.refusal(a, names)}" for r, a in dict.fromkeys(refs) if not G.exists(a, names)]
 
 
 def plan_file(design: Path, p) -> Path:
@@ -381,12 +396,13 @@ def load_inputs(design: Path, plan_path: Path) -> tuple[dict, dict]:
 
 
 def trace_table(reqs: list[dict], entries: list[dict], res: dict[int, dict[str, bool]], formal_res: dict[str, str],
-                gates_json: dict | None, hw_json: dict | None) -> list[dict[str, Any]]:
+                gates_json: dict | None, hw_json: dict | None, gate_names: list[str] | None = None) -> list[dict[str, Any]]:
     """The sign-off traceability table (brief 05d): requirement -> method -> artefact -> result. ``result`` is
     ``pass``, ``fail`` or ``pending`` (the evidence source does not exist yet, for example no board result): only
     ``pass`` counts at sign-off. Hardware artefacts are bring-up step names (``uart_tests``) or ``step:case``
     (``uart_tests:test_t1_registers_against_the_model``); analysis artefacts are flow gate names (``setup`` or
-    ``post_route:setup``)."""
+    ``post_route:setup``). ``gate_names`` (brief 493, :func:`analysis_gates` of the design's board; None: every board's): an analysis artefact that names none of them fails,
+    whatever has run: no later stage makes that evidence."""
     rows: list[dict[str, Any]] = []
     flat_gates = (gates_json or {}).get("gates") or {}
     for r in reqs:
@@ -422,7 +438,10 @@ def trace_table(reqs: list[dict], entries: list[dict], res: dict[int, dict[str, 
                         ok = bool(st) and st.get("pass") is True and (not case or case in (st.get("cases") or {}))
                         result, detail = ("pass", "bring-up step passed") if ok else ("fail", f"bring-up step {a} absent or failed")
                 elif me == "analysis":
-                    if not gates_json:
+                    names = analysis_gates(None) if gate_names is None else gate_names
+                    if not _gate_names().exists(a, names):
+                        result, detail = "fail", f"there is no gate {a} in this board's build, so no stage makes this evidence: name one that exists in verif/testplan.yaml"
+                    elif not gates_json:
                         detail = "no flow gates result"
                     else:
                         stage, _, g = a.rpartition(":")
@@ -574,14 +593,12 @@ def evaluate(design: Path, runs: Path, also: list[Path], formal: Path, mutation:
                     if m in PROOF_METHODS and not any(e.get("requirement") == r.get("id") and e.get("method") == m
                                                       and e.get("artefact") for e in entries)]
     ids = {r.get("id") for r in spec_reqs}
-    bad_proof = []
     gate_names = analysis_gates(spec.get("board"))
+    bad_proof = unknown_analysis_refs(plan, spec.get("board"))
     for e in entries:
         a, m = str(e.get("artefact", "")), e.get("method")
-        if gate_names and "analysis" in (m, (e.get("replan") or {}).get("to")) and a and a not in gate_names and a not in {g.split(":")[1] for g in gate_names}:
-            bad_proof.append(f"{e.get('requirement')}:analysis:{a}: the build for this board has no such gate, so the proof could never pass; name the one that "
-                             f"judges the requirement most closely: {', '.join(gate_names)}")
-            continue
+        if "analysis" in (m, (e.get("replan") or {}).get("to")) and a and not _gate_names().exists(a, gate_names):
+            continue                                  # brief 493: said above
         if e.get("replan"):
             to = e["replan"]["to"]
             ok_ref = {"simulation": a in tests_all, "hardware": True, "analysis": True}.get(to, False)
@@ -773,7 +790,7 @@ def evaluate(design: Path, runs: Path, also: list[Path], formal: Path, mutation:
     # ---- sign-off: every proof method has passing evidence (brief 05d)
     gates_json = json.loads(gates.read_text()) if gates and gates.exists() else None
     hw_json = json.loads(hw.read_text()) if hw and hw.exists() else None
-    table = trace_table(spec_reqs, entries, res, read_formal(formal), gates_json, hw_json)
+    table = trace_table(spec_reqs, entries, res, read_formal(formal), gates_json, hw_json, gate_names)
     not_pass = [f"{r['requirement']}:{r['method']}={effective(r)}" for r in table if effective(r) != "pass"]
     out["traceability"] = table
     out["stages"]["SIGNOFF"] = {"checks": {"every_method_has_passing_evidence": chk(not_pass, [], not not_pass and bool(table),

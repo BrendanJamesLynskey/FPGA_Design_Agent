@@ -10,6 +10,13 @@ synthesis each (`results/230_constraints_complete/records_scan.json`).
 
 The code is `flow/known_constraints.py`. It reads files only (the top module's ports and the RTL's primitive instances, `spec.yaml`, `boards/<board>/board.yaml`, the XDC text): no model, no Vivado.
 
+## Port names (brief 493)
+
+A top-level port has the board file's name (`LED[0]`, `JA[1]`), or its own when `spec.yaml` ties it to a pin of a connector and the constraints put it on exactly that pin:
+`board_pin_role: JA pin 1` lets `spi_cs_n` stay `spi_cs_n` on C17. A wrong pin (`FDA-CON-3`), a pin used twice (`FDA-CON-4`), a near miss of a board name, a signal tied to no
+one pin, and a renamed LED, switch or display (`FDA-CON-7`) are refused as before. The rule is the same for Vivado and Quartus. How a role is read:
+[flow/connector_ports.py](../flow/connector_ports.py).
+
 ## Port classes
 
 Every top port gets exactly one class. A port that nothing covers is a finding, rule `FDA-CON-14`, reported by `check_constraints`, and **`build` does not start Vivado** while one is open.
@@ -39,7 +46,7 @@ and the gate counts it (measured: 224 arm p5 run 1, `led[0]`, `led[1]`). So a sl
     The XPM synchronisers those ports feed get no second false path (brief 355): `flow/xpm_cdc.tcl` writes one to every first stage, and when every first stage in a design is fed by such ports
     Vivado lists that copy as "Totally overridden path by FP" and the exception gate fails it. `flow/prepare.py` passes the list of ports (`flow_false_from` in `inputs.tcl`) and a first stage whose
     start points are all in it is skipped, with the count in the `xpm_cdc:` log line. The list is left out when `design.xdc` has a `set_false_path` that could reach a synchroniser (one from the same
-    ports, to pins or cells, from clocks, through a net, or written with a variable or a loop): the copy is then written, and an overlap with the design's own line fails the gate as before;
+    ports, to pins or cells, from clocks, through a net, or written with a variable or a loop): the copy is then written. Brief 493: when the design's own false paths take all of it, the exception gate records that copy as information (`EXC-IGNORED-FLOW-XPM-FIRST-STAGE`) and does not fail the design, whose line is the one UG949 recommends for an asynchronous input; a clock group over the copy still fails;
   - for the one transceiver reference clock pair of a one-lane board: `PACKAGE_PIN` on both pins and the `create_clock` at the board's frequency, unless the design's XDC already has them.
   A clock the design's own XDC already defines on the same pin is left alone (nothing is written twice). `FDA_KNOWN_XDC=0` turns the files off.
 - **The model writes** the timed-interface delays and the design's own exceptions (CDC groups, multicycle paths) and every clock the flow cannot know (a reference clock's frequency comes from the board file, `gt.<lane>.refclk.mhz`).

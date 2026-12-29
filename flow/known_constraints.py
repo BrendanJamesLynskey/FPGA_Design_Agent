@@ -731,7 +731,7 @@ def _base(ref: str) -> str:
 def flow_false_from(post: str, xdc: list[tuple[str, str]]) -> list[str]:
     """Brief 355: the input ports ``known_post.xdc`` (``post``, its text) false-paths, for ``flow/xpm_cdc.tcl``: a synchroniser first stage fed only by them needs no
     second false path, and one written anyway is reported as ignored. Empty when the design's own XDC has a false path that could reach the same registers, or cannot be
-    read as text (``_fp_cannot_reach``): the rule is then written as before, so an overlap with the design's line still fails the exception gate."""
+    read as text (``_fp_cannot_reach``): the rule is then written as before, and the exception gate records an overlap with the design's own false path as information (brief 493)."""
     ports = [p for m in re.finditer(r"(?m)^set_false_path -from \[get_ports \{([^}]*)\}\]\s*$", post) for p in m.group(1).split()]
     if not ports:
         return []

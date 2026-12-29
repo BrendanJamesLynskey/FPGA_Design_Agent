@@ -2,8 +2,8 @@
 
 A switch debouncer built in December failed ``constraints_post_synth`` on a row the flow wrote itself: every xpm_cdc_single in it is fed by a switch or button,
 known_post.xdc has ``set_false_path -from`` those ports, and the flow's own ``set_false_path -to`` the first stages was then "Totally overridden path by FP". Run under
-tclsh with stubbed Vivado commands (no Vivado). What must still fail is here too: a design's own false path over a synchroniser keeps the rule in place, so the row
-still reaches the exception gate."""
+tclsh with stubbed Vivado commands (no Vivado). A design's own false path over a synchroniser keeps the rule in place; since brief 493 the exception gate
+records the redundant copy as information (flow/tests/test_493_xpm_first_stage.py)."""
 import shutil
 import subprocess
 from pathlib import Path
@@ -112,9 +112,9 @@ def test_with_no_port_false_path_of_the_flow_there_is_no_list():
     assert KC.flow_false_from("", []) == [] and KC.flow_false_from("set_false_path -to [get_ports {LED[*]}]\n", []) == []
 
 
-def test_the_exception_gate_was_not_relaxed_for_a_flow_rule_overridden_by_a_false_path():
-    """Vivado's own reports of the switch debouncer, same netlist, before and after: the overridden row still fails, and it is gone after the fix, not excused."""
+def test_a_flow_rule_overridden_by_a_false_path_is_recorded_and_gone_after_the_fix():
+    """Vivado's own reports of the switch debouncer, same netlist, before and after. Brief 493: the overridden copy is the flow's, so it is information; after the fix it is not written."""
     recs = FLOW.parent / "results" / "355_false_rejections" / "b"
     before, after = EC.evaluate(recs / "before", "synth", []), EC.evaluate(recs / "after", "synth", [])
-    assert [(f["rule"], f["vivado"]["Status"]) for f in before["failures"]] == [("EXC-IGNORED", "Totally overridden path by FP 8")]
+    assert before["pass"] is True and [(i["rule"], i["status"]) for i in before["info"]] == [("EXC-IGNORED-FLOW-XPM-FIRST-STAGE", "Totally overridden path by FP 8")]
     assert after["pass"] is True and after["ignored"] == 0 and after["info"] == []
