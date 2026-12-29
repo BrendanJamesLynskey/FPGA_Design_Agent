@@ -48,5 +48,5 @@ def test_the_home_page_shows_one_picture_and_leads_to_the_page():
 
 def test_home_and_the_navigator_page_agree_on_how_far_runs_have_got():
     """Briefs 478 and 482: a change to a finished design has gone from the page to a bitstream unaided; a new design has done so only from a terminal."""
-    assert "From here, one change to a finished design has reached a bitstream unaided. No new design has." in view(HOME)
+    assert "The Navigator has taken one change to a finished design to a bitstream unaided, but no new design." in view(HOME)
     assert "Runs started from a terminal have reached the bitstream, the file a board loads, without help. No new design started from this page has got there unaided." in view(PAGE)

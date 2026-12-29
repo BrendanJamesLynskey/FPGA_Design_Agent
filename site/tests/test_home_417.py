@@ -42,7 +42,7 @@ def test_the_asking_result_keeps_its_halves_and_its_limits():
     said = ("In a first test with a simulated customer, a short round of questions led to many more correct designs. "
             "That was partly because the customer corrected the agent's own choices.")
     pages = [" ".join(html.unescape(p).split()) for p in (HOME, (PUB / "questions.html").read_text())]
-    assert said in SEEN and "The questions were a plain model's." in SEEN
+    assert said in SEEN and "The questions came from a plain model, not FPGA Force." in SEEN
     for page in pages:
         assert said + " That test compared asking with not asking. The questions were a plain model's, not FPGA Force's own." in page
         assert "scored slightly lower. That comparison built no designs." in page or "at the asking stage. That comparison built no designs." in page
