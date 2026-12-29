@@ -1,7 +1,8 @@
 <section class="hero">
 <p class="eyebrow">FPGA Force</p>
-<h1>Agents write the FPGA design. Engineers keep the specification and the sign-off.</h1>
-<p class="lede">FPGA Force asks questions first, then writes, checks and builds.</p>
+<h1>Models can write the RTL. The hard part is knowing what to build, and proving that it's right.</h1>
+<p class="lede">FPGA Force is aimed at requirements capture and verification. It asks questions first, then writes, checks and builds.</p>
+<p class="lede"><strong>This is a work in progress.</strong> <a href="#progress">See what works so far</a>.</p>
 </section>
 
 {{!home_about}}
@@ -22,7 +23,7 @@
 <p>What decides whether an FPGA design is right is what it was asked to do and whether the verification is thorough enough to trust. Both jobs stay with the person, together with validation. Verification asks whether the work meets its specification; validation asks whether the specification serves the goals.</p>
 <p>You bring what you know about the job: what the design is for, its limits and its surroundings. It is in your request, or the interview draws it out. The agents are given FPGA design know-how and a method of working: they write the model, the tests and the SystemVerilog, and drive the simulators, the vendor tools and the board.</p>
 <p>FPGA Force takes over writing the RTL. Trust is decided before and after it, in short loops of specify, build, verify and validate.</p>
-<p>FPGA Force exists for that part: the aim is to settle the requirements with FPGA knowledge, keep checks that test them, and have the customer confirm that those checks test what was wanted.</p>
+<p>FPGA Force exists for that part: the aim is to settle the requirements with FPGA knowledge, keep checks that test them, and have the engineer confirm that those checks test what was wanted.</p>
 <h3 id="flow">Who does what</h3>
 {{!flow_figure}}
 <div class="who">
@@ -71,7 +72,7 @@
 
 <h2 id="hard">What is hard about it</h2>
 <p>A model that writes a design and its tests can make the same mistake in both, so a passing test proves little. FPGA Force therefore splits the work: one agent writes a model of the spec without seeing the RTL, another writes the tests from the spec and that model, and on benchmark tasks the result is judged by hidden tests that no agent sees. Your own request has no hidden tests, so there the judgement is yours.</p>
-<p>Vivado run from a script also does less than a careful engineer would: it drops constraints, misses clock crossings and lets over-broad timing exceptions hide failures. <a href="flow-notes.html">Beyond the flow</a> shows where, and what the environment adds.</p>
+<p>Vivado run from a script also does less than a careful engineer would: it drops constraints, misses clock domain crossings and lets over-broad timing exceptions hide failures. <a href="flow-notes.html">Beyond the flow</a> shows where, and what the environment adds.</p>
 <p>The board is where a design meets real pins and real time, so every result the board returns is read by code and can send the work back.</p>
 <p>What has not been measured yet is how much the controller and its checks add over a single model session given the same tasks; the <a href="agent.html#harness">experiments on how the agents are run</a> are the first step towards that comparison.</p>
 
@@ -81,6 +82,6 @@
 
 {{!home_next}}
 <ul class="nextlist" id="next">
-<li><a href="why.html">Why FPGA Force</a>, <a href="agent.html">the agents</a>, <a href="how.html">how it works</a>, the <a href="results.html">results</a>, and <a href="questions.html">Have you tried ...?</a></li>
+<li><a href="why.html">Why FPGA Force</a>, <a href="agent.html">the agents</a>, and <a href="questions.html">Have you tried ...?</a></li>
 <li>auto-FDE, by the same author, is an early prototype of a service that interviews an expert and builds a small, tested agent for one job. It has tried one FPGA job, with invented teams, and is not yet good enough to use.</li>
 </ul>

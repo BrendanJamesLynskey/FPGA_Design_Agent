@@ -73,7 +73,7 @@ def _rows(points: list) -> str:
 def about(H: dict) -> str:
     """Under the headline (brief 478): the problem, drawn; the idea; and the one statement of how far it is, with its detail in a drawer."""
     Q, D, W, X, L = H["problem"], H["adds"], H["progress"], H["shown"], H["progress"]["figures"]
-    return (f'<h2 id="problem">{e(Q["heading"])}</h2><p>{e(Q["text"])}</p>{example(H)}'
+    return (f'<h2 id="problem">{e(Q["heading"])}</h2><p>{e(Q["known"])}</p><p>{e(Q["text"])}</p>{example(H)}'
             f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["link"])} <strong>{e(D["gain"])}</strong></p>{_rows(D["points"])}'
             f'<h2 id="progress">{e(W["heading"])}</h2><div class="nextstep"><p>{e(W["who"])}</p>{_rows(W["points"])}<p><a href="{e(L["href"])}">{e(L["label"])}</a></p></div>'
             f'<details class="more" id="shown"><summary>{e(X["heading"])}</summary><h4>Shown</h4><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in X["points"])
@@ -229,4 +229,7 @@ def checking(H: dict) -> str:
             + "<li><b>No gain from the fixes.</b> Two rounds of the same tasks are too close to tell apart.</li>"
               "<li><b>No score on unseen tasks.</b> Every result so far is on tasks used while building it.</li></ul>"
               "<p>A first comparison is in: with a model as customer, at the asking stage, FPGA Force's new way of asking did no better than a plain model's, and scored slightly lower. "
-              "No built designs were compared. A first score on unseen tasks and runs with an engineer in them would change this view.</p></details>")
+              "That comparison built no designs.</p>"
+              "<p>In a first test with a simulated customer, a short round of questions led to many more correct designs. That was partly because the customer corrected the agent's own choices. "
+              "That test compared asking with not asking. The questions were a plain model's, not FPGA Force's own. The tasks were small and public, with one run each, in simulation.</p>"
+              "<p>A first score on unseen tasks and runs with an engineer in them would change this view.</p></details>")

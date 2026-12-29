@@ -9,25 +9,28 @@ next:
   label: "Read one complete run"
   href: "run.html"
 problem:                      # brief 478: one line of thought: the problem, the idea, how far it is, in use, the habits, where it is going
-  heading: "The hard part is building the right thing"
-  text: "Capable models can already write and build FPGA code. But a request leaves gaps, and a model that guesses can build the wrong thing well."
+  heading: "A request leaves gaps"
+  known: "In the author's experience, poor requirements capture is the root cause of many problems in FPGA design. Others arise at the edges of a design: clock domain crossings, standards and so on."   # the owner, 29 December
+  text: "A model that guesses what is missing can build the wrong thing well."
 adds:                         # brief 449 (the owner, 28 December): what the project adds, said outright. A purpose, not a result
   heading: "The idea: work as a good engineer does"
-  link: "A forward-deployed engineer works between a customer and the people who build. FPGA Force is meant to support that engineer, not replace them."
-  gain: "The aim is less work on the wrong design, and better evidence for the right one."
+  link: "A forward-deployed engineer (FDE) works between a customer and the model. FPGA Force acts as a specialist FDE for FPGA development."
+  gain: "The aim: less work on the wrong design, and better evidence for the right one."
   points:
     - label: "Requirements"
-      text: "Use FPGA knowledge to question the request, until it can be read only one way."
+      text: "Use FPGA knowledge to see where to press, until the request can be read only one way."
     - label: "Verification"
       text: "Keep checks that test whether each requirement was met."
     - label: "Validation"
       text: "Let the engineer confirm that the checks test what was wanted."
 progress:                     # brief 478: the one statement of how far the project is. No figure stands on this page; they are on Results
   heading: "Work in progress"
-  who: "An early project by one engineer, Brendan Lynskey."
+  who: "By one engineer, Brendan Lynskey."
   points:
     - label: "What works"
-      text: "Small designs have gone from a written request to a bitstream, the file a board loads. One has passed its own checks on a real board."
+      text: "Small designs have gone from a written request to a bitstream. One has passed its own checks on a real board."
+    - label: "Asking helps"        # brief 482: the owner approved these words; asking against not asking. The detail is in the drawers and on questions.html
+      text: "In a first test with a simulated customer, a short round of questions led to many more correct designs. That was partly because the customer corrected the agent's own choices. The questions came from a plain model, not FPGA Force."
     - label: "Not shown yet"
       text: "That it is reliable: a design can pass its own checks and still be wrong. That it beats a general coding agent, or saves time or money."
     - label: "How it was tried"
@@ -46,6 +49,7 @@ shown:                        # the detail behind "Work in progress", in a drawe
   points:
     - "It has taken small designs from a written request to a bitstream that meets timing. Those runs were started from a terminal and ran unattended, with a model answering for the customer."
     - "One small design it built has passed its checks on a real board."
+    - "The test of asking compared a short round of questions with none. The questions were a plain model's, not FPGA Force's own. The tasks were small and public, with one run each, in simulation."
     - "The measurement can be judged. The hidden tests were proved on planted bugs, the rules were written first, and the misses are published. The benchmark was audited, and its faults were then mended."
 status:
   lines:
@@ -100,7 +104,7 @@ team:
 job:
   heading: "You specify, verify and validate. The agent implements. The board closes the loop."     # the owner's line, word for word
   intro: "Solid boxes are the engineer's."
-  marker: "The ring follows the recorded run that reached the board."
+  marker: "The ring follows the run that reached the board."
 checking:
   heading: "How the checking is built"
   points:

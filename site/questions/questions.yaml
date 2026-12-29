@@ -32,7 +32,7 @@ groups:
       - id: plain
         q: "Is it better than a plain coding agent with the same tools?"
         state: part
-        a: "Not shown. One part has been compared, at the asking stage and with a model as customer: FPGA Force's new way of asking did no better than a plain model's, and scored slightly lower. No built designs were compared. That is still the largest gap on the list, and the next comparison planned: the same tasks, model, tools and simulated customer, without the stages, gates or knowledge bank. In the other project, Claude Code and the project's own loop could not be told apart on the same model: {harness_points} points ({harness_lo} to {harness_hi})."
+        a: "Not shown. One part has been compared, at the asking stage and with a model as customer: FPGA Force's new way of asking did no better than a plain model's, and scored slightly lower. That comparison built no designs. A comparison of finished designs is still the largest gap on the list, and the next comparison planned: the same tasks, model, tools and simulated customer, without the stages, gates or knowledge bank. In the other project, Claude Code and the project's own loop could not be told apart on the same model: {harness_points} points ({harness_lo} to {harness_hi})."
         other: harness
       - id: bestof
         q: "Why not run it several times and keep the best?"
@@ -66,10 +66,14 @@ groups:
         q: "Did you tune the prompts automatically?"
         state: not_tried
         a: "Prompts are edited by hand. With {dev_n} development tasks, automatic tuning would mostly fit those tasks."
+      - id: asking_first
+        q: "Does asking questions first give better designs?"
+        state: part
+        a: "In a first test with a simulated customer, a short round of questions led to many more correct designs. That was partly because the customer corrected the agent's own choices. That test compared asking with not asking. The questions were a plain model's, not FPGA Force's own. The tasks were small and public, with one run each, in simulation. It does not show that FPGA Force asks better than a plain model, or how real customers would answer."
       - id: asking
         q: "Could it ask the user better questions?"
         state: part
-        a: "Tried: no better than a plain model so far, and slightly lower in score, with a model as customer, at the asking stage; no built designs were compared. It is still the main work. An earlier trial was stopped because its scoring method failed its own accuracy check, so it says nothing either way."
+        a: "Not shown. FPGA Force's own way of asking has done no better than a plain model's so far, and scored slightly lower, with a model as customer, at the asking stage. That comparison built no designs. It is still the main work. An earlier trial was stopped because its scoring method failed its own accuracy check, so it says nothing either way."
       - id: specification
         q: "Does the specification decide whether a design comes out right?"
         state: part

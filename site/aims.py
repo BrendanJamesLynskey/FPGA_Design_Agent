@@ -19,7 +19,8 @@ def build() -> dict:
     assert "not results" in y["intro"], "the section says that these are aims"
     for a in y["aims"]:
         assert all(a[k] for k in FIELDS) and a["records"], f"{a['id']}: an aim says what a team gains, what exists, what is not shown, and the files behind it"
-        assert not re.search(r"\d", " ".join(a[k] for k in FIELDS).replace("MAX 10", "")), f"{a['id']}: a figure typed in the prose"
+        assert not a.get("idea") or "not tested" in a["idea_mark"], f"{a['id']}: an idea is marked as one"
+        assert not re.search(r"\d", " ".join([*(a[k] for k in FIELDS), a.get("idea", "")]).replace("MAX 10", "")), f"{a['id']}: a figure typed in the prose"
         a["records"] = [expertise.link(r) for r in a["records"]]
     return y
 
@@ -62,6 +63,7 @@ def section(A: dict) -> str:
     cards = "".join(
         f'<div class="gain" id="aim-{e(a["id"])}"><h3>{e(a["title"])}</h3><p>{e(a["text"])}</p>'
         + f'<p><b>So far:</b> {e(a["so_far"])}</p>'
+        + (f'<p><b>{e(a["idea_mark"])}</b> {e(a["idea"])}</p>' if a.get("idea") else "")
         + f'<details class="more"><summary>What exists and what is missing, with the files</summary><p><b>A team would gain:</b> {e(a["gain"])}</p><p><b>Today:</b> {e(a["today"])}</p><p><b>Not shown:</b> {e(a["not_shown"])}</p><p>{e(a["longer"])}</p>'
         + (f'<p><b>Why requirements come first:</b> {e(a["why_first"])}</p>' if a.get("why_first") else "") + (f'<p>{e(a["trial"])}</p>' if a.get("trial") else "")
         + f'<p class="evl">Files: {files(a)}</p></details></div>' for a in A["aims"])

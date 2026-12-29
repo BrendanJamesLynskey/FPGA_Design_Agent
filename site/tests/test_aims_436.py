@@ -38,7 +38,9 @@ def test_the_first_screen_says_that_it_does_not_work_reliably_yet():
     D, W = home.build()["adds"], home.build()["progress"]                          # brief 478: the idea, then the one statement "Work in progress"
     for t in (D["heading"], D["link"], D["gain"], W["who"], *(x["text"] for x in [*D["points"], *W["points"]])):
         assert html.escape(t) in hero, t
-    assert "is meant to support" in D["link"] and D["gain"].startswith("The aim is") and "That it is reliable: a design can pass its own checks and still be wrong." in view("index.html")
+    assert "This is a work in progress." in page[page.index('<section class="hero">'):page.index("</section>")]   # the owner, 29 December: said at the top
+    assert "poor requirements capture is the root cause" in hero
+    assert "acts as a specialist FDE" in D["link"] and D["gain"].startswith("The aim:") and "That it is reliable: a design can pass its own checks and still be wrong." in view("index.html")
     assert hero.count("results.html") == 1
     assert not re.search(r"frontier|open[- ]weights?|smaller model|\b(?:is|makes it) (?:more )?dependable", view("index.html"), re.I)
 
@@ -51,6 +53,19 @@ def test_each_aim_says_what_exists_and_what_is_not_shown():
     for a in A["aims"]:                                                        # brief 478: how far in view; what exists and what is missing in the drawer
         assert a["title"] in t and f"So far: {a['so_far']}" in t, a["id"]
         assert a["today"] in page and a["not_shown"] in page, a["id"]
+
+
+def test_the_know_how_idea_is_marked_as_untested():
+    """Brief 482: an idea in view, with its mark; smaller models have not been tried."""
+    (a,) = [a for a in aims.build()["aims"] if a.get("idea")]
+    assert a["id"] == "knowledge" and f'{a["idea_mark"]} {a["idea"]}' in view("why.html")
+    assert a["idea_mark"].startswith("An idea, not tested") and "smaller models have not been tried" in a["idea_mark"]
+
+
+def test_no_page_puts_a_second_engineer_in_between():
+    """Brief 482 (the author's correction): an FPGA engineer uses FPGA Force directly."""
+    for p in PUB.glob("*.html"):
+        assert "engineer who works with the customer" not in html.unescape(p.read_text()), p.name
 
 
 def test_the_public_files_behind_the_aims_still_say_so():

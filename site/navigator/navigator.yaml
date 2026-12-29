@@ -9,7 +9,7 @@ uses:
   - id: new-design
     title: "Start a new design and take it towards the board"
     text: "Say what you want in ordinary words. The agent asks about what is unclear, then writes the design and its tests, runs them and builds it. The result page starts with what was not checked."
-    limit: "Runs started from a terminal have reached the bitstream, the file a board loads, without help. No run started from this page has got there unaided. In the closest one the last step failed, and worked only after a fault in FPGA Force was mended. The Navigator never loads a board."
+    limit: "Runs started from a terminal have reached the bitstream, the file a board loads, without help. No new design started from this page has got there unaided. In the closest one the last step failed, and worked only after a fault in FPGA Force was mended. The Navigator never loads a board."
     pictures:
       - name: request
         alt: "The page Your request: a short name, a choice of board, a choice of target, and a box holding a request in ordinary words for a counter shown on lights."
@@ -26,15 +26,23 @@ uses:
   - id: change
     title: "Change your mind while the work is going on"
     text: "Write what should change. The agent takes it up when the stage in progress ends. You can also pause the run, carry on later, or have it stop after a chosen stage."
-    limit: "This has worked in real runs when the change was asked for from a terminal. The page's own button has been tried only with a stand-in for the agent. A finished design can be changed only from a terminal."
+    limit: "This has worked in real runs when the change was asked for from a terminal. The page's own button has been tried only with a stand-in for the agent."
     pictures:
       - name: change
         alt: "The box Ask the agent to change something, with a list of requests below it. One request, to prefer a sorting network, is marked done."
         caption: "A recorded run of a practice design. Its request was sent from a terminal; the page shows what became of it."
+  - id: finished
+    title: "Change a finished design"
+    text: "Pick a finished design and say what should change. The page first shows the plan: where the agent would start, what runs again and what is kept. The earlier design stays as it was."
+    limit: "Shown once, on one small public design. A run started from this page tightened one timing constraint and left the RTL byte for byte as it was. It ran the later stages again and wrote a bitstream, without help. It also added constraints nobody had asked for, and the page did not point them out."
+    pictures:
+      - name: plan
+        alt: "The Start page with Change a finished design chosen, a finished design picked, and a request to tighten a timing constraint without changing the RTL. The plan below says that the agent would start at the constraints, lists the stages that run again, and lists the requirements, architecture, design and tests as kept."
+        caption: "Reading the plan before starting. The request is the one from the run described above, typed in again for the picture."
   - id: part
     title: "Ask for a whole design, or only the part you need"
     text: "You can ask for one block that is not tied to a make of chip. Or you can have an existing design checked against its specification. The agent does not edit your files; it reports what fails."
-    limit: "Only a whole design has had a real run from this page. The single block and the check of an existing design have had real runs from a terminal, on small blocks. That check, by simulation, missed some of the faults planted to test it. Work on the constraints alone (clocks and pins) has had no real run."
+    limit: "From this page, only a whole design and one change to the constraints (clocks and pins) have had real runs. The single block and the check of an existing design have had real runs from a terminal, on small blocks. That check, by simulation, missed some of the faults planted to test it."
     pictures:
       - name: verify
         alt: "The Start page with Verify existing RTL chosen, a specification and a folder of design files picked from lists, and a note that the agent never touches your files and that the check is by simulation only."
@@ -47,11 +55,11 @@ details:
     - ["An answer to the agent's question", "The Live page", "A real run from the page. The agent proposes an answer; you can use it or write your own."]
     - ["A change during a run", "The Live page", "Real runs from a terminal. Going back to an earlier stage at such a request has been tried only with scripted answers in place of a model."]
     - ["Pause, carry on, stop after a stage", "The Live page", "The page's buttons send the right commands, tried with a stand-in for the agent."]
-    - ["A change to a finished design", "Not offered on the page; a command in a terminal", "Real runs, through design and simulation."]
-    - ["Going back to a stage of a finished run", "Not offered on the page; a command in a terminal", "Seen in one real run, while a run waited at a review; not on a finished run."]
+    - ["A change to a finished design", "The Start page, Change a finished design", "One real run from the page, for constraints only (the next row). From a terminal, real runs through design and simulation."]
+    - ["Constraints only", "The Start page, Change a finished design", "One real run from the page, on one small public design. The RTL stayed byte for byte as it was, the later stages ran again and a bitstream was written, without help. The run also added constraints nobody had asked for, and the page did not point them out."]
+    - ["Going back to a stage of a finished run, with nothing to change", "Not offered on the page; a command in a terminal", "Seen in one real run, while a run waited at a review; not on a finished run."]
     - ["One block for any system", "The Target choice on the Your request page", "Real runs from a terminal, checked by simulation and open tools. Not a sign-off for a chip."]
     - ["An existing design checked", "The Start page, Verify existing RTL", "Real runs from a terminal. The files must first be put in the inputs folder."]
-    - ["Constraints only", "Not offered on the page; a command in a terminal", "No real run. The command starts at the constraints and then does every later stage again."]
     - ["A change to a project made elsewhere, kept in the agent's project format", "Refused, with the reason", "The example projects lack the specification files that the agent needs."]
   records:
     - {label: "How to start and use the Navigator", path: navigator/README.md}
@@ -59,11 +67,11 @@ details:
     - {label: "A change to a finished design", path: results/278_attach_live/README.md}
     - {label: "Blocks for any system", path: results/268_portable/README.md}
     - {label: "Existing designs checked", path: results/261_rtl_given/README.md}
-  note: "The page starts the same commands that can be typed in a terminal. A real run uses the model and the design tools. The one from this page is not in the public repository, so there is no picture of it here. What each picture shows is said under it. In the run behind the question picture a model stood in for the customer, and added that the press must still be counted."
+  note: "The page starts the same commands that can be typed in a terminal. A real run uses the model and the design tools. Those started from this page are not in the public repository, so there is no picture of them at work or of their results. What each picture shows is said under it. In the run behind the question picture a model stood in for the customer, and added that the press must still be counted."
 home:
   heading: "Steer the work from one page"
-  text: "In the Navigator you ask for a design, answer questions and ask for changes while it works."
-  limit: "Runs started from a terminal have reached a bitstream. None started from the Navigator has done so without help yet."
+  text: "Ask for a design, answer questions and ask for changes."
+  limit: "The Navigator has taken one change to a finished design to a bitstream unaided, but no new design."
   label: "More on the Navigator"
   picture: question
-  caption: "Example data: a question from a recorded run."
+  caption: "Example data, from a recorded run."
