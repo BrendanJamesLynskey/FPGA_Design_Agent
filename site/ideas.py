@@ -64,5 +64,5 @@ def body(I: dict) -> str:
 def going(I: dict) -> str:
     """The home page's "Where it is going" (brief 478): the direction, some of the ideas, and the way to the aims. No trial is reported here."""
     top = "".join(f'<li><b><a href="ideas.html#{e(i["id"])}">{e(i["title"])}</a></b></li>' for i in I["ideas"] if i.get("home"))
-    return (f'<h2 id="going">Where it is going</h2><p>{e(I["direction"])}</p><ul class="limits3">{top}</ul>'
+    return (f'<h2 id="going">Where it is going</h2><p>{e(I["direction"])} {e(I["shown"]["text"])} <a href="{e(I["shown"]["href"])}">{e(I["shown"]["label"])}</a>.</p><p>{e(I["beyond"])}</p><ul class="limits3">{top}</ul>'
             f'<p><a href="ideas.html"><strong>{e(I["title"])}</strong></a>, and <a href="why.html#aims" id="why-cta">the aims</a>.</p>')
