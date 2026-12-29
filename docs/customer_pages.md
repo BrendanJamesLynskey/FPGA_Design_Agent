@@ -21,6 +21,16 @@ One model call writes the lines from the request and the customer's answers; cod
 character. A settled line without such a quote, or without a check, is taken off the table **and listed under it**, as is whatever was merged or left out for length. Two passages
 of the customer's that contradict each other are never settled by the agent: both are quoted under "Needs your decision". That a contradiction is found depends on the model.
 
+**The page writer's words settle nothing that is on record** (brief 485). Code puts these on the page from the interview's record (`answers_kept.json`), `spec.yaml` and the
+board's pin file, whatever the model wrote:
+
+- each default that nobody confirmed, as a row of its own under "Assumed", the high-risk ones first; low-risk ones are listed under the table;
+- the package pins; a pin the writer gives otherwise is put right, unless the customer's own words name it;
+- each question the specification leaves open with no proposal, as a decision; and, where the sheet holds it, the specification's own list of assumptions.
+
+What the writer assumed about the same points is replaced, and both texts are kept (`disagreements` in the page's record, `customer_page1_figures` in the run's log). What it
+assumed beyond the record stays, marked as its own proposal. Likeness of words decides which is which, so a proposal can stand beside a record it contradicts in other words.
+
 **With a person as customer** (`--interview on`) the run pauses. `approve` signs the page; `edit` with a note asks for changes; any other reply is asked again. The note joins the record of the customer's answers,
 stage 0 runs again (it counts as a visit), and a second version is shown. A line that did not change keeps its number. **With a simulated customer, or none,** the page is stored,
 says "Not signed by a person", and the run goes on. The name of a signer is as given and not verified.
@@ -51,6 +61,13 @@ A line about a pin, a clock period or a default value is compared with the desig
 The rows are worked out from the stored records each time the page is written, also when a later stage fails or the run stops. "The design" is `rtl/` and `data/`, "the bench" is
 `tests/`, `verif/` and `model.py`; a change of `spec.yaml` or `design.xdc` alone voids no row of a simulation. A bench that runs into its time limit on a fault is not a "yes".
 
+**Shown, in part.** A line often says more than one thing, and one fault breaks one of them. The result says which outputs were broken and which were not ("shown in part"), or
+that the record does not tell ("shown for some of the line"). [line_claims.py](../flow/line_claims.py) works it out from the line's words, cut at each joining word, and from the
+output that differs first in the two recordings; no model is asked. It errs to one side: a line can read "for some of the line" although one fault broke all of it.
+
+**Asked to confirm.** Where the last message of a role asks the customer to confirm something, page 2 prints the passage (page 1, when the role is the writer of the specification).
+It is found by its words, so a request put in another way is missed.
+
 **Limits**, for the whole run, each set with `--customer-pages-limit NAME=N`: `calls` 90, `simulations` 160, `minutes` 300. At a limit the lines that are left read "not tried". The
 step's calls count in the run's tokens and cost, so a cost or token limit set for the run is reached sooner; its turns and its time are not taken from the stages. Page 1 takes one to three calls and the reading of open points one, beside the limit.
 
@@ -64,4 +81,5 @@ step's calls count in the run's tokens and cost, so a cost or token limit set fo
 - No live run of the whole flow with the switch on has been made yet.
 
 Tests: [test_461_customer_pages.py](../agent/tests/test_461_customer_pages.py) cuts each connection that a "yes" rests on; [test_461_shown_rtl.py](../agent/tests/test_461_shown_rtl.py) runs the
-graph with real Icarus simulations and scripted stand-ins for every model.
+graph with real Icarus simulations and scripted stand-ins for every model; [test_485_pages_from_records.py](../agent/tests/test_485_pages_from_records.py) holds the pages and the
+report to the records, with planted cases that must not read "shown".
