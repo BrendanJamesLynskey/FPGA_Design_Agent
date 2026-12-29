@@ -43,6 +43,9 @@ def build() -> dict:
     assert not (ROOT / "site/data/eval1.json").exists(), "the status says there is no score on unseen tasks"
     stop = j("results/333_rate_baseline/records/p2_bram_rom_r3/run_record.json")
     assert "EXC-IGNORED" in stop["stop_detail"]["failing_line"] and not stop["bitstream_built"], "the tools gain rests on this stop"
+    cdc = j("results/16_cdc_gate_2026_1/mutant_table.json")["rows"]                        # brief 488
+    bad = [r for r in cdc if r["kind"] == "mutant"]
+    assert all(r["gate_flags"] for r in bad) and 0.4 <= sum(not r["report_cdc_alone_flags"] for r in bad) / len(bad) <= 0.6, "the sentence on clock crossings"
     return y
 
 
@@ -73,7 +76,7 @@ def _rows(points: list) -> str:
 def about(H: dict) -> str:
     """Under the headline (brief 478): the problem, drawn; the idea; and the one statement of how far it is, with its detail in a drawer."""
     Q, D, W, X, L = H["problem"], H["adds"], H["progress"], H["shown"], H["progress"]["figures"]
-    return (f'<h2 id="problem">{e(Q["heading"])}</h2><p>{e(Q["known"])}</p><p>{e(Q["text"])}</p>{example(H)}'
+    return (f'<h2 id="problem">{e(Q["heading"])}</h2><p>{e(Q["known"])} {e(Q["edge"])} <a href="{e(Q["edge_href"])}">{e(Q["edge_label"])}</a>.</p><p>{e(Q["text"])}</p>{example(H)}'
             f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["link"])} <strong>{e(D["gain"])}</strong></p>{_rows(D["points"])}'
             f'<h2 id="progress">{e(W["heading"])}</h2><div class="nextstep"><p>{e(W["who"])}</p>{_rows(W["points"])}<p><a href="{e(L["href"])}">{e(L["label"])}</a></p></div>'
             f'<details class="more" id="shown"><summary>{e(X["heading"])}</summary><h4>Shown</h4><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in X["points"])
@@ -216,7 +219,7 @@ def team(H: dict) -> str:
 def job(H: dict, J: dict, replay: str) -> str:
     X = H["job"]
     return (f'<h2 id="journey">{e(X["heading"])}</h2><p>{e(X["intro"])}</p>{job_picture(J)}<p class="small">{e(X["marker"])}</p>'
-            '<details class="more"><summary>Replay the two recorded runs</summary>'
+            '<details class="more"><summary>Replay two recorded runs</summary>'
             '<p>The request: a small memory design, to &ldquo;prove that block RAM contents survive configuration exactly&rdquo;.</p>' + strips(J) + replay
             + '<p class="small">In the run that reached the board a model answered the questions, and nobody judged the evidence. The board step was started separately, at the project owner\'s request; the run did not carry on by itself. '
               'The two runs used different versions of FPGA Force, so they are not a comparison. The one that reached the board is from an earlier set and is '

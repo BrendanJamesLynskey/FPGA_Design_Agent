@@ -11,21 +11,24 @@ next:
 problem:                      # brief 478: one line of thought: the problem, the idea, how far it is, in use, the habits, where it is going
   heading: "A request leaves gaps"
   known: "In the author's experience, poor requirements capture is the root cause of many problems in FPGA design. Others arise at the edges: clock domain crossings, standards and so on."   # the owner, 29 December
+  edge: "On small designs, each with a planted clock-crossing mistake, the flow's check, written knowing them, flagged all. The vendor tool's report alone missed about half."   # brief 488; the record is asserted in site/home.py
+  edge_label: "The figures"
+  edge_href: "verification.html#caught"
   text: "A model that guesses what is missing can build the wrong thing well."
 adds:                         # brief 449 (the owner, 28 December): what the project adds, said outright. A purpose, not a result
-  heading: "The idea: work as a good engineer does"
+  heading: "Work as a good engineer does"
   link: "A forward-deployed engineer (FDE) works between a customer and the model. FPGA Force acts as a specialist FDE for FPGA development."
   gain: "The aim: less work on the wrong design, and better evidence for the right one."
   points:
     - label: "Requirements"
-      text: "Use FPGA knowledge to see where to press, until the request can be read only one way."
+      text: "Use FPGA knowledge to press until the request can be read only one way."
     - label: "Verification"
       text: "Keep checks that test whether each requirement was met."
     - label: "Validation"
       text: "Let the engineer confirm that the checks test what was wanted."
 progress:                     # brief 478: the one statement of how far the project is. No figure stands on this page; they are on Results
   heading: "Work in progress"
-  who: "By one engineer, Brendan Lynskey."
+  who: "By one engineer."
   points:
     - label: "What works"
       text: "Small designs have gone from a written request to a bitstream. One has passed its own checks on a real board."
@@ -35,17 +38,17 @@ progress:                     # brief 478: the one statement of how far the proj
       text: "That it is reliable: a design can pass its own checks and still be wrong. That it beats a general coding agent, or saves time or money."
     - label: "How it was tried"
       text: "In every measured run a model stood in for the engineer. The benchmark tasks are public, and there is no score on unseen tasks."
-  figures: {label: "The measured results", href: "results.html#figures"}
+  figures: {label: "Measured results", href: "results.html#figures"}
 example:                      # brief 469: one gap, drawn. Our own example, from no benchmark, pool or practice task
   label: "The form aimed at, not a recorded run."
   request: "Sound the buzzer when the door opens."
   open: "Left open: for how long?"
   choices:                    # `shape` is what site/home.py draws
-    - {id: A, choice: "Once", see: "You hear one beep.", shape: once}
-    - {id: B, choice: "While open", see: "It sounds until the door shuts.", shape: held}
-    - {id: C, choice: "Reminders", see: "It beeps until the door shuts.", shape: repeat}
+    - {id: A, choice: "Once", see: "One beep.", shape: once}
+    - {id: B, choice: "While open", see: "Sounds until the door shuts.", shape: held}
+    - {id: C, choice: "Reminders", see: "Beeps until the door shuts.", shape: repeat}
 shown:                        # the detail behind "Work in progress", in a drawer under it
-  heading: "What has been shown, and what has not"
+  heading: "What has and has not been shown"
   points:
     - "It has taken small designs from a written request to a bitstream that meets timing. Those runs were started from a terminal and ran unattended, with a model answering for the customer."
     - "One small design it built has passed its checks on a real board."
@@ -62,7 +65,7 @@ status:
     - label: "That it scales"
       text: "How well it does on designs of several blocks has not been measured. No design that needs its own software has passed yet."
 team:
-  heading: "What a team of FPGA engineers would get"
+  heading: "What an FPGA team would get"
   know: "How would you know it is right? Read each requirement against the check named for it, and ask whether that check could fail. A design that misreads the request can still pass every check."
   gains:
     - id: time

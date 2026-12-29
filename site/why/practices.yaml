@@ -2,7 +2,7 @@
 # picture on the home page and on why.html. Nothing here is a result. The prose holds no figure (site/practices.py refuses a digit).
 # `state`: used, once (Used once), built, doing (In progress) or idea; `means` is the key, shown once, in the picture. The labels match the author's other site. Each state that a file can show is asserted in
 # site/practices.py, so that the build stops when a record no longer agrees: change the row in the same pull request as the record that moves it.
-heading: "The habits of a good engineering team, and how far each has got"
+heading: "The habits of a good engineering team"
 intro: "The agents are meant to work by these habits."
 caption: "A longer line means nearer to use. It is not a measurement."
 left: "What a good team does"
@@ -51,11 +51,11 @@ rows:
     proof: "Behind a switch that is off by default. In one live run a block that fitted was copied in, and the design passed the flow's checks and its hidden tests, in simulation only. In another, where a tempting block did not fit, the agent left it alone; that design passed its hidden tests and failed the flow's own checks over a reset the request had not asked for. No saving is measured."
     records: [docs/reuse.md]
   - id: planted
-    state: doing
+    state: once
     practice: "Prove that a check can fail before trusting it"
-    does: "Each check is to be shown catching a fault planted for it."
-    proof: "No result is published. Planted faults are already used to test the benchmark's hidden tests and the flow's own checks."
-    records: [docs/mutation_score.md]
+    does: "One live run broke each requirement a simulation could judge. The tests noticed, bar some smaller faults. The customer's summary still had mistakes."
+    proof: "Behind a switch that is off by default. In one live run of one small design, in simulation only, each requirement that a simulation could judge was broken on purpose and the design's tests noticed; some smaller further faults went unnoticed. The summary written for the customer still had mistakes. The run's records are private: the files named are the step's code and its method."
+    records: [agent/graph/fault_step.py, docs/traceability.md]
   - id: lessons
     state: doing
     practice: "Review the lessons after each project"
