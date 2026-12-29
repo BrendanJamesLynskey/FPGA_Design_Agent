@@ -1,12 +1,12 @@
 {
  "adds": {
-  "gain": "The aim is less work on the wrong design, and better evidence for the right one.",
+  "gain": "The aim: less work on the wrong design, and better evidence for the right one.",
   "heading": "The idea: work as a good engineer does",
-  "link": "A forward-deployed engineer works between a customer and the people who build. FPGA Force is meant to support that engineer, not replace them.",
+  "link": "A forward-deployed engineer (FDE) works between a customer and the model. FPGA Force acts as a specialist FDE for FPGA development.",
   "points": [
    {
     "label": "Requirements",
-    "text": "Use FPGA knowledge to question the request, until it can be read only one way."
+    "text": "Use FPGA knowledge to see where to press, until the request can be read only one way."
    },
    {
     "label": "Verification",
@@ -59,7 +59,7 @@
  "job": {
   "heading": "You specify, verify and validate. The agent implements. The board closes the loop.",
   "intro": "Solid boxes are the engineer's.",
-  "marker": "The ring follows the recorded run that reached the board."
+  "marker": "The ring follows a recorded run."
  },
  "next": {
   "heading": "Read more or get in touch",
@@ -67,8 +67,9 @@
   "label": "Read one complete run"
  },
  "problem": {
-  "heading": "The hard part is building the right thing",
-  "text": "Capable models can already write and build FPGA code. But a request leaves gaps, and a model that guesses can build the wrong thing well."
+  "heading": "A request leaves gaps",
+  "known": "In the author's experience, poor requirements capture is the root cause of many problems in FPGA design. Others arise at the edges: clock domain crossings, standards and so on.",
+  "text": "A model that guesses what is missing can build the wrong thing well."
  },
  "progress": {
   "figures": {
@@ -79,7 +80,11 @@
   "points": [
    {
     "label": "What works",
-    "text": "Small designs have gone from a written request to a bitstream, the file a board loads. One has passed its own checks on a real board."
+    "text": "Small designs have gone from a written request to a bitstream. One has passed its own checks on a real board."
+   },
+   {
+    "label": "Asking helps",
+    "text": "In a first test with a simulated customer, a short round of questions led to many more correct designs. That was partly because the customer corrected the agent's own choices. The questions came from a plain model, not FPGA Force."
    },
    {
     "label": "Not shown yet",
@@ -90,13 +95,14 @@
     "text": "In every measured run a model stood in for the engineer. The benchmark tasks are public, and there is no score on unseen tasks."
    }
   ],
-  "who": "An early project by one engineer, Brendan Lynskey."
+  "who": "By one engineer, Brendan Lynskey."
  },
  "shown": {
   "heading": "What has been shown, and what has not",
   "points": [
    "It has taken small designs from a written request to a bitstream that meets timing. Those runs were started from a terminal and ran unattended, with a model answering for the customer.",
    "One small design it built has passed its checks on a real board.",
+   "The test of asking compared a short round of questions with none. The questions were a plain model's, not FPGA Force's own. The tasks were small and public, with one run each, in simulation.",
    "The measurement can be judged. The hidden tests were proved on planted bugs, the rules were written first, and the misses are published. The benchmark was audited, and its faults were then mended."
   ]
  },

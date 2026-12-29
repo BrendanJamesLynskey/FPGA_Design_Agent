@@ -1,4 +1,5 @@
 """Brief 417: what the person who leads AI in an FPGA team meets on the home page, and the one complete run."""
+import html
 import json
 import re
 import sys
@@ -13,7 +14,7 @@ import runfull  # noqa: E402
 PUB = SITE / "public"
 HOME = (PUB / "index.html").read_text()
 SEEN = " ".join(t for tag, view, t in rc.read(HOME).blocks if view)
-HEADLINE = "Agents write the FPGA design. Engineers keep the specification and the sign-off."
+HEADLINE = "Models can write the RTL. The hard part is knowing what to build, and proving that it's right."
 OWNERS = "You specify, verify and validate. The agent implements. The board closes the loop."
 
 
@@ -34,6 +35,18 @@ def test_the_limits_are_said_in_view():
     for must in ("Not shown yet", "That it is reliable: a design can pass its own checks and still be wrong.", "That it beats a general coding agent, or saves time or money.",
                  "In every measured run a model stood in for the engineer.", "The benchmark tasks are public, and there is no score on unseen tasks."):
         assert SEEN.count(must) == 1, must
+
+
+def test_the_asking_result_keeps_its_halves_and_its_limits():
+    """Brief 482: asking against not asking, a first test with a simulated customer; the other comparison (one way of asking against another) stays apart."""
+    said = ("In a first test with a simulated customer, a short round of questions led to many more correct designs. "
+            "That was partly because the customer corrected the agent's own choices.")
+    pages = [" ".join(html.unescape(p).split()) for p in (HOME, (PUB / "questions.html").read_text())]
+    assert said in SEEN and "The questions came from a plain model, not FPGA Force." in SEEN
+    for page in pages:
+        assert said + " That test compared asking with not asking. The questions were a plain model's, not FPGA Force's own." in page
+        assert "scored slightly lower. That comparison built no designs." in page or "at the asking stage. That comparison built no designs." in page
+        assert "No built designs were compared" not in page and "no built designs were compared" not in page
 
 
 def test_no_sentence_in_view_is_long():

@@ -141,9 +141,9 @@ def page(R: dict) -> str:
            '<p class="lede">A memory test for a Kria KR260 board. FPGA Force built this design. A model answered the questions as the customer, '
            'and no engineer agreed the requirements or signed off the result.</p>'
            '</section>', _map()]
-    out.append(_part("request", "The request", "Written as a user would write it: a memory that holds its contents, and a test of it that runs on the chip.",
+    out.append(_part("request", "The request", "The user's request is one file, written as a user would write it. It asks for a memory that holds its contents, and a test of it that runs on the chip. Two extracts from it:",
                      '<blockquote class="piece">' + "".join(f"<p>{e(t)}</p>" for t in R["opening"]) + "</blockquote>"
-                     + _more("Read the request as given", _pre(R["request"]) + f'<p>{_link(R["request_path"], "The file")}</p>')))
+                     + _more("Read the whole request, exactly as the agent was given it", _pre(R["request"]) + f'<p>{_link(R["request_path"], "The file")}</p>')))
     out.append(_part("questions", "The questions and answers",
                      "The agents asked what the request left open. Where no answer came, they took their own proposed default and recorded it.",
                      "".join(f'<div class="piece"><p><b>Asked:</b> {e(x["q"])}</p><p><b>{e(x["how"])}:</b> {e(x["a"])}</p></div>' for x in R["exchanges"])
