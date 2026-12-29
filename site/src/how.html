@@ -24,11 +24,11 @@
 </tbody></table></div>
 
 <h2>Verification</h2>
-<p>Inside the RTL stage, verification is staged the way the open-source OpenTitan chip project stages it, with free tools in place of a paid simulator: a test plan, every spec statement traced to a test or proof, tests passing on every seed, then closed coverage and a mutation score at its floor. A run is set to a level, and the level says how far this goes: the measured runs were set to V2, so coverage and mutation testing, which belong to V3, did not run. Some checks go further than Vivado does alone; <a href="flow-notes.html">Beyond the flow</a> tells those stories.</p>
+<p>Inside the RTL stage, verification is staged the way the open-source OpenTitan chip project stages it, with free tools in place of a paid simulator: a test plan, a named test or proof for every spec statement, tests passing on every seed, then closed coverage and a mutation score at its floor. A run is set to a level, and the level says how far this goes: the measured runs were set to V2, so coverage and mutation testing, which belong to V3, did not run. Some checks go further than Vivado does alone; <a href="flow-notes.html">Beyond the flow</a> tells those stories.</p>
 <details class="more"><summary>Details: the gates V0 to V3</summary>
 <div class="tablewrap"><table><thead><tr><th>Gate</th><th>What it requires</th></tr></thead><tbody>
 <tr><td>V0 plan</td><td>A test plan, the blind golden model and the bench modules exist.</td></tr>
-<tr><td>V1 test plan</td><td>Every statement in the spec is traced to a test, an assertion, a cover point or a formal task, and each requirement names how it will be shown to hold (simulation, formal, hardware or analysis).</td></tr>
+<tr><td>V1 test plan</td><td>Every statement in the spec names a test, an assertion, a cover point or a formal task, and each requirement names how it will be shown to hold (simulation, formal, hardware or analysis).</td></tr>
 <tr><td>V2 tests complete</td><td>Directed and constrained-random tests pass on every seed; checkers are bound and none fires.</td></tr>
 <tr><td>V3 coverage closed</td><td>Functional bins and cover properties all hit, line and toggle coverage at stated thresholds, several seeds passing, and a mutation score at its threshold.</td></tr>
 <tr><td>V-HW</td><td>Stage 9: the board bring-up against the model passes.</td></tr>

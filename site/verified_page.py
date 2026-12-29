@@ -39,6 +39,7 @@ def body(S: dict) -> str:
     out = ['<p class="eyebrow">The verified label</p><h1>What &ldquo;verified&rdquo; has to mean here</h1>',
            '<p class="lede">Each design here has a record of what was checked, who agreed the requirements and where the evidence stops. A general coding agent built them, except one recorded as written by hand; none is by FPGA Force\'s own agent. '
            'Code works out the label on top, and it says <i>verified</i> only when every criterion is met. Nothing here has earned that yet.</p>',
+           '<p class="lede">Evidence for a requirement is a passing check that names it; naming is not yet proof that the check tests it.</p>',
            _standing(C["by_label"]),
            '<details class="more"><summary>What the record holds, and how the label is worked out</summary><p>Every design, arithmetic function and IP-library entry in the project has a verification record: a generated, hash-pinned statement of what '
            'is verified, who agreed the requirements, which evidence covers each one, how fresh it is and where it stops. The label on top is computed, never typed, '
@@ -66,5 +67,5 @@ def body(S: dict) -> str:
         out.append(f'<details class="more"><summary>Products with no requirements recorded yet</summary><ul>{items}</ul></details>')
     out.append(f'<p>Definition: <a href="{REPO}/blob/main/docs/verified.md">docs/verified.md</a>. Generator: {link("flow/verified.py", "flow/verified.py")}, '
                'which reads the traceability collector; the specification-to-evidence matrices are on the <a href="traceability.html">Traceability</a> page.</p>')
-    out.append('<h2 id="next">Where to go next</h2><p><a href="traceability.html">Traceability</a> shows the requirements of each design against the checks that cover them.</p>')
+    out.append('<h2 id="next">Where to go next</h2><p><a href="traceability.html">Traceability</a> shows the requirements of each design against the checks that name them.</p>')
     return "".join(out)
