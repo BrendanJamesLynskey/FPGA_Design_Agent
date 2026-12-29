@@ -28,7 +28,7 @@ def test_every_use_and_its_limit_is_in_view():
 
 def test_what_does_not_work_from_the_page_is_said():
     seen = view(PAGE)
-    for must in ("The Navigator never loads a board.", "No run has yet gone from Start to that file without help.", "only by a command in a terminal, not from this page", "has had no real run"):
+    for must in ("The Navigator never loads a board.", "No run started from this page has got there unaided.", "A finished design can be changed only from a terminal.", "has had no real run"):
         assert must in seen, must
     assert not re.search(r"saves? (?:time|money)|faster|in minutes", seen, re.I)
 
@@ -42,4 +42,10 @@ def test_each_picture_is_described_small_and_has_a_phone_version():
 
 def test_the_home_page_shows_one_picture_and_leads_to_the_page():
     assert HOME.count('class="shot"') == 1 and 'href="navigator.html">' + html.escape(NP.build()["home"]["label"]) in HOME
-    assert HOME.index('class="compare"') < HOME.index('id="navigator"') < HOME.index('id="aims"')
+    assert HOME.index('id="progress"') < HOME.index('id="navigator"') < HOME.index('id="practices"')
+
+
+def test_home_and_the_navigator_page_agree_on_how_far_runs_have_got():
+    """Brief 478: runs from a terminal have reached a bitstream unattended; none from the page has."""
+    assert "Runs started from a terminal have reached a bitstream. None started from the Navigator has done so without help yet." in view(HOME)
+    assert "Runs started from a terminal have reached the bitstream, the file a board loads, without help. No run started from this page has got there unaided." in view(PAGE)

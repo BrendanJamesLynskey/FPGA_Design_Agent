@@ -14,7 +14,7 @@ import expertise
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 e = html.escape
-STATES = ("used", "built", "doing", "idea")                    # the order they are drawn in
+STATES = ("used", "once", "built", "doing", "idea")                    # the order they are drawn in
 ROUNDS = ("333_rate_baseline", "361_rate_round2")
 
 
@@ -29,12 +29,12 @@ def check_records(state: dict[str, str]) -> None:
     roles = read("agent/graph/roles.py")
     tests, rtl = (re.search(rf'^    "{r}": \{{"read": \((.*?)\)\s*,\s*"write": \((.*?)\)', roles, re.S | re.M) for r in ("tests", "rtl"))
     assert "rtl/" not in tests[1] and '"*"' not in tests[1] and "tests/" not in rtl[2], "the wall between test writer and designer has moved"
-    if "used" in (state["contracts"], state["blocktests"]):
+    if "once" in (state["contracts"], state["blocktests"]):
         run = json.loads(read("results/455_several_blocks/run_2.json"))
         assert run["contract_accepted"] and run["visits"][-1]["whole_ok"] and "One request has gone through it" in read("docs/hier_method.md"), "the run behind the blocks' rows is gone"
     if state["reuse"] == "built":
         assert re.search(r"No live\s+model has used the switch", read("docs/reuse.md")), "reuse has had a live run: change the row"
-    if state["reuse"] == "used":
+    if state["reuse"] == "once":
         assert re.search(r"Live\s+runs with a model", read("docs/reuse.md")), "the public record of the live reuse runs is gone"
     if state["engineers"] == "idea":
         assert "Blocks are done one after another" in read("docs/hier_method.md"), "blocks may now have their own designers: change the row"
@@ -70,9 +70,10 @@ def _lines(x: float, y: float, lines: list[str], cls: str = "") -> str:
 
 def _bridge(state: str, x1: float, x2: float, y: float) -> str:
     """From the team's habit towards FPGA Force: how far the line goes, how it is drawn and the mark at its end all give the state."""
-    at = x1 + (x2 - x1) * {"used": 1, "built": .72, "doing": .44, "idea": .16}[state]
+    at = x1 + (x2 - x1) * {"used": 1, "once": .86, "built": .7, "doing": .44, "idea": .16}[state]
     line = f'<line class="track" x1="{x1:g}" y1="{y:g}" x2="{x2:g}" y2="{y:g}"/><line class="b-{state}" x1="{x1:g}" y1="{y:g}" x2="{at - 6:g}" y2="{y:g}"/>'
     mark = {"used": f'<circle class="full" cx="{at - 6:g}" cy="{y:g}" r="7"/>',
+            "once": f'<circle class="open" cx="{at - 6:g}" cy="{y:g}" r="7"/>',
             "built": f'<rect class="open" x="{at - 7:g}" y="{y - 7:g}" width="14" height="14"/>',
             "doing": f'<path class="open" d="M{at:g} {y - 9:g} L{at + 9:g} {y:g} L{at:g} {y + 9:g} L{at - 9:g} {y:g} Z"/>',
             "idea": f'<circle class="open dots" cx="{at:g}" cy="{y:g}" r="7"/>'}[state]
@@ -114,7 +115,7 @@ def _draw(P: dict, wide: bool) -> str:
 
 def section(P: dict, long: bool = False) -> str:
     import agent_page
-    out = (f'<h2 id="practices">{e(P["heading"])}</h2><p>{e(P["intro"])}</p><figure class="hmfig practices">{agent_page.both(_draw(P, True), _draw(P, False))}'
+    out = (f'<h2 id="practices">{e(P["heading"])}</h2>{f'<p>{e(P["intro"])}</p>' if long else ""}<figure class="hmfig practices">{agent_page.both(_draw(P, True), _draw(P, False))}'
            f'<figcaption>{e(P["caption"])}</figcaption></figure>')
     if not long:
         return out + '<p><a href="why.html#practices-files">The files behind each state</a>.</p>'

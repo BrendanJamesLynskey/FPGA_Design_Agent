@@ -1,4 +1,4 @@
-"""What FPGA Force aims at (brief 436): site/why/aims.yaml checked and turned into site/data/aims.json, and its HTML for the home page and why.html."""
+"""What FPGA Force aims at (brief 436): site/why/aims.yaml checked and turned into site/data/aims.json, and its HTML for why.html."""
 from __future__ import annotations
 
 import html
@@ -11,7 +11,7 @@ import expertise
 
 HERE = Path(__file__).resolve().parent
 e = html.escape
-FIELDS = ("title", "short", "text", "gain", "today", "not_shown", "longer")
+FIELDS = ("title", "text", "gain", "so_far", "today", "not_shown", "longer")
 
 
 def build() -> dict:
@@ -55,18 +55,14 @@ def picture(caption: str) -> str:
     return '<figure class="hmfig levels">' + agent_page.both(draw(True), draw(False)) + f"<figcaption>{e(caption)}</figcaption></figure>"
 
 
-def section(A: dict, long: bool = False) -> str:
+def section(A: dict) -> str:
+    """On why.html: each aim and how far it has got, in view; the rest, with the files, in its drawer (brief 478)."""
     def files(a: dict) -> str:
         return " ".join(f'<a class="evsrc" href="{e(r["url"])}">{e(r["path"])}</a>' for r in a["records"])
-    if not long:                                                                       # brief 457: on the home page the picture under it says how far each has got
-        cards = "".join(f'<div class="gain" id="aim-{e(a["id"])}"><h3>{e(a["title"])}</h3><p>{e(a["short"])}</p></div>' for a in A["aims"])
-        return (f'<h2 id="aims">{e(A["heading"])}</h2><p>{e(A["intro"])}</p><div class="gains aims">{cards}</div>'
-                f'<p><a href="why.html#aims">What exists today for each, and what has not been shown</a>.</p>')
     cards = "".join(
         f'<div class="gain" id="aim-{e(a["id"])}"><h3>{e(a["title"])}</h3><p>{e(a["text"])}</p>'
-        + f'<p><b>A team would gain:</b> {e(a["gain"])}</p>'
-        + f'<p><b>Today:</b> {e(a["today"])}</p><p><b>Not shown:</b> {e(a["not_shown"])}</p>'
-        + (f'<p><b>Why requirements come first:</b> {e(a["why_first"])}</p>' if a.get("why_first") else "")
-        + (f'<details class="more"><summary>What exists and what is missing, with the files</summary><p>{e(a["longer"])}</p><p class="evl">Files: {files(a)}</p></details>')
-        + "</div>" for a in A["aims"])
-    return (f'<h2 id="aims">{e(A["heading"])}</h2><p>{e(A["intro"])}</p>{picture(A["picture"])}<div class="gains aims">{cards}</div><p>{e(A["next"])}</p>')
+        + f'<p><b>So far:</b> {e(a["so_far"])}</p>'
+        + f'<details class="more"><summary>What exists and what is missing, with the files</summary><p><b>A team would gain:</b> {e(a["gain"])}</p><p><b>Today:</b> {e(a["today"])}</p><p><b>Not shown:</b> {e(a["not_shown"])}</p><p>{e(a["longer"])}</p>'
+        + (f'<p><b>Why requirements come first:</b> {e(a["why_first"])}</p>' if a.get("why_first") else "") + (f'<p>{e(a["trial"])}</p>' if a.get("trial") else "")
+        + f'<p class="evl">Files: {files(a)}</p></details></div>' for a in A["aims"])
+    return f'<h2 id="aims">{e(A["heading"])}</h2><p>{e(A["intro"])}</p>{picture(A["picture"])}<div class="gains aims">{cards}</div>'

@@ -8,7 +8,7 @@ e = html.escape
 
 # (id, label, sub-label, who): who is "you" for the two boxes the person owns
 STEPS = [("spec", "You specify", "ports, clocks, rules", "you"),
-         ("agent", "Agent implements", "model, tests, RTL", "agent"),
+         ("agent", "Agents implement", "model, tests, RTL", "agent"),
          ("gates", "Gates decide", "tools, sims, reports", "agent"),
          ("board", "Board measures", "instruments attached", "agent"),
          ("judge", "You judge", "evidence vs. spec", "you")]
@@ -49,7 +49,7 @@ def diagram_wide() -> str:
     out.append(_arrow(sx, by + 10, sx, by + 1))
     out.append(f'<text x="{(jx + sx) / 2}" y="{by + 50}" text-anchor="middle">a gap in the evidence, or a wrong specification, goes back to you</text>')
     return (f'<svg viewBox="0 0 1010 {y + h + 62}" role="img" aria-labelledby="whyw1 whyw2"><title id="whyw1">Who does what</title>'
-            f'<desc id="whyw2">You specify; the agent implements; gates decide; the board measures; you judge the evidence. A failed gate goes back to the agent. '
+            f'<desc id="whyw2">You specify; the agents implement; gates decide; the board measures; you judge the evidence. A failed gate goes back to the agent. '
             f'A gap in the evidence or a wrong specification goes back to you.</desc>{"".join(out)}</svg>')
 
 
@@ -62,7 +62,7 @@ def diagram_narrow() -> str:
         if i:
             out.append(_arrow(x + w / 2, y - gap + 3, x + w / 2, y - 3))
     return (f'<svg viewBox="0 0 320 {6 + len(STEPS) * (h + gap)}" role="img" aria-labelledby="whyn1 whyn2"><title id="whyn1">Who does what</title>'
-            f'<desc id="whyn2">You specify; the agent implements; gates decide; the board measures; you judge the evidence.</desc>{"".join(out)}</svg>')
+            f'<desc id="whyn2">You specify; the agents implement; gates decide; the board measures; you judge the evidence.</desc>{"".join(out)}</svg>')
 
 
 def figure(caption: str) -> str:
@@ -71,21 +71,21 @@ def figure(caption: str) -> str:
 
 
 def drawer(d: dict) -> str:
-    head = f'<summary><span class="an">{e(d["title"])}</span><span class="as">{e(d["claim"])}</span></summary>'
+    head = f'<summary><span class="an">{e(d["title"])}</span></summary>'
     means = "".join(f"<p>{e(t)}</p>" for t in d["means"])
     src = " ".join(f'<a class="evsrc" href="{e(s["url"])}" title="{e(s["path"])}" aria-label="Record: {e(s["path"])}">record</a>' for s in d["example"]["sources"])
-    body = (f'<div class="abody"><h4>What it means</h4>{means}'
+    body = (f'<div class="abody"><p><strong>{e(d["claim"])}</strong></p><h4>What it means</h4>{means}'
             f'<h4>An example from this project</h4><p>{e(d["example"]["text"])} {src}</p>'
             f'<h4>What it does not do yet</h4><p>{e(d["not_yet"])}</p>'
             f'<p class="more-link"><a href="{e(d["link"]["href"])}">{e(d["link"]["label"])} &rarr;</a></p></div>')
     return f'<details class="area why" id="{e(d["id"])}">{head}{body}</details>'
 
 
-def body(W: dict, sep: str = "", gains: str = "") -> str:
+def body(W: dict, sep: str = "", gains: str = "", aims: str = "") -> str:
     ctl = ('<div class="areactl" id="areactl" hidden><button type="button" id="expand-all">Expand all</button>'
            '<button type="button" id="collapse-all">Collapse all</button></div>')
     hero = (f'<section class="hero whyhero"><p class="eyebrow">Why FPGA Force: the one-page summary</p><h1>{e(W["intro"]["answer"])}</h1>'
             f'<p class="lede">{e(W["intro"]["note"])}</p><p class="lede">{e(W["intro"]["link"])}</p></section>')
-    return (hero + gains + sep + figure(W["caption"]) + '<h2 id="drawers">What makes it different</h2><p>Each claim opens to what it means, an example from this project with its numbers, '
-            'what it does not do yet, and where to read more.</p>' + ctl + "".join(drawer(d) for d in W["drawers"])
+    return (hero + gains + drawer(W["drawers"][0]) + sep + figure(W["caption"]) + aims + '<h2 id="drawers">What makes it different</h2><p>Each opens to what it means, an example, '
+            'and what it does not do yet.</p>' + ctl + "".join(drawer(d) for d in W["drawers"][1:])
             + '<p class="next">Next: <a href="agent.html">The agent</a> shows how it is built, or go straight to <a href="results.html">the results</a>.</p>')

@@ -65,4 +65,5 @@ def home(N: dict) -> str:
     """The home page: one picture, one sentence and the link."""
     H = N["home"]
     p = next(p for u in N["uses"] for p in u["pictures"] if p["name"] == H["picture"])
-    return (f'<h2 id="navigator">{e(H["heading"])}</h2><p>{e(H["text"])} <a href="navigator.html">{e(H["label"])}</a>.</p>' + picture(p, H["caption"]))
+    return (f'<h2 id="navigator">{e(H["heading"])}</h2><p>{e(H["text"])}</p>' + picture(p, H["caption"])
+            + f'<p>{e(H["limit"])} <a href="navigator.html">{e(H["label"])}</a>.</p>')

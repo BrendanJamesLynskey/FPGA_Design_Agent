@@ -34,11 +34,11 @@ def test_no_figure_is_in_view_on_the_home_page():
 
 def test_the_first_screen_says_that_it_does_not_work_reliably_yet():
     page = (PUB / "index.html").read_text()
-    hero = page[page.index('<section class="hero">'):page.index('id="aims"')]
-    F, D = home.build()["intent"], home.build()["adds"]
-    for t in (F["today"], F["compare"], D["heading"], D["given"], D["gain"], *(x["text"] for x in D["points"])):
+    hero = page[page.index('<section class="hero">'):page.index('id="shown"')]
+    D, W = home.build()["adds"], home.build()["progress"]                          # brief 478: the idea, then the one statement "Work in progress"
+    for t in (D["heading"], D["link"], D["gain"], W["who"], *(x["text"] for x in [*D["points"], *W["points"]])):
         assert html.escape(t) in hero, t
-    assert "meant to add" in D["given"] and "The aim is a more dependable service" in D["gain"] and "not work reliably yet" in F["today"]
+    assert "is meant to support" in D["link"] and D["gain"].startswith("The aim is") and "That it is reliable: a design can pass its own checks and still be wrong." in view("index.html")
     assert hero.count("results.html") == 1
     assert not re.search(r"frontier|open[- ]weights?|smaller model|\b(?:is|makes it) (?:more )?dependable", view("index.html"), re.I)
 
@@ -46,11 +46,11 @@ def test_the_first_screen_says_that_it_does_not_work_reliably_yet():
 def test_each_aim_says_what_exists_and_what_is_not_shown():
     A = aims.build()
     assert A == json.loads((SITE / "data/aims.json").read_text())
-    t, home_t = view("why.html"), view("index.html")
-    assert A["intro"] in t and A["intro"] in home_t and 'href="why.html#aims"' in (PUB / "index.html").read_text()
-    for a in A["aims"]:                                                        # brief 457: home gives the aim; how far each habit has got is the picture under it
-        assert a["title"] in t and f"Today: {a['today']}" in t and f"Not shown: {a['not_shown']}" in t, a["id"]
-        assert a["title"] in home_t and a["short"] in home_t, a["id"]
+    t, page = view("why.html"), html.unescape((PUB / "why.html").read_text())
+    assert A["intro"] in t and 'href="why.html#aims"' in (PUB / "index.html").read_text()
+    for a in A["aims"]:                                                        # brief 478: how far in view; what exists and what is missing in the drawer
+        assert a["title"] in t and f"So far: {a['so_far']}" in t, a["id"]
+        assert a["today"] in page and a["not_shown"] in page, a["id"]
 
 
 def test_the_public_files_behind_the_aims_still_say_so():

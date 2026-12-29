@@ -168,7 +168,7 @@ def summary(D):
             '<p>On a hardware team, different people write the specification, design the RTL (the hardware description) and verify it. FPGA Force is built the same way. '
             'The agent that verifies never sees the RTL, and the agent that designs cannot edit the specification or the tests.</p>'
             f'{figure(D, extra=who)}'
-            '<p>The walls are file permissions that the tool enforces, not requests in a prompt, so a misreading by the designer is not copied into the tests. '
+            '<p>The walls are file permissions that the tool enforces, not requests in a prompt. '
             '<a href="agent.html#separation">Who sees what, and why each wall is there &rarr;</a></p></section>')
 
 

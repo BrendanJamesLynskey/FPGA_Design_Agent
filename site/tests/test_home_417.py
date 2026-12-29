@@ -24,16 +24,22 @@ def test_the_words_are_the_yaml_and_the_records():
 
 def test_order_and_headline():
     assert re.search(r"<h1>(.*?)</h1>", HOME)[1] == HEADLINE and OWNERS in HOME
-    ids = ['id="adds"', 'class="compare"', 'id="aims"', 'id="practices"', 'id="gains"', 'id="shown"', 'id="judgement"', 'id="journey"', 'id="checking"', 'id="going"', 'id="next-step"',
-           'id="premise"']                                                     # briefs 436, 449 and 457: the aim, then what exists, then where it is going
+    ids = ['id="problem"', 'id="adds"', 'id="progress"', 'id="shown"', 'id="journey"', 'id="gains"', 'id="navigator"', 'id="practices"', 'id="checking"', 'id="going"', 'id="premise"',
+           'id="next-step"']                                                   # brief 478: the problem, the idea, how far it is, in use, the habits, where it is going, read more
     at = [HOME.index(i) for i in ids]
     assert at == sorted(at), at
 
 
 def test_the_limits_are_said_in_view():
-    for must in ("It has not been shown to beat a general coding agent on a strong model; on finished designs the two have not been compared.",
-                 "In every measured run a model stood in for the engineer.", "No saving of time or money has been measured."):
-        assert must in SEEN, must
+    for must in ("Not shown yet", "That it is reliable: a design can pass its own checks and still be wrong.", "That it beats a general coding agent, or saves time or money.",
+                 "In every measured run a model stood in for the engineer.", "The benchmark tasks are public, and there is no score on unseen tasks."):
+        assert SEEN.count(must) == 1, must
+
+
+def test_no_sentence_in_view_is_long():
+    for tag, view, t in rc.read(HOME).blocks:
+        for s in re.split(r"(?<=[.!?:]) ", " ".join(t.split())) if view and tag != "div" else ():
+            assert len(re.findall(rc.WORD, s)) <= 25, s
 
 
 def test_words_kept_out_of_view():
@@ -59,9 +65,7 @@ def test_the_run_page_shows_what_was_not_checked():
 
 
 def test_amendment_2():
-    """The comparison not yet run is said once, on the first screen's side of the status; the run page shows a piece of each part in view."""
-    said = "It has not been shown to beat a general coding agent on a strong model; on finished designs the two have not been compared."
-    assert SEEN.count(said) == 1 and HOME.index(said) < HOME.index('id="judgement"')
+    """The run page shows a piece of each part in view."""
     view = " ".join(t for tag, v, t in rc.read((PUB / "run.html").read_text()).blocks if v)
     R = runfull.build()
     for piece in (R["opening"][0], R["exchanges"][0]["a"], R["exchanges"][1]["q"], "board checks passed", "Worst setup slack"):
@@ -70,7 +74,7 @@ def test_amendment_2():
 
 
 def test_amendment_3():
-    """One agreed line on the author's other project: word for word, last under "Where to go next", once on the whole site, no link."""
+    """One agreed line on the author's other project: word for word, last under "Read more or get in touch", once on the whole site, no link."""
     line = "auto-FDE, by the same author, is an early prototype of a service that interviews an expert and builds a small, tested agent for one job. It has tried one FPGA job, with invented teams, and is not yet good enough to use."
     assert sum(f.read_text().lower().count(line.split(",")[0].lower()) for f in PUB.rglob("*.html")) == 1
     assert re.search(r"<li>" + re.escape(line) + r"</li>\s*</ul>", HOME[HOME.index('id="next"'):])
