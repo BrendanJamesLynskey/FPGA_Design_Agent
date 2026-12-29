@@ -10,7 +10,7 @@ python -m agent run spec.md --interview on --customer-pages on
 | Page | When | What it says |
 |---|---|---|
 | 1 | stage 0 has passed, nothing is built | each requirement line with the customer's own words it rests on (R the request, A1, A2, ... the answers), its check in plain words, and what the check must catch; what needs a decision; what the engineer assumed; what is not on the table |
-| 2 | stage 2 has passed, and again after every later stage | for each settled line the result, whether the design's bench was shown to fail when the line was broken on purpose, the same for the smallest fault, and what was not run |
+| 2 | stage 2 has passed, and again after every later stage | for each settled line the result in the words of [traceability.md](traceability.md#what-a-passed-test-is-called) (shown, not shown to fail, partly checked), whether the design's bench was shown to fail when the line was broken on purpose, the same for the smallest fault, and what was not run |
 
 They are in `<run>/customer_pages/`: `page1.html` and `page2.html` (made for one A4 sheet each; the type gets smaller, down to 7 pt, and page 2 shortens the descriptions of
 the faults before that), the same as `.md`, and `page2.json` with everything in full.

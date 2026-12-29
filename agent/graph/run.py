@@ -56,7 +56,7 @@ from agent.graph.roles import ROLES, RoleJail, model_role, role_inputs, role_ses
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
-from agent.graph import answers_kept, customer, customer_pages, hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
+from agent.graph import answers_kept, bench_change, customer, customer_pages, hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
 from agent.graph import visit_cost
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
@@ -1889,6 +1889,8 @@ def clarify_gate_message(rt: Runtime, state: State, owed: str) -> str:
 def node_work(state: State) -> dict:
     rt, n = _rt(state), state["stage"]
     if state.get("hand_edit_only"):                    # the owner edited by hand: gate their files, do not rewrite them
+        if n == 2 and "verif" in rt.cfg.services and switches.on(rt.cfg, "bench_change"):
+            bench_change.compare(rt, _spec_or_empty(rt))      # brief 467: said in the report, asked of nobody
         return {"hand_edit_only": False, "note": ""}
     st = MACHINE[n]
     stop = permission_entry(rt, state, n)             # brief 222: a denied or declined permission ends the run here, before anything is spent; an ask pauses it
@@ -2041,6 +2043,10 @@ def node_work(state: State) -> dict:
             else:
                 run_stage2_lanes(rt, bus, plan2, stage2_role)         # brief 265: the verification lane and the design lane at the same time
             firmware_turn(rt, state, stage2_one)                     # brief 337B2: after the Designer, whose build.yaml says there is a processor
+            if "verif" in svc and switches.on(rt.cfg, "bench_change"):        # brief 467: does the changed bench check less than the one that ran?
+                bench_change.compare(rt, _spec_or_empty(rt), (lambda lines: run_role(
+                    rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + repair_note("tests", lines, rt) + tests_checklist(rt, 2, True) + gap_note(rt.cfg, n)
+                    + conv_tests, role_allowed("tests", 2), True)) if "tests" in plan2 else None)
         else:           # stage 9 too: the model writes probes.yaml and BRINGUP.md BEFORE the builds and the hardware pause
             run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + (hier.architect_note(rt.design) if n == 1 and hier.on(rt.cfg) else "") + (reuse_route.stage_note(rt.design, n) if reuse_route.on(rt.cfg) else "") + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
                          role_allowed("rtl", n))
@@ -3407,6 +3413,8 @@ def _node_gate(state: State) -> dict:
                     ev["simulate"] = {**ev["simulate"], "ok": False}
                     detail += [f"[interface contract] {v['why']}" for v in ev["contract_violations"]]
             note_cross_check(rt, ev, detail)
+            if not given_tests_mode and switches.on(rt.cfg, "bench_change"):
+                bench_change.ran(rt)                         # brief 467: the bench that ran, for the comparison after a change
             synth_job = bus_gate_overlap(rt, bus_snap, ev, no_build)         # brief 265: synthesis starts now and runs beside the rest of the verification gate
             if "R1" in rt.cfg.arms and not ev["simulate"].get("ok") and ev["simulate"].get("first_failure"):
                 from agent.graph.repair import classify_sim

@@ -64,5 +64,5 @@ def body(I: dict) -> str:
 def going(I: dict, nxt: str) -> str:
     """The home page's "Where it is going": what is being built, then the first of the ideas."""
     top = "".join(f'<li><b><a href="ideas.html#{e(i["id"])}">{e(i["title"])}</a></b></li>' for i in I["ideas"][:3])
-    return (f'<h2 id="going">Where it is going</h2><p>{e(nxt)} Beyond it are ideas that nobody has tested here, among them:</p><ul class="limits3">{top}</ul>'
+    return (f'<h2 id="going">Where it is going</h2><p>{e(nxt)} Untested ideas beyond it include:</p><ul class="limits3">{top}</ul>'
             f'<p><a href="ideas.html"><strong>{e(I["title"])}</strong></a>: why each is wanted, and what would keep it or end it.</p>')

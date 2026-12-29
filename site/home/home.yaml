@@ -11,16 +11,24 @@ next:
   text: "From request to board."
 adds:                         # brief 449 (the owner, 28 December): what the project adds, said outright, before anything else. A purpose, not a result
   heading: "How this project can add value to a model"
-  given: "Capable models can already write and build FPGA code. FPGA Force is meant to add what a good forward-deployed engineer adds, by working with the customer: the right thing gets built, and the customer can see that it was."
-  link: "That role is the link between a customer and the people who build: the need goes in through it and the result is explained back through it. FPGA Force is meant to support the person in it, not to replace them."
+  given: "Capable models can already write and build FPGA code. FPGA Force is meant to add what a forward-deployed engineer adds with the customer: the right thing built, and seen to be."
+  link: "That role links a customer and the people who build. FPGA Force is meant to support the person in it, not replace them."
   points:
     - label: "Requirements"
-      text: "FPGA knowledge, used to question the request until the specification can be read only one way."
+      text: "The aim: FPGA knowledge, used to question the request until the specification can be read only one way. Not shown yet."
     - label: "Verification"
-      text: "Checks that test whether those requirements were met, kept with them throughout."
+      text: "The aim: checks that test whether those requirements were met, kept with them."
     - label: "Validation"
-      text: "You confirm that the checks test what you wanted."
-  gain: "The aim is a more dependable service: less work on the wrong design, and evidence to judge the right one by."
+      text: "The aim: you confirm that the checks test what you wanted."
+  gain: "The aim is a more dependable service: less work on the wrong design, better evidence for the right one."
+example:                      # brief 469: one gap, drawn. Our own example, from no benchmark, pool or practice task
+  label: "The form aimed at, not a recorded run."
+  request: "Sound the buzzer when the door opens."
+  open: "Left open: for how long?"
+  choices:                    # `shape` is what site/home.py draws
+    - {id: A, choice: "Once", see: "You hear one beep.", shape: once}
+    - {id: B, choice: "While open", see: "It sounds until the door shuts.", shape: held}
+    - {id: C, choice: "Reminders", see: "It beeps repeatedly until the door shuts.", shape: repeat}
 intent:                       # brief 436: the first screen says how far the project is from its purpose. No figure stands on this page; they are on Results
   today: "It does not work reliably yet. A design that passes the agents' own checks can still be wrong."
   compare: "It has not been shown to beat a general coding agent on a strong model; that comparison has not been run yet."
@@ -30,7 +38,7 @@ shown:
   points:
     - "It has taken small designs from a written request to a bitstream that meets timing, unattended, with a model answering for the customer."
     - "One small design it built has passed its checks on a real board."
-    - "The measurement can be judged: hidden tests proved on planted bugs, rules written first, misses published, the benchmark audited and, after the runs, mended."
+    - "The measurement can be judged: hidden tests proved on planted bugs, rules written first, misses published, the benchmark audited, later mended."
 status:
   heading: "What has not been shown"
   answer: "Plausible, but not shown yet."
@@ -41,10 +49,10 @@ status:
       text: "Nobody has given both the same tasks."
     - label: "That it saves anything"
       text: "In every measured run a model stood in for the engineer. No saving of time or money has been measured."
-  cannot: "Larger designs of several blocks are unmeasured, and no design with its own software has passed."
+  cannot: "Designs of several blocks are unmeasured; none with its own software has passed."
 team:
   heading: "What a team of FPGA engineers would get"
-  know: "How would you know it is right? Read each requirement against its check. A design that misreads the request can still pass every check."
+  know: "How would you know it is right? Read each requirement against the check named for it, and ask whether that check could fail. A design that misreads the request can still pass every check."
   gains:
     - id: time
       title: "Time spent on judgement"
@@ -58,7 +66,7 @@ team:
       text: "The run record, the tools' reports and a table of requirements against checks."
       state: "Shown"
       how: "on recorded runs."
-      catch: "Nobody has approved those tables, and a run that stops early leaves less."
+      catch: "A pass means a passing test names the requirement. Nobody has approved those tables, and a run that stops early leaves less."
       records: [results/333_rate_baseline/records/p2_bram_rom_r1/trace__trace.md, results/333_rate_baseline/README.md]
     - id: sign
       title: "Sign-off stays with an engineer"
@@ -85,7 +93,7 @@ team:
 job:
   heading: "You specify, verify and validate. The agent implements. The board closes the loop."     # the owner's line, word for word
   intro: "Solid boxes are the engineer's."
-  marker: "The ring follows the run that reached the board. A model answered for the engineer; nobody judged the evidence."
+  marker: "The ring follows the run that reached the board. A model answered; nobody judged the evidence."
 checking:
   heading: "How the checking is built"
   points:

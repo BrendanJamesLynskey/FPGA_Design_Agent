@@ -764,6 +764,8 @@ def render_readme(h: dict, ddir: Path, prose: dict, svgs: dict) -> str:
     L += ["", "## Verified", ""]
     if h.get("requirements_report"):
         L += [f"Requirement by requirement, with where each came from and its evidence: [{h['requirements_report']}]({h['requirements_report']}).", ""]
+    if h.get("requirements_say"):
+        L += [h["requirements_say"] + ".", ""]
     if "verification.svg" in svgs:
         L += ["![Verification matrix: each activity and its result](docs/handover/verification.svg)", ""]
     L += ["| ID | Activity | Result | What | Evidence | Conditions |", "|---|---|---|---|---|---|"]

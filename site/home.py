@@ -31,7 +31,7 @@ def build() -> dict:
         assert g["state"] == "Design aim" or g["records"], f"{g['id']}: {g['state']} without a record"
         assert not re.search(r"\d", " ".join(g[k] for k in ("title", "text", "how", "catch"))), f"{g['id']}: a figure typed in the prose"
         g["records"] = [expertise.link(r) for r in g["records"]]
-    front = [*(y["adds"][k] for k in ("heading", "given", "link", "gain")), *(x["text"] for x in y["adds"]["points"]), *(v for k, v in y["intent"].items() if k != "figures"), *y["shown"]["points"], y["author"]["who"], y["author"]["built"], y["status"]["cannot"], *(x["text"] for x in y["status"]["lines"])]
+    front = [*(y["adds"][k] for k in ("heading", "given", "link", "gain")), *(x["text"] for x in y["adds"]["points"]), *(v for k, v in y["intent"].items() if k != "figures"), *y["shown"]["points"], y["author"]["who"], y["author"]["built"], y["example"]["request"], y["example"]["open"], *(c[k] for c in y["example"]["choices"] for k in ("choice", "see")), y["status"]["cannot"], *(x["text"] for x in y["status"]["lines"])]
     assert not any(re.search(r"\d", t) for t in front), "the home page states the aim and holds no figure (brief 436)"
     j = lambda p: json.loads((ROOT / p).read_text())                                    # noqa: E731
     bring = j("site/data/board.json")["agent_bringups"]
@@ -49,12 +49,29 @@ def build() -> dict:
 # ---- pieces ---------------------------------------------------------------------------------------------------------------------------------
 
 
+def _timing(c: dict) -> str:
+    """The door and the buzzer over time, for one choice: two step lines."""
+    door = "M62 26 H96 V8 H220 V26 H250"
+    buzz = {"once": "M62 56 H96 V38 H112 V56 H250", "held": "M62 56 H96 V38 H220 V56 H250",
+            "repeat": "M62 56 H96 V38 H112 V56 H139 V38 H155 V56 H182 V38 H198 V56 H250"}[c["shape"]]
+    return _svg("ex" + c["id"], 252, 62, f'{c["id"]}: {c["choice"]}', f'The door opens and later shuts. {c["see"]}',
+                f'<text x="2" y="22">door</text><text x="2" y="52">buzzer</text><path class="run" d="{door}"/><path class="run" d="{buzz}"/>')
+
+
+def example(H: dict) -> str:
+    """One gap in one sentence of a request, the choices, and what each would give (brief 469)."""
+    X = H["example"]
+    cards = "".join(f'<li><p><strong>{e(c["id"])}. {e(c["choice"])}</strong></p>{_timing(c)}<p class="small">{e(c["see"])}</p></li>' for c in X["choices"])
+    return (f'<figure class="gapex" id="gap-example"><p class="gapreq">&ldquo;{e(X["request"])}&rdquo;</p><p>{e(X["open"])}</p>'
+            f'<ul>{cards}</ul><figcaption>{e(X["label"])}</figcaption></figure>')
+
+
 def about(H: dict) -> str:
     """Under the headline: what the project adds to a capable model, how far it is from that, and who made it."""
     D, F, A, L = H["adds"], H["intent"], H["author"], H["intent"]["figures"]
     points = "".join(f'<div><dt>{e(x["label"])}</dt><dd>{e(x["text"])}</dd></div>' for x in D["points"])
     return (f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["given"])}</p><p>{e(D["link"])}</p><dl class="stand3">{points}</dl>'
-            f'<div class="compare"><p><strong>{e(D["gain"])}</strong></p>'
+            f'{example(H)}<div class="compare"><p><strong>{e(D["gain"])}</strong></p>'
             f'<p>{e(F["today"])} {e(F["compare"])} <a href="{e(L["href"])}">{e(L["label"])}</a>.</p></div>'
             f'<p class="small">{e(A["who"])} {e(A["built"])}</p>')
 
