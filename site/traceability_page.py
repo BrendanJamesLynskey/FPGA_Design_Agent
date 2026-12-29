@@ -9,7 +9,7 @@ from story_page import REPO
 E = html.escape
 METHODS = [("sim_test", "Simulation test"), ("uvm_test", "UVM"), ("assertion", "SVA"), ("formal", "Formal"), ("formal_lean", "Lean (all widths)"), ("coverage_bin", "Coverage"),
            ("timing", "Timing"), ("sim_measurement", "Sim measure"), ("board_measurement", "Board"), ("review", "Review")]
-STATE = {"verified": "verified", "partially_verified": "partially verified", "waived": "verified under a waiver", "fail": "fails", "not_run": "not run", "not_in_run": "not in the recorded run", "skipped": "skipped in the recorded run", "stale": "stale", "bounded": "bounded only", "no_measurement": "no measurement",
+STATE = {"verified": "named by passing checks", "partially_verified": "some checks pass, more needed", "waived": "passing under a waiver", "fail": "fails", "not_run": "not run", "not_in_run": "not in the recorded run", "skipped": "skipped in the recorded run", "stale": "stale", "bounded": "bounded only", "no_measurement": "no measurement",
          "unapproved": "proved, statement not approved"}
 MARK = {"pass": "pass", "fail": "FAIL", "not_run": "not run", "not_in_run": "not in the recorded run", "skipped": "skipped", "stale": "stale", "bounded": "bounded", "unapproved": "statement not approved"}
 TIER = {"kernel_only": "kernel only", "compiled_decision_procedure": "kernel plus a compiled decision procedure", "unsound": "unsound"}
@@ -101,7 +101,7 @@ def requirement(g: dict, r: dict) -> str:
             f'{rationale.drawers(r["id"], r["rationale"])}<p class="muted small">Specification status: {E(r.get("spec_status", "unspecified"))}. Source: {E(r.get("source", ""))}</p><ul>{"".join(li)}</ul></details>')
 
 
-STATES = [("verified", "Verified"), ("partially_verified", "Partly verified"), ("stale", "Evidence older than the design"), ("unapproved", "Not yet agreed by a person"), ("not_run", "Check not run yet"), ("fail", "Failed")]
+STATES = [("verified", "Named by passing checks"), ("partially_verified", "Some passing, more needed"), ("stale", "Evidence older than the design"), ("unapproved", "Not yet agreed by a person"), ("not_run", "Check not run yet"), ("fail", "Failed")]
 
 
 def state_totals(designs: list) -> dict:
@@ -115,27 +115,28 @@ def _standing(designs: list) -> str:
     assert sum(n.values()) == sum(g["summary"]["requirements"] for g in designs), "every requirement is in one state"
     assert n["partially_verified"] == max(n.values()) and n["verified"] < sum(n.values()) / 4 and 0 < n["fail"] == min(n.values())
     return pictures.bars([(lab, n[k]) for k, lab in STATES], "Requirements by state",
-                         "Every requirement of every design on this page, by state today. Most are only partly verified: some evidence passes, and more is still needed.")
+                         "Every requirement of every design on this page, by state today. For most, some checks that name them pass, and more is still needed.")
 
 
 def body(S: dict) -> str:
     import verified_page
     C = S["content"]
     out = ['<p class="eyebrow">Specification and evidence</p><h1>What is specified, and what checks it</h1>',
-           '<p class="lede">You say what a design must do. This page shows, requirement by requirement, which check covers it and whether that check has passed. The designs here were built by a general coding agent, not by FPGA Force&#39;s own agent.</p>',
+           '<p class="lede">You say what a design must do. This page shows, requirement by requirement, which checks name it and whether they passed. Naming is not yet proof of testing. The designs here were built by a general coding agent, not by FPGA Force&#39;s own agent.</p>',
+           '<p>A tag on a test that does not check the requirement, and a test that can never fail, still get through. Built, and off by default: a step that tries each check on a design broken on purpose. It is not yet part of a measured run.</p>',
            _standing(C["designs"]),
-           f'<details class="more"><summary>How to read the tables, and what counts as verified</summary><p>{E(C["framing"])}</p>',
+           f'<details class="more"><summary>How to read the tables, and what each state means</summary><p>{E(C["framing"])}</p>',
            '<p>Each row is a requirement. Each column is a way of checking it. Every status is computed by code from an evidence file; none is typed. '
-           'A performance requirement counts as verified only when a measured value lies inside its bound, and the page says whether that was measured on the board, '
+           'A performance requirement counts as passing only when a measured value lies inside its bound, and the page says whether that was measured on the board, '
            'by post-route timing, or in simulation only. A requirement that depends on something outside the design, such as a network card or a second clock, '
            'is shown plainly as open until hardware verification has been done. Evidence that is older than the design files it is about is marked stale. '
-           'Requirements here were drafted from the designs&#39; own documents; the summary of each design says how many a human has agreed, how many were agreed on the owner&#39;s delegation, and how many are still drafts. A requirement counts as verified only when its passing evidence meets the method mix its kind needs.</p>',
+           'Requirements here were drafted from the designs&#39; own documents; the summary of each design says how many a human has agreed, how many were agreed on the owner&#39;s delegation, and how many are still drafts. A requirement counts as named by passing checks only when its passing evidence meets the method mix its kind needs.</p>',
            '</details><h2 id="designs" class="plain">Design by design</h2><p>Open a design for its requirements, the evidence for each and the gaps.</p>']
     for g in C["designs"]:
         s = g["summary"]
         out.append(f'<h2 id="{E(g["design"])}">{E(g["design"])}</h2>' + verified_page.panel((C.get("verified") or {}).get(g["path"])) + f'<p>{E(s["line"])}</p>')
         out.append(f'<div class="facts"><div class="fact"><div class="n">{s["requirements"]}</div><p>requirements</p></div>'
-                   f'<div class="fact"><div class="n">{s["by_state"].get("verified", 0)}</div><p>verified</p></div>'
+                   f'<div class="fact"><div class="n">{s["by_state"].get("verified", 0)}</div><p>named by passing checks</p></div>'
                    f'<div class="fact"><div class="n">{s["external_hardware_done"]} of {s["external"]}</div><p>requirements that depend on an external element closed by hardware verification</p></div></div>')
         big = len(g["requirements"]) > 30 or g["source_schema"].endswith("v0") or not any(i["method"] == "board_measurement" for i in g["items"])
         m = matrix(g)

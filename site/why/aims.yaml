@@ -33,7 +33,7 @@ aims:
     records: [docs/hier_method.md, results/455_several_blocks/README.md]
   - id: challenge
     title: "Questioning what an FPGA does badly"
-    short: "Latches, unregistered pin-to-pin paths, logic clocked by asynchronous edges: questioned early, with an alternative and its cost."
+    short: "Latches, unregistered pin-to-pin paths, asynchronous clock edges: questioned early, with cost and alternative."
     text: "Latches, logic straight from pin to pin with no register, logic clocked by asynchronous edges: each is questioned while the requirements are set, with an alternative and its cost."
     gain: "an expensive request is settled in a conversation, not in timing closure."
     today: "an asynchronous reset is questioned; latches and clocks made in logic are refused in the code."
@@ -41,8 +41,8 @@ aims:
     longer: "A request for asynchronous resets inside a design gets one plain question, with the reason against it, the cost and a safe default. The coding rules refuse latches, combinational loops and clocks made in logic, but only once the code has been written, which is late. Nothing yet questions a path with no register between two pins."
     records: [agent/graph/interview.py, docs/design_standards.md]
   - id: reuse
-    title: "Using verified blocks again, and leaving choices open"
-    short: "Use a verified block again, not a new one. Leave a choice open until a measurement can settle it."
+    title: "Reusing verified blocks, leaving choices open"
+    short: "Reuse a verified block. Leave a choice open until a measurement settles it."
     text: "A block that has been verified is picked up, not written again. An internal choice nobody has fixed, such as the type of memory, stays open until a measurement can settle it."
     gain: "work is paid for once, with no choice locked in by accident."
     today: "a library of measured blocks; the route that reuses them is off by default."
@@ -51,7 +51,7 @@ aims:
     records: [ip_lib/README.md, docs/reuse.md, docs/ip_variants.md]
   - id: vendors
     title: "More than one vendor's devices"
-    short: "The same request and the same checks should serve devices from more than one vendor."
+    short: "One request and checks should serve more than one vendor's devices."
     text: "The same request, and the same checks on the result, should serve devices from more than one vendor. Each design should still follow its own vendor's advice."
     gain: "a choice of device that does not mean starting again."
     today: "a flow for a second vendor stands beside the first, with fewer checks."

@@ -160,12 +160,12 @@ def page(R: dict) -> str:
              + "".join(f'<span class="v {"y" if s["ok"] else "n"}" title="{e(s["row"])}"></span>' for s in R["stages"])
              + '</div><figcaption>One mark for each visit to a stage, in order. Filled: the checks passed. Hollow: a check did not pass and the stage was tried again.</figcaption></figure>')
     visits = _table(["Stage visited", "Result"], [[e(s["row"]), "checks passed" if s["ok"] else "tried again"] for s in R["stages"]], "tablewrap fit")
-    reqs = _table(["Requirement", "What it says", "Checked by, and result"], [[e(r["id"]), e(r["text"]), "<br>".join(e(h) for h in r["how"])] for r in R["requirements"]])
+    reqs = _table(["Requirement", "What it says", "Named by, and result"], [[e(r["id"]), e(r["text"]), "<br>".join(e(h) for h in r["how"])] for r in R["requirements"]])
     out.append(_part("checks", "The checks",
-                     "Code ran the simulations and read their results stage by stage. The table sets each requirement against the check that covers it.",
-                     strip + _table(["Requirement", "What it says", "Checked by, and result"], [[e(r["id"]), e(r["text"]), "<br>".join(e(h) for h in r["how"])] for r in R["rows"]], "tablewrap piece")
+                     "Code ran the simulations and read their results stage by stage. The table sets each requirement against the tests that name it.",
+                     strip + _table(["Requirement", "What it says", "Named by, and result"], [[e(r["id"]), e(r["text"]), "<br>".join(e(h) for h in r["how"])] for r in R["rows"]], "tablewrap piece")
                      + _more("The stages in order", visits)
-                     + _more("Every requirement against its check", "<p>Where a formal proof was planned and a simulation ran instead, the row says so. "
+                     + _more("Every requirement against the tests that name it", "<p>Where a formal proof was planned and a simulation ran instead, the row says so. "
                              "The table was made before the board run, so its board rows are open.</p>" + reqs + f'<p>{_link(R["run_folder"] + "/trace__trace.md", "The table as the run wrote it")}</p>')))
     rep = ("<ul>" + "".join(f"<li>{e(x)}</li>" for x in R["report_checks"]) + "</ul>")
     out.append(_part("reports", "The reports", "Code read the tool's timing, power, design-rule and clock-crossing reports, and every check on them passed.",
