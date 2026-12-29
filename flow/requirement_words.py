@@ -250,13 +250,19 @@ def mark(design: Path, rows: list[dict[str, Any]], spec: dict[str, Any]) -> dict
     return counts
 
 
-def empty_names(design: Path) -> list[dict[str, Any]]:
-    """The names a requirement creates that nothing in the RTL as it is now was seen to stand for."""
-    from agent.graph import fault_step
-    rec = _json(Path(design).parent / NAMES) or {}
-    if not rec or rec.get("rtl_sha") != fault_step.rtl_sha(Path(design)):
-        return []
-    return [r for r in rec.get("names") or [] if not r.get("counts")]
+def empty_names(design: Path) -> tuple[list[dict[str, Any]], str]:
+    """The names a requirement creates that nothing in the RTL as it is now was seen to stand for, and why the record could not be read ("" when it could, or
+    when there is none)."""
+    rec = _json(Path(design).parent / NAMES)
+    if not rec:
+        return [], ""
+    try:
+        from agent.graph import fault_step
+        if rec.get("rtl_sha") != fault_step.rtl_sha(Path(design)):
+            return [], ""
+        return [r for r in rec.get("names") or [] if not r.get("counts")], ""
+    except Exception as e:                                    # noqa: BLE001 (words must never stop a report)
+        return [], f"{type(e).__name__}: {e}"[:200]
 
 
 def headline(total: int, counts: dict[str, int]) -> str:

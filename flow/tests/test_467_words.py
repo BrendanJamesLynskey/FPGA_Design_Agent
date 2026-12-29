@@ -142,3 +142,13 @@ def test_a_test_name_that_two_files_have_shows_nothing(lamp):
     (lamp / "tests" / "other_bench.py").write_text(BENCH)
     page2(lamp)
     assert word(lamp)[0] == rw.UNSHOWN
+
+
+def test_a_plain_report_needs_nothing_of_the_agent_and_an_unread_record_is_said(lamp, monkeypatch):
+    import sys
+    monkeypatch.setitem(sys.modules, "agent.graph.fault_step", None)                    # as where one of its packages is not installed
+    monkeypatch.delattr("agent.graph.fault_step", raising=False)
+    assert rw.empty_names(lamp) == ([], "")
+    (lamp.parent / rw.NAMES).write_text(json.dumps({"rtl_sha": "x", "names": [{"name": "a", "counts": False}]}))
+    rows, why = rw.empty_names(lamp)
+    assert rows == [] and "Error" in why

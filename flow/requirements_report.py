@@ -339,7 +339,9 @@ def _say(design: Path, rep: dict[str, Any], spec: dict[str, Any]) -> None:
     rows = rep["requirements"]
     rep["words"] = rw.mark(design, rows, spec)
     rep["headline"] = rw.headline(len(rows), rep["words"])
-    rep["empty_names"] = [{k: r.get(k) for k in ("requirement", "kind", "name", "state", "why")} for r in rw.empty_names(design)]
+    empty, unread = rw.empty_names(design)
+    rep["empty_names"] = [{k: r.get(k) for k in ("requirement", "kind", "name", "state", "why")} for r in empty]
+    rep["names_not_read"] = unread
     if any(k in r for r in RDY.reqs_of(spec) for k in ("modal", "l2", "method", "validated_by_user", "derived", "compliance", "formalised_by")) \
             or design.joinpath(*RDY.STATE_DIR, RDY.READINESS_FILE).is_file():
         rep["vcrm"] = RDY.vcrm_markdown(spec, {"requirements": rows}, independent={r["id"]: RDY.independence_of(r) for r in rows})     # brief 227: the report as a VCRM
@@ -413,6 +415,8 @@ def to_markdown(rep: dict[str, Any]) -> str:
         out += [f"\"{rw.UNSHOWN}\": a test that names the requirement passed. Nothing shows that this test would fail if the design did not meet it. "
                 "Only a run with `--customer-pages on` can show it: it breaks the customer's lines on purpose, one by one, and runs the bench on each broken copy. "
                 "docs/customer_pages.md says which designs it takes and how long it needs.", ""]
+    if rep.get("names_not_read"):
+        out += [f"The names that requirements create were not read ({rep['names_not_read']}): nothing is said of them here.", ""]
     if rep.get("empty_names"):
         out += ["Names that a requirement creates and that do not count as its evidence:", ""]
         unread = [r for r in rep["empty_names"] if r.get("state") == "unread"]
