@@ -123,3 +123,22 @@ def test_proofs_and_boards_keep_their_own_words(lamp):
     counts = rw.mark(lamp, rows, {"requirements": REQS})
     assert rows[0]["word"] == "pass" and rows[1]["word"] == rw.UNSHOWN and rows[1]["word_why"].endswith("; formal: pass")
     assert "1 passed by a proof, an analysis or the board" in rw.headline(2, counts)
+
+
+@pytest.mark.parametrize("remark", ["REQ-02: check that valid is not asserted during reset", "REQ-02: tx cannot be driven while busy; hold start and watch",
+                                    "REQ-02: the queue cannot overflow, drive 20 writes and check", "REQ-02: the counter cannot be observed, so the period is measured at the output"])
+def test_an_ordinary_remark_about_the_design_is_not_a_confession(lamp, remark):
+    f = lamp / "tests" / "lamp_bench.py"
+    f.write_text(BENCH.replace("note: REQ-02 (fault lamp) cannot be forced from the ports.", remark))
+    assert rw.own_words(f) == {}
+
+
+def test_a_fault_in_another_half_of_the_same_statement_shows_nothing(lamp):
+    page2(lamp, lines=[{**LINES[0], "line": "The lamp is dark while the button is held."}])
+    assert word(lamp)[0] == rw.UNSHOWN
+
+
+def test_a_test_name_that_two_files_have_shows_nothing(lamp):
+    (lamp / "tests" / "other_bench.py").write_text(BENCH)
+    page2(lamp)
+    assert word(lamp)[0] == rw.UNSHOWN

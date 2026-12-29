@@ -339,7 +339,7 @@ def _say(design: Path, rep: dict[str, Any], spec: dict[str, Any]) -> None:
     rows = rep["requirements"]
     rep["words"] = rw.mark(design, rows, spec)
     rep["headline"] = rw.headline(len(rows), rep["words"])
-    rep["empty_names"] = [{k: r.get(k) for k in ("requirement", "kind", "name", "why")} for r in rw.empty_names(design)]
+    rep["empty_names"] = [{k: r.get(k) for k in ("requirement", "kind", "name", "state", "why")} for r in rw.empty_names(design)]
     if any(k in r for r in RDY.reqs_of(spec) for k in ("modal", "l2", "method", "validated_by_user", "derived", "compliance", "formalised_by")) \
             or design.joinpath(*RDY.STATE_DIR, RDY.READINESS_FILE).is_file():
         rep["vcrm"] = RDY.vcrm_markdown(spec, {"requirements": rows}, independent={r["id"]: RDY.independence_of(r) for r in rows})     # brief 227: the report as a VCRM
@@ -411,10 +411,14 @@ def to_markdown(rep: dict[str, Any]) -> str:
               "the test passing shows the design matches that guess, not that the guess is what you want." if rep["unconfirmed_passes"] else ""), ""]
     if (rep.get("words") or {}).get(rw.UNSHOWN):
         out += [f"\"{rw.UNSHOWN}\": a test that names the requirement passed. Nothing shows that this test would fail if the design did not meet it. "
-                "A run with `--customer-pages on` breaks the customer's lines on purpose, one by one, and runs the bench on each broken copy.", ""]
+                "Only a run with `--customer-pages on` can show it: it breaks the customer's lines on purpose, one by one, and runs the bench on each broken copy. "
+                "docs/customer_pages.md says which designs it takes and how long it needs.", ""]
     if rep.get("empty_names"):
         out += ["Names that a requirement creates and that do not count as its evidence:", ""]
-        out += [f"- {r['requirement']}, {r['kind']} `{r['name']}`: {r['why']}" for r in rep["empty_names"]] + [""]
+        unread = [r for r in rep["empty_names"] if r.get("state") == "unread"]
+        out += [f"- {r['requirement']}, {r['kind']} `{r['name']}`: {r['why']}" for r in rep["empty_names"] if r not in unread]
+        out += [f"- not checked, because what drives them could not be read (for example a vendor's block): {', '.join(dict.fromkeys(r['name'] for r in unread))}"] if unread else []
+        out += [""]
     if rep["unverified"]:
         out += [f"No test or check cites: {', '.join(rep['unverified'])}.", ""]
     out += ["| Id | Requirement | Where it came from | Method | Evidence | Result |", "|---|---|---|---|---|---|"]

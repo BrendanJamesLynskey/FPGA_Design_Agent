@@ -18,6 +18,8 @@ RTL = """module lamp (input wire clk, input wire go, output reg lamp, output wir
   wire level = 1'b0;
   reg busy = 1'b0;
   reg [7:0] store [0:3];
+  reg seen;
+  always @(posedge clk) if (go) seen <= 1'b1;
   always @(posedge clk) begin busy <= go; lamp <= busy & copy & ~level; store[0] <= store[0] + 8'd1; end
   assign spare = level;
 endmodule
@@ -64,6 +66,20 @@ def test_a_constant_that_is_asked_for_counts_and_an_unclear_one_accuses_nobody(c
     assert check("level", "level is tied to 0") == (True, "constant", [])
     counts, _, problems = check("level", "The design has a level signal")
     assert not counts and problems == []
+
+
+def test_a_flag_that_is_only_ever_set_is_not_a_constant(check):
+    assert check("seen", "seen goes high when go was high") == (False, "unread", [])
+
+
+@pytest.mark.parametrize("text", ["spare shall be set to 0", "spare shall be off while running", "spare shall be driven to 0 when idle", "spare shall be low after reset"])
+def test_words_that_ask_for_a_level_accuse_nobody(check, text):
+    assert check("spare", text, "port")[2] == []
+
+
+def test_a_board_pin_tied_to_a_constant_is_found(check, tmp_path):
+    (tmp_path / "root" / "boards" / "b" / "b.xdc").write_text("get_ports { spare }\n")
+    assert "only a constant drives it" in check("spare", "spare blinks every second", "port")[2][0]
 
 
 def test_with_a_program_nobody_is_asked_for_a_wire(check):

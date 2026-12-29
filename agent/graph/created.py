@@ -38,7 +38,8 @@ class Drivers:
         self.sources: dict[str, tuple[str, str]] = {}
         self.stores: dict[str, list[str | None]] = {}                    # variable -> the constant each statement stores, None for anything else
         self.inputs: set[str] = set()                                    # labels of the top module's own inputs
-        top = False
+        self.initial: set[str] = set()                                   # variables that a thread which runs once (an initial value, an initial block) stores to
+        top, thread = False, set()
         lines = vvp.splitlines()
         for i, line in enumerate(lines):
             if m := re.match(r'S_\w+ \.scope (\w+), "[^"]*" "[^"]*"[^;]*?(, S_\w+)?;', line):
@@ -50,9 +51,14 @@ class Drivers:
                     self.inputs |= {m[1], *_REF.findall(m[5])}
             elif m := _SOURCE.match(line):
                 self.sources[m[1]] = (m[2], m[3])
+            elif re.match(r"\s+%end;", line):
+                self.initial |= thread
+            elif " .thread " in line or line.startswith("    .thread") or re.match(r"\s*\.scope\b|T_\w+ ;$", line):
+                thread = set()
             elif _STORE.match(line):
                 plain = _PLAIN.match(line)
                 for ref in _REF.findall(line):
+                    thread.add(ref)
                     self.stores.setdefault(ref, []).append(self._pushed(lines, i) if plain and plain[1] == ref else None)
         self._seen: dict[str, tuple[str, str]] = {}
 
@@ -90,7 +96,9 @@ class Drivers:
                 stored = self.stores.get(ref)
                 if not stored:
                     return UNREAD, ""                                    # also a variable that only a block the compiler does not have drives
-                return (CONSTANT, "") if None not in stored and len(set(stored)) == 1 else (DRIVEN, "")
+                if None in stored or len(set(stored)) > 1:
+                    return DRIVEN, ""
+                return (CONSTANT if ref in self.initial else UNREAD), ""         # without a first value a flag that is only ever set does change
             refs = _REF.findall(rest)
             return self._state(refs[0], depth + 1) if refs else (UNREAD, "")
         if ref not in self.sources:
@@ -126,7 +134,7 @@ class Drivers:
 
 _ASKS_CONSTANT = re.compile(
     r"\b(?:version|revision|identif\w+|id|constants?|fixed|hard-?wired|tied|unused|reserved|spare|disabled|not used|always|never|stays?|stay|remains?|held|holds?|kept"
-    r"|permanently|defaults?|parameters?|enabled|driven (?:low|high)|(?:is|are|reads?|outputs?|drives?) (?:as )?(?:0|1|zero|one|low|high|off|on|\d+'[bhd]\w+|0x[0-9a-f]+))\b", re.I)
+    r"|permanently|defaults?|parameters?|enabled|(?:be|set to|driven to|tied to|driven|equals?) (?:0|1|zero|one|low|high|off|on)|(?:is|are|reads?|outputs?|drives?) (?:as )?(?:0|1|zero|one|low|high|off|on|\d+'[bhd]\w+|0x[0-9a-f]+))\b", re.I)
 _CHANGES = re.compile(
     r"\b(?:counts?|counted|increments?|decrements?|toggles?|changes?|pulses?|blinks?|rises?|falls?|follows?|shifts?|moves?|counter|ticks?|steps?|wraps?|every|each|when|while"
     r"|after|until|whenever|during|updates?|loads?|clears?|sets?|sends?|receives?|starts?|stops?|debounced?|synchroni[sz]e[sd]?)\b", re.I)
@@ -193,7 +201,7 @@ def judge(design: Path, vvp: str, inputs: set[str], known: set[str], wanted: lis
             else:
                 row.update(accuse=True, why=f"the elaborated design does not have the {kind}")
         else:
-            asks = wants(texts.get(rid, ""))
+            asks = wants(re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", " ", texts.get(rid, ""), flags=re.I))          # a name such as `spare` asks for nothing
             if asks == "constant":
                 row.update(counts=True, why="a constant, which the requirement asks for")
             elif soft and kind == "signal":

@@ -88,7 +88,7 @@ A requirement passes the gates when a passing test carries its number in a tag. 
 
 | Word | Means |
 |---|---|
-| shown | the requirement was broken on purpose and a test that names it failed. Only a run with `--customer-pages on` can say this; one is started with that option because it takes from most of an hour to several hours a design. A broken line that covers several requirements shows none of them, unless the words of exactly one stand in it |
+| shown | the requirement was broken on purpose and a test that names it failed. Only a run with `--customer-pages on` can say this; the option is off by default because it takes from most of an hour to several hours a design, and [not every design can have it](customer_pages.md#what-it-does-not-do). A broken line that covers several requirements shows none of them, unless the words of exactly one stand in it |
 | test passed, not shown to fail | there is a tag and a pass, and nothing more; the reason stands beside it |
 | partly checked | the bench was changed after it had run, and now checks this requirement less, or that cannot be told; both passages are quoted |
 | not checked | the bench itself says that it cannot test this requirement |

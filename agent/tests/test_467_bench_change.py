@@ -114,3 +114,42 @@ def test_a_bench_that_cannot_be_read_stops_nothing(rt, monkeypatch):
     rt.put(NEW)
     bc.compare(rt, SPEC)
     assert set(rt.state().values()) == {bc.UNREAD} and rt.events[-1][0] == "bench_change_error"
+
+
+def test_a_failure_on_the_way_says_nothing_of_a_requirement_whose_checks_are_the_same(rt, monkeypatch):
+    monkeypatch.setattr(bc, "_read", lambda *a: 1 / 0)
+    rt.put(NEW)
+    bc.compare(rt, SPEC)
+    assert rt.state() == {"REQ-01": bc.UNREAD}
+
+
+@pytest.mark.parametrize("before, after", [("TABLE = []\nfor i in range(100):\n    TABLE.append(i)\n", "TABLE = []\nfor i in range(1):\n    TABLE.append(i)\n")])
+def test_a_table_filled_outside_any_function_is_part_of_the_check(rt, before, after):
+    a, b = (bc.Bench({"lamp_bench.py": x + OLD}) for x in (before, after))
+    assert a.checks("REQ-01") != b.checks("REQ-01")
+
+
+def test_star_imports_and_vector_files_are_part_of_the_check():
+    star = "from helpers import *\n" + OLD.replace("async def blinks", "async def unused")
+    a, b, c = (bc.Bench({"lamp_bench.py": star, "helpers.py": f"async def blinks(dut, n):\n    assert n > {k}\n", "v.hex": v}) for k, v in ((1, "00"), (0, "00"), (1, "01")))
+    assert len({x.checks("REQ-01") for x in (a, b, c)}) == 3
+
+
+def test_a_change_made_by_hand_is_read_after_it_has_run_too(rt):
+    rt.put(NEW)
+    bc.ran(rt)
+    bc.compare(rt, SPEC)
+    assert rt.state() == {"REQ-01": "narrower"}
+    rt.put(OLD)
+    bc.ran(rt)
+    bc.compare(rt, SPEC)
+    assert rt.state() == {}
+
+
+def test_a_requirement_with_new_words_is_not_held_against_the_old_bench(rt):
+    (rt.design / "spec.yaml").write_text(json.dumps(SPEC))
+    (rt.run_dir / "bench_changes" / "state.json").unlink()
+    bc.ran(rt)
+    rt.put(NEW)
+    bc.compare(rt, {"requirements": [{"id": "REQ-01", "text": "Two blinks take 0.2 s."}, SPEC["requirements"][1]]})
+    assert rt.state() == {} and rt.asked == []

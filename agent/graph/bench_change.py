@@ -31,6 +31,8 @@ PROMPTS = (READER, TOLD)
 STRONG, NARROWER, CANNOT, UNREAD = "as strong", "narrower", "cannot tell", rw.NOT_COMPARED
 #: both benches together, in characters; longer ones are not read
 MOST_CHARS = 260_000
+#: vectors and tables beside the bench: a change in one concerns every requirement
+DATA = (".hex", ".mem", ".csv", ".dat")
 
 
 def folder(rt: Any) -> Path:
@@ -53,8 +55,8 @@ def _log(rt: Any, event: str, **kw: Any) -> None:
 
 def bench_files(tests: Path) -> dict[str, str]:
     """The simulation bench: what is in ``tests/``, without the board's tests and the second reader's own."""
-    return {p.name: p.read_text(errors="replace") for p in sorted(Path(tests).glob("*.py"))
-            if not p.stem.endswith("_hw") and not p.name.startswith(("test_judge_", "judge_")) and p.name != "__init__.py"}
+    return {p.name: p.read_text(errors="replace") for p in sorted(Path(tests).glob("*")) if p.is_file() and p.suffix in (".py", *DATA)
+            and not p.stem.endswith("_hw") and not p.name.startswith(("test_judge_", "judge_")) and p.name != "__init__.py"}
 
 
 def _sha(x: Any) -> str:
@@ -73,7 +75,11 @@ class Bench:
         self.tests: dict[str, tuple[str, str, list[str]]] = {}           # module.test -> (file, name, requirement ids)
         self.run: list[tuple[str, str]] = []                             # what starts the simulation: seeds, parameters, limits
         self.unread: list[str] = []
+        self.loose: dict[str, list[tuple[str, str]]] = {}                # file -> its statements outside any definition: a table filled in a loop
+        stars: list[tuple[str, str]] = []
         for name, src in files.items():
+            if not name.endswith(".py"):
+                continue
             try:
                 tree = ast.parse(src)
             except SyntaxError:
@@ -83,7 +89,7 @@ class Bench:
                 if isinstance(n, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and ast.get_docstring(n) is not None:
                     n.body = n.body[1:] or [ast.Pass()]
             stem = Path(name).stem
-            for n in tree.body:
+            for at, n in enumerate(tree.body):
                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     self.defs[(name, n.name)] = n
                 elif isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
@@ -93,18 +99,26 @@ class Bench:
                                 self.defs[(name, x.id)] = n
                 elif isinstance(n, ast.ImportFrom) and n.module and f"{n.module.split('.')[-1]}.py" in files:
                     other = f"{n.module.split('.')[-1]}.py"
-                    self.uses.setdefault(name, {}).update({a.asname or a.name: (other, a.name) for a in n.names})
+                    self.uses.setdefault(name, {}).update({a.asname or a.name: (other, a.name) for a in n.names if a.name != "*"})
+                    stars += [(name, other) for a in n.names if a.name == "*"]
                 elif isinstance(n, ast.Import):
                     for a in n.names:
                         if f"{a.name.split('.')[-1]}.py" in files:
                             self.uses.setdefault(name, {})[a.asname or a.name] = (f"{a.name.split('.')[-1]}.py", "*")
+                elif not isinstance(n, (ast.ImportFrom, ast.Pass)):
+                    key = (name, f"module statement {at}")
+                    self.defs[key] = n
+                    self.loose.setdefault(name, []).append(key)
             if name.endswith("_rtl.py"):
                 self.run += [(name, k) for f, k in self.defs if f == name]
+        for name, other in stars * 3:                                    # three deep: a star import of a star import
+            got = {n: (f, n) for f, n in list(self.defs) if f == other and not n.startswith("module statement")} | self.uses.get(other, {})
+            self.uses[name] = got | self.uses.get(name, {})
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as t:                                  # the matrix's own reader of tags, on this version of the files
             for name, src in files.items():
                 (Path(t) / name).write_text(src)
-            for a in tr.bench_artefacts(Path(t), [Path(n).stem for n in files], set()):
+            for a in tr.bench_artefacts(Path(t), [Path(n).stem for n in files if n.endswith(".py")], set()):
                 if a["kind"] == "test":
                     self.tests[a["name"]] = (f"{a['name'].split('.')[0]}.py", a["name"].split(".", 1)[1], list(a["cites"]))
 
@@ -122,6 +136,7 @@ class Bench:
             if key in out or key not in self.defs:
                 continue
             out[key] = node = self.defs[key]
+            todo += self.loose.get(key[0], [])
             for x in ast.walk(node):
                 name = x.id if isinstance(x, ast.Name) else None
                 if isinstance(x, ast.Attribute) and isinstance(x.value, ast.Name) and (via := self.uses.get(key[0], {}).get(x.value.id)) and via[1] == "*":
@@ -133,7 +148,8 @@ class Bench:
     def checks(self, rid: str) -> str:
         """A hash of all that this bench does for one requirement."""
         used = self.reach(self.of(rid))
-        return _sha([[f, n, ast.dump(d)] for (f, n), d in sorted(used.items(), key=lambda kv: kv[0])] + [self.unread])
+        return _sha([[f, n, ast.dump(d)] for (f, n), d in sorted(used.items(), key=lambda kv: kv[0])] + [self.unread]
+                    + [[n, s] for n, s in sorted(self.files.items()) if not n.endswith(".py")])
 
 
 # ---- what got smaller or wider, by code ------------------------------------------------------------------------------------------------
@@ -248,27 +264,56 @@ def answers(text: str, old: Bench, new: Bench, rids: list[str]) -> dict[str, dic
 
 # ---- the two steps of a run ------------------------------------------------------------------------------------------------------------
 
+def _texts(rt: Any, spec: dict | None = None) -> dict[str, str]:
+    import yaml
+    if spec is None:
+        f = Path(rt.design) / "spec.yaml"
+        spec = (yaml.safe_load(f.read_text()) if f.is_file() else None) or {}
+    return {str(r.get("id")): str(r.get("text") or "") for r in spec.get("requirements") or [] if isinstance(r, dict)}
+
+
+def _new_words(rt: Any, st: dict, texts: dict[str, str]) -> None:
+    """A requirement whose text has changed is another requirement: the bench is held against itself as it is now, and what was said of the old one goes."""
+    files, new = bench_files(Path(rt.design) / "tests"), []
+    for rid in list(st["held"]):
+        if texts and st.get("texts", {}).get(rid) not in (None, _sha(texts.get(rid, ""))):
+            st["requirements"].pop(rid, None)
+            st["texts"][rid] = _sha(texts.get(rid, ""))
+            new.append(rid)
+    if new:
+        key = _keep(rt, files)
+        st["held"].update({rid: key for rid in new})
+
+
+def _keep(rt: Any, files: dict[str, str]) -> str:
+    key = _sha(files)[:16]
+    for n, src in files.items():
+        p = folder(rt) / "versions" / key / n
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(src)
+    return key
+
+
 def ran(rt: Any) -> None:
     """The gate has simulated the bench as it is now: keep it. A requirement seen for the first time is held against this version. Never raises."""
     try:
         files = bench_files(Path(rt.design) / "tests")
         if not files:
             return
-        st, key = load(rt), _sha(files)[:16]
-        for n, src in files.items():
-            p = folder(rt) / "versions" / key / n
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(src)
+        st, key = load(rt), _keep(rt, files)
         st["last_ran"] = key
+        said = _texts(rt)
         for rid in Bench(files).ids():
-            st["held"].setdefault(rid, key)
+            if rid not in st["held"]:
+                st["held"][rid] = key
+                st.setdefault("texts", {})[rid] = _sha(said[rid]) if rid in said else None
         _save(rt, st)
     except Exception as e:                                    # noqa: BLE001 (a record must never stop the run)
         _log(rt, "bench_change_error", error=f"{type(e).__name__}: {e}"[:300])
 
 
 def _version(rt: Any, key: str) -> Bench:
-    return Bench({p.name: p.read_text() for p in sorted((folder(rt) / "versions" / key).glob("*.py"))})
+    return Bench({p.name: p.read_text() for p in sorted((folder(rt) / "versions" / key).glob("*"))})
 
 
 def _read(rt: Any, st: dict, old: Bench, new: Bench, rids: list[str], texts: dict[str, str]) -> dict[str, dict[str, str]]:
@@ -317,11 +362,7 @@ def _pass(rt: Any, st: dict, texts: dict[str, str]) -> list[str]:
                 st["requirements"][rid] = {**got, "checks": new.checks(rid), "seen_by_code": differences(old, new, rid)}
                 fresh += [rid] if got["verdict"] == NARROWER else []
     if st.get("moved"):                                       # read as strong: the next change is held against this version
-        key = _sha(files)[:16]
-        for n, src in files.items():
-            p = folder(rt) / "versions" / key / n
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(src)
+        key = _keep(rt, files)
         for rid in st.pop("moved"):
             st["held"][rid] = key
     if todo:
@@ -330,15 +371,25 @@ def _pass(rt: Any, st: dict, texts: dict[str, str]) -> list[str]:
     return fresh
 
 
+def _changed(rt: Any, st: dict) -> list[str]:
+    """The requirements whose checks are not those they are held against; all of them when even that cannot be read."""
+    try:
+        new = Bench(bench_files(Path(rt.design) / "tests"))
+        return [rid for rid, held in st["held"].items() if _version(rt, held).checks(rid) != new.checks(rid)]
+    except Exception:                                         # noqa: BLE001
+        return list(st["held"])
+
+
 def compare(rt: Any, spec: dict, tell: Callable[[list[str]], Any] | None = None) -> None:
     """After the roles of a stage-2 visit. ``tell(lines)`` gives the bench's writer one message; None when it did not work in this visit. Never raises."""
     from agent.graph.llm import BudgetExceeded
     try:
         st = load(rt)
         files = bench_files(Path(rt.design) / "tests")
-        if not st["last_ran"] or not files or (_sha(files)[:16] == st["last_ran"] and not st["requirements"]):
+        if not st["last_ran"] or not files:
             return
-        texts = {str(r.get("id")): str(r.get("text") or "") for r in spec.get("requirements") or [] if isinstance(r, dict)}
+        texts = _texts(rt, spec)
+        _new_words(rt, st, texts)
         fresh = [r for r in _pass(rt, st, texts) if r not in st["told"]]
         _save(rt, st)
         if not fresh or tell is None:
@@ -355,7 +406,8 @@ def compare(rt: Any, spec: dict, tell: Callable[[list[str]], Any] | None = None)
         _log(rt, "bench_change_error", error=f"{type(e).__name__}: {e}"[:300])
         try:                                                  # nothing was compared, and the report says so
             st = load(rt)
-            for rid in st["held"]:
+            changed = _changed(rt, st)
+            for rid in changed:
                 st["requirements"].setdefault(rid, {"verdict": UNREAD, "why": "the comparison of the two benches failed", "again": True})
             _save(rt, st)
         except Exception:                                     # noqa: BLE001

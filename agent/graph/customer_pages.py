@@ -331,29 +331,35 @@ def _top(design: Path) -> str:
 NOT_SHOWN_WHY = {"not shown": "a fault made on purpose went unnoticed", "no fault made": "no fault was made", "not tried": "it was not tried", "void": "what was tried is void"}
 
 
-def _narrowed(rt: Any, page: dict) -> dict[str, str]:
-    """``{line id: what to say}`` for the lines whose requirement the bench checks less than an earlier bench did (brief 467)."""
+def _weaker(rt: Any, page: dict) -> tuple[dict[str, str], dict[str, list[str]]]:
+    """What the requirements report says against a line (brief 467): ``({line: what to say in place of its result}, {line: requirements it also covers})``. The first
+    where the line is that requirement; the second where the line covers several."""
     import yaml
 
     from flow import requirement_words as rw
+    from flow import requirements_report as rr
+    whole: dict[str, str] = {}
+    part: dict[str, list[str]] = {}
     try:
+        weak = {str(r["id"]): r for r in (read(Path(rt.design).joinpath(*rr.JSON_REL)) or {}).get("requirements") or [] if r.get("word") in (rw.PARTLY, rw.UNCHECKED)}
+        if not weak:
+            return whole, part
         spec = yaml.safe_load((Path(rt.design) / "spec.yaml").read_text()) or {}
         entries = {str(e.get("id")): e for e in (read(Path(rt.design) / "build" / "trace" / "customer_ledger.json") or {}).get("entries") or []}
-        rec, out = rw.records(rt.design, spec), {}
         for rid, mine in rw.lines_of([r for r in spec.get("requirements") or [] if isinstance(r, dict)], entries, page).items():
-            change = (rec["changes"].get("requirements") or {}).get(rid) or {}
-            for lid in (k for k, same in mine.items() if same):
-                if change.get("verdict") in ("narrower", "cannot tell"):
-                    out[lid] = f"{rw.PARTLY}: {change.get('why')}"
-        return out
+            for lid, same in mine.items() if rid in weak else ():
+                if same:
+                    whole[lid] = f"{weak[rid]['word']}: {weak[rid].get('word_why')}"
+                else:
+                    part.setdefault(lid, []).append(rid)
     except Exception as e:                                    # noqa: BLE001 (the page is still written; the report says it row by row)
         _log(rt, "customer_pages_words_missing", error=f"{type(e).__name__}: {e}"[:200])
-        return {}
+    return whole, part
 
 
 def rows(rt: Any, st: dict, page: dict) -> list[dict]:
     """Page 2's rows, worked out from the records now."""
-    out, step, narrowed = [], st.get("step"), _narrowed(rt, page)
+    out, step, (whole, part) = [], st.get("step"), _weaker(rt, page)
     for x in (x for x in page["lines"] if x["kind"] == "settled"):
         row: dict[str, Any] = {"id": x["id"], "line": x["line"], "judge": x["judge"], "small": None}
         if x["judge"] == "hardware":
@@ -378,9 +384,11 @@ def rows(rt: Any, st: dict, page: dict) -> list[dict]:
             d = read(folder(rt) / "faults" / "delivered" / "bench.json")
             now = bool(d and d["status"] == "pass" and (d["rtl_sha"], d["bench_sha"]) == (fault_step.rtl_sha(rt.design), fault_step.bench_sha(rt.design)))
             row["tests"] = tests
-            row["result"] = ("not run on the design as it is now" if not now else narrowed[x["id"]] if x["id"] in narrowed
+            row["result"] = ("not run on the design as it is now" if not now else whole[x["id"]] if x["id"] in whole
                              else "shown: " + ", ".join(tests[:2]) + (f" and {len(tests) - 2} more" if len(tests) > 2 else "") if "yes" in marks
                              else f"tests passed, not shown to fail: {why}" if (why := NOT_SHOWN_WHY.get(marks[0])) else "tests passed, not shown to fail")
+            if now and x["id"] in part and x["id"] not in whole:
+                row["result"] += f"; the bench checks less, or not at all, for {', '.join(part[x['id']][:4])}"
         out.append(row)
     return out
 

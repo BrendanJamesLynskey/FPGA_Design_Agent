@@ -1889,6 +1889,8 @@ def clarify_gate_message(rt: Runtime, state: State, owed: str) -> str:
 def node_work(state: State) -> dict:
     rt, n = _rt(state), state["stage"]
     if state.get("hand_edit_only"):                    # the owner edited by hand: gate their files, do not rewrite them
+        if n == 2 and "verif" in rt.cfg.services and switches.on(rt.cfg, "bench_change"):
+            bench_change.compare(rt, _spec_or_empty(rt))      # brief 467: said in the report, asked of nobody
         return {"hand_edit_only": False, "note": ""}
     st = MACHINE[n]
     stop = permission_entry(rt, state, n)             # brief 222: a denied or declined permission ends the run here, before anything is spent; an ask pauses it

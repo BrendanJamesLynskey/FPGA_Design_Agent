@@ -44,9 +44,14 @@ def _json(p: Path) -> Any:
 # ---- what the bench says of itself -----------------------------------------------------------------------------------------------------
 
 _ID = r"[A-Z][A-Z0-9]*-\d+[A-Z]?"
+#: said of the check, not of the design: "cannot be forced", "this bench cannot test"; not "tx cannot be driven while busy", "is not asserted during reset"
 _CANNOT = re.compile(
-    r"\b(?:cannot|can not|can't|could not|not possible to|impossible to|unable to|no way to)\b.{0,60}?\b(?:forc|test|check|verif|observ|exercis|reach|provok|driv|simulat|trigger|seen|shown)"
-    r"|\b(?:is|are) (?:not|never) (?:tested|checked|asserted|verified|exercised|observable|testable|simulated|covered|reachable)\b|\buntestable\b", re.I | re.S)
+    r"\b(?:cannot|can not|can't|could not) be (?:\w+ly )?(?:forced|tested|checked|verified|observed|exercised|provoked|simulated)\b"
+    r"|\b(?:bench|tests?|simulation|we) (?:cannot|can not|can't|could not|does not|do not) (?:force|test|check|verify|observe|exercise|provoke|simulate)\b"
+    r"|\b(?:not possible|impossible|no way) to (?:force|test|check|verify|observe|exercise|provoke|simulate)\b"
+    r"|\b(?:is|are) (?:not|never) (?:tested|checked|verified|testable|simulated)\b|\buntestable\b", re.I)
+#: the remark goes on to say how it is checked after all
+_AFTER_ALL = re.compile(r"\binstead\b|\b(?:so|but|therefore|hence)\b.{0,40}\b(?:check|compare|measure|test|watch|assert|verif)|\bindirectly\b|\b(?:checked|tested|covered) (?:by|in|via|through)\b", re.I | re.S)
 
 
 def _is_test(node: ast.AST) -> bool:
@@ -95,6 +100,8 @@ def own_words(bench: Path) -> dict[str, dict[str, str]]:
         return "*"
     out: dict[str, dict[str, str]] = {}
     for at, text in remarks:
+        if _AFTER_ALL.search(text):
+            continue
         for said in re.split(r"(?<=[.;])\s+(?=\S)", " ".join(text.split())):
             if _CANNOT.search(said):
                 for rid in re.findall(_ID, said):
@@ -121,8 +128,8 @@ def _is_the_line(text: str, line: dict[str, Any]) -> bool:
 
 def lines_of(requirements: list[dict[str, Any]], entries: dict[str, dict[str, Any]], page: dict[str, Any]) -> dict[str, dict[str, bool]]:
     """``{requirement: {line id: is it this requirement?}}``. A line belongs to a requirement when both rest on the same statement of the customer's (the requirement's
-    ``from``, the line's quotes). It **is** the requirement only when no other requirement rests there, or when this requirement's words stand in it and no other's do:
-    one fault breaks one thing, and a line that holds four requirements does not say which."""
+    ``from``, the line's quotes). It **is** the requirement only when this requirement's words stand in it and no other's do: one fault breaks one thing, and a line that holds
+    four requirements does not say which."""
     out: dict[str, dict[str, bool]] = {}
     for x in page.get("lines") or []:
         if x.get("kind") != "settled":
@@ -134,7 +141,7 @@ def lines_of(requirements: list[dict[str, Any]], entries: dict[str, dict[str, An
             f = r.get("from")
             if held & {str(i) for i in (f if isinstance(f, list) else [f])}:
                 mine.append(r)
-        said = mine if len(mine) == 1 else [r for r in mine if _is_the_line(str(r.get("text") or ""), x)]
+        said = [r for r in mine if _is_the_line(str(r.get("text") or ""), x)]
         for r in mine:
             out.setdefault(str(r.get("id")), {})[str(x["id"])] = len(said) == 1 and r is said[0]
     return out
@@ -146,7 +153,11 @@ def records(design: Path, spec: dict[str, Any]) -> dict[str, Any]:
     """What the run's folder holds about this design as it is now. Never raises: what cannot be read is as if it were not there."""
     design = Path(design)
     run = design.parent
-    out: dict[str, Any] = {"lines": {}, "rows": {}, "why": STEP_OFF, "changes": _json(run.joinpath(*CHANGES)) or {}, "said": {}}
+    out: dict[str, Any] = {"lines": {}, "rows": {}, "why": STEP_OFF, "changes": _json(run.joinpath(*CHANGES)) or {}, "said": {}, "twice": set()}
+    names: list[str] = []
+    for p in sorted((design / "tests").glob("*.py")):
+        names += re.findall(r"^\s*async def (\w+)", p.read_text(errors="replace"), re.M) if not p.stem.endswith("_hw") else []
+    out["twice"] = {n for n in names if names.count(n) > 1}           # a fault's record gives the bare name: one that two files have says nothing
     for p in sorted((design / "tests").glob("*.py")):
         if not p.stem.endswith("_hw"):
             for rid, by in own_words(p).items():
@@ -179,7 +190,7 @@ def _faults(rid: str, tests: set[str], rec: dict[str, Any]) -> tuple[str, str]:
             got = row.get(kind) or {}
             if row.get("judge") != "simulation" or not got:
                 continue
-            seen = sorted(tests & set(got.get("tests") or []))
+            seen = sorted(tests & set(got.get("tests") or []) - rec["twice"])
             if got.get("mark") == "yes" and seen and same:
                 small = row.get("small") or {}
                 more = "; the smallest fault was not noticed" if kind == "first" and small.get("mark") == "not shown" else ""
@@ -264,7 +275,7 @@ def gaps(rep: dict[str, Any]) -> list[tuple[str, str]]:
         return [r for r in rep.get("requirements") or [] if word in (r.get("word"), *(m.get("word") for m in r.get("methods") or []))]
     out = []
     if rows := ids(UNCHECKED):
-        out.append(("requirements_not_checked", "no test checks these requirements, although a passing test carries their numbers: "
+        out.append(("requirements_not_checked", "the simulation bench says itself that it cannot test these requirements, although a passing test carries their numbers: "
                     + "; ".join(f"{r['id']}, {_why(r, UNCHECKED)}" for r in rows)))
     if rows := ids(PARTLY):
         out.append(("requirements_partly_checked", "the bench was changed after it had run, and now checks these requirements less, or it cannot be told: "

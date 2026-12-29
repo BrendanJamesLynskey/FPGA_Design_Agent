@@ -198,7 +198,7 @@ def design_check(design: Path, root: Path, board: str, top: str, run: Run) -> di
     gate_scope.record_names(design, top, found, board_ports(root, board))         # brief 420: the evidence of a statement that only names things
     pins = {n.lower() for n in _constrained(design, root, board)}
     texts = {str(r.get("id")): str(r.get("text") or "") for r in spec.get("requirements") or [] if isinstance(r, dict)}
-    rows = created.judge(design, found["vvp"], found["inputs"], found["names"], [c for c in made if not (c[1] == "port" and c[2].lower() in pins)], texts) if made else []
+    rows = created.judge(design, found["vvp"], found["inputs"], found["names"], [c for c in made if not (c[1] == "port" and c[2].lower() in pins and c[2].lower() not in found["ports"])], texts) if made else []
     judged = {(r["requirement"], r["kind"], r["name"]): r for r in rows}
     problems = []
     for rid, kind, name in dict.fromkeys(wanted):
