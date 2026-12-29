@@ -38,7 +38,7 @@ def test_the_first_screen_says_that_it_does_not_work_reliably_yet():
     D, W = home.build()["adds"], home.build()["progress"]                          # brief 478: the idea, then the one statement "Work in progress"
     for t in (D["heading"], D["link"], D["gain"], W["who"], *(x["text"] for x in [*D["points"], *W["points"]])):
         assert html.escape(t) in hero, t
-    assert "is meant to support" in D["link"] and D["gain"].startswith("The aim is") and "That it is reliable: a design can pass its own checks and still be wrong." in view("index.html")
+    assert "aims to do" in D["link"] and D["gain"].startswith("The aim:") and "That it is reliable: a design can pass its own checks and still be wrong." in view("index.html")
     assert hero.count("results.html") == 1
     assert not re.search(r"frontier|open[- ]weights?|smaller model|\b(?:is|makes it) (?:more )?dependable", view("index.html"), re.I)
 
