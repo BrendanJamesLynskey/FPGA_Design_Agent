@@ -100,7 +100,7 @@ missing fails the gate that reads it.
 | (`post_route_bus_skew_met` is Vivado's skew gate) | `skew_and_net_delay_met` | n/a | `report_max_skew` and `report_net_delay` after the fit, every operating condition: no negative slack; a `set_max_skew` or `set_net_delay` with no result fails |
 | (none) | `delay_bounds_not_cut` | n/a | `report_exceptions`: a `set_max_delay` or `set_min_delay` that is fully overridden or invalid, or partly overridden while the SDC cuts registers or clocks; and warning 332182, a `set_max_skew` with no path left |
 | (none; TIMING-6, TIMING-7 and TIMING-47 are methodology rules) | `clock_transfers_declared` | n/a | `report_clock_transfers` and each clock's source: clocks from different sources timed against each other, or clocks from one source cut with no synchroniser |
-| (part of `cdc_no_critical`) | `crossings_have_synchronisers` | n/a | every register path between clocks of different sources must go straight to the first register of a chain in `report_metastability`, and that register may feed only the next one; or a simulation shows its data held ("Data held by an enable") |
+| (part of `cdc_no_critical`) | `crossings_have_synchronisers` | n/a | every register path between clocks of different sources must go straight to the first register of a chain that the design marked as a synchroniser, and that register may feed only the next one; or a simulation shows its data held ("Data held by an enable") |
 | (an MTBF finding of `flow/cdc_margin.py`) | `synchroniser_mtbf_met` | n/a | `report_metastability`, every operating condition: each chain's worst-case figure against 1e9 years or the spec's `mtbf_requirement`. A chain with no figure makes the gate not judged, by name |
 | (part of `exceptions_clean`) | `exceptions_effective` | n/a | `report_exceptions`: a false path or multicycle that matches no path or is fully overridden. A false path on a port alone is exempt |
 | (part of `exceptions_clean` and `io_timing_clean`) | `timing_checks_clean` | n/a | `check_timing`, the items in `JUDGED_CHECKS`: multicycle setup and hold that do not pair, two clocks on one pin, I/O delays that are swapped or half given |
@@ -147,7 +147,7 @@ end node feeds and what feeds it. `flow/quartus/crossings.py` reads that list be
 
 | Fault | Gate | Who repairs it |
 |---|---|---|
-| A crossing that ends at no chain the analyser identifies: no synchroniser, logic between its stages, or one that is not marked and not recognised | `crossings_have_synchronisers` | RTL stage |
+| A crossing that does not end at a marked synchroniser of two registers: none is there, logic stands between its stages, or nobody marked it | `crossings_have_synchronisers` | RTL stage |
 | A first stage that feeds more than the second stage, or logic before the first stage that joins two signals which can change at any moment (an input pin counts) | `crossings_have_synchronisers` | RTL stage |
 | A chain whose MTBF is below the limit | `synchroniser_mtbf_met` | RTL stage |
 | Two unrelated clocks timed against each other, or two related clocks cut and not synchronised | `clock_transfers_declared` | constraints stage |
@@ -160,19 +160,36 @@ A design marks its own synchronisers in the RTL, on every register of the chain 
 (* altera_attribute = "-name SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS" *) logic meta;
 ```
 
+**Only the mark makes a synchroniser (brief 471).** `report_metastability` also lists chains by itself: every register that is fed from another clock and feeds one more
+register. The bits of a bus can look like that. So the gate reads, in each chain's own section, how it was found ("User Specified" or "Automatic") and how many registers it has:
+
+| What the report says of the register where the crossing ends | The gate |
+|---|---|
+| marked, two registers or more | the crossing is synchronised, if nothing else is wrong with it |
+| listed and not marked, one bit | **fails**, with the advice to mark both registers |
+| listed and not marked, one bit of a value or one bit alone, taken on a synchronised control | goes to the simulation of held data, as any other value ("Data held by an enable") |
+| listed and not marked, a value of several bits with no such control | **fails**, once for the value. The message says not to mark its bits: bits that are synchronised one by one arrive in different clock cycles |
+| the section does not say how the chain was found, or how long it is | not judged, by name; never a pass |
+
+`clock_transfers_declared` uses the same rule for related clocks that are cut. A Gray-coded value is synchronised bit by bit, so both of its registers carry the mark.
+**A binary value whose registers are all marked passes this gate**: the netlist does not show how a value is coded. Mark a value of several bits only when one bit changes at a
+time, or when its bits are separate signals that are never read together.
+
 **The limit** is the one the Vivado flow uses: 1e9 years, or the spec's `mtbf_requirement`. Quartus prints no figure above "Greater than 1 Billion", so a
 longer requirement is reported as not judged. The two tools do not assume the same input activity, so equal limits are not equal evidence.
 
 Not judged, by name in `gates.json` `not_judged`:
 
 * **A chain with no figure** ("Not Calculated"): one the analyser found by itself and nobody marked, or one in a design that misses timing. Never a pass.
+  The bits of a held value, or of a value that fails the crossing gate, are not named here: they need no mark.
 * **A pin's synchroniser that is not identified**, for its MTBF only; `post_synth_async_inputs_synchronised` already judges that it exists.
 * **A path to or from a pin that another clock times**, for example a virtual clock: it is I/O timing.
 * **A delay bound the check cannot read** (`-through`, a variable) on clocks from different sources.
 * **More paths than are listed** (a very wide crossing, or a destination with 64 sources or more).
 * **Gray coding, and paths between bits that meet again** after separate synchronisers: nothing here looks at them. Vivado's report_cdc does.
 * **A reset that crosses into an asynchronous clear**: only paths into a register's data are listed. Design Assistant's reset rules judge the RTL's structure.
-* **The reset synchroniser's MTBF**: its registers are marked and the analyser lists no chain for them.
+* **The MTBF of a reset synchroniser for which the analyser lists no chain** (for example when the SDC times the reset pin by the same clock): named under
+  "failure rate of a reset synchroniser", with the pin and the first register. That the synchroniser is there is judged by the input-pin gate.
 * **`check_timing` items other than the six judged** are recorded with their counts. `virtual_clock` reports that there is none, and `no_output_delay`
   reports the unused direction of a bidirectional pin. A minimum delay equal to the maximum is recorded too: it is how the flow writes a slow pin.
 
@@ -281,14 +298,17 @@ Seeded faults (each must fail the named gate): `faults/f1_unconstrained_clock` (
 `create_clock`: `post_route_clocks_defined`), `faults/f2_impossible_period` (gray stepper with a 1 ns clock: `setup`),
 `faults/f3_unassigned_pin` (gray stepper with an extra output `DEBUG_OUT` the board does not have: `pins_assigned`).
 Brief 368's faults are `faults/f4` to `f19`: each passed the gates that existed before it except `f8`, `f9`, `f13` and `f17`, which were
-already caught. `f7` (marked and unmarked synchronisers), `f14` (RAM read register) and `f19` (a bound refined by a tighter one, not a fault)
-must pass. `flow/tests/test_368_quartus_silent_loss.py` lists the expected gate of each.
+already caught. `f14` (RAM read register) and `f19` (a bound refined by a tighter one, not a fault) must pass. `f7` (marked and unmarked synchronisers) passed until brief 471
+and must now fail `crossings_have_synchronisers` for its unmarked one; the Gray bus of `f19` got its marks then. `flow/tests/test_368_quartus_silent_loss.py` lists the expected gate of each.
 Brief 458's are `faults/f20` to `f39`, faults and their harmless twins; `flow/tests/test_458_quartus_crossings.py` lists the expected gate of each.
 D101 names `f25` (clocks of one PLL, timed) and `f35` (data held behind a synchronised enable), which are right designs: the first passes, and the second
 passes once the simulation of its bench has shown the data held. Of the two gates on crossings, `crossings_have_synchronisers` alone fails the seeded faults `f20`, `f34` and `f36` to `f39`; `f39` also fails the reset rule R104.
 Brief 460's are `faults/f40` to `f44` (`flow/tests/test_460_quartus_settle.py`, `flow/tests/test_460_held_data.py`): an enable that is not synchronised, data that changes under a synchronised enable, a
 register that crosses twice, a right design with a wide held value, and data that changes just before it has been taken. `f35`, `f41`, `f43` and `f44` have a two-clock bench
 for `held_data.py`.
+
+Brief 471's are `faults/f45` to `f47` (`flow/tests/test_471_marked_chains.py`): a bare bus in two rows of registers, a one-bit synchroniser without marks (`f23` is the same
+with them), and a right handshake whose value the analyser lists as chains; it has a two-clock bench.
 
 `de10_all_pins` makes every board pin a port so that the fitter's pin report gives each pin's bank; it is not a proof design.
 

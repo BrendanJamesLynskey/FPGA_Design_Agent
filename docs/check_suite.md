@@ -162,6 +162,8 @@ python3 -m flow.checks designs/<d> [--names all|resets,cdc,...] [--scope auto|rt
   asynchronous flop or latch inside it, a decoy next to the real stages, is reported ("inside a declared synchroniser but not an
   ASYNC_REG stage"). The case `sync_via_substring` (a declared module with an `xpm_cdc_async_rst` and its own unmarked asynchronous
   flop) was recorded as clean before this and is now HDL-RST-01.
+  On a board that Quartus builds, Altera's mark (`altera_attribute` with `SYNCHRONIZER_IDENTIFICATION FORCED_IF_ASYNCHRONOUS` or `FORCED`) counts as `ASYNC_REG` does,
+  in both rules (brief 471). On every other board it does not count.
 - **`reset.async_inputs` exempt the nets they name**, wherever those nets are used: a flop in a submodule whose reset input is
   wired (through ports, buffers and inverters) to a declared top-level input is exempt, as in the netlist rule; a reset that
   is computed (`a & b`), registered, or an undriven internal signal of the same name is reported.
