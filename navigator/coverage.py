@@ -90,7 +90,8 @@ TABLE: dict[str, list[tuple[str, str, str]]] = {
 }
 # commands the parsers have besides ``run``: filled from the parsers in NOTES below, one reason per command
 NOTES: dict[str, tuple[str, str]] = {
-    "agent resume": (OFFERED, "Live page: answering a question or a permission. Its other options (revise, scope, replay) are commands"),
+    "agent resume": (OFFERED, "Start page: change a finished design (the plan is `--dry-run`, the chosen start is `--from-stage`) or a managed project (`--scope`). "
+                              "Live page: answering a question or a permission. The rest (attach, rewind, kind, name, replay) are commands"),
     "agent status": (OFFERED, "Live page"),
     "agent ask": (OFFERED, "Live page"),
     "agent request": (OFFERED, "Live page (a pause cannot yet be resumed from the page)"),

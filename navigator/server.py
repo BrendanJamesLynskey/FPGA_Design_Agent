@@ -8,7 +8,7 @@ What keeps it local and private:
   keeps it in an HttpOnly, SameSite=Strict cookie. A request without it gets 401;
 - every request first calls the access gate (``agent.access.require``), so a revoked or expired key stops the service answering;
 - a POST (an action) additionally needs ``Content-Type: application/json`` and an ``Origin`` that is the service's own, and only runs one of the
-  fixed actions of ``health.Health.ACTIONS`` or the fixed run and board routes (stage 2) and, for stage 3, ``/api/run/ask``, ``/api/run/request`` and ``/api/run/answer``, each
+  fixed actions of ``health.Health.ACTIONS`` or the fixed run and board routes (stage 2; ``/api/change/plan`` is the agent's own dry run) and, for stage 3, ``/api/run/ask``, ``/api/run/request`` and ``/api/run/answer``, each
   with a confirmation field and only the keys the route takes;
 - it never serves a file named by the request: ids are looked up in lists the service built itself;
 - every JSON response passes ``redact.scrub``; every response carries a Content-Security-Policy that allows no external host, so a page cannot
@@ -214,6 +214,8 @@ class App:
             return self.json(400, {"error": "the body must be a JSON object"})
         if path == "/api/run/start":
             return self.json(200, self.runctl.start(body))
+        if path == "/api/change/plan":                               # brief 477: the agent's dry run in plain words; starts nothing
+            return self.json(200, self.runctl.change_plan(body))
         if path == "/api/run/stop":
             return self.json(200, self.runctl.stop(body.get("id")))
         if path in ("/api/run/ask", "/api/run/request", "/api/run/answer", "/api/run/approve_doc"):

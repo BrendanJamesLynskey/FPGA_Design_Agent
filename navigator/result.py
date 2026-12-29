@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from navigator import bitstream as BS
+from navigator import change as CH
 from navigator import progress as PG
 from navigator import redact
 
@@ -62,7 +63,8 @@ def _stages(summary: dict[str, Any] | None, rd: Path) -> list[dict[str, Any]]:
         for e in PG._rows(rd / "trace.jsonl"):
             if e.get("kind") == "event" and e.get("event") == "stage_end" and isinstance(e.get("stage"), str):
                 passed[e["stage"]] = bool(e.get("passed"))
-    return [{"n": i, "stage": s, "checks": STAGE_PLAIN.get(s, ""), "state": "passed" if passed.get(s) else "failed" if s in passed else "not run"}
+    kept = (summary or {}).get("gates_carried") or []                 # brief 477: passed in the earlier run this one changed, and not run again
+    return [{"n": i, "stage": s, "checks": STAGE_PLAIN.get(s, ""), "state": "passed" if passed.get(s) else "failed" if s in passed else "kept" if s in kept else "not run"}
             for i, s in enumerate(STAGES)]
 
 
@@ -170,4 +172,5 @@ def view(runs_dir: Path, run_id: str) -> dict[str, Any] | None:
     return {"id": run_id, "design": cfg.get("name"), "board": cfg.get("board"), "stop": redact.text(stop)[:300], "headline": headline, "why_stopped": detail,
             "failed_stages": [s["stage"] for s in failed], "stages": stages, "verification": _verif(design, cfg.get("verif_level")) if design else None, "vivado": _vivado(design) if design else None,
             "bitstream": {"ok": bool(bit and bit.get("ok")), "sha256": (bit or {}).get("sha256"), "file": (bit or {}).get("file")} if bit else None,
-            "assumed": _asked(summary, design), "not_checked": NEVER_CHECKED, "files": files}
+            "changed": CH.changed(rd, design),
+            "assumed": _asked(CH.first_interview(rd, summary), design), "not_checked": NEVER_CHECKED, "files": files}

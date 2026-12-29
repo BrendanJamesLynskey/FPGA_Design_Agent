@@ -776,8 +776,9 @@
         return h("p", { class: "mute fullrow" }, "Settings (board, part, speed grade, reference clocks, I/O standards, PHYs, interfaces, profile) are proposed by the agent from the task folder and asked as the first questions of the run: each with the proposed value as the default and its source as the reason. Answer them on the Live page; a setting with no value must be given.");
       }
       function permPicker() {
-        var name = f.kind === "task" ? f.task : f.kind === "project" ? f.project : "given_services", sv = (o.permissions.defaults[name] || o.permissions.defaults[""] || {});
-        var opts = [h("option", { value: "", selected: !f.permMode }, "saved for this project: " + (sv.mode || "ask") + (sv.saved ? "" : " (the default)"))].concat(o.permissions.modes.map(function (m) { return h("option", { value: m.name, selected: f.permMode === m.name }, m.label + " (this run only)"); }));
+        var name = f.kind === "task" ? f.task : f.kind === "project" ? f.project : f.kind === "change" ? "" : "given_services", sv = (o.permissions.defaults[name] || o.permissions.defaults[""] || {});
+        if (f.kind === "change") sv = { mode: "auto" };
+        var opts = [h("option", { value: "", selected: !f.permMode }, f.kind === "change" ? "auto, or the one you saved for this design" : "saved for this project: " + (sv.mode || "ask") + (sv.saved ? "" : " (the default)"))].concat(o.permissions.modes.map(function (m) { return h("option", { value: m.name, selected: f.permMode === m.name }, m.label + " (this run only)"); }));
         return h("label", { class: "fullrow" }, "Permission mode ", h("select", { "aria-label": "Permission mode", on: { change: function () { f.permMode = this.value; render(); } } }, opts),
           h("span", { class: "mute" }, "  " + (o.permissions.modes.filter(function (m) { return m.name === (f.permMode || sv.mode || "ask"); })[0] || { plain: "" }).plain + " Set per project on the "), h("a", { href: "#/permissions" }, "Permissions page"), ".");
       }
@@ -785,6 +786,7 @@
       var KINDS = [["task", "Build from a spec", "All three services on: the agent captures the requirements with you, designs the RTL and verifies it. Pick a task."],
         ["verify", "Verify existing RTL", "You have RTL. The agent takes the requirements in (with you, from your specification), writes and runs a thorough test bench from the specification alone, and never touches your RTL. A failing check is reported as a finding with a replay command; nothing is repaired. Simulation only; the run ends after stage 2."],
         ["services", "Choose services", "Switch requirements capture, design and verification on or off in any combination. A service that is off needs the artefact you give for it; it is locked for the whole run."],
+        ["change", "Change a finished design", "Pick a design that an earlier run finished and say what to change. The agent works on a copy, starts at the stage the change needs, runs every later stage again and writes a new bitstream. The earlier run stays as it is."],
         ["project", "Change a managed project", "Resume a managed project to make one change request."]];
       var SVC = [["req", "Requirements capture", "specs", "given_spec", "Specification"], ["design", "Design", "rtl", "given_rtl", "RTL folder"], ["verif", "Verification", "tests", "given_tests", "Test folder (an empty one means unverified)"]];
       function givenFields(fields) {
@@ -813,10 +815,43 @@
         if (!f.board) f.board = o.boards.indexOf("nexys_a7_100t") >= 0 ? "nexys_a7_100t" : o.boards[0];
         fields.push(sel("Board", o.boards, f.board, function (v) { f.board = v; render(); }), sel("Verification level the Verifier reaches", ["V1", "V2", "V3"], f.vlevel || "V2", function (v) { f.vlevel = v; }));
       }
+      /* brief 477: change a finished design. The start button wakes only for the plan of exactly these words. */
+      var C = o.change, planBox = h("div", { class: "fullrow", id: "change-plan", "aria-live": "polite" });
+      function changeKey() { return JSON.stringify([f.run, f.chg || "", f.from === undefined ? null : f.from]); }
+      function changeBody() { return { run: f.run, request: f.chg || "", from_stage: f.from === undefined ? null : f.from }; }
+      function planReady() { return !!(f.plan && f.plan.ok && f.planKey === changeKey()); }
+      function drawPlan() {
+        planBox.textContent = "";
+        if (go && f.kind === "change") { go.disabled = !planReady(); go.title = go.disabled ? "Look at the plan first" : ""; }
+        if (!f.plan || f.planKey !== changeKey()) return;
+        var p = f.plan;
+        if (!p.ok) { add(planBox, h("div", { class: "banner" }, h("strong", null, p.asks ? "The agent needs to know more. " : "This change cannot start. "), p.asks || p.refused)); return; }
+        add(planBox, [h("h3", null, "The agent would start at: " + p.enters), h("ul", null, p.why.map(function (w) { return h("li", null, w); })),
+          p.notes.length ? h("div", { class: "banner" }, p.notes.map(function (n) { return h("p", null, n); })) : null,
+          h("dl", null, h("dt", null, "runs again"), h("dd", null, p.again.join(", ")), h("dt", null, "kept from the earlier run"), h("dd", null, p.kept.join(", ") || "nothing"),
+            h("dt", null, "not done"), h("dd", null, "nothing is loaded onto a board")),
+          h("details", null, h("summary", null, "The command"), h("pre", { class: "cmd" }, p.command.map(function (a) { return /[\s<>]/.test(a) ? "\"" + a + "\"" : a; }).join(" ")))]);
+      }
+      function changeFields(fields) {
+        var ok = C.runs.filter(function (r) { return !r.cannot; });
+        if (!ok.some(function (r) { return r.id === f.run; })) f.run = ok.length ? ok[0].id : null;
+        var box = h("textarea", { id: "change-request", rows: 4, class: "fullw", maxlength: C.max_chars, placeholder: "For example: add 0.3 ns of clock uncertainty for setup, so that timing keeps some margin. Do not change the RTL.", on: { input: function () { f.chg = this.value; drawPlan(); } } });
+        box.value = f.chg || "";
+        fields.push(h("label", { class: "fullrow" }, "Finished design ", h("select", { id: "change-run", on: { change: function () { f.run = this.value; render(); } } },
+          C.runs.map(function (r) { return h("option", { value: r.id, disabled: !!r.cannot, selected: r.id === f.run }, r.name + "  (" + r.id + ", " + r.board + (r.built ? ", built" : "") + ")" + (r.cannot ? "  cannot be changed: " + r.cannot : "")); }))),
+          ok.length ? null : h("p", { class: "banner fullrow" }, "No run on this PC can be changed yet. Finish one from Your request first."),
+          h("label", { class: "fullrow" }, "What should change? ", box),
+          h("label", { class: "fullrow" }, "Where to start ", h("select", { id: "change-from", on: { change: function () { f.from = this.value === "" ? null : parseInt(this.value, 10); drawPlan(); } } },
+            [h("option", { value: "" }, "let the agent decide")].concat(C.stages.map(function (s) { return h("option", { value: String(s.value), selected: s.value === f.from }, s.label); })))),
+          h("button", { type: "button", id: "change-look", disabled: !ok.length, on: { click: function () {
+            var key = changeKey(), b = this; b.disabled = true; planBox.textContent = "Asking the agent for its plan (nothing starts)";
+            post("/api/change/plan", changeBody()).then(function (j) { b.disabled = false; f.plan = j; f.planKey = key; drawPlan(); }, function (e) { b.disabled = false; planBox.textContent = ""; add(planBox, fail(e)); });
+          } } }, "Show the plan"), planBox);
+      }
       var go = null;
       function render() {
         var models = o.models[f.harness] || [];
-        if (models.indexOf(f.model) < 0) f.model = models[0] || "";
+        if (models.indexOf(f.model) < 0) f.model = f.kind === "change" && models.indexOf("claude-sonnet-5-5") >= 0 ? "claude-sonnet-5-5" : models[0] || "";
         var fields = [h("label", null, "What do you want to do? ", h("select", { "aria-label": "Workflow", on: { change: function () { f.kind = this.value; render(); } } }, KINDS.map(function (k) { return h("option", { value: k[0], selected: k[0] === f.kind }, k[1]); }))),
           h("p", { class: "mute fullrow" }, KINDS.filter(function (k) { return k[0] === f.kind; })[0][2])];
         if (f.kind === "task") {
@@ -833,6 +868,7 @@
             h("label", null, "Change request ", h("input", { type: "text", class: "fullw", value: f.request, maxlength: 400, on: { input: function () { f.request = this.value; } } })));
           if (whyNot) fields.push(h("div", { class: "banner fullrow", id: "cannot-resume" }, h("strong", null, "This project cannot be changed from here. "), whyNot + "."));
         }
+        if (f.kind === "change") changeFields(fields);
         if (f.kind === "verify" || f.kind === "services") { givenFields(fields); }
         if (f.kind === "task") { fields.push(profileBlock(), targetBlock(), settingsNote()); }
         fields.push(sel("Harness", ["claude_code", "deepagents"], f.harness, function (v) { f.harness = v; render(); }), sel("Model (from the resolved table)", models, f.model, function (v) { f.model = v; }),
@@ -842,6 +878,7 @@
         go = h("button", { type: "button", on: { click: function () {
           var body = { kind: f.kind, harness: f.harness, model: f.model, effort: f.effort, max_usd: f.usd, confirm: "start" };
           if (f.kind === "task") { body.task = f.task; body.board = f.board; body.arms = f.arms; body.profile = f.profile; body.switches = f.switches; body.target = f.target || o.target.default; }
+          else if (f.kind === "change") { var cb = changeBody(); body.run = cb.run; body.request = cb.request; body.from_stage = cb.from_stage; body.shown_stage = f.plan.stage; body.queue = true; }
           else if (f.kind === "project") { body.project = f.project; body.components = f.components; body.request = f.request; }
           else { body.kind = "given"; body.services = f.kind === "verify" ? { req: true, design: false, verif: true } : f.svc; body.board = f.board; body.arms = f.arms; body.verif_level = f.vlevel || "V2";
             var sv2 = body.services, pk = f.pick; if (sv2.req) body.spec_file = pk.spec_file; else body.given_spec = pk.given_spec;
@@ -851,11 +888,13 @@
           go.disabled = true; out.textContent = "Starting";
           post("/api/run/start", body).then(function (j) { out.textContent = ""; go.disabled = false;
             if (j.started) { add(out, [h("h3", null, "Started " + j.id), h("p", null, "process " + j.record.pid + ", slot job: " + (j.record.slot.job || "")), h("p", null, h("a", { href: "#/live" }, "Watch it on the Live page"))]); }
+            else if (j.queued) add(out, [h("h3", null, "Queued: both heavy slots are busy"), h("p", null, j.why), h("p", null, j.note), h("p", null, h("a", { href: "#/live" }, "See it on the Live page"))]);
             else add(out, h("div", { class: "banner" }, h("strong", null, "Refused: nothing was started. "), j.refused)); }, function (e) { go.disabled = false; out.textContent = ""; add(out, fail(e)); });
         } } }, "Start the run");
         if ((f.kind === "verify" || f.kind === "services") && f.invalid) { go.disabled = true; go.title = f.invalid; }
         if (f.kind === "project" && whyNot) { go.disabled = true; go.title = whyNot; }
         form.textContent = ""; add(form, [h("div", { class: "formgrid" }, fields), go]);
+        if (f.kind === "change") drawPlan();
       }
       var form = h("div", null);
       var u = o.usage;
@@ -1133,7 +1172,7 @@
   }
 
   /* ---------- result (brief 388) ---------- */
-  function mark(x) { return stat(x === "passed" || x === "pass" ? "ok" : /^(not[ _]run|not_in_run|pending|skipped|awaiting)$/.test(x) ? "not-run" : "fail"); }
+  function mark(x) { return stat(x === "passed" || x === "pass" ? "ok" : x === "kept" ? "kept" : /^(not[ _]run|not_in_run|pending|skipped|awaiting)$/.test(x) ? "not-run" : "fail"); }
   function resultView(v) {
     var ver = v.verification, viv = v.vivado, you = v.assumed.filter(function (q) { return q.by_you; }), agent = v.assumed.filter(function (q) { return !q.by_you; });
     function points(list) { return list.length ? table(["asked", "used"], list.map(function (q) { return [q.asked, q.used]; })) : h("p", { class: "mute" }, "none recorded"); }
@@ -1141,16 +1180,25 @@
       v.why_stopped ? h("pre", { class: "cmd" }, v.why_stopped) : null,
       v.bitstream && v.bitstream.ok ? [h("h3", null, "Bitstream"), h("dl", null, h("dt", null, "file"), h("dd", { class: "mono" }, v.bitstream.file), h("dt", null, "SHA-256"), h("dd", { class: "mono" }, v.bitstream.sha256)),
         h("p", { class: "mute" }, "Loading it onto a board is a separate step that needs your own yes to this SHA-256.")] : null,
+      v.changed ? changedView(v.changed) : null,
       h("h3", null, "Not checked"), h("ul", null, v.not_checked.map(function (x) { return h("li", null, x); })),
       h("h3", null, "Stage by stage"), table(["stage", "what checks it", "result"], v.stages.map(function (x) { return [x.n + " " + x.stage, x.checks, mark(x.state)]; })),
       ver ? [h("h3", null, "The agent's tests: " + (ver.asked ? "level asked for " + ver.asked + ", " : "") + "level reached " + (ver.reached || "none")), table(["level", "means", "result"], ver.levels.map(function (l) { return [l.level, l.means + (l.failing.length ? " (failing: " + l.failing.join(", ") + ")" : ""), stat(l.state === "passed" ? "ok" : l.state === "not run" ? "not-run" : "fail")]; })),
-        h("h3", null, "Requirement by requirement"), ver.requirements.length ? table(["id", "requirement", "checked by", "result"], ver.requirements.map(function (q) { return [q.requirement, q.says, q.method, mark(q.result)]; })) : h("p", { class: "mute" }, "no requirement has recorded evidence")] : h("p", null, "No verification record: the tests were not run."),
+        h("h3", null, "Requirement by requirement"), ver.requirements.length ? table(["id", "requirement", "checked by", "result"], ver.requirements.map(function (q) { return [q.requirement, q.says, q.method, mark(q.result)]; })) : h("p", { class: "mute" }, "no requirement has recorded evidence")] : h("p", null, v.changed && !v.changed.missing && v.stages.some(function (x) { return x.stage === "rtl-design-creation" && x.state === "kept"; }) ? "The tests were not run again. They passed in the earlier run; the list above says whether the RTL and the tests are still the same." : "No verification record: the tests were not run."),
       viv ? [h("h3", null, "Vivado"), v.stages.some(function (x) { return x.stage === "synthesis" && x.state === "not run"; }) ? h("p", null, "From an early build made while the design was being tested. The run did not reach its own Vivado stages.") : null, viv.timing ? h("p", null, "Timing (" + viv.timing.at + "): " + (viv.timing.met ? "met" : "NOT met") + ", worst setup slack " + num(viv.timing.wns_ns) + " ns, hold " + num(viv.timing.whs_ns) + " ns.") : null,
         Object.keys(viv.not_timed).length ? h("p", null, "Not timed: " + Object.keys(viv.not_timed).map(function (k) { return viv.not_timed[k] + " ports with " + k.replace(/_/g, " "); }).join(", ") + ".") : null,
         table(["check", "result"], viv.gates.map(function (g) { return [g.check, mark(g.state)]; }))] : h("p", null, "Vivado did not run."),
       h("h3", null, "What the agent assumed"), h("p", { class: "mute" }, "Points it settled with its own proposal without your answer."), points(agent),
       h("h3", null, "What you told it or agreed to"), points(you),
       h("h3", null, "Where the files are"), v.files.length ? table(["what", "where"], v.files.map(function (x) { return [x.what, h("span", { class: "mono" }, x.where)]; })) : h("p", { class: "mute" }, "none")];
+  }
+  function changedView(c) {                 /* brief 477 */
+    return [h("h3", null, "What changed"), h("dl", { id: "what-changed" }, h("dt", null, "you asked"), h("dd", null, c.asked || "no change in words"), h("dt", null, "changed from"), h("dd", { class: "mono" }, c.before),
+        h("dt", null, "started at"), h("dd", null, c.entered)),
+      c.missing ? h("p", null, "The earlier design is no longer on this PC, so the files cannot be compared.") : [
+        h("ul", null, c.groups.map(function (g) { return h("li", null, g.group + ": " + (g.changed ? g.changed + " of " + g.files + " files changed" : "all " + g.files + " files as before, byte for byte")); })),
+        c.files.map(function (x) { return h("details", { class: "drawer" }, h("summary", null, h("span", { class: "mono" }, x.file), " " + x.state), h("pre", { class: "cmd" }, x.lines.join("\n"))); }),
+        c.files.length ? null : h("p", null, "No design file differs from the earlier design.")]];
   }
   function pageResult() {
     var root = h("div", null, h("h1", null, "Result"), loading()), body = h("div", { id: "result-body" }); main.textContent = ""; main.appendChild(root);

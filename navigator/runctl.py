@@ -4,6 +4,7 @@ The command it starts is always one of the agent's own CLI forms, built here fro
 
     python -m agent run <task spec.md> --board B --harness H --cc-model M | --model M --cc-effort E --harness-arm A --max-usd N
     python -m agent resume designs/<managed project> "<request>" --scope c1,c2 --harness H ... --max-usd N
+    python -m agent resume runs/<id>/<design> "<change>" [--from-stage N] --docs off --harness H ... --max-usd N
 
 Guards, in this order, each of which refuses with its reason and starts nothing: the access gate (the server calls it on every request and again here), the
 field checks (names looked up in lists the service builds, a budget cap, no Fable, no Opus, no OpenRouter model of Anthropic), at most one navigator run at a
@@ -36,6 +37,7 @@ from agent.graph import settings as VS
 from navigator import guards, redact
 from navigator import bitstream as BS
 from navigator import own as OW
+from navigator import change as CH
 from . import coverage as CV
 from navigator import progress as P
 from navigator import sources as S
@@ -357,6 +359,7 @@ class RunControl:
                 "efforts": list(EFFORTS), "models": self.allowed_models(), "model_table": mv, "max_usd": MAX_USD, "default_usd": DEFAULT_USD,
                 "profiles": self.profiles(), "switches": self.switches(),
                 "target": {"choices": [{"value": "fpga", "label": "FPGA", "note": PS.NOTE["fpga"]}, {"value": "portable", "label": "Portable RTL for any system", "note": PS.NOTE["portable"]}], "default": "fpga"},
+                "change": {"runs": CH.finished(self.runs_dir, self.boards()), "stages": CH.stage_choices(), "max_chars": CH.MAX_CHARS},
                 "inputs": self.inputs(), "inputs_dir": "/".join(INPUTS_REL),
                 "services": {"names": list(__import__("agent.graph.services", fromlist=["x"]).SERVICES), "supply": __import__("agent.graph.services", fromlist=["x"]).WHAT_YOU_SUPPLY,
                              "on": __import__("agent.graph.services", fromlist=["x"]).WHAT_HAPPENS_ON, "off": __import__("agent.graph.services", fromlist=["x"]).WHAT_HAPPENS_OFF},
@@ -617,12 +620,14 @@ class RunControl:
             argv += ["--harness", harness, *mflag, "--max-usd", f"{usd:g}", "--stop-after", str(NAV_STOP_AFTER)]
             argv += self.permission_args(p, name, summary)
             summary.update(target=name, components=list(view["will_touch"]), request=req[:120])
+        elif kind == "change":
+            self.build_change(p, argv, summary, mflag, usd, harness)
         elif kind == "own":
             self.build_own(p, argv, summary, mflag, usd, harness)
         elif kind == "given":
             self.build_given(p, argv, summary, mflag, usd, harness)
         else:
-            raise Refused("kind must be own, task, project or given")
+            raise Refused("kind must be own, change, task, project or given")
         if any(a == "--allow-fable" for a in argv):                                  # never reachable; a tripwire
             raise Refused("--allow-fable is never passed")
         return argv, summary
@@ -664,6 +669,47 @@ class RunControl:
         argv += self.target_args(p, summary)
         argv += self.permission_args(p, name, summary)
         summary.update(target=name, board=board, arm=",".join(arms) if arms else "A0")
+
+    # -- change a finished design (brief 477) ----------------------------------------------------------------------------------------------
+    def change_command(self, p: dict[str, Any]) -> tuple[list[str], Path, str, int | None]:
+        """The words after ``python -m agent`` that the plan and the start share. The run is looked up in the list built here, never named by path."""
+        rid = p.get("run")
+        if not isinstance(rid, str) or rid not in P.run_ids(self.runs_dir, 200):
+            raise Refused("pick a finished run from the list")
+        why = CH.cannot_change(self.runs_dir, rid, self.boards())
+        if why:
+            raise Refused(f"the design of {rid} cannot be changed: {why}")
+        design = CH.design_dir(self.runs_dir, rid)
+        try:
+            req, stage = CH.words(p.get("request")), CH.start_stage(p.get("from_stage"))
+        except ValueError as e:
+            raise Refused(str(e))
+        return CH.command(self.root, design, req, stage), design, req, stage
+
+    def change_plan(self, p: dict[str, Any]) -> dict[str, Any]:
+        """What the agent would do with the change: its own ``--dry-run``, which calls no model, writes nothing and needs no slot."""
+        try:
+            words, *_ = self.change_command(p)
+        except Refused as e:
+            return {"ok": False, "refused": str(e)}
+        code, out, err = self.runner.run([self.python, "-m", "agent", *words, "--dry-run"], timeout=180, cwd=self.root)
+        return {**CH.plan(code, out, err), "command": ["python", "-m", "agent", *words]}
+
+    def build_change(self, p: dict[str, Any], argv: list[str], summary: dict[str, Any], mflag: list[str], usd: float, harness: str) -> None:
+        words, design, req, stage = self.change_command(p)
+        argv += [*words, "--docs", "off", "--harness", harness, *mflag, "--max-usd", f"{usd:g}", "--stop-after", str(NAV_STOP_AFTER)]
+        if p.get("permissions") is None and not self.saved_permissions(design.name)["saved"]:
+            p = {**p, "permissions": {"mode": "auto", "overrides": {}}}            # as for a request of one's own: it does not stop at every build to ask
+        argv += self.permission_args(p, design.name, summary)
+        summary.update(target=design.name, request=req[:120], changes=p["run"], from_stage=stage)
+
+    def check_shown_plan(self, p: dict[str, Any]) -> None:
+        """A change starts only at the stage the page showed: the plan is asked for again, and a different answer (or none) starts nothing."""
+        now = self.change_plan(p)
+        if not now["ok"]:
+            raise Refused(str(now.get("refused") or now.get("asks")))
+        if isinstance(p.get("shown_stage"), bool) or p.get("shown_stage") != now["stage"]:
+            raise Refused(f"look at the plan first: the agent would start at {now['enters']}, which is not what the page showed")
 
     def build_example(self, p: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
         """Brief 195: re-run a reproducible example with its pinned setup. The browser sends the example's name and, optionally, a lower cost cap: model, effort, harness, arm
@@ -776,6 +822,8 @@ class RunControl:
                 busy = self.active() + list(self.queued)
             if len(busy) >= MAX_ACTIVE:
                 raise Refused(f"a navigator run is already going or queued ({', '.join(busy)}); one at a time")
+            if p.get("kind") == "change":
+                self.check_shown_plan(p)
             ok, why, reading = guards.usage_guard(self.handoff, self.runner, self.usage_stop)
             if not ok:
                 raise Refused(why)
