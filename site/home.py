@@ -89,7 +89,7 @@ def status(H: dict) -> str:
 
 def next_step(H: dict) -> str:
     N, A = H["next"], H["author"]
-    return (f'<div class="nextstep"><p><a class="bigstep" href="{e(N["href"])}">{e(N["label"])} &rarr;</a></p>' + f'<p>{e(N["text"])}</p>' +
+    return (f'<div class="nextstep"><p><a class="bigstep" href="{e(N["href"])}">{e(N["label"])} &rarr;</a></p>' +
             f'<p class="small"><a href="{e(A["url"])}" rel="me">{e(A["label"])}</a>.</p></div>')
 
 

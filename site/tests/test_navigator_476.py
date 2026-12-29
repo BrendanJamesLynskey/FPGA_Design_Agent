@@ -1,0 +1,45 @@
+"""Brief 476: the Navigator page says how far each use has got, in plain view, and its pictures are small, described and made for a phone too."""
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+SITE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SITE))
+import navigator_page as NP  # noqa: E402
+import reader_check as rc  # noqa: E402
+
+PUB = SITE / "public"
+PAGE, HOME = (PUB / "navigator.html").read_text(), (PUB / "index.html").read_text()
+view = lambda page: " ".join(" ".join(t for tag, v, t in rc.read(page).blocks if v).split())        # noqa: E731
+
+
+def test_the_words_are_the_yaml():
+    assert json.loads((SITE / "data" / "navigator.json").read_text()) == json.loads(json.dumps(NP.build()))
+
+
+def test_every_use_and_its_limit_is_in_view():
+    N, seen = NP.build(), view(PAGE)
+    for u in N["uses"]:
+        for k in ("title", "text", "limit"):
+            assert u[k] in seen, (u["id"], k)
+
+
+def test_what_does_not_work_from_the_page_is_said():
+    seen = view(PAGE)
+    for must in ("The Navigator never loads a board.", "No run has yet gone from Start to that file without help.", "only by a command in a terminal, not from this page", "has had no real run"):
+        assert must in seen, must
+    assert not re.search(r"saves? (?:time|money)|faster|in minutes", seen, re.I)
+
+
+def test_each_picture_is_described_small_and_has_a_phone_version():
+    for tag in re.findall(r"<picture>.*?</picture>", PAGE + HOME, re.S):
+        assert re.search(r'alt="[^"]{40,}"', tag) and 'media="(max-width: 640px)"' in tag
+        for f in re.findall(r'(?:src|srcset)="([^"]+)"', tag):
+            assert (PUB / f).stat().st_size < NP.MOST_BYTES, f
+
+
+def test_the_home_page_shows_one_picture_and_leads_to_the_page():
+    assert HOME.count('class="shot"') == 1 and 'href="navigator.html">' + html.escape(NP.build()["home"]["label"]) in HOME
+    assert HOME.index('class="compare"') < HOME.index('id="navigator"') < HOME.index('id="aims"')
