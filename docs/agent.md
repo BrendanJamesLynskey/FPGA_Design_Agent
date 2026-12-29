@@ -336,6 +336,11 @@ Measured on three small designs with planted bugs: [results/261_rtl_given](../re
 
 The Start page offers "Build from a spec", "Verify existing RTL" (requirements and verification on, design off), "Choose services" (three switches) and the managed-project change. Each switch that is off shows a chooser for its artefact (a list built from `inputs/`, never a typed path), a line saying what you supply and what happens, a live line of what the run will do, and a disabled Start button with the reason while a required artefact is missing. The command is built in `navigator/runctl.py` from fields looked up in those lists. The stage map shows a skipped service as `given (locked)`, with the verification label and the findings' counts.
 
+## Two sheets for the person who asked (brief 461, `--customer-pages on`, off by default)
+
+Before the build a page of requirement lines, each with the customer's words, its check and what the check must catch, for a signature; after stage 2 each line is broken on purpose in a
+copy, and a second page says whether the design's own bench noticed. One extra graph node after `review`; not a gate. [customer_pages.md](customer_pages.md).
+
 ## A second read of the request (brief 390, `--judge on`, off by default)
 
 Once the design's tests pass, a fresh context reads the request against the RTL; whenever the bench has run, another reads it against the agent's tests. A statement read as
