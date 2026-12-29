@@ -195,6 +195,11 @@ pin and the flow commit.
   baseline is fixed (the last record with nothing stale), so a stale requirement stays stale on every later record
   until its evidence changes or a person re-confirms it.
 
+## From the matrix to the customer's own lines
+
+The matrix says which tests are linked to a requirement and that they pass. It does not say that they would fail if the requirement were not met. `--customer-pages on` tries that, line by
+line of the customer's own words: [customer_pages.md](customer_pages.md).
+
 ## Using it on a new design
 
 1. Write one checkable statement per requirement, each with its proof methods.

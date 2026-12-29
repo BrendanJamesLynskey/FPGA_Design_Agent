@@ -144,7 +144,7 @@ def run_once(case: dict, roots: list[Path], runs_dir: Path, *, client: Callable 
     before = len(usage.read_text().splitlines()) if usage.is_file() else 0
     t0 = time.time()
     rt = gr.new_runtime(cfg, client, run_id=case["run_id"], runner=runner)
-    graph = gr.build_graph(gr.checkpointer_for(run_dir), routing=cfg.skill_routing != "off")
+    graph = gr.build_graph(gr.checkpointer_for(run_dir), routing=cfg.skill_routing != "off", pages=cfg.customer_pages == "on")
     at = {"configurable": {"thread_id": case["run_id"], "checkpoint_id": p["checkpoint_id"], "checkpoint_ns": ""}}
     n_before = len(graph.get_state(at).values["history"])
     graph.invoke(None, at)
