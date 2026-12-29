@@ -28,7 +28,8 @@ def test_every_use_and_its_limit_is_in_view():
 
 def test_what_does_not_work_from_the_page_is_said():
     seen = view(PAGE)
-    for must in ("The Navigator never loads a board.", "No run started from this page has got there unaided.", "A finished design can be changed only from a terminal.", "has had no real run"):
+    for must in ("The Navigator never loads a board.", "No new design started from this page has got there unaided.", "Shown once, on one small public design.",
+                 "It also added constraints nobody had asked for, and the page did not point them out."):
         assert must in seen, must
     assert not re.search(r"saves? (?:time|money)|faster|in minutes", seen, re.I)
 
@@ -46,6 +47,6 @@ def test_the_home_page_shows_one_picture_and_leads_to_the_page():
 
 
 def test_home_and_the_navigator_page_agree_on_how_far_runs_have_got():
-    """Brief 478: runs from a terminal have reached a bitstream unattended; none from the page has."""
-    assert "Runs started from a terminal have reached a bitstream. None started from the Navigator has done so without help yet." in view(HOME)
-    assert "Runs started from a terminal have reached the bitstream, the file a board loads, without help. No run started from this page has got there unaided." in view(PAGE)
+    """Briefs 478 and 482: a change to a finished design has gone from the page to a bitstream unaided; a new design has done so only from a terminal."""
+    assert "From here, one change to a finished design has reached a bitstream unaided. No new design has." in view(HOME)
+    assert "Runs started from a terminal have reached the bitstream, the file a board loads, without help. No new design started from this page has got there unaided." in view(PAGE)

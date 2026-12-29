@@ -53,6 +53,19 @@ def test_each_aim_says_what_exists_and_what_is_not_shown():
         assert a["today"] in page and a["not_shown"] in page, a["id"]
 
 
+def test_the_know_how_idea_is_marked_as_untested():
+    """Brief 482: an idea in view, with its mark; smaller models have not been tried."""
+    (a,) = [a for a in aims.build()["aims"] if a.get("idea")]
+    assert a["id"] == "knowledge" and f'{a["idea_mark"]} {a["idea"]}' in view("why.html")
+    assert a["idea_mark"].startswith("An idea, not tested") and "smaller models have not been tried" in a["idea_mark"]
+
+
+def test_no_page_puts_a_second_engineer_in_between():
+    """Brief 482 (the author's correction): an FPGA engineer uses FPGA Force directly."""
+    for p in PUB.glob("*.html"):
+        assert "engineer who works with the customer" not in html.unescape(p.read_text()), p.name
+
+
 def test_the_public_files_behind_the_aims_still_say_so():
     read = lambda p: (ROOT / p).read_text()                                    # noqa: E731
     assert "One request has gone through it with a live model" in read("docs/hier_method.md") and "default off" in read("docs/hier_method.md")

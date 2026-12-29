@@ -229,4 +229,7 @@ def checking(H: dict) -> str:
             + "<li><b>No gain from the fixes.</b> Two rounds of the same tasks are too close to tell apart.</li>"
               "<li><b>No score on unseen tasks.</b> Every result so far is on tasks used while building it.</li></ul>"
               "<p>A first comparison is in: with a model as customer, at the asking stage, FPGA Force's new way of asking did no better than a plain model's, and scored slightly lower. "
-              "No built designs were compared. A first score on unseen tasks and runs with an engineer in them would change this view.</p></details>")
+              "That comparison built no designs.</p>"
+              "<p>In a first test with a simulated customer, a short round of questions led to many more correct designs. That was partly because the customer corrected the agent's own choices. "
+              "That test compared asking with not asking. The questions were a plain model's, not FPGA Force's own. The tasks were small and public, with one run each, in simulation.</p>"
+              "<p>A first score on unseen tasks and runs with an engineer in them would change this view.</p></details>")
