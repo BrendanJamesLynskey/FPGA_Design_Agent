@@ -3,7 +3,7 @@
   "names": [
    "Sonnet 5.5"
   ],
-  "reviewed": "2026-12-27",
+  "reviewed": "2026-12-29",
   "values": {
    "dev_n": 16,
    "either": 9,
@@ -86,7 +86,7 @@
    {
     "rows": [
      {
-      "a": "This is the largest gap on the list, and the next comparison planned: the same tasks, model, tools and simulated customer, without the stages, gates or knowledge bank. In the other project, Claude Code and the project's own loop could not be told apart on the same model: +1.2 points (-7.0 to +9.3).",
+      "a": "Not shown. One part has been compared, at the asking stage and with a model as customer: FPGA Force's new way of asking did no better than a plain model's, and scored slightly lower. No built designs were compared. That is still the largest gap on the list, and the next comparison planned: the same tasks, model, tools and simulated customer, without the stages, gates or knowledge bank. In the other project, Claude Code and the project's own loop could not be told apart on the same model: +1.2 points (-7.0 to +9.3).",
       "ev": [
        {
         "label": "the other project's report",
@@ -95,9 +95,9 @@
        }
       ],
       "id": "plain",
-      "label": "Not tried yet",
+      "label": "Partly answered",
       "q": "Is it better than a plain coding agent with the same tools?",
-      "state": "not_tried"
+      "state": "part"
      },
      {
       "a": "The existing records give a first answer. The two rounds passed 7 and 6 of 16 development tasks on both the agent's own checks and the hidden tests (tests written beforehand that the agent never sees); a perfect choice between the two would have passed 9. The counts are those after two scoring faults were mended. The agent's own checks cannot make that choice yet: in the second round they passed 11 designs, and 5 of those failed the hidden tests. The two rounds used different versions of the agent, so this is a guide only.",
@@ -133,7 +133,7 @@
       "state": "built"
      },
      {
-      "a": "Both exist behind switches that are off by default. One live run has split a design into blocks; it passed its hidden tests in simulation, and the flow did not sign it off because of a fault in its own checks. No live run has reused a block. No gain is claimed for either.",
+      "a": "Both exist behind switches that are off by default. One live run has split a design into blocks; it passed its hidden tests in simulation, and the flow did not sign it off because of a fault in its own checks. Reuse has had single live runs, in simulation only. Where a library block fitted, it was copied in and the design passed the flow's checks and its hidden tests. Where a tempting block did not fit, it was left alone; that design passed its hidden tests and failed the flow's own checks over a reset the request had not asked for. No gain is claimed for either.",
       "ev": [
        {
         "label": "designs in blocks",
@@ -162,7 +162,7 @@
    {
     "rows": [
      {
-      "a": "The knowledge bank is the FPGA design know-how the agent is given. Runs with and without it have not been compared here. In the other project, a pack of RTL know-how made no difference that could be seen: +1.0 points (-2.7 to +4.7).",
+      "a": "The knowledge bank is the FPGA design know-how the agent is given. At the asking stage, with a model in place of the customer, FPGA knowledge given as written notes made no visible difference. It has not been compared on built designs. In the other project, a pack of RTL know-how made no difference that could be seen: +1.0 points (-2.7 to +4.7).",
       "ev": [
        {
         "label": "the other project's report",
@@ -171,9 +171,9 @@
        }
       ],
       "id": "knowledge",
-      "label": "Not tried yet",
+      "label": "Partly answered",
       "q": "Does the knowledge bank help?",
-      "state": "not_tried"
+      "state": "part"
      },
      {
       "a": "Failures are studied and turned into fixes, but a person or a planning session does that, not the agent. In the other project, lessons the agent wrote for itself made no difference that could be seen: +1.6 points (-3.1 to +6.6).",
@@ -203,12 +203,20 @@
       "state": "not_tried"
      },
      {
-      "a": "It is now the main work, with no result yet. One trial was stopped because its scoring method failed its own accuracy check, so it says nothing either way.",
+      "a": "Tried: no better than a plain model so far, and slightly lower in score, with a model as customer, at the asking stage; no built designs were compared. It is still the main work. An earlier trial was stopped because its scoring method failed its own accuracy check, so it says nothing either way.",
       "ev": [],
       "id": "asking",
-      "label": "Tried, undecided",
+      "label": "Partly answered",
       "q": "Could it ask the user better questions?",
-      "state": "undecided"
+      "state": "part"
+     },
+     {
+      "a": "It matters. A model on its own, with no agent around it, given the full specification, built every small task tried so that it passed the hidden tests. From the specification the agent's interview reached with a simulated customer, the same model lost some designs. So the requirements are settled first. Limits: small tasks, one builder model, one run each, simulation only, and the hidden tests were written from the full specification.",
+      "ev": [],
+      "id": "specification",
+      "label": "Partly answered",
+      "q": "Does the specification decide whether a design comes out right?",
+      "state": "part"
      }
     ],
     "title": "Knowledge and learning"
@@ -254,7 +262,7 @@
   ],
   "lede": "The ideas someone who builds agents would raise first, and where each stands. Several obvious ones have not been tried on this project yet.",
   "note": "\"The other project\" is the author's CVDP RTL Agent, a different agent on small RTL problems. Its results suggest what to expect here. They do not measure FPGA Force.",
-  "reviewed": "2026-12-27",
+  "reviewed": "2026-12-29",
   "title": "Have you tried ...?"
  }
 }

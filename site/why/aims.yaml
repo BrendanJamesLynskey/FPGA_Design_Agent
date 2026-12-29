@@ -10,8 +10,8 @@ aims:
     text: "Knowledge that prevents mistakes, misunderstandings and omissions. It is the main reason for a specialised agent beside a general one."
     gain: "fewer faults found late, on the bench or by a customer."
     today: "the agent has a private bank of FPGA know-how."
-    not_shown: "whether the bank helps; runs without it have not been compared."
-    longer: "The bank is a set of short written skills on clock crossings, resets, timing, constraints and the habits of each device family. Code chooses which ones a role is given, from facts such as the board and the number of clocks, and the public repository lists the bank's units by name and fingerprint. Some of the same knowledge is also in the checks, which refuse known mistakes whatever the model believes. What nobody has measured is whether an agent with this knowledge makes fewer mistakes than the same model without it."
+    not_shown: "that the bank helps. At the asking stage, FPGA knowledge given as text made no visible difference; built designs have not been compared."
+    longer: "The bank is a set of short written skills on clock crossings, resets, timing, constraints and the habits of each device family. Code chooses which ones a role is given, from facts such as the board and the number of clocks, and the public repository lists the bank's units by name and fingerprint. Some of the same knowledge is also in the checks, which refuse known mistakes whatever the model believes. What nobody has measured is whether an agent with this knowledge makes fewer mistakes in finished designs than the same model without it. At the asking stage, with a model in place of the customer, knowledge given as text made no visible difference."
     records: [knowledge/PACKS.md, docs/skill_compiler.md, docs/design_standards.md]
   - id: enough
     title: "Knowing when enough is known"
@@ -20,6 +20,7 @@ aims:
     gain: "less work on building the wrong thing."
     today: "the agent asks about gaps in a request; a stricter check is off by default."
     not_shown: "that it can tell; in an early trial few designs reached agreed requirements."
+    why_first: "A model on its own, given the full specification, built every small task tried so that it passed the hidden tests. From the specification the agent's interview reached with a simulated customer, it lost some designs. Small tasks, one builder model, simulation only."
     longer: "In the stricter check, readers who see only the written requirements predict what the design will do in awkward cases. Where they differ, or cannot say, the agent has a question to ask, and it stops rather than guess. In its early trial most of the small designs stopped before the requirements were settled, so it is not ready for use. A change to a requirement is meant to reopen both the requirements and the checks that rest on them: the work goes round in loops, and each loop starts from a complete set."
     records: [docs/requirements_readiness.md, results/227_requirements_readiness/README.md]
   - id: levels
@@ -46,7 +47,7 @@ aims:
     text: "A block that has been verified is picked up, not written again. An internal choice nobody has fixed, such as the type of memory, stays open until a measurement can settle it."
     gain: "work is paid for once, with no choice locked in by accident."
     today: "a library of measured blocks; the route that reuses them is off by default."
-    not_shown: "any live run that reuses a block, or carries an open choice through."
+    not_shown: "that reuse saves work, or how often it works; it has had single live runs, in simulation only. No run has carried an open choice through."
     longer: "The library's blocks were built by a general coding agent, and each entry gives its interface, its variants and what they cost on a named part. With the route switched on, a chosen block is copied in unchanged, checked against its record and tested again inside the new design. Tools exist that build several variants of a block and compare them. Nothing yet records which choices are still open and hands them down from stage to stage."
     records: [ip_lib/README.md, docs/reuse.md, docs/ip_variants.md]
   - id: vendors
@@ -58,5 +59,5 @@ aims:
     not_shown: "any result of the agents on the second vendor's devices."
     longer: "A board's description names its vendor, and the same starting command then runs that vendor's tools and writes its results in the same form. The second vendor's flow supports the MAX 10 family. Its checks are fewer, and the document lists what a run there is not judged on. No result of FPGA Force's agents is claimed for it."
     records: [docs/quartus_back_end.md]
-next: "A new front end for the requirements is in progress; no result of it is published."
+next: "A new way of asking about requirements, tried with a model as customer, did no better than a plain model's and scored slightly lower; no designs were built."
 picture: "The aim, not a result."

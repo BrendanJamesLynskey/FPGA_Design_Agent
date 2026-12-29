@@ -237,5 +237,5 @@ def checking(H: dict) -> str:
     return (f'<details class="more" id="checking"><summary>{e(C["heading"])}</summary><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in C["points"])
             + "<li><b>No gain from the fixes.</b> Two rounds of the same tasks are too close to tell apart.</li>"
               "<li><b>No score on unseen tasks.</b> Every result so far is on tasks used while building it.</li></ul>"
-              "<p>A first score on unseen tasks, runs with an engineer in them, and the result awaited from comparing its requirements capture with a plain model "
-              "would change this view.</p></details>")
+              "<p>A first comparison is in: with a model as customer, at the asking stage, FPGA Force's new way of asking did no better than a plain model's, and scored slightly lower. "
+              "No built designs were compared. A first score on unseen tasks and runs with an engineer in them would change this view.</p></details>")

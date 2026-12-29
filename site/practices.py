@@ -34,6 +34,8 @@ def check_records(state: dict[str, str]) -> None:
         assert run["contract_accepted"] and run["visits"][-1]["whole_ok"] and "One request has gone through it" in read("docs/hier_method.md"), "the run behind the blocks' rows is gone"
     if state["reuse"] == "built":
         assert re.search(r"No live\s+model has used the switch", read("docs/reuse.md")), "reuse has had a live run: change the row"
+    if state["reuse"] == "used":
+        assert re.search(r"Live\s+runs with a model", read("docs/reuse.md")), "the public record of the live reuse runs is gone"
     if state["engineers"] == "idea":
         assert "Blocks are done one after another" in read("docs/hier_method.md"), "blocks may now have their own designers: change the row"
 
@@ -42,7 +44,7 @@ def build() -> dict:
     y = yaml.safe_load((HERE / "why" / "practices.yaml").read_text())
     assert tuple(y["states"]) == STATES
     order = [STATES.index(r["state"]) for r in y["rows"]]
-    assert order == sorted(order) and set(order) == set(range(len(STATES))), "the rows are grouped by state, the most advanced first"
+    assert order == sorted(order), "the rows are grouped by state, the most advanced first"
     for r in y["rows"]:
         assert all(r[k] for k in ("practice", "does", "proof")) and (r["records"] or r["state"] == "idea"), f"{r['id']}: a state without a file behind it"
         assert not re.search(r"\d", " ".join(r[k] for k in ("practice", "does", "proof"))), f"{r['id']}: a figure typed in the prose"
@@ -85,7 +87,8 @@ def _draw(P: dict, wide: bool) -> str:
     if wide:
         o.append(f'<text class="cap3" x="2" y="{y:g}">{e(P["left"])}</text><text class="cap3" x="430" y="{y:g}">{e(P["right"])}</text>')
         y += 14
-    for state in STATES:
+    shown = [s for s in STATES if any(r["state"] == s for r in P["rows"])]                  # a state with no row is not drawn
+    for state in shown:
         S = P["states"][state]
         key = [S["means"]] if wide else wrap(S["means"], 48)
         h = 26 if wide else 26 + 16 * len(key)
@@ -105,7 +108,7 @@ def _draw(P: dict, wide: bool) -> str:
             y += h
             o.append(f'<line class="hair" x1="0" y1="{y:g}" x2="{w}" y2="{y:g}"/>')
         y += 10
-    desc = "".join(f'{s["label"]}: {s["means"]}. ' for s in (P["states"][k] for k in STATES)) + " ".join(f'{P["states"][r["state"]]["label"]}: {r["practice"]}. {r["does"]}' for r in P["rows"])
+    desc = "".join(f'{s["label"]}: {s["means"]}. ' for s in (P["states"][k] for k in shown)) + " ".join(f'{P["states"][r["state"]]["label"]}: {r["practice"]}. {r["does"]}' for r in P["rows"])
     return home._svg("pr" + ("w" if wide else "n"), w, round(y), "What a good engineering team does, what FPGA Force does about it, and how far that has got", desc, "".join(o))
 
 

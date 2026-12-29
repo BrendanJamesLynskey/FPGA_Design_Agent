@@ -66,6 +66,7 @@ def section(A: dict, long: bool = False) -> str:
         f'<div class="gain" id="aim-{e(a["id"])}"><h3>{e(a["title"])}</h3><p>{e(a["text"])}</p>'
         + f'<p><b>A team would gain:</b> {e(a["gain"])}</p>'
         + f'<p><b>Today:</b> {e(a["today"])}</p><p><b>Not shown:</b> {e(a["not_shown"])}</p>'
+        + (f'<p><b>Why requirements come first:</b> {e(a["why_first"])}</p>' if a.get("why_first") else "")
         + (f'<details class="more"><summary>What exists and what is missing, with the files</summary><p>{e(a["longer"])}</p><p class="evl">Files: {files(a)}</p></details>')
         + "</div>" for a in A["aims"])
     return (f'<h2 id="aims">{e(A["heading"])}</h2><p>{e(A["intro"])}</p>{picture(A["picture"])}<div class="gains aims">{cards}</div><p>{e(A["next"])}</p>')
