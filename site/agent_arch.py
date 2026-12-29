@@ -81,13 +81,13 @@ GATE_WORDS = {
     "bitstream_ila": "debug bitstream built",
     "bringup_ready": "bring-up files ready",
     "bringup": "board tests pass",
-    "signoff": "every requirement has evidence",
+    "signoff": "every requirement has a passing check that names it",
 }
 #: which roles node_work runs in each stage (agent/graph/run.py node_work: stage 0 clarify; stage 2 model, tests, rtl;
 #: stage 9 rtl then tests for the bring-up files; every other stage rtl). Checked against the recorded turn traces.
 ROLE_STAGES = {0: ["clarify"], 2: ["model", "tests", "rtl"], 9: ["rtl", "tests"]}
 ROLE_WORDS = {
-    "clarify": ("Clarifier", "Turns the plain-English request into a structured spec, asking about what it leaves open."),
+    "clarify": ("Clarifier", "Turns the plain-English request into a structured spec, asking about the gaps it finds."),
     "model": ("Modeller", "Writes a short Python reference model of the design from the spec alone. Blind to the RTL: never sees it."),
     "tests": ("Verifier", "Writes the tests and the test plan from the spec and the model. Never sees the RTL. Its own tests never decide a result; the hidden tests do."),
     "rtl": ("Designer", "Writes the architecture, SystemVerilog, constraints and probes, and does every repair. Implementation in the vendor tools is run by the deterministic flow, not by this role."),

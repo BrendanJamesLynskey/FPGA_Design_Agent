@@ -79,7 +79,7 @@
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/design_standards.md"
     }
    ],
-   "short": "Latches, unregistered pin-to-pin paths, logic clocked by asynchronous edges: questioned early, with an alternative and its cost.",
+   "short": "Latches, unregistered pin-to-pin paths, asynchronous clock edges: questioned early, with cost and alternative.",
    "text": "Latches, logic straight from pin to pin with no register, logic clocked by asynchronous edges: each is questioned while the requirements are set, with an alternative and its cost.",
    "title": "Questioning what an FPGA does badly",
    "today": "an asynchronous reset is questioned; latches and clocks made in logic are refused in the code."
@@ -103,9 +103,9 @@
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/ip_variants.md"
     }
    ],
-   "short": "Use a verified block again, not a new one. Leave a choice open until a measurement can settle it.",
+   "short": "Reuse a verified block. Leave a choice open until a measurement settles it.",
    "text": "A block that has been verified is picked up, not written again. An internal choice nobody has fixed, such as the type of memory, stays open until a measurement can settle it.",
-   "title": "Using verified blocks again, and leaving choices open",
+   "title": "Reusing verified blocks, leaving choices open",
    "today": "a library of measured blocks; the route that reuses them is off by default."
   },
   {
@@ -119,7 +119,7 @@
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/quartus_back_end.md"
     }
    ],
-   "short": "The same request and the same checks should serve devices from more than one vendor.",
+   "short": "One request and checks should serve more than one vendor's devices.",
    "text": "The same request, and the same checks on the result, should serve devices from more than one vendor. Each design should still follow its own vendor's advice.",
    "title": "More than one vendor's devices",
    "today": "a flow for a second vendor stands beside the first, with fewer checks."

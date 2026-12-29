@@ -15,5 +15,5 @@ def body(C: dict) -> str:
             out.append(f'<details class="area standrow" id="{e(r["id"])}"><summary><span class="an">{e(r["q"])}</span><span class="as">{e(r["label"])}</span></summary><div class="abody"><p><strong>{e(r["label"])}.</strong> {e(r["a"])}</p>'
                        + (f'<p class="small muted">Records: {ev}</p>' if ev else "") + "</div></details>")
         out.append("</div>")
-    out.append('<p class="next">Next: <a href="traceability.html">Traceability</a> shows, design by design, which checks cover each requirement.</p>')
+    out.append('<p class="next">Next: <a href="traceability.html">Traceability</a> shows, design by design, which checks name each requirement.</p>')
     return "".join(out)
