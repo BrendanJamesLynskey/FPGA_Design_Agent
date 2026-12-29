@@ -35,7 +35,7 @@ A changed knowledge-bank pin is reported, not re-run (it changes advice, not evi
 is :data:`DOC_ONLY`: nothing to re-run, and resume reports that the handover is current.
 
 Notes for brief 62B (the joint closure loop re-enters at any stage): reuse :func:`prepare`'s state shape
-(``stage``, ``owners``, ``note``/``note_role``, ``resumed_from``) and :data:`STAGE_OF_KIND`; the graph needs no other hook.
+(``stage``, ``owners``, ``note``/``note_role``, ``change_request``, ``resumed_from``) and :data:`STAGE_OF_KIND`; the graph needs no other hook.
 """
 
 from __future__ import annotations
@@ -444,6 +444,23 @@ def missing_layout(ddir: Path) -> list[str]:
 CONSTRAINTS_ONLY_NOTE = " (This request is about the constraints only: change the constraints file, and leave the RTL, the model and the tests as they are.)"
 
 
+#: brief 477 C: how a repeat visit of the entry stage is told the request again
+CARRIED_REQUEST = "The change request this run was started with. It stands until this stage passes; keep what is already done of it: {}"
+
+
+def carried_request(state: dict, n: int, role: str, note: str) -> str:
+    """``note`` as ``role`` is to read it at a visit of stage ``n``, with the request that started the run while the entry stage has not passed (brief 477 C).
+    A visit takes the note out of the state, so after a failed gate the request was in no message. The first visit has it as its note; a later note (an edit,
+    a spec return, an architecture change) is kept and leads. No request, another stage or another role: ``note`` as it is."""
+    r = state.get("change_request") or {}
+    text = r.get("text") or ""
+    if (not text or r.get("stage") != n or r.get("role") != role or text in (state.get("note") or "")
+            or any(h.get("n") == n and h.get("passed") and h.get("gated", True) for h in state.get("history") or [])):
+        return note
+    again = CARRIED_REQUEST.format(text)
+    return f"{note}\n{again}\nWhere the two differ, follow the note above." if note else again
+
+
 def prepare(ddir: Path, rt, entry: dict, change: str | None, attach: list[Path] | None = None) -> dict[str, Any]:
     """Rebuild the graph state for ``rt`` (a new run named after the design): copy the design, carry the architecture
     approval when the entry is after stage 1, and build the initial graph state."""
@@ -472,6 +489,7 @@ def prepare(ddir: Path, rt, entry: dict, change: str | None, attach: list[Path] 
     if change:
         state["note"] = change
         state["note_role"] = ROLE_OF_STAGE.get(n, "rtl")
+        state["change_request"] = {"stage": n, "role": state["note_role"], "text": change}      # brief 477 C: told again until this stage passes
         owners = {r: [f"CHANGE REQUEST (resume of {H.rel(ddir)}): {change}"] for r in owners_of_kind(kind, ddir)}
         if owners:
             state["owners"] = owners
