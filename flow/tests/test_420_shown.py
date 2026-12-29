@@ -140,6 +140,12 @@ def test_the_origin_is_the_statement_the_requirement_is_linked_to(tmp_path) -> N
     assert "CUST-01" in origin(**{"from": ["CUST-01", "CUST-02"]})["detail"] and "q7" in origin(**{"from": ["CUST-01", "CUST-02"]})["detail"]
     by_words = RR.origin_of({"text": text}, {}, request)
     assert origin() == by_words == origin(**{"from": ["CUST-99"]})                       # no link, or one that is not on record: as before
-    # a guess nobody confirmed stays marked
+    # brief 485: the link comes before a default that is only alike in words; with no link the default is still found, and a figure that only the default holds keeps the mark
     q = [{"question": "A press and an automatic step at the same time: how does the count move?", "answer": "one step", "status": "defaulted", "by": "default", "risk": "high"}]
-    assert origin(**{"from": ["CUST-01"], "rq": q})["unconfirmed"]
+    linked = origin(**{"from": ["CUST-01"], "rq": q})
+    assert linked["kind"] == "spec" and not linked["unconfirmed"] and "nobody" not in linked["detail"]
+    assert origin(rq=q)["kind"] == "default" and origin(rq=q)["unconfirmed"]
+    text = "A press and an automatic step at the same time move the count one step within 7 clocks."
+    q[0]["answer"] = "one step, within 7 clocks"
+    seven = origin(**{"from": ["CUST-01"], "rq": q})
+    assert seven["kind"] == "spec" and seven["unconfirmed"] and "7 is not in the customer's words" in seven["detail"]

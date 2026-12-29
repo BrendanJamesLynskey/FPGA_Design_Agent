@@ -73,15 +73,14 @@ def test_shown_needs_the_yes_of_that_requirement_on_this_design_and_bench(lamp):
     assert word(lamp)[0] == rw.UNSHOWN and "changed since" in word(lamp)[1]
 
 
-def test_a_line_over_several_requirements_shows_only_the_one_whose_words_stand_in_it(lamp):
+def test_a_line_that_several_requirements_rest_on_shows_none_of_them(lamp):
+    """Brief 485: which of them was broken is not guessed from words that are alike."""
     led = lamp / "build/trace/customer_ledger.json"
     led.write_text(json.dumps({"entries": [{"id": i, "text": "Blink it every 100 ms, dark at the start."} for i in ("C1", "C3")]}))
-    page2(lamp, lines=[{**LINES[0], "quotes": ["Blink it every 100 ms, dark at the start"]}])
-    assert word(lamp)[0] == rw.SHOWN and word(lamp, "REQ-03")[0] == rw.UNSHOWN
-    page2(lamp, lines=[{**LINES[0], "line": "The lamp blinks every 100 ms and is off after reset.", "quotes": ["Blink it every 100 ms, dark at the start"]}])
-    assert word(lamp)[0] == word(lamp, "REQ-03")[0] == rw.UNSHOWN                       # one fault, two requirements: it does not say which
-    page2(lamp, lines=[{**LINES[0], "line": "The lamp blinks every 200 ms.", "quotes": ["Blink it every 100 ms, dark at the start"]}])
-    assert word(lamp)[0] == rw.UNSHOWN and "covers other requirements too" in word(lamp)[1]
+    for line in ("The lamp blinks every 100 ms.", "The lamp blinks every 100 ms and is off after reset.", "The lamp blinks every 200 ms."):
+        page2(lamp, lines=[{**LINES[0], "line": line, "quotes": ["Blink it every 100 ms, dark at the start"]}])
+        assert word(lamp)[0] == word(lamp, "REQ-03")[0] == rw.UNSHOWN
+        assert "the customer's words behind this line are also behind REQ-03, and the record does not tell which requirement was broken" in word(lamp)[1]
 
 
 def test_what_the_bench_says_it_cannot_test_is_not_checked_and_a_plain_remark_accuses_nobody(lamp):

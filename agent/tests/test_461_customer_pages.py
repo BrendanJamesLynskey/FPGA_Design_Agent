@@ -46,7 +46,7 @@ def test_page_1_is_printed_from_the_customers_words_and_says_who_signed_it(go):
     md = (cp.folder(rt) / "page1.md").read_text()
     assert "| L02 | Each byte is doubled before it is added. | R | Send known bytes and compare the sums. | A byte is added as it is. |" in md
     assert "**Needs your decision**" in md and "**Assumed by the engineer: say no to any**" in md and "Not signed by a person." in md
-    assert "**Not on this table**" in md and "Reset of the sum" in md
+    assert "**Not on this table (notes of the writer of this page, not checked)**" in md and "Reset of the sum" in md
     assert not (rt.design / "customer_pages").exists()                                  # no role can read it
 
 
@@ -237,7 +237,7 @@ def test_page_2_says_yes_only_where_the_bench_noticed(finished):
     rt = finished
     assert marks(rt) == {"L02": ("yes", None), "L03": ("not shown", "not shown"), "L04": ("yes", None)}
     md = (cp.folder(rt) / "page2.md").read_text()
-    assert "| shown: stream | yes: a byte is passed on as it is | - |" in md and "NOT SHOWN, every test still passed: the word shown while it waits" in md and "tests passed, not shown to fail: a fault made on purpose went unnoticed" in md
+    assert "| shown: stream | yes: a byte is passed on as it is | - (no time, count, limit or wait in the line) |" in md and "NOT SHOWN, every test still passed: the word shown while it waits" in md and "tests passed, not shown to fail: a fault made on purpose went unnoticed" in md
     assert "Not run: formal proof of these lines, the hardware." in md and "Not signed by a person." in md
     assert "**L01** What does the result number do after the largest one? The design: It starts again at 0." in md and "Not read from the design: L05." in md   # a fragment that is not in the RTL
     assert fs.rtl_sha(rt.design) == json.loads((cp.folder(rt) / "faults/delivered/bench.json").read_text())["rtl_sha"]

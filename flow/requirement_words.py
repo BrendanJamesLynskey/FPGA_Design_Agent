@@ -4,9 +4,9 @@ A requirement counts as passed for the gates when its number stands in the tag o
 keep that rule; the words that a person reads are worked out here, for the ``simulation`` method (formal, analysis and board evidence keep their own):
 
 =====================================  ==============================================================================================================
-``shown``                              its test passed, and that test failed when a line of the customer's that is this requirement was broken on purpose
-                                       (:func:`agent.graph.customer_pages.shown` says "yes"; it is read from page 2's record and worked out nowhere else)
-``test passed, not shown to fail``     the tag and the pass are there and nothing more; the reason stands beside it
+``shown``                              its test passed, and that test failed when a line of the customer's was broken on purpose that this requirement is linked to, in the
+                                       part that is this requirement (:func:`_alone`). The "yes" of the line is page 2's, worked out nowhere else
+``test passed, not shown to fail``     the tag and the pass are there, and no record shows that the test fails when just this is broken; the reason stands beside it
 ``partly checked``                     a later version of the bench checks less than an earlier one did (:mod:`agent.graph.bench_change`)
 ``not checked``                        the bench itself says that it cannot test this requirement
 =====================================  ==============================================================================================================
@@ -116,35 +116,44 @@ def _norm(s: Any) -> str:
 
 
 def _figures(s: str) -> set[str]:
-    return set(re.findall(r"(?<![\w.])(?:0x[0-9a-f]+|\d+(?:\.\d+)?)", s.lower())) | {w.lower() for w in re.findall(r"\b[A-Z][A-Z0-9_]{2,}\b", s)}
+    said = re.sub(r"\([^()]*\)", " ", str(s)).lower()
+    return set(re.findall(r"(?<![\w.])0x[0-9a-f]+", said)) | {str(float(x)) for x in re.findall(r"(?<![\w.])(?!0x)\d+(?:\.\d+)?", said)}
 
 
-def _is_the_line(text: str, line: dict[str, Any]) -> bool:
-    """Do the words of the requirement stand in the line? Every figure and capital name of it, and at least two thirds of its other words."""
-    from flow.requirements_report import _coverage, _tokens
-    said = f"{line.get('line', '')} {line.get('check', '')}"
-    return _figures(text) <= _figures(said) and _coverage(_tokens(text), _tokens(said)) >= 0.66
+def _froms(r: dict[str, Any]) -> list[str]:
+    f = r.get("from")
+    return [str(i) for i in (f if isinstance(f, list) else [f] if f else [])]
+
+
+def held(line: dict[str, Any], entries: dict[str, dict[str, Any]]) -> set[str]:
+    """The customer's statements that a line rests on: its quotes stand in them or they in its quotes, whole or by a sentence (a quote may run over two statements)."""
+    quotes = [_norm(q) for q in line.get("quotes") or []]
+    quotes += [s for q in quotes for x in re.split(r"(?<=[.;?!])\s+", q) if len(s := _norm(x)) >= 20]
+    return {i for i, e in entries.items() if (t := _norm(e.get("text"))) and any(q and (q in t or (len(t) >= 12 and t in q)) for q in quotes)}
 
 
 def lines_of(requirements: list[dict[str, Any]], entries: dict[str, dict[str, Any]], page: dict[str, Any]) -> dict[str, dict[str, bool]]:
-    """``{requirement: {line id: is it this requirement?}}``. A line belongs to a requirement when both rest on the same statement of the customer's (the requirement's
-    ``from``, the line's quotes). It **is** the requirement only when this requirement's words stand in it and no other's do: one fault breaks one thing, and a line that holds
-    four requirements does not say which."""
+    """``{requirement: {line id: is it the only requirement on that line?}}``. A line belongs to a requirement when both rest on the same statement of the customer's (the
+    requirement's ``from``, the line's quotes). Words are not compared (brief 485): a requirement is a rewording, and two that share words are not the same."""
     out: dict[str, dict[str, bool]] = {}
     for x in page.get("lines") or []:
-        if x.get("kind") != "settled":
-            continue
-        quotes = [_norm(q) for q in x.get("quotes") or []]
-        held = {i for i, e in entries.items() if (t := _norm(e.get("text"))) and any(q and (q in t or (len(t) >= 12 and t in q)) for q in quotes)}
-        mine = []
-        for r in requirements:
-            f = r.get("from")
-            if held & {str(i) for i in (f if isinstance(f, list) else [f])}:
-                mine.append(r)
-        said = [r for r in mine if _is_the_line(str(r.get("text") or ""), x)]
-        for r in mine:
-            out.setdefault(str(r.get("id")), {})[str(x["id"])] = len(said) == 1 and r is said[0]
+        if x.get("kind") == "settled":
+            on = held(x, entries)
+            mine = [str(r.get("id")) for r in requirements if on & set(_froms(r))]
+            for rid in mine:
+                out.setdefault(rid, {})[str(x["id"])] = len(mine) == 1
     return out
+
+
+def outputs_of(spec: dict[str, Any]) -> list[str]:
+    return [str(p["name"]) for p in spec.get("ports") or [] if isinstance(p, dict) and p.get("name") and str(p.get("direction") or p.get("dir")).lower() in ("out", "output", "inout")]
+
+
+def _drives(r: dict[str, Any], outputs: list[str]) -> set[str]:
+    """The outputs a requirement speaks of: those it creates and those its text names, one too many rather than one too few."""
+    from flow import line_claims
+    made = {str(v).split("[")[0] for c in r.get("creates") or [] if isinstance(c, dict) for v in c.values()}
+    return (made & set(outputs)) | set(line_claims.named(str(r.get("text") or ""), outputs, loose=True))
 
 
 # ---- the records of the run ------------------------------------------------------------------------------------------------------------
@@ -153,7 +162,8 @@ def records(design: Path, spec: dict[str, Any]) -> dict[str, Any]:
     """What the run's folder holds about this design as it is now. Never raises: what cannot be read is as if it were not there."""
     design = Path(design)
     run = design.parent
-    out: dict[str, Any] = {"lines": {}, "rows": {}, "why": STEP_OFF, "changes": _json(run.joinpath(*CHANGES)) or {}, "said": {}, "twice": set()}
+    out: dict[str, Any] = {"lines": {}, "rows": {}, "why": STEP_OFF, "changes": _json(run.joinpath(*CHANGES)) or {}, "said": {}, "twice": set(),
+                           "reqs": {str(r.get("id")): r for r in spec.get("requirements") or [] if isinstance(r, dict)}, "outputs": outputs_of(spec), "page": {}, "entries": {}}
     names: list[str] = []
     for p in sorted((design / "tests").glob("*.py")):
         names += re.findall(r"^\s*async def (\w+)", p.read_text(errors="replace"), re.M) if not p.stem.endswith("_hw") else []
@@ -173,34 +183,79 @@ def records(design: Path, spec: dict[str, Any]) -> dict[str, Any]:
             out["why"] = "the design or its bench changed since each line was broken on purpose"
             return out
         entries = {str(e.get("id")): e for e in (_json(design / "build" / "trace" / "customer_ledger.json") or {}).get("entries") or []}
-        out["lines"] = lines_of([r for r in spec.get("requirements") or [] if isinstance(r, dict)], entries, page)
+        out["lines"], out["entries"] = lines_of(list(out["reqs"].values()), entries, page), entries
+        out["page"] = {str(x["id"]): x for x in page.get("lines") or []}
         out["rows"] = {str(r["id"]): r for r in two["rows"]}
-        out["why"] = "no line of page 1 rests on the same words of the customer"
+        out["why"] = "no line of page 1 quotes a statement of the customer's that this requirement is linked to"
     except Exception as e:                                    # noqa: BLE001 (words must never stop a report)
         out["why"] = f"the record of the lines broken on purpose could not be read ({type(e).__name__})"
     return out
 
 
+def lines_broken(design: Path) -> bool:
+    """Were the customer's lines broken on purpose in this run, as far as page 2's record goes?"""
+    two = _json(Path(design).parent / "customer_pages" / "page2.json") or {}
+    return any((r.get(k) or {}).get("mark") in ("yes", "not shown") for r in two.get("rows") or [] if r.get("judge") == "simulation" for k in ("first", "small"))
+
+
+def _alone(rid: str, lid: str, got: dict[str, Any], rec: dict[str, Any]) -> str:
+    """"" when the fault that was noticed in line ``lid`` broke this requirement and no other can be meant; else why that cannot be said. Read from the links, the ports each
+    requirement drives, the recordings (:mod:`flow.line_claims`) and the customer's figures; no word of a model's is read."""
+    from flow import line_claims as lc
+    reqs, line = rec["reqs"], rec["page"].get(lid) or {}
+    cov = got.get("cover") or lc.cover(str(line.get("line") or ""), [{"first": [], "later": [], "values": {}}], rec["outputs"])
+    first = set(cov.get("broken") or [])
+    drives = {r: _drives(reqs[r], rec["outputs"]) for r, on in rec["lines"].items() if lid in on and r in reqs}
+    if first and drives.get(rid) and not drives[rid] & first:
+        return f"but it showed at {lc._and(sorted(first))}, not at {lc._and(sorted(drives[rid]))}, which this requirement speaks of"
+    others = sorted(r for r, d in drives.items() if r != rid and (not d or not first or d & first))
+    if others:
+        return f"but the customer's words behind this line are also behind {', '.join(others[:4])}{' and others' if len(others) > 4 else ''}, and the record does not tell which requirement was broken"
+    clean = set(cov.get("clean") or [])
+    if cov.get("cover") != lc.WHOLE and not (drives.get(rid, set()) & first and drives[rid] & first <= clean):
+        return "but " + (cov.get("say") or "the line says more than one thing, and the record does not tell which was broken")
+    mine = lc.claims(str(reqs[rid].get("text") or ""))
+    if len(mine["parts"]) > 1 or mine["times"]:
+        return "but this requirement says more than one thing, and the record does not tell which was broken"
+    shared = [str(rec["entries"][i].get("text") or "") for i in held(line, rec["entries"]) & set(_froms(reqs[rid]))]
+    given = {f for t in shared for f in _figures(t)}
+    there, here = given & _figures(str(line.get("line"))), given & _figures(str(reqs[rid].get("text")))
+    if not here <= there or (cov.get("cover") == lc.WHOLE and here != there):
+        return "but the line and this requirement do not hold the same figures of the customer's"
+    hit = drives.get(rid, set()) & first
+    if any(len(lc.claims(t)["parts"]) > 1 and not (hit and all(lc.one_of(t, o, rec["outputs"]) for o in hit)) for t in shared):
+        return "but the customer's sentence says more than one thing, and the record does not tell which was broken"
+    return ""
+
+
 def _faults(rid: str, tests: set[str], rec: dict[str, Any]) -> tuple[str, str]:
-    """:data:`SHOWN` or :data:`UNSHOWN` for one requirement, and why."""
-    whys: list[str] = []
-    for lid, same in sorted((rec["lines"].get(rid) or {}).items()):
+    """:data:`SHOWN` or :data:`UNSHOWN` for one requirement, and why. The lines it is linked to are read, the most telling first: one whose fault was noticed by a test that
+    names this requirement, and of those the one that the fewest requirements share."""
+    whys: list[tuple[int, int, str, str]] = []
+    share = lambda lid: sum(lid in on for on in rec["lines"].values())     # noqa: E731
+    for lid in sorted(rec["lines"].get(rid) or {}):
         row = rec["rows"].get(lid) or {}
+        if row.get("judge") == "files":
+            whys.append((2, share(lid), lid, f"line {lid} was compared with the design's files only: no fault was run against a test"))
+            continue
+        if row.get("judge") != "simulation":
+            whys.append((4, share(lid), lid, f"line {lid}: {row.get('result') or 'nothing on record'}"))
+            continue
         for kind in ("first", "small"):
             got = row.get(kind) or {}
-            if row.get("judge") != "simulation" or not got:
+            if not got:
                 continue
             seen = sorted(tests & set(got.get("tests") or []) - rec["twice"])
-            if got.get("mark") == "yes" and seen and same:
-                small = row.get("small") or {}
-                more = "; the smallest fault was not noticed" if kind == "first" and small.get("mark") == "not shown" else ""
-                return SHOWN, f"line {lid} was broken on purpose and {seen[0]} failed{more}"
-            if got.get("mark") == "yes":
-                whys.append(f"a fault in line {lid} was noticed, " + ("but by no test that names this requirement" if not seen else
-                            "but the line covers other requirements too, and which one the test looks at is not known"))
+            if got.get("mark") != "yes":
+                whys.append((3, share(lid), lid, f"line {lid}: {got.get('text')}"))
+            elif not seen:
+                whys.append((1, share(lid), lid, f"a fault in line {lid} was noticed, but by no test that names this requirement"))
+            elif why := _alone(rid, lid, got, rec):
+                whys.append((0, share(lid), lid, f"line {lid} was broken on purpose and {seen[0]}, which names this requirement, failed, {why}"))
             else:
-                whys.append(f"line {lid}: {got.get('text')}")
-    return UNSHOWN, whys[0] if whys else rec["why"]
+                more = "; the smallest fault was not noticed" if kind == "first" and (row.get("small") or {}).get("mark") == "not shown" else ""
+                return SHOWN, f"line {lid} was broken on purpose and {seen[0]} failed{more}"
+    return UNSHOWN, min(whys)[3] if whys else rec["why"]
 
 
 def of_simulation(rid: str, tests: list[str], rec: dict[str, Any]) -> tuple[str, str]:
@@ -224,7 +279,9 @@ def _simulated(m: dict[str, Any]) -> bool:
     """Does this method rest on a simulation that passed? Also one that was re-planned: its replacement is what ran."""
     if m.get("status") == "replaced":
         return (m.get("replacement") or {}).get("by") == "simulation" and m["replacement"].get("result") == "pass"
-    return m.get("method") == "simulation" and m.get("status") == "pass"
+    ran = [e for e in m.get("evidence") or [] if e.get("result") == "pass"]
+    instead = bool(ran) and all(re.search(r"^replan .*->\s*simulation$", str(e.get("how") or "")) for e in ran)      # a trace from before brief 416 calls this a pass of the first method
+    return m.get("status") == "pass" and (m.get("method") == "simulation" or instead)
 
 
 def mark(design: Path, rows: list[dict[str, Any]], spec: dict[str, Any]) -> dict[str, int]:
@@ -241,6 +298,9 @@ def mark(design: Path, rows: list[dict[str, Any]], spec: dict[str, Any]) -> dict
                 m["word"], m["word_why"] = of_simulation(r["id"], [e["name"] for e in m["evidence"] if e.get("result") == "pass"], rec)
                 found.append((m["word"], m["word_why"]))
         r["word"], r["word_why"] = r["result"], r["reason"]
+        files = [lid for lid in sorted(rec["lines"].get(r["id"]) or {}) if (rec["rows"].get(lid) or {}).get("judge") == "files" and "comparison only" in str(rec["rows"][lid].get("result"))]
+        if r["result"] == "not shown" and files:
+            r["word_why"] += f"; page 2 compares line {files[0]} with the design's files"
         if r["result"] == "pass" and found:
             r["word"], r["word_why"] = min(found, key=lambda x: _ORDER.index(x[0]))
             own = [m["method"] for m in r["methods"] if m["status"] == "pass" and "word" not in m] + (["instrument"] if (r.get("lab") or {}).get("status") == "pass" else [])

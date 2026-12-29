@@ -1004,6 +1004,8 @@ def record_role_message(rt: Runtime, role: str, text: str) -> None:
     text = str(text or "").strip()
     if not text:
         return
+    if customer_pages.on(getattr(rt, "cfg", None)):             # brief 485: what it asks the customer to confirm, before the text is cut
+        customer_pages.note_asks(rt, role, str(rt.session.stage), text)
     if len(text) > ROLE_MESSAGE_KEEP:
         text = text[:300] + f"\n[... {len(text) - ROLE_MESSAGE_KEEP} characters cut ...]\n" + text[-(ROLE_MESSAGE_KEEP - 300):]
     rt.last_role_message[role] = {"stage": rt.session.stage, "visit": rt.visit, "text": text}

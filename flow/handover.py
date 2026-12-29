@@ -806,7 +806,7 @@ def render_readme(h: dict, ddir: Path, prose: dict, svgs: dict) -> str:
         L += ["", "## Assumptions you did not confirm", "",
               "The agent settled these questions with its own default (nobody answered, or the answer was waived). A passing test shows the design "
               "matches the assumption, not that the assumption is what you want. Check the high-risk rows first.", "",
-              "| Risk | Question | The design used | How it was settled |", "|---|---|---|---|"]
+              "| Risk | Question | Taken by the specification | How it was settled |", "|---|---|---|---|"]
         L += [f"| {a['risk']} | {_cell(a['question'])} | {_cell(a['used'])} | {_cell(a['how'])} |" for a in h["assumptions"]]
     L += ["", "## Next steps", ""]
     L += [f"{i}. {s}" for i, s in enumerate(h["next_steps"], 1)]
