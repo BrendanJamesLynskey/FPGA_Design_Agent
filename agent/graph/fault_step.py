@@ -13,6 +13,7 @@ Everything is kept in ``<run>/customer_pages/faults/<line>/<first|small>/``. At 
 from __future__ import annotations
 
 import difflib
+import errno
 import hashlib
 import json
 import re
@@ -44,6 +45,7 @@ BENCH_FIRST_S = 1800                   # the bench on the delivered design
 WORK = ("build", "shown_to_fail")
 
 NO_ANSWER = "the model gave no usable answer"
+NOT_SENT = "the question could not be put to the model (our fault, not its)"
 
 
 class Limit(Exception):
@@ -56,6 +58,15 @@ class HarnessFault(Exception):
 
 class NoAnswer(Exception):
     pass
+
+
+class NotSent(NoAnswer):
+    """The call failed before a model saw it (brief 492): page 2 must not blame the model."""
+
+
+def _silence(e: NoAnswer) -> str:
+    """Why no answer came, with whose fault it was, once."""
+    return str(e) if str(e).startswith((NO_ANSWER, NOT_SENT)) else f"{NOT_SENT if isinstance(e, NotSent) else NO_ANSWER}: {e}"
 
 
 def sha(data: bytes | str) -> str:
@@ -255,7 +266,7 @@ class Step:
             rec.update(ok=True, edited=sorted(edits))
             self._edits = edits
         except NoAnswer as e:
-            rec["why"] = f"{NO_ANSWER}: {e}"
+            rec["why"] = _silence(e)
         except (ValueError, witness.NoInterface) as e:
             rec["why"] = cut.clip(str(e), cut.FIELD_CHARS)
         _write(out / "try.json", rec)
@@ -322,7 +333,7 @@ class Step:
             answer = (folder / "answer.txt").read_text() if (folder / "answer.txt").is_file() else "(none)"
             if t["by"] == "code":
                 answer = f"(the fault was made by code: {t.get('fault')})\n\n{answer}"
-            if n == TRIES and str(t.get("why")).startswith(NO_ANSWER):
+            if n == TRIES and str(t.get("why")).startswith((NO_ANSWER, NOT_SENT)):
                 raise NoAnswer(str(t["why"]))                 # not stored: nothing was learned about the line, and a later pass tries it again
             before = (answer, t.get("why") or f"A reader who saw only the recordings did not find the line broken ({rec['judge']['breaks_line']}): {rec['judge']['why']}")
         if rec["status"] == "counted":
@@ -360,7 +371,7 @@ class Step:
                     r = self.fault(x, k, delivered)
                 except NoAnswer as e:
                     silent += 1
-                    why = str(e) if str(e).startswith(NO_ANSWER) else f"{NO_ANSWER}: {e}"
+                    why = _silence(e)
                     self.log("fault_step_line", line=x["id"], kind=k, status="no answer", why=why[:200], used=dict(self.used))
                     if silent >= 2:
                         raise Limit(f"two lines in a row got no answer from the model ({why[:160]})") from None
@@ -403,14 +414,21 @@ def _results(folder: Path) -> tuple[set[str], set[str]]:
 
 # ---- one model call --------------------------------------------------------------------------------------------------------------------
 
+def _kind(e: Exception) -> type[NoAnswer]:
+    """Whose fault a failed call is: a request that no program can be started with is ours."""
+    ours = isinstance(e, TypeError | UnicodeEncodeError) or (isinstance(e, ValueError) and "null byte" in str(e)) or (isinstance(e, OSError) and e.errno == errno.E2BIG)
+    return NotSent if ours else NoAnswer
+
+
 def call(rt: Any, system: str, user: str, tag: str, used: dict, llm: Callable[[str, str, str], str] | None = None) -> str:
     """One tool-less call. Its tokens and cost count in the run; its turn does not, so that the stages after it keep the turns they had."""
+    user = user.replace("\0", "\\0")                         # brief 492: a recorded text may hold one, and no program can be started with it
     llm = llm or getattr(rt, "pages_llm", None)
     if llm is not None:
         try:
             return llm(system, user, tag)
         except Exception as e:                                # noqa: BLE001
-            raise NoAnswer(f"{type(e).__name__}: {str(e)[:200]}") from None
+            raise _kind(e)(f"{type(e).__name__}: {str(e)[:200]}") from None
     for k, name in (("usd", "cost"), ("tokens", "token")):    # the run's own limits: no call of the step starts past them
         cap = rt.meter.run_limits.get(k)
         if cap is not None and rt.meter.run.get(k, 0) >= cap:
@@ -427,7 +445,7 @@ def call(rt: Any, system: str, user: str, tag: str, used: dict, llm: Callable[[s
         over = {"effort": EFFORT} if e.kind == "claude_code" else None
         text = rt.resolver.text(PURPOSE, rt.session.stage, overrides=over, label=tag, claude_log=log, on_reply=counted)(system, user)
     except Exception as ex:                                   # noqa: BLE001 (no login, a timeout, a refused endpoint)
-        raise NoAnswer(f"{type(ex).__name__}: {str(ex)[:200]}") from None
+        raise _kind(ex)(f"{type(ex).__name__}: {str(ex)[:200]}") from None
     finally:
         rows = [json.loads(x) for x in log.read_text().splitlines()[before:]] if log.is_file() else []
         mine = [r for r in rows if r.get("tag") == tag]

@@ -45,12 +45,22 @@ def claims(line: str) -> dict[str, Any]:
     return {"parts": best, "times": times, "pair": pair}
 
 
+def _is_word(name: str, text: str, m: re.Match) -> bool:
+    """Is a port's name just the article "a" or "an" here (brief 492)? It is the port when it is written as one: in backticks, with an index or a value, or after "the", "port", "output"."""
+    if name not in ("a", "an"):
+        return False
+    before, after = text[:m.start()], text[m.end():]
+    return not ((before.endswith("`") and after.startswith("`")) or re.match(r"\s*(?:\[|=)", after) or re.search(r"\b(?:the|ports?|outputs?|signals?|pins?)\s+$", before, re.I))
+
+
 def named(text: str, outputs: Iterable[str], loose: bool = False) -> list[str]:
     """The outputs that a text names. An output whose name is also a plain word ("stops") counts only where it stands like a name, not in "the pump stops";
     ``loose``: everywhere."""
     out = []
     for n in outputs:
         for m in re.finditer(r"(?<![\w.])" + re.escape(n) + r"(?![\w])", str(text)):
+            if _is_word(n, str(text), m):
+                continue
             if loose or not (n.isalpha() and n.islower() and n.endswith("s")) or _ARTICLE.search(text[:m.start()]):
                 out.append(n)
                 break

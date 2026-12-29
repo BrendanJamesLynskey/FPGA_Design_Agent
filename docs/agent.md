@@ -348,7 +348,8 @@ The Start page offers "Build from a spec", "Verify existing RTL" (requirements a
 ## Two sheets for the person who asked (brief 461, `--customer-pages on`, off by default)
 
 Before the build a page of requirement lines, each with the customer's words, its check and what the check must catch, for a signature; after stage 2 each line is broken on purpose in a
-copy, and a second page says whether the design's own bench noticed. One extra graph node after `review`; not a gate. [customer_pages.md](customer_pages.md).
+copy, and a second page says whether the design's own bench noticed. One extra graph node after `review`; not a gate. `--claims on` (brief 492, off by default) cuts a sentence with several
+claims into linked statements and holds the agent's own choices against the customer's words. [customer_pages.md](customer_pages.md).
 
 ## Short questions with choices (brief 487, `--ask-form choices`, off by default)
 

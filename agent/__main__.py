@@ -343,6 +343,7 @@ def config_from_json(c: dict):
                   answers_note=c.get("answers_note", "off") or "off",   # brief 444
                   ask_form=c.get("ask_form", "proposed") or "proposed",   # brief 487
                   customer_pages=c.get("customer_pages", "off") or "off", customer_pages_limits=tuple(_literal(c.get("customer_pages_limits")) or ()),   # brief 461
+                  claims=c.get("claims", "off") or "off",             # brief 492
                   checks_off=switches.parse(c.get("checks_off")),     # brief 396
                   customer=__import__("agent.graph.customer", fromlist=["x"]).parse(c.get("customer")),     # brief 407
                   soc=c.get("soc", "off") or "off",        # brief 337B2
@@ -872,6 +873,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="brief 461: a page of requirement lines, each with your words, its check and what it must catch, before the build (with --interview on the run "
                         "waits for your signature or changes); after stage 2 each line is broken on purpose in a copy and a second page says whether the design's own "
                         "bench noticed (docs/customer_pages.md); not a gate; default off")
+    r.add_argument("--claims", choices=["off", "split", "choices", "on"], default="off",
+                   help="brief 492, with --customer-pages on: split = a sentence of yours that holds several claims is cut into separate statements, and requirements, page 1 and "
+                        "page 2 go by statement; choices = what the agent chose itself is held against your words, and what undercuts them is changed or shown to you as a "
+                        "decision; on = both (docs/customer_pages.md); not a gate; default off")
     r.add_argument("--customer-pages-limit", action="append", default=[], metavar="NAME=N",
                    help="a limit of the step that breaks each line (repeatable): calls, simulations or minutes, for the whole run")
     r.add_argument("--reuse", choices=["on", "off"], default="off",
@@ -1109,6 +1114,8 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
         from agent.graph import customer_pages as _pages     # brief 461
         why += _pages.refusals(SimpleNamespace(customer_pages=a.customer_pages, customer_pages_limits=tuple(a.customer_pages_limit), services=svc_on, hdl=hdl_flag or "sv",
                                                concurrency=a.concurrency, hier=a.hier, soc=a.soc))
+        from agent.graph import claims as _claims            # brief 492
+        why += _claims.refusals(SimpleNamespace(claims=a.claims, customer_pages=a.customer_pages))
         if a.customer_pages_limit and a.customer_pages != "on":
             why.append("--customer-pages-limit needs --customer-pages on")
         if a.library_trial and a.reuse != "on":                    # brief 465
@@ -1170,6 +1177,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      answers_note=a.answers_note,                                         # brief 444
                      ask_form=a.ask_form,                                                 # brief 487
                      customer_pages=a.customer_pages, customer_pages_limits=tuple(a.customer_pages_limit),          # brief 461
+                     claims=a.claims,                                                     # brief 492
                      checks_off=tuple(sorted(set(a.switch_off))),                         # brief 396
                      customer=tuple(sorted(set(a.customer))),                             # brief 407
                      reuse=a.reuse,                                                       # brief 386

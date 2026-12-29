@@ -19,7 +19,7 @@ from flow import failure_kind
 
 #: visits the Verifier gets alone when it keeps the check without citing a statement; after that ordinary routing takes it
 VERIFIER_ONLY_MAX = 2
-CITES = re.compile(r"\b(?:CUST-\d+|REQ-\w+)\b")
+CITES = re.compile(r"\b(?:CUST-\d+[a-p]?|REQ-\w+)\b")
 BENCH_FIRST_NOTE = ("[the bench's own check] A second read of the request found no statement that asks for the check that is failing:\n{rows}\n"
                     "Only you have been given this failure. If the request does not ask for it, remove or loosen the check. If it does, keep it and "
                     "cite the statement (its CUST or REQ id) in a comment beside the check. Do not change anything else.")

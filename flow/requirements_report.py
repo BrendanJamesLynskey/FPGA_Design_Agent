@@ -32,10 +32,11 @@ from typing import Any
 import yaml
 
 try:
-    from flow import gate_scope
+    from flow import customer_ledger, gate_scope
     from flow import requirement_words as rw
     from flow import traceability as tr
 except ImportError:                                  # run as a script: flow/ itself is on sys.path
+    import customer_ledger                           # type: ignore[no-redef]
     import gate_scope                                # type: ignore[no-redef]
     import requirement_words as rw                   # type: ignore[no-redef]
     import traceability as tr                        # type: ignore[no-redef]
@@ -130,7 +131,7 @@ def linked_origin(req: dict[str, Any], entries: dict[str, dict[str, Any]], reque
         words = " ".join(str(e["text"]).split())
         quote = words if len(words) <= 90 else words[:90].rsplit(" ", 1)[0] + " ..."
         if e.get("source") == "request":
-            at = next((n for n, x in enumerate(lines, 1) if words[:40] in x), 0)
+            at = next((n for n, x in enumerate(lines, 1) if " ".join(str(e.get("sentence", words)).split())[:40] in x), 0)
             out.append(f'your request{f", line {at}" if at else ""} ({e["id"]}): "{quote}"')
         else:
             out.append(f'the {str(e.get("source")).replace("answer ", "answer to question ")} ({e["id"]}): "{quote}"')
@@ -281,10 +282,12 @@ def _mark_doubts(design: Path, rep: dict[str, Any], spec: dict[str, Any]) -> Non
     """Each row of the report that comes from a doubted statement (its ``from``, or its own id) names it."""
     found = doubts(design)
     froms: dict[str, list[str]] = {}
+    pieces = customer_ledger.pieces(customer_ledger.load_ledger(design))
     for r in spec.get("requirements") or []:
         if isinstance(r, dict):
             f = r.get("from")
-            froms[str(r.get("id"))] = [str(x) for x in (f if isinstance(f, list) else [f] if f else [])]
+            mine_ = [str(x) for x in (f if isinstance(f, list) else [f] if f else [])]
+            froms[str(r.get("id"))] = mine_ + [i for x in mine_ if x in pieces for i in pieces[x]["of"]]      # brief 492: a doubt names the sentence, a link its piece
     for row in rep["requirements"]:
         for key, tested in (("doubted", False), ("failing", True)):
             ids = [d["id"] for d in found if bool(d.get("tested")) is tested]
@@ -304,7 +307,8 @@ def build_report(design: Path, t: dict[str, Any], spec: dict[str, Any], request:
     labs = lab_rows(design)
     names = gate_scope.load_names(design)
     try:
-        entries = {str(e.get("id")): e for e in json.loads(Path(design).joinpath("build", "trace", "customer_ledger.json").read_text()).get("entries") or []}
+        ledger = json.loads(Path(design).joinpath("build", "trace", "customer_ledger.json").read_text())
+        entries = {**{str(e.get("id")): e for e in ledger.get("entries") or []}, **customer_ledger.pieces(ledger)}
     except (OSError, ValueError):
         entries = {}
     for r in t.get("requirements") or []:
