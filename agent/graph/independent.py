@@ -59,6 +59,11 @@ def stage2_evidence(rt: Any, ev: dict, spec: dict, detail: list) -> None:
             return r.returncode, (r.stdout or "") + (r.stderr or "")
         got = omission.design_check(rt.design, rt.session.root, rt.cfg.board, str(spec.get("top") or rt.cfg.name), run)
         ev["omission"] = got
+        if "names" in got:                                   # brief 467: read by the requirements report
+            from agent.graph import created
+            empty = created.record(rt.run_dir, rt.design, got["names"])
+            if empty:
+                _log(rt, "created_names_not_counted", names=empty[:20])
         if got["not_checked"]:
             _log(rt, "omission_not_checked", why=got["not_checked"][:200])
         detail += [f"[{p}]" for p in got["problems"]]

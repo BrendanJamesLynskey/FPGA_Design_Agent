@@ -48,7 +48,17 @@ module tb #(parameter int HB = 0);
   realtime tx_edges[$];
   always @(txd) if (resetn) tx_edges.push_back($realtime);
 
-  initial begin : receiver
+  // brief 472: a reset drops the frame being received at once. Without this the receiver waited out the old frame after the release
+  // (up to 10 bit times, 87 us), missed a start bit that came in that time and then took a data edge for one.
+  initial forever begin : receiver_restart
+    fork
+      receive();
+      @(negedge resetn);
+    join_any
+    disable fork;
+  end
+
+  task automatic receive();
     logic [7:0] b;
     realtime t0, off;
     int k, ep;
@@ -78,7 +88,7 @@ module tb #(parameter int HB = 0);
       rx_q.push_back(b);
       rx_t.push_back(t0);
     end
-  end
+  endtask
 
   always @(hb) if (resetn && $realtime - t_rel > 100) hb_t.push_back($realtime);
 

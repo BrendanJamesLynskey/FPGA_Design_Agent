@@ -510,6 +510,7 @@ def style_step(design: Path, spec: dict[str, Any], llms: "LLMs", answerer: "Answ
             else:
                 a = ""
         if not a:
+            _note_refused(rnd, q, answerer)
             st["unanswered"] += 1
             unanswered.append(q)
             continue
@@ -718,6 +719,8 @@ def run_stage0(design: Path, spec: dict[str, Any], request: str, *, level: str, 
                 if str(a).strip().lower() not in ("", "not specified"):
                     q.answer, q.by, q.evidence = a, getattr(answerer, "name", "answerer"), ev
                     answered.append(q)
+                else:
+                    _note_refused(rnd, q, answerer)
         rnd["questions"] += [q.as_dict() for q in qs]
         # 6. amend from the answers
         if answered and budget.spend("amend"):
@@ -738,6 +741,12 @@ def run_stage0(design: Path, spec: dict[str, Any], request: str, *, level: str, 
             return _finish(design, spec, state, open_qs, state["stop"], budget)
     state["stop"] = f"the round limit ({limits.max_rounds}) was reached with questions still open"
     return _finish(design, spec, state, open_qs, state["stop"], budget)
+
+
+def _note_refused(rnd: dict[str, Any], q: Q, answerer: Any) -> None:
+    """Brief 472: a question the simulated customer answered with a refused quote stays open, and the record says which it was."""
+    if getattr(answerer, "refused", False):
+        rnd.setdefault("quote_refused", []).append({"id": q.id, "question": q.text})
 
 
 def _amend_apply(design: Path, spec: dict[str, Any], llm: LLM, answered: list[Q], rnd: dict[str, Any], repairs: list[str] | None = None) -> tuple[dict[str, Any], list[str], list[str]]:
@@ -780,6 +789,8 @@ def report_markdown(res: Result) -> str:
     if st.get("frozen"):
         fr = st["frozen"]
         out += [f"Frozen at {fr['frozen_at']} (version {fr['version']}, hash `{fr['hash']}`): {len(fr['ids'])} requirements. Later stages read this set; a change returns to stage 0 and is recorded.", ""]
+    if lost := [x for r in rounds for x in r.get("quote_refused") or []]:        # brief 472
+        out += ["Customer answered, quote refused (still open):", ""] + [f"- {x['id']}: {x['question']}" for x in lost] + [""]
     out += ["| Round | Questions asked | Answered | Probes | Reader agreement | Disagreements | Gaps |", "|---|---|---|---|---|---|---|"]
     for r in rounds:
         ag = r.get("agreement") or {}

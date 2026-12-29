@@ -52,7 +52,8 @@ def test_the_fixture_has_the_rows_the_tests_rely_on(tmp_path):
 def test_a_clean_report_counts_passed_pending_and_failed(tmp_path):
     rep = report(trace(tmp_path, BRINGUP))
     assert (rep["total"], rep["passed"], rep["pending"], rep["failed"]) == (11, 9, 2, 0)           # REQ-06 and REQ-07 (analysis) await the build
-    assert rep["headline"] == "9 of 11 requirements verified and passed; 2 pending; 0 failed"
+    assert rep["headline"].startswith("0 of 11 requirements shown by a test") and "verified and passed" not in rep["headline"]            # brief 467
+    assert rep["headline"].endswith("; 2 pending; 0 failed") and sum(rep["words"].values()) == 11
     r = by_id(rep)
     assert r["REQ-06"]["result"] == "pending" and "analysis evidence not produced yet" in r["REQ-06"]["reason"]
     assert r["REQ-08"]["result"] == "pass"

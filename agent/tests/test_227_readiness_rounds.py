@@ -284,7 +284,8 @@ def test_the_spec_oracle_can_answer_a_stage_0_question_and_a_quote_not_in_the_hi
     from agent.graph.interview import SpecOracle
     hidden = tmp_path / "hidden.md"
     hidden.write_text("The window does not restart when start arrives while busy.\n")
-    replies = iter([{"answer": "No restart.", "quote": "The window does not restart when start arrives while busy."}, {"answer": "Yes, it restarts.", "quote": "made up"}])
+    replies = iter([{"answer": "No restart.", "quote": "The window does not restart when start arrives while busy."}, {"answer": "Yes, it restarts.", "quote": "made up"},
+                    {"answer": "Yes, it restarts.", "quote": "made up"}])                 # brief 472: asked once more, the same again
     o = SpecOracle(hidden, lambda system, user: next(replies))
     q = G.Q(id="Q1", text="Does a start while busy restart the window?")
     assert o.answer(q) == ("No restart.", "The window does not restart when start arrives while busy.")

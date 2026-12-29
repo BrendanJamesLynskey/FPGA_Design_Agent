@@ -58,7 +58,7 @@ def test_each_line_is_broken_and_the_page_says_what_the_bench_noticed(run):
     p = json.loads((cp.folder(rt) / "page2.json").read_text())
     assert p["step"]["status"] == "done", p["step"]
     r = {x["id"]: x for x in p["rows"]}
-    assert r["L02"]["first"]["mark"] == "yes" and r["L02"]["result"] == "pass: stream"
+    assert r["L02"]["first"]["mark"] == "yes" and r["L02"]["result"] == "shown: stream"
     assert r["L03"]["first"]["mark"] == r["L03"]["small"]["mark"] == "not shown" and "every test still passed" in r["L03"]["first"]["text"]
     assert r["L04"]["first"]["mark"] == "yes"
     b = json.loads((cp.folder(rt) / "faults/L02/first/bench.json").read_text())             # the failing run behind the yes

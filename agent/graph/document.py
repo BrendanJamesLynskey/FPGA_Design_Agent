@@ -820,6 +820,10 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
     if unshown and str(run_id)[:8] >= SAID_AS_RUN_FROM:             # brief 420: an earlier handover keeps its gaps when its report is written again
         gap("requirements_not_shown", f"no check that ran looks at what these requirements say: {', '.join(unshown)}. The gate named for each passed, but it checks "
                                       "something else; REQUIREMENTS_REPORT.md says what, row by row")
+    from flow import requirement_words as RW
+    for about, text in RW.gaps(_json(design.joinpath(*RR.JSON_REL)) or {}):                # brief 467: what a passed test does not say
+        gap(about, text)
+        quoted |= set(H.NUMWORD.findall(text))
     required = [g["about"] for g in gaps]
     passed = [s for s, r in res.items() if r == "pass"]
     stage = ("signed-off" if all(r == "pass" for r in res.values()) and not open_note else
@@ -875,6 +879,10 @@ def requirements_fields(design: Path, spec: dict) -> dict:
     out: dict[str, Any] = {}
     if (design / "REQUIREMENTS_REPORT.md").is_file():
         out["requirements_report"] = "REQUIREMENTS_REPORT.md"
+        from flow import requirements_report as RR
+        rep = _json(design.joinpath(*RR.JSON_REL)) or {}
+        if "words" in rep:                                       # brief 467: the README says it, not only the report
+            out["requirements_say"] = rep["headline"]
     if any(isinstance(q, dict) for q in spec.get("resolved_questions") or []):
         out["assumptions"] = RQ.assumptions_of(spec)
     return out
@@ -1007,7 +1015,7 @@ def recheck(ddir: Path) -> list[str]:
         if (h.get("agent_run") or {}).get(k) != d["agent_run"].get(k):
             errs.append(f"agent_run.{k}: {(h.get('agent_run') or {}).get(k)!r} is not the run record's {d['agent_run'].get(k)!r}")
     new_run = str((h.get("agent_run") or {}).get("run_id", ""))[:8] >= "20261125"        # brief 210: handovers of runs from before it have neither field
-    for k in ("requirements_report", "assumptions"):          # code-owned; a hand edit that drops an assumption fails here
+    for k in ("requirements_report", "requirements_say", "assumptions"):          # code-owned; a hand edit that drops an assumption fails here
         if k in d and (k in h or new_run) and h.get(k) != d[k]:
             errs.append(f"{k}: not what the run's records give now (re-run the DOC step: python -m agent document <run-dir>)")
     errs += [f"state.gate_notes: {(h.get('state') or {}).get('gate_notes')!r} is not the run's {d['state'].get('gate_notes')!r}"] \

@@ -28,6 +28,11 @@ from typing import Any, Callable, Protocol, Sequence
 from flow import spec_read
 
 NOT_SPECIFIED = "not specified"
+#: brief 472: what the customer is told when its quote is not in its file. Sent once, in the user message, with its first answer and quote.
+ASK_AGAIN = ("Your quote is not in the file; copy the exact words of one line that settles this, or say not specified. Do not write your answer again "
+             "in new words: the \"answer\" of your reply must be the text of your_answer copied character for character, or not specified. A changed "
+             "answer is not taken.")
+QUOTE_REFUSED = "customer answered, quote refused"
 
 
 @dataclass
@@ -47,6 +52,7 @@ class Question:
     waiver: dict[str, Any] | None = None    # brief 210: the recorded user decision that let a default stand (who, when, why)
     clarifier_risk: str | None = None   # brief 210: the class the Clarifier set on the open question, if any
     unsettled: str | None = None        # brief 407 (--customer partial): what the customer said its file does not settle; the default stands for it
+    quote_refused: bool = False         # brief 472: the customer answered, and no quote of it stood in its file: the default is ours, not "not specified"
 
 
 class Answerer(Protocol):
@@ -95,6 +101,7 @@ class Interview:
             a, ev = who.answer(q)
             if a.strip().lower() == NOT_SPECIFIED:
                 q.answer, q.status, q.by, q.evidence = q.default, "defaulted", who.name, None
+                q.quote_refused = bool(getattr(who, "refused", False))
             else:
                 q.answer, q.status, q.by, q.evidence = a, "answered", who.name, ev
                 q.unsettled = getattr(who, "unsettled", None)
@@ -113,7 +120,8 @@ class Interview:
                 "waived": sum(q.status == "waived" for q in self.questions),
                 "unresolved": sum(q.status == "unresolved" for q in self.questions),
                 "level": self.level,
-                "questions": [{k: v for k, v in asdict(q).items() if k != "unsettled" or v} for q in self.questions]}   # brief 407: only when set, so a run without the switch is unchanged
+                **({"quote_refused": lost} if (lost := [q.text for q in self.questions if q.quote_refused]) else {}),     # brief 472
+                "questions": [{k: v for k, v in asdict(q).items() if k not in ("unsettled", "quote_refused") or v} for q in self.questions]}   # briefs 407, 472: only when set
 
     def resolve_into(self, spec: dict[str, Any]) -> dict[str, Any]:
         """Write the answers into spec.yaml: each question goes to ``resolved_questions`` with its answer and
@@ -125,6 +133,7 @@ class Interview:
                                       *({"question": q.text, "answer": q.answer, "status": q.status, "by": q.by,
                                          "default_reason": q.reason, "risk": q.risk,
                                          **({"unsettled": q.unsettled, "default": q.default} if q.unsettled else {}),
+                                         **({"quote_refused": True} if q.quote_refused else {}),
                                          **({"waiver": q.waiver} if q.waiver else {})}
                                         for q in self.questions if q.status != "unresolved")]
         return spec
@@ -142,6 +151,7 @@ def merge_summaries(prev: dict[str, Any] | None, new: dict[str, Any]) -> dict[st
     return {"asked": len(qs), "answered": sum(q.get("status") == "answered" for q in qs),
             "defaulted": sum(q.get("status") == "defaulted" for q in qs), "waived": sum(q.get("status") == "waived" for q in qs),
             "unresolved": sum(q.get("status") == "unresolved" for q in qs), "level": new.get("level") or (prev or {}).get("level"), "questions": qs,
+            **({"quote_refused": lost} if (lost := [q.get("text") for q in qs if q.get("quote_refused")]) else {}),     # brief 472
             **{k: new[k] for k in ("level_source", "waiver_problems", "requirements_stop") if k in new}}
 
 
@@ -923,8 +933,9 @@ class SpecOracle:
     PARTIAL = _prompts.Lazy("graph/interview/oracle_partial")     # brief 407: added to SYSTEM with --customer partial only
 
     def __init__(self, hidden_spec: Path, llm: Callable[[str, str], dict[str, Any]], text: str | None = None,
-                 quote_mend: bool = False, partial: bool = False):
-        self._quote_mend, self._partial = quote_mend, partial
+                 quote_mend: bool = True, partial: bool = False, ask_again: bool = True):
+        self._quote_mend, self._partial, self._ask_again = quote_mend, partial, ask_again
+        self.refused = False                                      # brief 472: the last question was answered and the quote refused
         self.unsettled: str | None = None
         self._file = hidden_spec.read_text() if text is None else text
         rendered = render_register_map(self._file)                # 07a2-prep: register-map questions
@@ -936,24 +947,41 @@ class SpecOracle:
         self._lines = file_lines(self._text) if quote_mend else frozenset()
         self.log: list[dict[str, Any]] = []
 
+    def _read(self, out: dict[str, Any]) -> tuple[str, Any]:
+        a, quote = str(out.get("answer", NOT_SPECIFIED)), out.get("quote")
+        if self._quote_mend and isinstance(quote, list) and quote and all(isinstance(x, str) for x in quote):
+            quote = "\n".join(quote)                              # brief 407: several places given as a list; each is still checked
+        if quote is not None and not str(quote).strip():
+            quote = None                                           # briefs 407, 472: blank text is "in" every file; it is no quote
+        return a, quote
+
+    def _quoted(self, quote: Any) -> bool:
+        return bool(quote) and (str(quote).strip() in self._text or quote_found(str(quote), (self._flat, self._decoded), self._lines))
+
     def answer(self, q: Question) -> tuple[str, str | None]:
-        self.unsettled = None
+        self.unsettled, self.refused = None, False
         if self._rendered and is_register_question(q.text):          # 07a2 fix 1: the whole map, no model call
             ans, quote = register_map_answer(self._rendered)
             self.log.append({"question": q.text, "answer": ans, "by": "register map"})
             return ans, quote
         system = self.SYSTEM + ("\n" + self.PARTIAL if self._partial else "")
-        out = self._llm(system + "\n\n--- specification ---\n" + self._text,
-                        json.dumps({"question": q.text, "proposed_default": q.default}))
-        a, quote = str(out.get("answer", NOT_SPECIFIED)), out.get("quote")
-        if self._quote_mend and isinstance(quote, list) and quote and all(isinstance(x, str) for x in quote):
-            quote = "\n".join(quote)                              # brief 407: several places given as a list; each is still checked
-        if self._quote_mend and quote is not None and not str(quote).strip():
-            quote = None                                           # brief 407: blank text is "in" every file; it is no quote
-        if a.strip().lower() != NOT_SPECIFIED and (not quote or str(quote).strip() not in self._text
-                                                   and not quote_found(str(quote), (self._flat, self._decoded), self._lines)):
+        system += "\n\n--- specification ---\n" + self._text
+        asked = {"question": q.text, "proposed_default": q.default}
+        out = self._llm(system, json.dumps(asked))
+        a, quote = self._read(out)
+        if a.strip().lower() != NOT_SPECIFIED and not self._quoted(quote):
             self.log.append({"question": q.text, "refused": "quote not in the hidden spec", "raw": a})
-            a, quote = NOT_SPECIFIED, None
+            first, a, quote = a, NOT_SPECIFIED, None
+            if self._ask_again:                                      # brief 472: once more, then the point is recorded as refused
+                again = self._llm(system, json.dumps({**asked, "your_answer": first, "your_quote": out.get("quote"), "note": ASK_AGAIN}))
+                a2, quote2 = self._read(again)
+                same = _tokens(a2).lower().rstrip(" .") == _tokens(first).lower().rstrip(" .")
+                if same and self._quoted(quote2):
+                    a, quote = first, quote2
+                    self.log.append({"question": q.text, "taken": "at the second asking"})
+                else:
+                    self.refused = True
+                    self.log.append({"question": q.text, "refused": "second quote not in the hidden spec" if same else "second answer differs", "raw": a2})
         rest = out.get("unsettled") if self._partial else None
         if a.strip().lower() != NOT_SPECIFIED and isinstance(rest, str) and rest.strip().lower() not in ("", "none", "null", "nothing", "n/a"):
             self.unsettled = " ".join(rest.split())[:300]

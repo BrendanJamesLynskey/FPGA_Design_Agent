@@ -350,8 +350,9 @@ No live run yet; details and limits: [judge.md](judge.md).
 The other parts of the independent check (what a statement names must exist, a bench that cannot fail, waiting for answers, the requirements record, the
 cross-check profiles) are in [independent_check.md](independent_check.md); each is on by default and `--switch-off NAME` takes one out.
 
-The simulated customer of an oracle interview has two mends, off by default (`--customer quote_mend|partial`), and every run lists and counts the
-high-risk questions that rest on an assumption: [simulated_customer.md](simulated_customer.md).
+The simulated customer of an oracle interview is asked once more when its quote is not in its file, and a still refused answer is recorded as
+that (`--customer as_before` takes this out; `--customer partial` is off by default). Every run lists and counts the high-risk questions that rest
+on an assumption: [simulated_customer.md](simulated_customer.md).
 
 ## Hierarchical design and verification (brief 382, `--hier on`, off by default)
 
@@ -511,8 +512,8 @@ a default or a waiver, with its class and how it was settled, highest class firs
 **The requirements report (`flow/requirements_report.py`).** `REQUIREMENTS_REPORT.md` at the design root, linked from the README, has one row per
 requirement: id, text, **where it came from** (a line of the request, an answered question, a default with its class, a waiver, or "unrecorded": the request or
 the Clarifier's reading, which spec.yaml does not tell apart; a requirement may carry an explicit `origin`), the method(s), the evidence as links, and the
-result: `pass`, `fail`, `pending` (the evidence does not exist yet, for example a board check before the visit) or `not shown` (below). The first line reads "N of M requirements
-verified and passed; K pending; F failed" (and "; S not shown" when there are any), and counts the passes that rest on a default you did not confirm. The agent's trace step rewrites it after every stage
+result: `pass`, `fail`, `pending` (the evidence does not exist yet, for example a board check before the visit) or `not shown` (below). For a test that passed, the page does not say `pass` but whether the test was
+[shown to fail](traceability.md#what-a-passed-test-is-called) (brief 467). The first line says how many requirements were, how many only passed, and how many are pending or failed, and counts the passes that rest on a default you did not confirm. The agent's trace step rewrites it after every stage
 from stage 2 on, and `build/requirements/report.json` holds the same data. After a board run,
 
 ```
