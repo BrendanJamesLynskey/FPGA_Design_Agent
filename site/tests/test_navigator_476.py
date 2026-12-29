@@ -29,7 +29,7 @@ def test_every_use_and_its_limit_is_in_view():
 def test_what_does_not_work_from_the_page_is_said():
     seen = view(PAGE)
     for must in ("The Navigator never loads a board.", "No new design started from this page has got there unaided.", "Shown once, on one small public design.",
-                 "It also added constraints nobody had asked for, and the page did not point them out."):
+                 "It also added constraints nobody had asked for, and the page did not point them out. The page now marks such constraints; no live run has tried that yet."):
         assert must in seen, must
     assert not re.search(r"saves? (?:time|money)|faster|in minutes", seen, re.I)
 
