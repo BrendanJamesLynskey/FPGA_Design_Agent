@@ -93,7 +93,7 @@ def build():
 
 # stage names are the controller's own (site/data/agent_graph.json: stages); the layers are this project's
 AGENT_STAGES = ["Interview", "Plan", "RTL and tests", "Constraints", "Build", "Closure"]
-TOOL_EVID = ["Simulation", "Timing", "Clock crossings"]
+TOOL_EVID = ["Simulation", "Timing", "Clock domain crossings"]
 TOOL_OTHER = ["Formal proof"]          # brief 454: so far only on blocks a general coding agent built, so dashed
 # what the agent's own designs have produced on a board (results/341_board_bringup, results/f2), then what has so far come only from other designs:
 # debug captures (the T1 reference and other designs of a general coding agent), eye scan, latency loop and optical readings (the 10G link, a general coding agent's)
@@ -149,7 +149,7 @@ def flow(lay):
     o.append(f'<path class="ed" d="M180 156 V174" marker-end="url(#{p}-ah)"/>')
     o.append(box(10, 176, 340, 74, "band"))
     o.append(text(20, 196, "EVIDENCE 1: tools only", "tg"))
-    o.append(text(20, 216, "Simulation, timing, clock crossings", "s"))
+    o.append(text(20, 216, "Simulation, timing, clock domain crossings", "s"))
     o.append(box(20, 224, 320, 22, "chip other"))
     o.append(text(30, 240, "Formal proof", "s"))
     o.append(f'<path class="ed" d="M180 250 V268" marker-end="url(#{p}-ah)"/>')

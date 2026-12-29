@@ -26,7 +26,7 @@ REQUEST = "pilots/209/p2_bram_rom/spec.md"
 DOES = ["The agent asks about what the request leaves open.", "It plans the architecture, the clocks and the pins.",
         "Separate agents write the tests and the design, and the simulator runs them.", "It writes the timing and pin constraints.",
         "Vivado turns the design into logic cells.", "Vivado places the cells and routes the wires.", "Code reads the timing report.",
-        "Code reads the power report.", "Code reads the design-rule and clock-crossing reports."]
+        "Code reads the power report.", "Code reads the design-rule and clock domain crossing reports."]
 PERSON, BOARD_ROW = 9, 10
 ROWS = agent_arch.STAGE_WORDS[:9] + ["A person approves", "On the board"]
 
