@@ -335,12 +335,17 @@ def attachment_note(paths: list[str]) -> str:
     return (" ATTACHED FILES (read-only, inside the design; read them with read_file): " + ", ".join(paths)) if paths else ""
 
 
+def missing_layout(ddir: Path) -> list[str]:
+    """The files of the agent's layout that ``ddir`` lacks: with one missing, :func:`prepare` refuses the design (the Navigator asks this before a start)."""
+    return [f for f in ("spec.md", "spec.yaml") if not (Path(ddir) / f).is_file()]
+
+
 def prepare(ddir: Path, rt, entry: dict, change: str | None, attach: list[Path] | None = None) -> dict[str, Any]:
     """Rebuild the graph state for ``rt`` (a new run named after the design): copy the design, carry the architecture
     approval when the entry is after stage 1, and build the initial graph state."""
     from flow import architecture as arch_mod
     ddir = ddir.resolve()
-    missing = [f for f in ("spec.md", "spec.yaml") if not (ddir / f).is_file()]
+    missing = missing_layout(ddir)
     if missing:
         raise PickupError(f"{H.rel(ddir)} is not in the agent's file layout (no {', '.join(missing)}): the graph cannot "
                           "re-run its gates; re-check it with its own commands instead")

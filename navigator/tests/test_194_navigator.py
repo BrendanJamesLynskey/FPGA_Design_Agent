@@ -54,7 +54,9 @@ def test_the_proposals_go_to_the_interview_not_to_a_second_screen(env):
     assert [q[0] for q in VS.questions(doc)] == list(VS.KEYS)
 
 
-def test_a_project_resume_takes_no_settings_flags(env):
+def test_a_project_resume_takes_no_settings_flags(env, monkeypatch):
+    from agent.graph import pickup
+    monkeypatch.setattr(pickup, "missing_layout", lambda d: [])             # as for a design that has the agent's files
     rc, _, sp = make_rc(env)
     from navigator.tests.test_103s2_navigator import PROJ
     assert rc.start(dict(PROJ))["started"]

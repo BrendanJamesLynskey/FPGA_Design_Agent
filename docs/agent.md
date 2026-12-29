@@ -737,7 +737,7 @@ synthesisable RTL an integrator can take into another system: an ASIC or standar
 - each memory alone in a module named `<name>_mem` and each clock-domain crossing in a module named `<name>_sync`, so an integrator swaps a compiled SRAM macro or a library cell for one file; no clock gate (a clock enable instead); no tri-state or `inout` inside the block.
 
 **Where the setting comes from** (`flow/portable_setting.py`, first one set wins): `--set rtl.target=...`, `rtl_settings.yaml` (written by the harness from `--target` or the interview's answer; a role cannot write it), `spec.yaml` `rtl:`,
-`architecture.yaml` `rtl:`, `flow/gates.yaml`, then `fpga`. **How to set it:** `python -m agent run spec.md --target portable`; the Navigator's Start page has a Target switch ("FPGA" / "Portable RTL for any system") with a one-line note; the
+`architecture.yaml` `rtl:`, `flow/gates.yaml`, then `fpga`. **How to set it:** `python -m agent run spec.md --target portable`; the Navigator has a Target choice ("FPGA" / "Portable RTL for any system") with a one-line note, on Your request and, for a course task, on the Start page; the
 interview asks `rtl.target` once when the request mentions an ASIC, a standard-cell flow, another vendor or IP for another system (default `portable`, the reason names what it is and is not), and asks the reset style whenever the target is
 portable. The answers are recorded in `spec.yaml` (`rtl:` with who gave each) and `rtl_settings.yaml`, and the grill-me phase shows them with the other settings.
 

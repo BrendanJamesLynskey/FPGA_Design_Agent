@@ -609,6 +609,8 @@ class RunControl:
                 raise Refused("no such managed project")
             if view.get("ask") or not view.get("will_touch"):
                 raise Refused("the agent would ask first: " + str(view.get("ask") or "the request names no component"))
+            if view["cannot_resume"]:                                   # brief 476: said here, not by a process that stops a moment after "Started"
+                raise Refused(view["cannot_resume"])
             argv += ["resume", f"designs/{name}", req]       # a resume reads the design's own pinned settings; no profile flags here
             if comps:
                 argv += ["--scope", ",".join(comps)]

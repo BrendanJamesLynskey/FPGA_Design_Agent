@@ -90,6 +90,14 @@ def load_project(root: Path, name: str) -> M.Project | None:
     return M.load(d)
 
 
+def cannot_resume(ddir: Path) -> str | None:
+    """Why the agent could not carry out a change to this design, or None. The rule is the agent's own (``pickup.missing_layout``), asked before the start:
+    a run that is started and refuses a moment later looks like a run that works."""
+    from agent.graph.pickup import missing_layout
+    miss = missing_layout(ddir)
+    return (f"The agent cannot change {Path(ddir).name} yet: the design has no {' and no '.join(miss)}, which the agent needs to check its work again") if miss else None
+
+
 def project_list(root: Path) -> list[dict[str, Any]]:
     out = []
     for d in design_dirs(root):
@@ -99,7 +107,7 @@ def project_list(root: Path) -> list[dict[str, Any]]:
             out.append({"name": d.name, "error": str(e)})
             continue
         if p is not None:
-            out.append({"name": d.name, "top": p.top, "components": len(p.components),
+            out.append({"name": d.name, "top": p.top, "components": len(p.components), "cannot_resume": cannot_resume(d),
                         "ownership": {o: sum(c.ownership == o for c in p.components) for o in ("owned", "frozen", "excluded")}})
     return out
 
@@ -189,7 +197,7 @@ def scope_view(root: Path, name: str, components: list[str], request: str = "") 
     cmd = ["python", "-m", "agent", "resume", f"designs/{name}", request or "<change request>"]
     if components:
         cmd += ["--scope", ",".join(components)]
-    out: dict[str, Any] = {"project": name, "ask": res.question, "notes": res.notes, "command": cmd, "runs_anything": False}
+    out: dict[str, Any] = {"project": name, "ask": res.question, "notes": res.notes, "command": cmd, "runs_anything": False, "cannot_resume": cannot_resume(p.design)}
     if res.scope is not None:
         out.update(components=list(res.scope.components), source=res.scope.source, will_touch=list(res.scope.components),
                    read_only=[c.name for c in p.components if c.ownership == "frozen"],

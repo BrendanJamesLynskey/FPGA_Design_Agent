@@ -64,7 +64,9 @@ def test_a_bad_permission_choice_is_refused_before_anything_starts(env, perm, wo
     assert r["started"] is False and word in r["refused"] and not sp.calls
 
 
-def test_a_project_resume_carries_the_mode_too(env):
+def test_a_project_resume_carries_the_mode_too(env, monkeypatch):
+    from agent.graph import pickup
+    monkeypatch.setattr(pickup, "missing_layout", lambda d: [])             # as for a design that has the agent's files
     rc, _, sp = make_rc(env)
     r = rc.start({**PROJ, "permissions": {"mode": "auto"}})
     assert r["started"], r
