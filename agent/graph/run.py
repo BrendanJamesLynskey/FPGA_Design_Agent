@@ -2398,7 +2398,8 @@ def _spec_oracle(rt: Runtime) -> SpecOracle:
     """The customer. In a ``--soc on`` run the hidden spec is read once and kept in this process, so that the file can be removed as soon as the
     interview has ended (brief 337B3); a later question is answered from what was read."""
     llm = rt.oracle_llm or rt.resolver.oracle()
-    mends = {"quote_mend": customer.on(rt.cfg, "quote_mend"), "partial": customer.on(rt.cfg, "partial")}      # brief 407: both off by default
+    old = customer.on(rt.cfg, "as_before")      # brief 472: the second asking and quote_mend are on by default
+    mends = {"quote_mend": not old or customer.on(rt.cfg, "quote_mend"), "partial": customer.on(rt.cfg, "partial"), "ask_again": not old}
     if getattr(rt.cfg, "soc", "off") != "on":
         return SpecOracle(rt.cfg.hidden_spec, llm, **mends)
     if rt.hidden_text is None:
@@ -4737,6 +4738,8 @@ def summary(rt: Runtime, state: dict) -> dict:
             **({"waiting_for_answers": True} if str(state.get("stop") or "").startswith("requirements") else {}),       # brief 396: never a plain pass
             **({"checks_off": list(rt.cfg.checks_off)} if rt.cfg.checks_off else {}),
             **({"customer": list(rt.cfg.customer)} if rt.cfg.customer else {}),     # brief 407
+            **({"customer_check": "asks twice"} if rt.cfg.interview == "oracle" and not customer.on(rt.cfg, "as_before") else {}),     # brief 472: not comparable with a run without it
+            **({"quote_refused": lost} if (lost := (state.get("interview") or {}).get("quote_refused")) else {}),     # brief 472
             **({"answers_note": "on"} if rt.cfg.answers_note == "on" else {}),      # brief 444
             **({"reuse": reuse_route.summary(rt.design)} if reuse_route.on(rt.cfg) else {}),      # brief 386
             **({"library_trial": True} if rt.cfg.library_trial else {}),            # brief 465: the library was offered beside a stand-in customer: never a benchmark figure

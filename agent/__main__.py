@@ -850,8 +850,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="take out one behaviour of the independent check (repeatable): " + ", ".join(sorted(__import__("agent.graph.switches", fromlist=["x"]).SWITCHES))
                         + " (docs/independent_check.md)")
     r.add_argument("--customer", action="append", default=[], choices=sorted(__import__("agent.graph.customer", fromlist=["x"]).SWITCHES), metavar="NAME",
-                   help="brief 407: switch on a mend of the simulated customer (--interview oracle; repeatable): "
-                        + ", ".join(sorted(__import__("agent.graph.customer", fromlist=["x"]).SWITCHES)) + " (docs/simulated_customer.md); off by default")
+                   help="briefs 407, 472: a switch of the simulated customer (--interview oracle; repeatable): "
+                        + ", ".join(sorted(__import__("agent.graph.customer", fromlist=["x"]).SWITCHES)) + " (docs/simulated_customer.md)")
     r.add_argument("--sim-only", action="store_true",
                    help="brief 455: no Vivado at all: stage 2 is judged by lint, the model check, the block tests and the simulation, and its elaboration, synthesis and "
                         "report gates are left out (needs --stop-after 0, 1 or 2). It says nothing about timing or resources; default off")
