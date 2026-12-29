@@ -219,7 +219,7 @@ def team(H: dict) -> str:
 def job(H: dict, J: dict, replay: str) -> str:
     X = H["job"]
     return (f'<h2 id="journey">{e(X["heading"])}</h2><p>{e(X["intro"])}</p>{job_picture(J)}<p class="small">{e(X["marker"])}</p>'
-            '<details class="more"><summary>Replay two recorded runs</summary>'
+            '<details class="more"><summary>Replay the two recorded runs</summary>'
             '<p>The request: a small memory design, to &ldquo;prove that block RAM contents survive configuration exactly&rdquo;.</p>' + strips(J) + replay
             + '<p class="small">In the run that reached the board a model answered the questions, and nobody judged the evidence. The board step was started separately, at the project owner\'s request; the run did not carry on by itself. '
               'The two runs used different versions of FPGA Force, so they are not a comparison. The one that reached the board is from an earlier set and is '

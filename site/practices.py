@@ -118,7 +118,7 @@ def section(P: dict, long: bool = False) -> str:
     out = (f'<h2 id="practices">{e(P["heading"])}</h2>{f'<p>{e(P["intro"])}</p>' if long else ""}<figure class="hmfig practices">{agent_page.both(_draw(P, True), _draw(P, False))}'
            f'<figcaption>{e(P["caption"])}</figcaption></figure>')
     if not long:
-        return out + '<p><a href="why.html#practices-files">Files behind each state</a>.</p>'
+        return out + '<p><a href="why.html#practices-files">The files behind each state</a>.</p>'
     rows = "".join(f'<li><b>{e(r["practice"])}.</b> {e(P["states"][r["state"]]["label"])}. {e(r["proof"])} '
                    + " ".join(f'<a class="evsrc" href="{e(x["url"])}">{e(x["path"])}</a>' for x in r["records"]) + "</li>" for r in P["rows"])
     return out + f'<details class="more" id="practices-files"><summary>{e(P["files"])}</summary><ul>{rows}</ul></details>'
