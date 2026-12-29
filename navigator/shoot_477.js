@@ -45,8 +45,9 @@ const WORDS = 'Tighten the timing constraints: add 0.3 ns of clock uncertainty f
       await page.click('#change-look');
       await page.waitForFunction(() => /would start at/.test(document.getElementById('change-plan').textContent), { timeout: 60000 });
       const planned = await startState();
+      const model = await page.evaluate(() => [...document.querySelectorAll('label')].find((l) => /^Model/.test(l.textContent)).querySelector('select').value);
       await shot('change_plan');
-      report.seen[tag + '_' + scheme] = { before, planned, plan: await page.evaluate(() => document.getElementById('change-plan').innerText) };
+      report.seen[tag + '_' + scheme] = { before, planned, model, plan: await page.evaluate(() => document.getElementById('change-plan').innerText) };
       await page.type('#change-request', ' Thank you.');
       report.seen[tag + '_' + scheme].edited = await startState();
       if (changed) {
@@ -63,6 +64,6 @@ const WORDS = 'Tighten the timing constraints: add 0.3 ns of clock uncertainty f
   }
   await browser.close();
   console.log(JSON.stringify(report, null, 1));
-  const bad = Object.values(report.seen).some((s) => !s.before.disabled || s.planned.disabled || !s.edited.disabled || (changed && !s.result));
+  const bad = Object.values(report.seen).some((s) => !s.before.disabled || s.planned.disabled || !s.edited.disabled || s.model !== 'claude-sonnet-5-5' || (changed && !s.result));
   process.exit(report.errors.length || report.blocked.length || report.overflow.length || bad ? 1 : 0);
 })();

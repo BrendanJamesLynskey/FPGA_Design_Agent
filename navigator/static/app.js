@@ -851,7 +851,8 @@
       var go = null;
       function render() {
         var models = o.models[f.harness] || [];
-        if (models.indexOf(f.model) < 0) f.model = f.kind === "change" && models.indexOf("claude-sonnet-5-5") >= 0 ? "claude-sonnet-5-5" : models[0] || "";
+        if (models.indexOf(f.model) < 0) { f.model = models[0] || ""; f.modelPicked = false; }
+        if (f.kind === "change" && !f.modelPicked && models.indexOf("claude-sonnet-5-5") >= 0) f.model = "claude-sonnet-5-5";       /* the default of Your request */
         var fields = [h("label", null, "What do you want to do? ", h("select", { "aria-label": "Workflow", on: { change: function () { f.kind = this.value; render(); } } }, KINDS.map(function (k) { return h("option", { value: k[0], selected: k[0] === f.kind }, k[1]); }))),
           h("p", { class: "mute fullrow" }, KINDS.filter(function (k) { return k[0] === f.kind; })[0][2])];
         if (f.kind === "task") {
@@ -871,7 +872,7 @@
         if (f.kind === "change") changeFields(fields);
         if (f.kind === "verify" || f.kind === "services") { givenFields(fields); }
         if (f.kind === "task") { fields.push(profileBlock(), targetBlock(), settingsNote()); }
-        fields.push(sel("Harness", ["claude_code", "deepagents"], f.harness, function (v) { f.harness = v; render(); }), sel("Model (from the resolved table)", models, f.model, function (v) { f.model = v; }),
+        fields.push(sel("Harness", ["claude_code", "deepagents"], f.harness, function (v) { f.harness = v; render(); }), sel("Model (from the resolved table)", models, f.model, function (v) { f.model = v; f.modelPicked = true; }),
           sel("Effort", o.efforts, f.effort, function (v) { f.effort = v; }),
           permPicker(),
           h("label", null, "Budget (USD, at most " + o.max_usd + ") ", h("input", { type: "number", min: "0.1", max: String(o.max_usd), step: "0.1", value: String(f.usd), on: { input: function () { f.usd = parseFloat(this.value); } } })));
