@@ -96,6 +96,9 @@ leaves the results alone: the design's files did not change.
   note and, for stage-2 roles, as a repair reason. Only designs in the agent's layout (`spec.md` and `spec.yaml`) can be
   resumed. A changed knowledge-bank pin is reported, not re-run. The minimal stage entry is the initial graph state
   (`stage`, `owners`, `note`, `note_role`, `resumed_from`); brief 62B's closure loop should reuse it.
+- **The request is told until the entry stage passes (brief 477).** If the entry stage's gate fails, each further visit to that stage carries the change request
+  again beside the gate's findings. Once the stage has passed it is not repeated, and later stages do not get it. An edit note, a spec return or an
+  architecture change keeps its own note, which leads where the two differ.
 - **Which files count as added since the handover (brief 477).** The handover lists the files a reader needs, not all of them. A file it does not list
   counts as added only when the run's last snapshot (`snapshots.json`) does not hold it with the same content; without a snapshot, only an empty
   `__init__.py` is let through. The Navigator's Start page offers this command for any finished run, with the dry run shown as the plan

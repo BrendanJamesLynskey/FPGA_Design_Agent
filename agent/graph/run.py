@@ -60,7 +60,7 @@ from agent.graph import answers_kept, bench_change, customer, customer_pages, hi
 from agent.graph import visit_cost
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
-from agent.graph import prompt_cap, role_start, told
+from agent.graph import pickup, prompt_cap, role_start, told
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
@@ -125,6 +125,7 @@ class State(TypedDict, total=False):
     skill_notes: list     # brief 36: {stage, skill, heading} citations of what earlier stages loaded
     doc: dict             # brief 68 C: the DOC step's result (agent.graph.document), set by the document node
     resumed_from: str     # brief 68 D: the handover a resumed run started from (agent.graph.pickup)
+    change_request: dict  # brief 477 C: {stage, role, text}: what a resume asked for, told at every visit of its entry stage until that passes (pickup.carried_request)
     carried: list         # brief 68 D: stages before the entry that passed in the handover (inputs unchanged): not re-run
     spec_return: dict     # brief 229: the last spec return (action, gap id, rewind target); the full record is build/requirements/spec_returns.json
     svc_rounds: int       # brief 261: stage-2 visits whose failures were sent back to the Verifier as test faults (given RTL; a cap keeps it from looping)
@@ -1936,7 +1937,7 @@ def node_work(state: State) -> dict:
     follow_spec_language(rt)                 # brief 55: `language: vhdl` in spec.yaml works like --hdl vhdl
     fmt = {"board": rt.cfg.board, "name": rt.cfg.name, "stage": n, "stage_name": st.name,
            "allowed": ", ".join(st.tools), "fails": "none",
-           "note": state.get("note") or "none",
+           "note": (state.get("note") or "" if n in (0, 2) else pickup.carried_request(state, n, "rtl", state.get("note") or "")) or "none",    # 0, 2: prompt_note
            "design_rel": str(rt.design.relative_to(ROOT)), "no_shell": rt.cfg.no_shell, "hdl": rt.cfg.hdl}
     conv0 = conventions_text(fmt)
     jtag = transport_of(rt) == "jtag_bus"
@@ -1967,8 +1968,8 @@ def node_work(state: State) -> dict:
     # the owner's edit prompt (brief 05d, addition 6) goes to the role it names, default the stage's writer
     note_for = state.get("note_role") or ("clarify" if n == 0 else "rtl")
     def prompt_note(role: str) -> str:
-        return ((_p("graph/run/prompt_note_1").format(state['note'])
-                 if state.get("note") and role == note_for else "")
+        said = pickup.carried_request(state, n, role, (state.get("note") or "") if role == note_for else "")      # brief 477 C
+        return ((_p("graph/run/prompt_note_1").format(said) if said else "")
                 + gap_note(rt.cfg, n))      # brief 229: any role may raise a gap report
     if n == 6 and rt.cfg.closure == "on":    # closure-loop hook: the closure controller owns stage 6
         from agent.graph import closure as _cl
