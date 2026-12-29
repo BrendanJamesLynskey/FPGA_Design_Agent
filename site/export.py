@@ -561,6 +561,8 @@ def main():
     import practices
     import ideas
     emit({"practices": practices.build(), "ideas": ideas.build()})      # brief 457: how a good team works, and the ideas not yet tested
+    import navigator_page
+    emit({"navigator": navigator_page.build()})                        # brief 476: what the Navigator is for, with pictures of the page
     import gains
     emit({"gains": gains.build()})                                      # brief 414: what a business would gain (home and why.html)
     import home, runfull                                                # brief 417: the home page's words and the one complete run
