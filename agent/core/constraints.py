@@ -5,7 +5,8 @@ Rules (raw findings, rule id plus the offending line; no fix hints):
 - ``FDA-CON-1`` a ``create_clock`` on a port that is not the board's dedicated clock input
   (``boards/<board>/board.yaml`` ``clock.port``). A button or switch used as a clock is the hazard the
   Packt/Bruno Ch. 4 demo shows on purpose (``create_clock`` on BTNC); see
-  ``research/books_assessment_2026-10-31.md``.
+  ``research/books_assessment_2026-10-31.md``. Brief 465: a clock that comes in from outside is accepted when the request itself names the port, spec.yaml
+  declares it as a clock, and design.xdc places it on a clock-capable pin of a Pmod connector (``connector_clock_pins``, read from the board's master XDC).
 - ``FDA-CON-2`` ``CLOCK_DEDICATED_ROUTE FALSE``: it turns off the check that a clock input sits on a
   clock-capable pin.
 - ``FDA-CON-3`` a PACKAGE_PIN or IOSTANDARD that differs from the board's master XDC for the same port.
@@ -245,6 +246,13 @@ def port_name_problem(port: str, master_ports: set[str], aliases: dict[str, Any]
             f"XDC's names (e.g. CLK100MHZ, BTNC, LED[0] of bus LED, SW[0] of bus SW)")
 
 
+def connector_clock_pins(xdc_text: str) -> dict[str, str]:
+    """Brief 465: ``{pin: master port}`` of the Pmod pins (JA, JB ..) that can take a clock: the P side of an MRCC or SRCC pair, as the site name in the
+    master XDC's own comment says (``#IO_L13P_T2_MRCC_15``). Empty for a board whose master XDC does not say; buttons and switches are never in it."""
+    row = re.compile(r"PACKAGE_PIN\s+(\w+).*get_ports\s*\{\s*(J[A-Z]{1,4}\[\d+\])\s*\}.*#\s*IO_L\d+P_\w*(?:MRCC|SRCC)", re.I)
+    return {m.group(1): m.group(2) for m in map(row.search, xdc_text.splitlines()) if m}
+
+
 def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clocks: Any = None, requested: Any = None) -> list[dict[str, Any]]:
     """``spec_ports`` (brief 309): the spec's port names; one that matches a board port by a unique normalised name (``match_board_ports``) may be the
     design's own name for it in the XDC. ``spec_clocks`` (brief 319): the spec's clock-role ports (``spec_clock_port_names``); the only one is the board's clock.
@@ -259,6 +267,8 @@ def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clock
     my_clock_ports = {p for p, (pin, _s) in mine.items() if pin == clock_pin}   # the design's name for the clock pin
     gtb = board_gt_pins(board_dir)                                              # brief 336
     placed = placed_pins(xdc_text)
+    outside = {_base(p) for p in spec_clocks or []} & set(requested or ())      # brief 465: clocks the customer brings, by the request's own names
+    clock_pins = connector_clock_pins((board_dir / board["master_xdc"]).read_text()) if outside else {}
     out: list[dict[str, Any]] = []
     lines = xdc_text.splitlines()
 
@@ -270,8 +280,12 @@ def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clock
         if not code.strip():
             continue
         m = _CLOCK.search(code)
-        if m and m.group(1) != clock_port and m.group(1) not in my_clock_ports and (placed.get(m.group(1)) or ("",))[0] not in gtb["refclk_p"]:
+        if m and m.group(1) in outside and (placed.get(m.group(1)) or ("",))[0] in clock_pins:
+            pass                                                # brief 465
+        elif m and m.group(1) != clock_port and m.group(1) not in my_clock_ports and (placed.get(m.group(1)) or ("",))[0] not in gtb["refclk_p"]:
             why = ""
+            if m.group(1) in outside and clock_pins:
+                why = f". A clock from outside comes in on a clock-capable connector pin: {', '.join(f'{pin} ({port})' for pin, port in sorted(clock_pins.items()))}"
             if gtb["refclk_p"]:                                 # brief 336: a transceiver reference clock is constrained on its port
                 why = (f". A transceiver reference clock is constrained on its top-level port, placed on the board's MGTREFCLK P pin "
                        f"({', '.join(sorted(gtb['refclk_p']))}; board resource {next((k for k in gtb['ports'] if gtb['ports'][k]['pin'] in gtb['refclk_p']), 'sfp_mgt_refclk_p')} "

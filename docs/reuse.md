@@ -102,6 +102,11 @@ block that is named but not instantiated, or left out of the build, is the Desig
 Scored runs (the existing rule that withholds `ip_lookup`, unchanged), `--hier on` (a frozen block would still need a
 contract and a block bench), a Quartus board, VHDL, a design with its own `project.yaml`, a run without all three services.
 
+A run whose questions a stand-in customer answers (`--interview oracle`, `--hidden-spec`) counts as scored, so it is refused too. For a
+run whose subject is the use of the library itself, `--library-trial` beside `--reuse on` lifts that one sign: the reuse route and
+`ip_lookup` are then offered as an ordinary user gets them, and `summary.json` says `library_trial: true`. `--spec-tests`, a request
+under `benchmark/` and `FDA_SCORED_RUN` still refuse it. Such a run says nothing about what the agent does without the library.
+
 ## What could make a run worse
 
 - **A near miss forced in.** The Designer names the nearest entry and bends the design to fit it. The checks above cannot

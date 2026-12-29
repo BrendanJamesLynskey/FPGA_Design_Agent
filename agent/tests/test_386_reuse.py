@@ -209,6 +209,28 @@ def test_a_scored_run_cannot_switch_it_on(monkeypatch, tmp_path, cfg):
     assert not (gr.RUNS / "_pytest_386_scored").exists()
 
 
+def test_a_library_trial_lifts_the_stand_in_customer_and_nothing_else(monkeypatch, tmp_path):
+    """Brief 465: a run about the use of the library may have a stand-in customer; every other sign of a scored run still withholds the library."""
+    pytest.importorskip("langgraph")
+    from agent.graph import run as gr
+    monkeypatch.setattr(route, "_p", lambda name: "stub")
+    monkeypatch.delenv("FDA_SCORED_RUN", raising=False)
+    spec = tmp_path / "spec.md"
+    spec.write_text("x")
+    kw = dict(spec_md=spec, name="x", interview="oracle", hidden_spec=tmp_path / "h.yaml")
+    assert gr.Config.__dataclass_fields__["library_trial"].default is False
+    assert gr.ip_lookup_allowed(gr.Config(**kw, reuse="on", library_trial=True))
+    assert not gr.ip_lookup_allowed(gr.Config(**kw, reuse="on"))
+    assert not gr.ip_lookup_allowed(gr.Config(**kw, library_trial=True)), "only beside --reuse on"
+    assert not gr.ip_lookup_allowed(gr.Config(**kw, reuse="on", library_trial=True, spec_tests=True))
+    b = tmp_path / "benchmark" / "spec.md"
+    b.parent.mkdir()
+    b.write_text("x")
+    assert not gr.ip_lookup_allowed(gr.Config(**{**kw, "spec_md": b}, reuse="on", library_trial=True))
+    monkeypatch.setenv("FDA_SCORED_RUN", "1")
+    assert not gr.ip_lookup_allowed(gr.Config(**kw, reuse="on", library_trial=True))
+
+
 def test_a_container_run_reads_the_library_entry_and_cannot_write_the_copies(tmp_path):
     """Brief 465: in the sandbox the re-test needs the entry's bench, and the standards scan its files; nothing else of the library is shown."""
     from agent.core.reuse_policy import policy

@@ -94,7 +94,8 @@ as **failed**, `timed_out: true`; read the simulator logs copied beside the reco
 Hold slack counts as met when the timing report gives none, as brief 361's recorder does.
 
 `run_record.json` holds `own_gates` (paused at the programming approval with every gate passing), `hidden_tests`, `both` (those two, timing
-met and a bitstream), and the grader's block.
+met and a bitstream), and the grader's block. A `--sim-only` run has no build: its `own_gates` is true when it ended by itself after stage 2 with
+every gate passing, `both` is `own_gates` and `hidden_tests`, the timing and bitstream fields are null and `sim_only` is true.
 
 `preflight --tool-probe` (with `--env-file`) also runs brief 374's probe of the tools' routes under the seal, the tool server as its own process; it
 simulates. `run --trace-refusals` (stand-ins only) runs under strace and keeps `refused.txt`: every file access the run was refused. It is refused for an

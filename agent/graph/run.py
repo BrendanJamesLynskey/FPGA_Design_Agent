@@ -199,6 +199,7 @@ class Config:
     customer: tuple = ()             # brief 407: --customer NAME, a mend of the simulated customer switched on (agent.graph.customer)
     judge: str = "off"               # brief 390: on = a fresh read of the request against the RTL and one against the agent's bench, in stage 2 (docs/judge.md)
     sim_only: bool = False           # brief 455: --sim-only: all services on, stage 2 judged by lint, block tests and simulation alone; no Vivado (needs stop_after 0 to 2)
+    library_trial: bool = False            # brief 465: with --reuse on and a stand-in customer: this run measures the use of the library, so the library is offered (never in a benchmark run)
     reuse: str = "off"                     # brief 386: on: a verified library block may be named in architecture.yaml, copied in frozen and re-tested (docs/reuse.md)
     services: tuple = ("req", "design", "verif")   # brief 261: the services that are ON (requirements capture, design, verification); a service that is off takes its given artefact below, locked for the whole run
     given_spec: Path | None = None  # brief 261: --given-spec (req off): frozen, no interview
@@ -916,9 +917,12 @@ def ip_lookup_allowed(cfg) -> bool:
     """Brief 150, planner decision (delegated, 2026-11-22): a scored run measures the agent, not the library, so ``ip_lookup`` is
     offered only when the run is known not to be scored. Fail closed: any sign of a scored or benchmark run, or anything
     that cannot be read, withholds it. Scored means: a hidden spec (the oracle interview), the spec-only bench gate
-    (``spec_tests``), a spec under ``benchmark/``, a data dir of a task, or ``FDA_SCORED_RUN`` set in the environment."""
+    (``spec_tests``), a spec under ``benchmark/``, a data dir of a task, or ``FDA_SCORED_RUN`` set in the environment.
+    Brief 465: ``--library-trial`` with ``--reuse on`` says that the use of the library is what the run measures; then a stand-in customer alone does not
+    withhold it. Every other sign still does."""
     try:
-        if cfg.hidden_spec is not None or cfg.spec_tests or getattr(cfg, "interview", "off") == "oracle":
+        trial = getattr(cfg, "library_trial", False) is True and reuse_route.on(cfg)
+        if cfg.spec_tests or ((cfg.hidden_spec is not None or getattr(cfg, "interview", "off") == "oracle") and not trial):
             return False
         if os.environ.get("FDA_SCORED_RUN"):
             return False
@@ -4719,6 +4723,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             **({"customer": list(rt.cfg.customer)} if rt.cfg.customer else {}),     # brief 407
             **({"answers_note": "on"} if rt.cfg.answers_note == "on" else {}),      # brief 444
             **({"reuse": reuse_route.summary(rt.design)} if reuse_route.on(rt.cfg) else {}),      # brief 386
+            **({"library_trial": True} if rt.cfg.library_trial else {}),            # brief 465: the library was offered beside a stand-in customer: never a benchmark figure
             "user_requests": __import__("agent.graph.requests", fromlist=["x"]).counts(rt.run_dir),     # brief 182: mid-run requests and questions
             "review": rt.cfg.review, "stages_visited": [h["n"] for h in hist],
             "loops": sum(1 for a, b in zip(hist, hist[1:]) if b["n"] <= a["n"] and not a.get("rewind")),
