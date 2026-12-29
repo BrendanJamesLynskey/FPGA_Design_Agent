@@ -511,8 +511,8 @@ a default or a waiver, with its class and how it was settled, highest class firs
 **The requirements report (`flow/requirements_report.py`).** `REQUIREMENTS_REPORT.md` at the design root, linked from the README, has one row per
 requirement: id, text, **where it came from** (a line of the request, an answered question, a default with its class, a waiver, or "unrecorded": the request or
 the Clarifier's reading, which spec.yaml does not tell apart; a requirement may carry an explicit `origin`), the method(s), the evidence as links, and the
-result: `pass`, `fail`, `pending` (the evidence does not exist yet, for example a board check before the visit) or `not shown` (below). The first line reads "N of M requirements
-verified and passed; K pending; F failed" (and "; S not shown" when there are any), and counts the passes that rest on a default you did not confirm. The agent's trace step rewrites it after every stage
+result: `pass`, `fail`, `pending` (the evidence does not exist yet, for example a board check before the visit) or `not shown` (below). For a test that passed, the page does not say `pass` but whether the test was
+[shown to fail](traceability.md#what-a-passed-test-is-called) (brief 467). The first line says how many requirements were, how many only passed, and how many are pending or failed, and counts the passes that rest on a default you did not confirm. The agent's trace step rewrites it after every stage
 from stage 2 on, and `build/requirements/report.json` holds the same data. After a board run,
 
 ```

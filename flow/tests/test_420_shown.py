@@ -58,7 +58,7 @@ def built(tmp_path):
         r = subprocess.run(argv, capture_output=True, text=True, timeout=60)
         return r.returncode, r.stdout + r.stderr
     got = omission.design_check(d, root, "b", "blink_top", run)
-    assert got == {"problems": [], "not_checked": "", "checked": 1}          # what the gate reads is as before
+    assert {k: got[k] for k in ("problems", "not_checked", "checked")} == {"problems": [], "not_checked": "", "checked": 1}          # what the gate reads is as before
     return d
 
 
@@ -66,7 +66,7 @@ def built(tmp_path):
                                         (TIMING, "The I2C setup time is 4.7 us."), (TIMING, "The writer logic runs on the 25 MHz C3 clock."), (RES, "The design uses at most 500 LUTs.")])
 def test_a_gate_that_does_not_look_at_the_statement_does_not_show_it(tmp_path, gate, text) -> None:
     row, page = report(tmp_path, text, ("analysis", gate, "pass"))
-    assert row["result"] == "not shown" and "analysis: pass" not in page and "0 of 1 requirements verified and passed" in page and "1 not shown" in page
+    assert row["result"] == "not shown" and "analysis: pass" not in page and "0 of 1 requirements shown by a test" in page and "1 with no check that looks at them" in page
     assert f"[{gate}](" in page and "gates.json) pass, but it looks at" in page and "does not show this statement by itself" in page, page
 
 
@@ -80,7 +80,7 @@ def test_a_gate_that_looks_at_the_statement_passes_it(tmp_path, gate, text) -> N
 
 def test_another_proof_still_shows_it_and_pending_and_failed_stay(tmp_path) -> None:
     row, page = report(tmp_path, PARAMS, ("simulation", "test_a", "pass"), ("analysis", TIMING, "pass"))
-    assert row["result"] == "pass" and "simulation: pass" in page and "analysis: not shown" in page
+    assert row["result"] == "pass" and row["word"] == "test passed, not shown to fail" and "simulation: test passed, not shown to fail" in page and "analysis: not shown" in page
     assert report(tmp_path, PARAMS, ("hardware", "uart_tests", "pending"), ("analysis", TIMING, "pass"))[0]["result"] == "pending"
     assert report(tmp_path, PARAMS, ("analysis", TIMING, "fail"))[0]["result"] == "fail"
 
