@@ -20,7 +20,7 @@ each time the service starts.
 | The `Host` header must be the loopback address and the port in use (DNS rebinding) | `App.host_ok` |
 | Every request needs the session token (HttpOnly, SameSite=Strict cookie) | `App.token_ok` |
 | Every request calls the access gate (`agent.access.require`), so a revoked or expired key stops it answering; the entry point calls `require_or_exit` | `server._common`, `__main__` |
-| An action (POST) needs the token in the header (the cookie alone is refused), `Content-Type: application/json`, the service's own `Origin`, and one of the fixed routes: the three health actions, `/api/run/start`, `/api/run/stop`, `/api/board/run`, (Stage 3) `/api/run/ask`, `/api/run/request`, `/api/run/answer`, and (brief 222) `/api/permissions/save`; each of the last seven also needs a confirmation field the page sends (and a key the route does not take is refused) | `do_POST`, `App.post` |
+| An action (POST) needs the token in the header (the cookie alone is refused), `Content-Type: application/json`, the service's own `Origin`, and one of the fixed routes: the three health actions, `/api/run/start`, `/api/run/stop`, `/api/board/run`, (Stage 3) `/api/run/ask`, `/api/run/request`, `/api/run/answer`, and (brief 222) `/api/permissions/save`; each of those last seven also needs a confirmation field the page sends (and a key the route does not take is refused); (brief 477) `/api/change/plan` needs none, because it only runs the agent's dry run | `do_POST`, `App.post` |
 | No external font, script or image: the Content-Security-Policy names no host, and the shipped files contain no URL | `server.CSP_APP`, tests |
 | No endpoint returns a key, token or prompt text: readers copy named fields only, and every response passes `redact.scrub`; a run's prompts appear as names and SHA-256 hashes | `sources.py`, `redact.py` |
 | The request never names a file to open: capture ids and record paths are looked up in lists the service built, and records are limited to `results/`, a design's `project.yaml` and `latency_stages.yaml` | `measure.resolve`, `sources.read_record` |
@@ -39,7 +39,7 @@ It is not a defence against someone who can edit the code or read your terminal 
 | Measurements | the 96D eye viewer (eye, bathtub, 3-D bathtub with two slice sliders, compare with a difference map) for one or two captures; board sessions (CDR and block-lock time, E and L histograms); the frequency-offset sweeps (board and simulated); the rate-match buffer latency by phase; supply and temperature at the start and end of each record | `fda-capture-eye/1` files found under `results/` (and `--captures`), `results/*/hw/*/*/stage3.json`, `ppm_session.json`, `ppm_sim_*.json`, `rm_latency_sim.json` |
 | Health | live checks (see below) | local files, version queries, `/proc`, `/sys/bus/usb` |
 | Live | every run directory (started from this page or the command line): stage, visit, the stage track, provider-reported cost against the run's budget and the plan's estimate, gate results, the tail of the audit log; refreshes every 5 s | `runs/<id>/config.json`, `role_usage.jsonl`, `trace.jsonl`, `snapshots.json`, `<design>/build/audit.jsonl`, `summary.json` (`progress.py`) |
-| Start | start an agent run: a course task (`benchmark/course/tasks`) or a managed project change request (refused, with the reason, for a design the agent cannot resume because it has no `spec.md` or `spec.yaml`: today all three), with arm, board, harness, model (from the resolved table), effort and a budget cap; shows the guards | `runctl.py` |
+| Start | start an agent run: a course task (`benchmark/course/tasks`) or a managed project change request (refused, with the reason, for a design the agent cannot resume because it has no `spec.md` or `spec.yaml`: today all three), with arm, board, harness, model (from the resolved table), effort and a budget cap; shows the guards; change a finished design (brief 477, see below) | `runctl.py`, `change.py` |
 | Permissions | (brief 222) what a run may do without asking: a mode picker (Plan, Ask, Auto within limits, Full auto), the table of the twelve gated actions with each mode's value and a per-action override, the fixed list of what is never allowed, and the command-line flags the settings amount to; saved per project | `agent/core/permissions.py`, `permissions.yaml` in the config folder |
 | Examples | (brief 195) a few development tasks with reference runs; re-run one with the pinned setup and compare it: what should match (tool results for the same RTL), what varies with the model (RTL, loops, tokens, cost, time), and the hidden-test verdict | `agent/repro/examples.yaml`, `results/195_repro_examples`, a run's `example_result.json` |
 | Board | locked, read-only actions on a board in `boards.yaml`: list JTAG targets, read the build ID and FEATURES, SYSMON, link status | `boardops.py` |
@@ -84,6 +84,30 @@ What a user could guess wrong:
 To rehearse the whole path without a model: `python navigator/tests/standin_claude.py --install <dir> --donor designs/t1_dimmer_counter`, then start the
 Navigator with `<dir>` first on `PATH`. The stand-in writes a donor design's files through the real tool server.
 
+## Change a finished design (brief 477)
+
+Start page, "Change a finished design". Any run on this PC that ended with a design the agent can take up again is offered, your own requests and the
+public tasks alike; the others are shown greyed with the reason.
+
+1. Pick the design, say in ordinary words what should change, and leave "Where to start" on "let the agent decide" or pick a stage. The choice becomes
+   `--from-stage N`.
+2. **Show the plan** runs `python -m agent resume runs/<id>/<design> "<change>" --dry-run` and says where the agent would start, why, which stages run
+   again and which are kept. It calls no model and writes nothing. If the words name nothing the agent knows how to place, it asks; it does not guess.
+3. **Start** takes the same command with the guards of the other starts (usage, one run at a time, a heavy slot or the queue). It asks for the plan once
+   more and refuses if the answer is no longer the one shown.
+4. The run works on a copy and stops before the board; after a clean end the bitstream is written as for your own request. **Result** shows what was
+   asked, each design file that differs from the earlier design, line by line, and whether the RTL and the tests are the same byte for byte.
+
+| Guess | What happens |
+|---|---|
+| The earlier run is changed | No: the change is a new run with its own folder. It can be changed again in turn |
+| A change of constraints runs the tests again | No: they are kept from the earlier run, and the Result page says so. Every stage from the entry on runs again |
+| A new clock speed is a change of constraints only | "Change the clock to 50 MHz" starts at constraints, and the plan warns that parts that count clocks to measure time are not worked out again. Start at Design and tests if there are any |
+| Starting later than the agent would is quicker and safe | It is allowed, and the plan lists what is then not checked again |
+| Any pin or clock can be asked for | The board's rules still hold: a pin or clock period that is not the board's fails the constraints stage |
+| It asks questions when the change reaches the requirements | No: new points are settled with the agent's proposal and listed under "What the agent assumed" |
+| The choices of the earlier run come along | The board and the checking level do. "More choices" and the model are this run's own |
+
 ## Health: free checks and actions
 
 Free checks run when the panel is opened (cached for a minute) and each shows its status, the time and how it was checked. A check that spends
@@ -100,11 +124,12 @@ tokens or calls GitHub is an **action**: it runs only on a click.
 
 ## Stage 2: starting a run
 
-`Start` builds one of two agent command lines from validated fields and starts it with `subprocess.Popen` (no shell) in its own session:
+`Start` builds one of these agent command lines from validated fields and starts it with `subprocess.Popen` (no shell) in its own session:
 
 ```
 python -m agent run benchmark/course/tasks/<task>/spec.md --board B --harness H --cc-model M --cc-effort E --harness-arm A --max-usd N
 python -m agent resume designs/<managed project> "<request>" [--scope c1,c2] --harness H ... --max-usd N
+python -m agent resume runs/<id>/<design> "<change>" [--from-stage N] --docs off --harness H ... --max-usd N
 ```
 
 The browser sends names, never a command: the task, board, project and components are looked up in lists the service builds (so nothing outside
@@ -350,7 +375,7 @@ view in a page. `command`: copy and run it in a terminal. `left out`: with the r
 | `agent run` | `--answers-note` | left out | off by default: changes what the Modeller and the Verifier are given; no live run |
 | `agent run` | `--sim-only` `--max-tokens` | left out | off by default: ends stage 2 at simulation, or adds a stop on tokens; used by experiments |
 | `agent run` | `--library-trial` | left out | off by default: only for an experiment about how the library is used, with a stand-in customer |
-| `agent resume` | `--replies` `--reply` `--replay` `--record` `--deterministic` `--tape` `--record-tape` `--replay-tape` `--permissions` `--allow` `--ask` `--deny` `--ask-above-usd` `run_id` `--name` `change` `--rewind` `--max-usd` `--kind` `--from-stage` `--dry-run` `--scope` `--strategy-file` `--stop-after` `--board` `--model` `--harness` `--cc-model` `--cc-effort` `--profile` `--roles` `--verif-level` `--docs` `--models-file` `--model-config` `--budget-scale` `--skill-compiler` `--required-facts` `--skill-routing` `--router-model` `--router-k` `--no-shell` `--attach` `--allow-fable` `--allow-model-change` | offered | Live page: answering a question or a permission. Its other options (revise, scope, replay) are commands |
+| `agent resume` | `--replies` `--reply` `--replay` `--record` `--deterministic` `--tape` `--record-tape` `--replay-tape` `--permissions` `--allow` `--ask` `--deny` `--ask-above-usd` `run_id` `--name` `change` `--rewind` `--max-usd` `--kind` `--from-stage` `--dry-run` `--scope` `--strategy-file` `--stop-after` `--board` `--model` `--harness` `--cc-model` `--cc-effort` `--profile` `--roles` `--verif-level` `--docs` `--models-file` `--model-config` `--budget-scale` `--skill-compiler` `--required-facts` `--skill-routing` `--router-model` `--router-k` `--no-shell` `--attach` `--allow-fable` `--allow-model-change` | offered | Start page: change a finished design (the plan is `--dry-run`, the chosen start is `--from-stage`) or a managed project (`--scope`). Live page: answering a question or a permission. The rest (attach, rewind, kind, name, replay) are commands |
 | `agent revise` | `design` `--goal` `--retarget` `--dry-run` `--source` `--max-usd` `--stop-after` `--board` `--model` `--harness` `--cc-model` `--cc-effort` `--profile` `--roles` `--verif-level` `--docs` `--models-file` `--model-config` `--budget-scale` `--allow-fable` `--allow-model-change` `--replies` `--reply` `--replay` `--record` `--deterministic` `--tape` `--record-tape` `--replay-tape` | command | changes a finished design's goals or part; the Navigator has no page for it; run it from a terminal |
 | `agent propose` | `folder` `--board` `--out` | command | reads an input folder and proposes settings; the Navigator has no page for it; run it from a terminal |
 | `agent records` | `run_dir` `--out` `--file` `--files-from` | command | writes the record set of a results folder; the Navigator has no page for it; run it from a terminal |
