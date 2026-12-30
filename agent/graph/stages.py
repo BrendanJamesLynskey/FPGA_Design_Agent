@@ -152,6 +152,7 @@ _FLOW_STAGES = {"stage_rtl": ["rtl"], "stage_post_synth": ["post_synth"], "stage
                 "bitstream_base": ["bitstream"]}
 _ROUTE_RULES = {"setup", "hold", "pulse_width"}
 # brief 20: the exception check (flow/exceptions_check.py) joins the constraints and timing gates where the build has it
+_EDGE_GATES = ("post_synth_async_inputs_synchronised", "post_synth_crossing_resets_paired")      # flow/edge_checks.py: both are mended in the RTL, whatever names the text holds
 _EXC_GATES = {"post_synth": "post_synth_exceptions_clean", "post_route": "exceptions_clean"}
 # brief 20 part B: the I/O check (flow/io_check.py) likewise
 _IO_GATES = {"post_synth": "post_synth_io_constraints_clean", "post_route": "io_timing_clean"}
@@ -221,6 +222,9 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
         txt = cut.listed([f"{f['rule']} {f['code']} {f['where']}: {f['message']}" for f in rs_.get("findings") or []], cut.INNER_CHARS, "; ") \
             or str(rs_.get("why", ""))[:200]
         bad = [b + (f" ({txt})" if b.endswith("resets_clean") else "") for b in bad]
+    edge = st.get("edge") or {}                # brief 500: which input or crossing, and what is wrong with it
+    bad = [b + (f" ({edge.get('error') or cut.listed([f['code'] + ' ' + f['message'] for f in (edge.get(b.split(':', 1)[1]) or {}).get('findings') or []], cut.INNER_CHARS, '; ')})"
+                if edge and b.endswith(_EDGE_GATES) else "") for b in bad]
     if st.get("io_timing"):                    # brief 20 part B: which delay, where in the XDC, and why
         bad = [b + (f" ({io_text(st)})" if b.endswith(("io_timing_clean", "io_constraints_clean")) else "") for b in bad]
     xp = (gates or {}).get("xprobe")           # brief 18: present only for a build run with FDA_XPROBE=1
@@ -560,6 +564,8 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
         return "arch" if all("architecture.yaml:" in f or _ARCH_DECLARATION.search(f) for f in fails if "standards STD-" in f) else "rtl"
     if stage.n == 2 and "model" in text and "spec" in text and not text.startswith("model contract:"):
         return "spec"                    # brief 317: a model.py contract finding is never the clarifier's, whatever words it holds
+    if stage.n in (4, 6, 8) and any(f"post_synth:{k}" in text for k in _EDGE_GATES):
+        return "rtl"
     if stage.n in (4, 8) and any(k in text for k in ("unconstrained", "TIMING", "XDC", "methodology")):
         return "constraints"
     if stage.n == 4:

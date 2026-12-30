@@ -584,6 +584,30 @@ def _resets(d: Path, g: dict[str, bool]) -> dict[str, Any] | None:
             "findings": [{k: f[k] for k in ("rule", "code", "where", "message", "fix")} for f in keep[:20]]}
 
 
+def _edge(d: Path, g: dict[str, bool], warn: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Brief 500: the two checks at the design's edges (flow/edge_checks.py: asynchronous inputs, and the resets of a crossing's two sides), from the
+    ``edge_checks.json`` that flow/run_vivado.sh writes before Vivado runs. A build without the file (an older one) has neither gate, and a check that
+    could not judge has no gate either: it is in ``not_judged`` and is a warning, never a pass."""
+    p = d / "edge_checks.json"
+    if not p.is_file():
+        return None
+    try:
+        r = json.loads(p.read_text())["checks"]
+        v_in, v_rst = r["post_synth_async_inputs_synchronised"], r["post_synth_crossing_resets_paired"]
+    except (OSError, ValueError, KeyError, TypeError):
+        g["post_synth_async_inputs_synchronised"] = g["post_synth_crossing_resets_paired"] = False
+        return {"error": "edge_checks.json is unreadable: build again"}
+    if v_in["verdict"] in ("pass", "fail"):
+        g["post_synth_async_inputs_synchronised"] = v_in["verdict"] == "pass"
+    if v_rst["verdict"] in ("pass", "fail"):
+        g["post_synth_crossing_resets_paired"] = v_rst["verdict"] == "pass"
+    for name, v in r.items():
+        for kind, rows in (("not judged", v["not_judged"]), ("note", [n["message"] for n in v["notes"]])):
+            if rows:
+                warn.append({"name": name, "stage": "post_synth", "meaning": kind, "note": "; ".join(rows[:5]) + (f"; and {len(rows) - 5} more" if len(rows) > 5 else "")})
+    return r
+
+
 def _firmware(d: Path, prep: dict, bit: Path, g: dict[str, bool]) -> dict[str, Any] | None:
     """Brief 337B1: a design with build.yaml ``firmware:`` must have its program in the delivered bitstream (gate
     ``bitstream_holds_firmware``). The evidence: the compiled image (fw/firmware.json), and what flow/build.tcl recorded when
@@ -842,6 +866,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         io_s = _io(d, "synth", strict, g, "post_synth_io_constraints_clean")
         gt_s = _gt(d, g)                   # brief 56A: the GT gates, only for a design with a GT Wizard core
         rst_s = _resets(d, g)              # brief 71: the reset check, for a build made with the reset scan
+        edge_s = _edge(d, g, warn)         # brief 500: asynchronous inputs, and the resets of both sides of a crossing
         oss_s = _oss_netlist(d, g)         # brief 101: a netlist written outside Vivado's synthesis must have passed eqy
         util_s = parse_utilization(_read(d, "utilization_synth.rpt")) if (d / "utilization_synth.rpt").exists() else {}
         arch = _architecture_for(d, architecture)
@@ -857,7 +882,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
                                 "unconstrained_ports": parse_check_timing_ports(c_s_text),
                                 "methodology": _rule_summary(m_s), "drc": _rule_summary(d_s), "qor_assessment": q_s,
                                 "cdc": cdc_s, "cdc_structure": cdc_struct, "exceptions": exc_s, "io_timing": io_s,
-                                "gt": gt_s, "resets": rst_s, "oss_netlist": oss_s, "resource_sanity": sanity,
+                                "gt": gt_s, "resets": rst_s, "edge": edge_s, "oss_netlist": oss_s, "resource_sanity": sanity,
                                 "utilization": util_s}
     else:
         stages["post_synth"] = {"ran": False, "gates": {}}
