@@ -332,14 +332,14 @@ def for_customer(choices: list[dict]) -> list[dict[str, Any]]:
 
 
 # ---- the writer's calls ----------------------------------------------------------------------------------------------------------------
-def _json(text: str) -> dict[str, Any]:
+def _json(text: str, need: str = "questions") -> dict[str, Any]:
     m = re.search(r"\{.*\}", text or "", re.S)
     try:
         v = json.loads(m.group()) if m else None
     except ValueError:
         v = None
-    if not isinstance(v, dict) or not isinstance(v.get("questions"), list):
-        raise Unusable("the reply is not JSON with a list of questions")
+    if not isinstance(v, dict) or not isinstance(v.get(need), list):
+        raise Unusable(f"the reply is not JSON with a list of {need}")
     return v
 
 
@@ -363,6 +363,7 @@ def write(llm: Callable[[str, str], str], system: str, user: str, source: str, m
         raw = llm(system, user)
         v = _json(raw)
     qs = [read_question(x, points) for x in v["questions"]]
+    first = qs
     bad = [(n, f) for n, q in enumerate(qs, 1) if (f := faults(q, source))]
     if bad:
         log["faults"] = [{"ask": qs[n - 1]["ask"], "faults": f} for n, f in bad]
@@ -382,6 +383,8 @@ def write(llm: Callable[[str, str], str], system: str, user: str, source: str, m
         out.append(q)
     log["cut"] = max(0, len(out) - most)
     log["unput"] = [_unput(q) for q in [*(q for q in qs if hard_faults(q)), *out[most:]] if q["ask"]]
+    if first is not qs:                                           # the mended reply may leave a question out: what it asked is open unless another asks it or it took up a point
+        log["unput"] += [_unput(q) for q in first if q["ask"] and not q["points"] and not any(same_question(q["ask"], x["ask"]) or speaks_of({"part": q["ask"], "from": ""}, x["ask"]) for x in qs)]
     return out[:most], v, log
 
 
@@ -487,8 +490,8 @@ def _part(n: int, x: dict[str, Any], point: dict[str, Any], put: list[dict], ans
         return p, "the words are not in the request, or do not speak of this decision: quote those that do, or it is ours"
     q, a = put[by - 1], answers[by - 1]
     p["by"] = by
-    if a.get("status") != "answered":                             # its own line lists the value taken, if it has one
-        return ({**p, "state": "listed"}, why) if _ours(q) and speaks_of(p, q["ask"], _ours(q), beside=beside) else (p, why)
+    if a.get("status") != "answered":                             # its own line lists the value taken, if it has one; with several points each keeps its own
+        return ({**p, "state": "listed"}, why) if len(q["points"]) < 2 and _ours(q) and speaks_of(p, q["ask"], _ours(q), beside=beside) else (p, why)
     said = str(a.get("answer") or "")
     if a.get("dont_care"):
         return ({**p, "state": "answered", "words": said}, why) if speaks_of(p, q["ask"], beside=beside) else (p, "that question does not ask for this decision: it is ours")
@@ -535,10 +538,16 @@ def split(llm: Callable[[str, str], str], request: str, points: list[dict], put:
     best, bad = read_parts({}, points, put, answers, request)
     try:
         raw = llm(system, user)
-        best, bad = read_parts(_json(raw), points, put, answers, request)
+        try:
+            v = _json(raw, "points")
+        except Unusable:
+            log["calls"] += 1
+            raw = llm(system, user)
+            v = _json(raw, "points")
+        best, bad = read_parts(v, points, put, answers, request)
         if bad:
-            log["calls"], log["faults"] = 2, bad
-            again = read_parts(_json(llm(system, f"{user}\n\n{_p('graph/ask_form/mend').strip()}\n\nThe reply:\n{raw}\n\nFaults:\n" + "\n".join(f"- {b}" for b in bad))), points, put, answers, request)
+            log["calls"], log["faults"] = log["calls"] + 1, bad
+            again = read_parts(_json(llm(system, f"{user}\n\n{_p('graph/ask_form/mend').strip()}\n\nThe reply:\n{raw}\n\nFaults:\n" + "\n".join(f"- {b}" for b in bad)), "points"), points, put, answers, request)
             if len(again[1]) <= len(bad):
                 best, bad = again
     except Unusable as e:
@@ -870,10 +879,12 @@ def run(rt: Any, iv: IV.Interview, spec: dict[str, Any], opened: list[dict], who
                 beside = [x["part"] for x in parts if x is not p and x["point"] == p["point"]]
                 if a["status"] == "answered" and speaks_of(p, q["ask"], "" if a.get("dont_care") else a["answer"], beside=beside):
                     p.update(state="answered", words=a["answer"], round=2)
-                elif a["status"] != "answered" and _ours(q) and speaks_of(p, q["ask"], _ours(q), beside=beside):
+                elif a["status"] == "answered" and not a.get("dont_care"):         # put for this decision, answered in other words: the line carries the answer
+                    p.update(near=q["ask"], value=f'As answered to "{q["ask"]}": {a["answer"].rstrip(".")}. Where that does not settle it: {p["value"] or points[p["point"] - 1]["default"]}')
+                elif a["status"] != "answered" and len(q["points"]) < 2 and _ours(q) and speaks_of(p, q["ask"], _ours(q), beside=beside):
                     p.update(state="listed", round=2)
         for x in (two.get("log") or {}).get("unput") or []:       # a new decision that found no place is listed as well
-            if not x["points"] and x["default"] != NO_VALUE:
+            if not {k for k in x["points"] if k <= len(parts)} & left:
                 points = [*points, x]
                 parts.append({"point": len(points), "from": x["question"], "part": x["question"].rstrip("?"), "state": "ours", "value": "", "notice": ""})
     for form in [*settled, *(f for f in ours if f["ask"] not in {q["ask"] for q in put})]:
@@ -888,12 +899,16 @@ def run(rt: Any, iv: IV.Interview, spec: dict[str, Any], opened: list[dict], who
                          "reason": "The request says: " + "; ".join(dict.fromkeys(f'"{x["words"]}"' for x in mine if x.get("words")))})
     for x in rows:
         got = iv.leave_to_us(IV.Question(id=f"r{len(iv.questions) + 1}", text=x["question"], default=x["default"], reason=x["reason"],
-                                         clarifier_risk=x["risk"] if x["risk"] in RISK else None, replaces=x["replaces"] or None), soft)
+                                         clarifier_risk=x["risk"] if x["risk"] in RISK else None, replaces=x["replaces"]), soft)
         for p in x["parts"]:
             p.update(state="open" if got.status == "unresolved" else "own choice", line=x["question"])
+    own = list(dict.fromkeys([*(rec.get("own") or []), *(q.text for q in iv.questions if q.status == "defaulted")]))
+    if rec.get("finished") and own != rec.get("own"):             # what a later visit listed is kept as well
+        rec["own"] = own
+        _save(rt, rec)
     if not rec.get("finished"):                                   # what became of every decision, and the lines of ours that a later write of spec.yaml must not lose
         rec["ledger"] = [{"question": points[p["point"] - 1]["question"], **{k: p[k] for k in ("part", "state", "by", "words", "line") if p.get(k) not in (None, "")}} for p in parts]
-        rec["own"] = [q.text for q in iv.questions if q.status == "defaulted"]
+        rec["own"] = own
         log_routing_event(rt, "ask_form_points", **{k.replace(" ", "_"): sum(p["state"] == k for p in parts) for k in ("answered", "listed", "own choice", "open")}, lines=len(rows))
     iv.max_questions = len(iv.questions) + 12                    # what is still asked in today's form (settings to confirm) has today's limit
     if not rec.get("finished"):

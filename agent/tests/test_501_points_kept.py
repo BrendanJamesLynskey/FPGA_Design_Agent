@@ -131,6 +131,33 @@ def test_at_a_strictness_that_takes_no_default_what_is_left_over_stays_open(worl
     assert GATE["question"] not in {o["question"] for o in spec["open_questions"]}                               # the answered half is not open
 
 
+def test_at_that_strictness_a_whole_point_and_a_question_not_put_stay_open_too(world):
+    many = [PIN, LONG, *(q(f"Matter number {n} of the garden, one or two?", "garden", risk="medium") for n in range(1, 7)), q("Should the pump beep at night?", "every 6 hours", risk="low")]
+    _, spec, rt, _ = interview(world, [{"point": 1, "parts": [{**IS_PIN, "state": "ours"}, LEVEL]}, ALL[1]], first=many, answers=["1"] * 8, requirements="strict")
+    assert {GATE["question"], "Should the pump beep at night?", SHORTEST["part"]} <= {o["question"] for o in spec["open_questions"]}
+
+
+def test_an_unreadable_reply_is_asked_for_once_more_and_a_question_list_is_not_needed(world):
+    class Odd(Writer):
+        def __call__(self, system, user):
+            r = super().__call__(system, user)
+            return r if "parts_system" not in system else "no" if len(self.split_calls) == 1 else json.dumps({"points": self.parts})
+    w = Odd({"questions": [PIN, LONG]}, {"questions": []}, parts=ALL)
+    rt, spec = world(w, points=[GATE, VALVE])
+    step(rt, spec)
+    _, out = step(rt, spec, {"answers": {"1": 1, "2": 1}})
+    assert set(ours(by_text(out))) == {LEVEL["part"], SHORTEST["part"]} and len(w.split_calls) == 2
+
+
+def test_what_a_mended_reply_drops_is_listed(world):
+    beep, bad = q("Should the pump beep at night?", "every 6 hours"), q("Lamp? Or two lamps?", "garden", points=[1])
+    w = Writer({"questions": [PIN, beep, bad]}, {"questions": [PIN]}, {"questions": []}, parts=ALL)
+    rt, spec = world(w, points=[GATE])
+    step(rt, spec)
+    _, out = step(rt, spec, {"answers": {"1": 1}})
+    assert beep["ask"] in ours(by_text(out))
+
+
 # ---- the second round ------------------------------------------------------------------------------------------------------------------------
 
 def test_what_is_left_goes_to_the_second_round_the_one_noticed_first_in_front(world):
@@ -155,6 +182,19 @@ def test_a_second_question_beside_the_decision_does_not_close_it(world):
     beside = q("Should the lamp blink during holiday?", "Switch sw3 is holiday", points=[2])
     rows, _, rt, _ = interview(world, ALL, {"questions": [beside]})
     assert LEVEL["part"] in ours(rows) and ledger(rt)[LEVEL["part"]]["state"] == "own choice"
+
+
+def test_an_answer_in_other_words_is_carried_by_the_line(world):
+    other = q("When wet, is the output of the sensor 0 V or 3.3 V?", "garden", [{"text": "0 V", "see": "Low when wet."}, {"text": "3.3 V", "see": "High when wet."}], points=[2])
+    rows, _, _, _ = interview(world, ALL, {"questions": [other]})
+    assert "0 V: Low when wet" in ours(rows)[LEVEL["part"]] and rows[other["ask"]]["status"] == "answered"
+
+
+def test_every_new_decision_that_finds_no_place_in_the_second_round_is_listed(world):
+    new = [q(t, "garden", [], opened_by=1) for t in ("What name should the pump log carry?", "Which colour should the lamp glow?", "How loud must the buzzer sound?", "Where should the float report go?")]
+    new[3]["points"] = [1]                                                                                       # a decision that is answered already
+    rows, _, _, _ = interview(world, ALL, {"questions": new})
+    assert rows[new[3]["ask"]]["answer"] == af.NO_VALUE and rows[new[0]["ask"]]["status"] == "answered"
 
 
 def test_an_answered_decision_is_not_settled_again(world):
