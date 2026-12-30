@@ -26,7 +26,7 @@ def og_card(bg: str, ink: str, ink2: str) -> str:
             'font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;display:flex;align-items:center;padding:0 110px;box-sizing:border-box;gap:56px}'
             f'h1{{font-size:104px;margin:0;line-height:1;letter-spacing:-.02em}}p{{font-size:34px;margin:22px 0 0;color:{ink2};max-width:640px;line-height:1.3}}</style>'
             f'<svg viewBox="0 0 64 64" width="300" height="300">{logo.mark(ink)}</svg>'
-            '<div><h1>FPGA Force</h1><p>A force multiplier: from your spec to a checked bitstream.</p></div>')
+            '<div><h1>FPGA Force</h1><p>Knowing what to build, and proving that it’s right. Work in progress.</p></div>')
 
 
 og = og_card("#f6f6f4", "#161616", "#4a4a4a")        # the light theme's --bg, --ink, --ink-2 (site/src/site.css)
