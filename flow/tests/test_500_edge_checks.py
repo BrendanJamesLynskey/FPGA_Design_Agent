@@ -137,11 +137,45 @@ def _simulate(d: Path, tmp: Path) -> tuple[str, int]:
 
 
 @needs_sim
-@pytest.mark.parametrize("name", [n for n in FAULTS if n.startswith("rst_")])
+@pytest.mark.parametrize("name", [n for n in FAULTS if n.startswith("rst_") and n != "rst_xpm_pulse"])     # the flow's model of that macro has no resets; AMD's own shows it
 def test_each_reset_fault_makes_an_event_nobody_sent(repo, tmp_path, name):
     own_words = {"rst_handshake": 1, "rst_four_phase": 1}.get(name, 0)         # what the twin rightly shows meanwhile: its next word, and the one event sent during the clear
     assert _simulate(repo / "designs" / f"x500_{name}_t", tmp_path)[1] == own_words
     assert _simulate(repo / "designs" / f"x500_{name}_f", tmp_path)[1] > own_words
+
+
+# ---- single designs in other styles, from a review of the first version: what each check says of them ----------------------------------------------------------------------
+MORE = {"in_raw_clear": (EC.INPUTS, "fail"), "in_generic": (EC.INPUTS, "pass"), "rst_case": (EC.RESETS, "fail"), "rst_gray_macro": (EC.RESETS, "fail"),
+        "rst_receiver_enable": (EC.RESETS, "fail"), "rst_masked_pin": (EC.RESETS, "fail"), "rst_gated": (EC.RESETS, "pass"), "rst_stretcher": (EC.RESETS, "pass"),
+        "rst_two_decodes": (EC.RESETS, "not judged"), "rst_state_machine": (EC.RESETS, "not judged")}
+
+
+@pytest.fixture(scope="module")
+def more(tmp_path_factory):
+    r = tmp_path_factory.mktemp("edge500more")
+    for x in ("shell", "boards", "ip_lib"):
+        (r / x).symlink_to(ROOT / x)
+    subprocess.run([sys.executable, str(FIX / "make_designs.py"), "--more", str(r)], check=True, capture_output=True)
+    return r
+
+
+@needs_elab
+@pytest.mark.parametrize("name", MORE)
+def test_other_styles(more, name):
+    gate, want = MORE[name]
+    r = EC.evaluate(more / "designs" / f"x500_{name}_t", more)
+    assert r["checks"][gate]["verdict"] == want, r["checks"][gate]
+
+
+@needs_elab
+def test_the_parameters_of_the_build_are_used(more):
+    b = more / "designs" / "x500_in_generic_t" / "build.yaml"
+    old = b.read_text()
+    b.write_text(old.replace("generics: {}", "generics:\n  BYPASS: \"1'b1\""))
+    try:
+        assert EC.evaluate(b.parent, more)["gates"][EC.INPUTS] is False
+    finally:
+        b.write_text(old)
 
 
 # ---- the gates, and what the role that must mend it is told --------------------------------------------------------------------------------------------------------------

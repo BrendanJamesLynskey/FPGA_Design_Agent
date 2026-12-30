@@ -193,8 +193,9 @@ the build as `edge_checks.json`; a build without that file has neither gate):
 
 What either cannot judge is "not judged", with the reason, in the build's warnings, and then the gate is absent; it is never a pass. They do not see:
 whether a sender holds a bus while it is taken; a clear written as one case of the ordinary logic; a reset too short for the other clock, or a clock that has
-stopped; a crossing whose receiver compares in a form other than `^`, `!=`, `==` or pointer arithmetic; the logic around AMD's handshake macro when its two
-sides have different resets; VHDL. A finding inside an unchanged block of `ip_lib/` is a warning: the design cannot mend it. One is known: the JTAG
+stopped; a request or an acknowledge that is one bit of a wider register answered through a state machine; which of two different clears is sent across to be the
+other; the logic around AMD's handshake macro when its two sides have different resets; VHDL. The flow's own simulation model of `xpm_cdc_pulse` has no
+resets, so a simulation here does not show a one-sided reset of that macro; AMD's model does. A finding inside an unchanged block of `ip_lib/` is a warning: the design cannot mend it. One is known: the JTAG
 register bus resets the receiver's copy of its command toggle and not the cable side's toggle, so a reset after an odd number of commands runs the last
 command again.
 

@@ -8,7 +8,8 @@ ports, ``async: true`` in spec.yaml, a false path from it in the design's XDC, o
 synchroniser: one register with nothing in front of it, feeding one more register and nothing else. report_cdc does not say so once the port has the flow's own 0 ns
 placeholder delay on the board clock: Vivado then takes the pin as synchronous (measured, 2026.1).
 
-  EDGE-IN-NOSYNC    a register takes the pin and is not the first stage of a synchroniser, or an enable or reset pin takes it
+  EDGE-IN-NOSYNC    a register takes the pin and is not the first stage of a synchroniser, or an enable or reset pin takes it, or it clears a register asynchronously
+                    without a reset synchroniser
   EDGE-IN-TWICE     two synchronisers on one clock take the same pin: their outputs can differ for a clock
   EDGE-IN-LOGIC     logic (another signal) in front of the first stage
   EDGE-IN-UNMARKED  (advice) a right chain without ASYNC_REG
@@ -24,7 +25,8 @@ A thing that cannot be judged is listed under ``not_judged`` with the reason, an
 
 What they cannot see: whether a sender really holds a bus while it is taken (listed as not judged when the enable is synchronised); whether an input marked as timed has the
 right constraint (flow/io_check.py); a reset that the RTL applies as one case of its ordinary logic, below another condition; a reset too short for the other clock, or lost
-because that clock has stopped; a toggle that is compared in a way other than ``^``, ``!=`` or ``==``; crossings inside AMD's handshake and FIFO macros; VHDL.
+because that clock has stopped; two resets that are different logic of the same more than ten signals; a request or an acknowledge
+that is one bit of a wider register, answered through a state machine; crossings inside AMD's handshake and FIFO macros; VHDL.
 """
 from __future__ import annotations
 
@@ -33,6 +35,7 @@ import json
 import re
 import shutil
 import sys
+from itertools import product
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -51,6 +54,15 @@ BUFFERS = ("IBUF", "IBUFG", "BUFG", "BUFGCE", "BUFG_GT", "BUFH", "BUFHCE", "BUFR
 _SAME = ("$not", "$pos", "$_NOT_", "$_BUF_")
 _BITWISE = ("$and", "$or", "$xor", "$xnor", "$mux", "$bwmux")
 _INPUTS_OF_FF = {"D": "data", "EN": "enable", "SRST": "reset", "ARST": "clear", "ALOAD": "clear", "SET": "clear", "CLR": "clear", "AD": "clear"}
+#: what the evaluator of small logic knows: (A, B, all ones, width of A) -> the result
+_KNOWN: dict[str, Any] = {
+    "$mux": 0, "$bwmux": 0, "$pmux": 0, "$not": lambda a, b, m, w: a ^ m, "$_NOT_": lambda a, b, m, w: a ^ m, "$pos": lambda a, b, m, w: a, "$_BUF_": lambda a, b, m, w: a,
+    "$and": lambda a, b, m, w: a & b, "$or": lambda a, b, m, w: a | b, "$xor": lambda a, b, m, w: a ^ b, "$xnor": lambda a, b, m, w: a ^ b ^ m,
+    "$logic_not": lambda a, b, m, w: int(not a), "$logic_and": lambda a, b, m, w: int(bool(a and b)), "$logic_or": lambda a, b, m, w: int(bool(a or b)),
+    "$reduce_or": lambda a, b, m, w: int(bool(a)), "$reduce_bool": lambda a, b, m, w: int(bool(a)), "$reduce_and": lambda a, b, m, w: int(a == (1 << w) - 1),
+    "$reduce_xor": lambda a, b, m, w: bin(a).count("1") & 1, "$reduce_xnor": lambda a, b, m, w: 1 - (bin(a).count("1") & 1),
+    "$eq": lambda a, b, m, w: int(a == b), "$eqx": lambda a, b, m, w: int(a == b), "$ne": lambda a, b, m, w: int(a != b), "$nex": lambda a, b, m, w: int(a != b),
+    "$add": lambda a, b, m, w: a + b & m, "$sub": lambda a, b, m, w: a - b & m}
 Ff = tuple[str, int]
 
 
@@ -98,8 +110,12 @@ class Graph:
                 for i, b in enumerate(con["Q"]):
                     pin = {k: con[k][i if k in ("SET", "CLR", "AD") and len(con[k]) > 1 else 0] for k in ("CLK", "EN", "SRST", "ARST", "ALOAD", "SET", "CLR") if con.get(k)}
                     val = next((str(par[k])[::-1][i:i + 1] for k in ("ARST_VALUE", "SRST_VALUE") if k in par), "")
-                    self.ff[(n, i)] = {"D": con["D"][i], "Q": b, "value": val, **pin}
+                    low = {k for k in pin if str(par.get(f"{k}_POLARITY", "1"))[-1:] == "0"}
+                    self.ff[(n, i)] = {"D": con["D"][i], "Q": b, "value": val, "low": low, **pin}
         self._cone: dict[Any, frozenset] = {}
+        self._same: dict[Any, str] = {}                             # a function of named signals -> the first signal found that carries it
+        self.steered: set[str] = set()                              # reset sources that are a state or logic of the design, not a pin or a block's output
+        self.crossed: set[int] = set()                              # outputs of synchronisers (judge_resets fills it)
 
     def _out(self, module: str, port: str) -> bool:
         return self.mods.get(module, {}).get("ports", {}).get(port, {}).get("direction") == "output"
@@ -216,32 +232,125 @@ class Graph:
             out.append(g)
         return out
 
+    # ---- what a small piece of logic computes ----------------------------------------------------------------------------------------
+    def value(self, net: Any, env: dict[Any, int]) -> int:
+        """The value of ``net`` with the nets of ``env`` given. KeyError: a cell or a net it does not know."""
+        if not isinstance(net, int):
+            return int(net == "1")
+        if net in env:
+            return env[net]
+        if net in self.box and self.kind(self.box[net][0]) in BUFFERS:
+            return self.value(self.cells[self.box[net][0]]["connections"]["I"][0], env)
+        cell, i = self.comb[net]
+        c = self.cells[cell]
+        t, con, par = c["type"], c["connections"], c["parameters"]
+        if cell in self.table or t not in _KNOWN:
+            raise KeyError(t)
+        get = lambda q: [self.value(x, env) for x in con[q]]  # noqa: E731
+        if t == "$mux":
+            v = self.value(con["B" if self.value(con["S"][0], env) else "A"][i], env)
+        elif t == "$bwmux":
+            v = self.value(con["B" if self.value(con["S"][i], env) else "A"][i], env)
+        elif t == "$pmux":
+            on, w = [k for k, x in enumerate(get("S")) if x], len(con["Y"])
+            v = self.value(con["B"][on[0] * w + i] if on else con["A"][i], env)
+        else:
+            def num(q: str) -> int:
+                bits = get(q)
+                wide = max(len(con["A"]), len(con.get("B", [])), len(con["Y"]))
+                fill = bits[-1] if str(par.get(f"{q}_SIGNED", "0"))[-1] == "1" and t[1:7] != "reduce" else 0
+                return sum(x << k for k, x in enumerate(bits + [fill] * (wide - len(bits))))
+            x, full = num("A"), (1 << max(len(con["A"]), len(con.get("B", [])), len(con["Y"]))) - 1
+            y = num("B") if "B" in con else 0
+            v = _KNOWN[t](x, y, full, len(con["A"])) >> i & 1
+        env[net] = v
+        return v
+
+    def truth(self, net: Any, most: int = 10) -> tuple[list[int], list[int]] | None:
+        """(the nets it starts from, its value for every combination of them, the first net counting fastest), or None."""
+        if not isinstance(net, int):
+            return None
+        leaves = sorted(self.cone(net))
+        if not 1 <= len(leaves) <= most:
+            return None
+        try:
+            return leaves, [self.value(net, {n: k >> j & 1 for j, n in enumerate(leaves)}) for k in range(1 << len(leaves))]
+        except (KeyError, RecursionError):
+            return None
+
     # ---- where a reset comes from ----------------------------------------------------------------------------------------------------
-    def sources(self, net: Any, depth: int = 0) -> frozenset[str]:
-        """The names of what drives a reset net in the end: a reset taken through a synchroniser, a register or a buffer is the same reset."""
-        out: set[str] = set()
-        for n in self.cone(net):
-            f = self.q.get(n)
-            if f is None and n in self.box:
-                cell, port, i = self.box[n]
-                k = SYNC_OUT.get(self.kind(cell))
-                pin = self.cells[cell]["connections"].get(k[1], []) if k and k[0] == port else []
-                out |= self.sources(pin[i if len(pin) > 1 else 0], depth + 1) if pin and depth < 12 else {f"{cell}.{port}"}
-            elif f is None:
-                out.add(self.name(n))
-            elif self.at_configuration(f):
-                continue                                            # a power-on counter: it acts once, when every register takes its start value anyway
-            else:
-                x = self.ff[f]
-                back = self.cone(x["D"])
-                if depth >= 12 or x["Q"] in back or "EN" in x or len(back) > 8:
-                    out.add(self.name(f))                          # a register with a state of its own is itself a source
-                    continue
-                more = self.sources(x["D"], depth + 1)
-                for p in ("ARST", "CLR", "SET", "ALOAD"):
-                    more |= self.sources(x.get(p), depth + 1)
-                out |= more or {self.name(f)}
-        return frozenset(out)
+    def sources(self, net: Any, active: int = 1, depth: int = 0) -> frozenset[str]:
+        """The names of what drives a reset net in the end (``active``: the value that resets): a reset taken through a synchroniser, a register, a buffer or a
+        stretcher is the same reset. Several resets that each act alone are several names; any other logic of several signals is one source of its own."""
+        cone = self.cone(net)
+        if not cone:
+            return frozenset()
+        if len(cone) == 1 and (one := self.truth(net)):
+            if one[1][0] == one[1][1]:
+                return frozenset()
+            return self._leaf(one[0][0], active if one[1][1] else 1 - active, depth)
+        t = self.truth(net)
+        if t is None:                                              # too much logic to look through: the names behind it
+            out = frozenset().union(*(self._leaf(n, 1, depth) for n in cone))
+            self.steered |= out
+            return out
+        leaves, val = t
+        off = [k for k, v in enumerate(val) if v != active]
+        both, any1 = (1 << len(leaves)) - 1, 0
+        for k in off:
+            both &= k
+            any1 |= k
+        fixed = both | ~any1 & ((1 << len(leaves)) - 1)           # the inputs that have one value whenever the reset is off
+        if off and len(off) == 1 << (len(leaves) - bin(fixed).count("1")):
+            return frozenset().union(*(self._leaf(n, 1 - (both >> j & 1), depth) for j, n in enumerate(leaves) if fixed >> j & 1))
+        named = sorted((("|".join(sorted(self._leaf(n, 1, depth))), j) for j, n in enumerate(leaves)))
+        key = (tuple(x for x, _ in named), tuple(int(val[sum((k >> r & 1) << j for r, (_, j) in enumerate(named))] == active) for k in range(len(val))))
+        mine = self.names.get(net) or next((self.names[self.ff[f]["Q"]] for f, x in self.ff.items() if x["D"] == net and x["Q"] in self.names), "logic of " + ", ".join(x for x in key[0] if x)[:120])
+        self.steered.add(self._same.get(key, mine))
+        return frozenset({self._same.setdefault(key, mine)})
+
+    def _leaf(self, n: int, active: int, depth: int) -> frozenset[str]:
+        low = "" if active else " low"
+        f = self.q.get(n)
+        if f is None and n in self.box:
+            cell, port, i = self.box[n]
+            k = SYNC_OUT.get(self.kind(cell))
+            pin = self.cells[cell]["connections"].get(k[1], []) if k and k[0] == port else []
+            return self.sources(pin[i if len(pin) > 1 else 0], active, depth + 1) if pin and depth < 12 else frozenset({f"{cell}.{port}{low}"})
+        if f is None:
+            return frozenset({self.name(n) + low})
+        if self.at_configuration(f):
+            return frozenset()                                      # a power-on counter: it acts once, when every register takes its start value anyway
+        x = self.ff[f]
+        if depth >= 12:
+            return frozenset({self.name(f) + low})
+        if x["Q"] in self.cone(x["D"]) or "EN" in x:
+            pins = self._own_run(f)                                 # a stretcher: a counter that only its own reset starts again
+            more = frozenset().union(*(self.sources(p, a, depth + 1) for p, a in pins)) if pins else frozenset()
+            if not more:
+                self.steered.add(self.name(f) + low)
+            return more or frozenset({self.name(f) + low})        # else a register with a state of its own is itself a source
+        more = self.sources(x["D"], active, depth + 1)
+        for p in ("SRST", "ARST", "CLR", "SET", "ALOAD"):
+            if p in x:
+                more |= self.sources(x[p], int(p not in x["low"]), depth + 1)
+        return more or frozenset({self.name(f) + low})
+
+    def _own_run(self, f: Ff) -> list[tuple[Any, int]] | None:
+        """The reset pins (net, active value) of a small group of registers that follow only each other between resets; None when something else steers them."""
+        seen, todo, pins = {f}, [f], set()
+        while todo:
+            x = self.ff[todo.pop()]
+            pins |= {(x[p], int(p not in x["low"])) for p in ("SRST", "ARST", "CLR", "SET", "ALOAD") if p in x}
+            again = frozenset().union(*(self.cone(x[p]) for p in ("SRST", "ARST", "CLR", "SET", "ALOAD") if p in x))
+            for n in (self.cone(x["D"]) | self.cone(x.get("EN"))) - again:     # the logic may name the reset too
+                g = self.q.get(n)
+                if g is None or len(seen) > 64:
+                    return None
+                if g not in seen:
+                    seen.add(g)
+                    todo.append(g)
+        return sorted(pins, key=str)
 
     def at_configuration(self, f: Ff) -> bool:
         """Nothing outside its own few registers ever changes this register: it runs once, after configuration."""
@@ -257,9 +366,31 @@ class Graph:
                     todo.append(g)
         return True
 
-    def resets(self, f: Ff) -> frozenset[str]:
+    def resets(self, f: Ff, gates: bool = False) -> frozenset[str]:
+        """The sources of this register's resets. ``gates``: also a signal that forces its next value whatever the rest does (a clear written as AND)."""
         x = self.ff[f]
-        return frozenset().union(*(self.sources(x[p]) for p in ("SRST", "ARST", "CLR", "SET", "ALOAD") if p in x))
+        out = frozenset().union(*(self.sources(x[p], int(p not in x["low"])) for p in ("SRST", "ARST", "CLR", "SET", "ALOAD") if p in x))
+        t = self.truth(x["D"]) if gates and "EN" not in x else None
+        if t and len(t[0]) > 1:
+            for j, n in enumerate(t[0]):
+                if n in self.crossed or self.q.get(n, ("",))[0] == f[0]:
+                    continue
+                for v in (0, 1):
+                    if len({y for k, y in enumerate(t[1]) if k >> j & 1 == v}) == 1:
+                        out |= self._leaf(n, v, 0)
+        return out
+
+    def reset_bridge(self, f: Ff, pin: str) -> bool:
+        """This register belongs to a chain of two or more that one asynchronous pin clears and a constant refills: the pin's release is taken across by it."""
+        def same(h: Ff | None) -> bool:
+            return h in self.ff and self.ff[h].get(pin) == self.ff[f].get(pin) and self.clock(h) == self.clock(f) and "EN" not in self.ff[h]
+        back, n = f, 1
+        while isinstance(self.ff[back]["D"], int):
+            h = self.q.get(self.through(self.ff[back]["D"]))
+            if not same(h) or n > 12:
+                return False
+            back, n = h, n + 1
+        return n > 1 or any(same((c, i)) and p == "D" and self.reset_bridge((c, i), pin) for c, p, i in self.loads.get(self.ff[f]["Q"], []) if (c, i) != f and (c, i) in self.ff)
 
 
 # ---- the inputs ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -282,6 +413,7 @@ def judge_inputs(g: Graph, asyncs: Iterable[str]) -> dict[str, Any]:
         bad: list[tuple[str, str]] = []
         dark: list[str] = []
         firsts: dict[Any, list[str]] = {}
+        bridged = False
         ends = g.ends(b)
         for cell, port, i in ends:
             c = g.cells[cell]
@@ -297,8 +429,15 @@ def judge_inputs(g: Graph, asyncs: Iterable[str]) -> dict[str, Any]:
                     dark.append(f"it ends at {k}" + ("" if t.startswith("$") else f" ({cell}.{port})"))
                 continue
             role = _INPUTS_OF_FF.get(port, port)
-            if role in ("CLK", "clear"):
-                continue                                        # a clock of the design; an asynchronous clear is the resets check's
+            if role == "CLK":
+                continue                                        # a clock of the design
+            if role == "clear":
+                for h in [(cell, i)] if port in ("SET", "CLR", "AD") and len(c["connections"][port]) > 1 else [(cell, k) for k in range(len(c["connections"]["Q"]))]:
+                    if g.reset_bridge(h, port):
+                        bridged = True
+                    else:
+                        bad.append(("EDGE-IN-NOSYNC", f"clears {g.name(h)} asynchronously, so its release can fall on that register's clock edge (take it through a reset synchroniser)"))
+                continue
             regs = [(cell, i)] if role == "data" else [(cell, k) for k in range(len(c["connections"]["Q"]))]
             f = regs[0]
             if role != "data":
@@ -335,7 +474,7 @@ def judge_inputs(g: Graph, asyncs: Iterable[str]) -> dict[str, Any]:
                                         "message": f"asynchronous input {name} {whys[0]}" + (f" (and {len(whys) - 1} more)" if len(whys) > 1 else "")})
         elif dark:
             out["not_judged"].append(f"input {name}: {dark[0]}" + (f" (and {len(dark) - 1} more)" if len(dark) > 1 else ""))
-        elif firsts:
+        elif firsts or bridged:
             out["judged"].append(name)
     return out
 
@@ -366,9 +505,14 @@ def _crossings(g: Graph) -> dict[int, tuple[Ff, Any]]:
         for s in ch[-2:] if len(ch) > 2 else ch[-1:] if len(ch) == 2 else []:      # s[1] feeds only s[2]: the comparison may still sit on the last two
             out[g.ff[s]["Q"]] = (a, g.clock(f))
     for net, (cell, port, i) in g.box.items():
-        if g.kind(cell) in ("xpm_cdc_single", "xpm_cdc_array_single") and port == "dest_out":
+        if g.kind(cell) in ("xpm_cdc_single", "xpm_cdc_array_single", "xpm_cdc_gray") and port in ("dest_out", "dest_out_bin"):
             con = g.cells[cell]["connections"]
-            a = g.q.get(g.through(con["src_in"][i]))
+            src = con["src_in" if port == "dest_out" else "src_in_bin"][i]
+            a = g.q.get(g.through(src))
+            if a is None:                                           # logic in front of the macro (Gray coding, registered inside it): one register of one clock behind it
+                own = {g.q.get(n) for n in g.cone(src)}
+                if None not in own and len({h[0] for h in own}) == 1:
+                    a = min(own, key=lambda h: (abs(h[1] - i), h))
             if a:
                 out[net] = (a, g.through(con["dest_clk"][0]))
     return out
@@ -378,6 +522,7 @@ def judge_resets(g: Graph) -> dict[str, Any]:
     """``{findings, notes, not_judged, judged}`` for every crossing whose receiver keeps a state that must agree with the sender's."""
     out: dict[str, Any] = {"findings": [], "notes": [], "not_judged": [], "judged": []}
     crossing = _crossings(g)
+    g.crossed = set(crossing)
     pairs: dict[tuple[str, str], tuple[Ff, int, Ff]] = {}      # a comparison of the synchronised value with a register of the receiver
     met: set[int] = set()
     for c in g.cells.values():
@@ -404,6 +549,13 @@ def judge_resets(g: Graph) -> dict[str, Any]:
                     if g.clock(m) == clk and m != g.q.get(t):
                         pairs.setdefault((sender[0], m[0]), (sender, t, m))
                         met.add(t)
+    for t, (a, clk) in crossing.items():                           # the same comparison in any other form: logic that answers to a change in either sense
+        if a[0] in {k[0] for k in pairs}:
+            continue
+        for m in sorted({(n, i) for n, p, i in g.loads.get(t, []) if p == "D"} & set(g.ff)):
+            if g.clock(m) == clk and m not in met and _answers_to_change(g, t, g.ff[m]["Q"]):
+                pairs.setdefault((a[0], m[0]), (a, t, m))
+                met.add(t)
     for a, t, m in pairs.values():
         if not _one_state(g, a, t, m, list(pairs.values())):
             if g.resets(a) == g.resets(m):
@@ -411,12 +563,16 @@ def judge_resets(g: Graph) -> dict[str, Any]:
             else:
                 out["not_judged"].append(f"{g.name(a)} is compared with {g.name(m)} on the other clock and their resets differ; whether they are two copies of one state was not recognised")
             continue
-        ra, rm = g.resets(a), g.resets(m)
+        ra, rm = g.resets(a, True), g.resets(m, True)
         what = f"{g.name(a)} (sent) and {g.name(m)} (compared with it on the other clock)"
         only_a, only_m = sorted(ra - rm), sorted(rm - ra)
         if only_a and not only_m and _masked(g, t, m, set(only_a)):
             out["notes"].append({"code": "EDGE-RST-MASKED", "where": g.name(a),
                                  "message": f"{what}: {', '.join(only_a)} resets only the sender; everything the comparison drives is held in the same reset"})
+        elif only_a and only_m and g.steered & {*only_a, *only_m}:
+            out["not_judged"].append(f"{what} are cleared by different signals of the design ({', '.join(only_a)[:120]}; {', '.join(only_m)[:120]}); whether one clear is sent across to be the other "
+                                     "was not judged")
+            continue
         elif only_a or only_m:
             side = f"{', '.join(only_a)} resets only {g.name(a)}" if only_a else ""
             side += ("; " if side and only_m else "") + (f"{', '.join(only_m)} resets only {g.name(m)}" if only_m else "")
@@ -431,17 +587,25 @@ def judge_resets(g: Graph) -> dict[str, Any]:
             continue
         out["judged"].append(f"{g.name(a)} -> {g.name(m)}")
     done = {crossing[t][0][0] for t in met}
+    told: set[tuple[str, str]] = set()
     # a request and its acknowledge, each a level held until the other answers
     for t, (req, clk) in sorted(crossing.items()):
         for u, (ack, back) in sorted(crossing.items()):
-            if req[0] in done or ack[0] in done or g.clock(req) != back or g.clock(ack) != clk or req == ack:
+            if req[0] in done or ack[0] in done or req == ack or g.clock(req) != back or g.clock(ack) != clk:
                 continue
             sees = {n for k in ("D", "EN", "SRST") if k in g.ff[ack] for n in g.cone(g.ff[ack][k])}
             seen = {n for k in ("D", "EN", "SRST") if k in g.ff[req] for n in g.cone(g.ff[req][k])}
-            if t not in sees or u not in seen:
-                continue
-            follows = not g.cone(g.ff[ack]["D"]) - {t, g.ff[ack]["Q"]}        # the acknowledge is only ever a copy of the request
-            if not follows:
+            follows = t in sees and u in seen and not g.cone(g.ff[ack]["D"]) - {t, g.ff[ack]["Q"]}     # the acknowledge is only ever a copy of the request
+            if not follows:                                         # through a state machine on either side, a few registers deep
+                if (req[0], ack[0]) in told or any(len(g.cells[h[0]]["connections"]["Q"]) > 1 for h in (req, ack)) or not (_reaches(g, sees, t, clk) and _reaches(g, seen, u, back)):
+                    continue
+                told.add((req[0], ack[0]))
+                told.add((ack[0], req[0]))
+                rr, ra = g.resets(req), g.resets(ack)
+                if rr != ra:
+                    out["not_judged"].append(f"{g.name(req)} and {g.name(ack)} answer each other across the two clocks through more logic, and {', '.join(sorted(rr ^ ra))} resets only one of "
+                                             "them: whether a request still up is then taken twice was not judged")
+                    done |= {req[0], ack[0]}
                 continue
             done |= {req[0], ack[0]}
             rr, ra = g.resets(req), g.resets(ack)
@@ -505,6 +669,17 @@ def judge_resets(g: Graph) -> dict[str, Any]:
     return out
 
 
+def _reaches(g: Graph, nets: Iterable[int], goal: int, clk: Any, depth: int = 3) -> bool:
+    """``goal`` is among ``nets`` or in the logic of the registers behind them on the same clock, a few registers back."""
+    seen, now = set(nets), set(nets)
+    for _ in range(depth + 1):
+        if goal in now:
+            return True
+        now = {n for q in now if q in g.q and g.clock(g.q[q]) == clk for k in ("D", "EN", "SRST") for n in g.cone(g.ff[g.q[q]].get(k))} - seen
+        seen |= now
+    return False
+
+
 def _nets(g: Graph, cell: dict[str, Any], port: str) -> frozenset:
     return frozenset().union(*(g.cone(b) for b in cell["connections"].get(port, [])))
 
@@ -512,12 +687,29 @@ def _nets(g: Graph, cell: dict[str, Any], port: str) -> frozenset:
 def _one_state(g: Graph, a: Ff, t: int, m: Ff, pairs: list[tuple[Ff, int, Ff]]) -> bool:
     """``m`` is the receiver's copy of ``a`` (it takes the synchronised bit, or turns over when it differs), or each side compares what the other sent (a FIFO, a handshake)."""
     x = g.ff[m]
-    if g.through(x["D"]) in (t, x["Q"]) and _turns_over(g, a):
+    if (g.through(x["D"]) in (t, x["Q"]) or t in g.cone(x["D"]) and g.cone(x["D"]) - {t, x["Q"]} and _copies(g, x["D"], t, x["Q"])) and _turns_over(g, a):
         return True
 
     def related(p: Ff, q: Ff) -> bool:
         return p[0] == q[0] or any(n in g.q and g.q[n][0] == q[0] for n in g.cone(g.ff[p]["D"])) or any(n in g.q and g.q[n][0] == p[0] for n in g.cone(g.ff[q]["D"]))
     return any(g.clock(b) == g.clock(m) and g.clock(k) == g.clock(a) and related(b, m) and related(k, a) for b, _, k in pairs)
+
+
+def _copies(g: Graph, d: int, t: int, q: int) -> bool:
+    """The register takes ``t``, keeps itself or takes a constant, whatever the other signals say, and takes ``t`` for some of them."""
+    tab = g.truth(d)
+    if tab is None or t not in tab[0]:
+        return False
+    j, k = tab[0].index(t), tab[0].index(q) if q in tab[0] else None
+    rest, takes = {}, False
+    for x, v in enumerate(tab[1]):
+        rest.setdefault(x & ~(1 << j | (1 << k if k is not None else 0)), []).append((x >> j & 1, x >> k & 1 if k is not None else 0, v))
+    for rows in rest.values():
+        if all(v == s for s, _, v in rows):
+            takes = True
+        elif not (all(v == o for _, o, v in rows) or len({v for *_, v in rows}) == 1):
+            return False
+    return takes
 
 
 def _turns_over(g: Graph, f: Ff) -> bool:
@@ -544,10 +736,24 @@ def _inverted(g: Graph, t: int) -> bool:
 def _masked(g: Graph, t: int, m: Ff, only: set[str]) -> bool:
     """Every register that the comparison can reach is reset by the same sources, or is part of the synchroniser."""
     here = {(n, i if p == "D" else 0) for n, p, i in g.ends(t)}
-    if any(x not in g.ff for x in here):
+    if any(x not in g.ff for x in here) or any(t in g.cone(b) for v in g.ports.values() if v["direction"] != "input" for b in v["bits"]):
         return False
     rest = here - {g.q.get(t), m}
     return bool(rest) and all(only <= g.resets(x) for x in rest)
+
+
+def _answers_to_change(g: Graph, t: int, q: int) -> bool:
+    """Some small piece of logic gives one value when the two nets agree and the other when they differ, whichever of them is high."""
+    near = [n for n in g.comb if {t, q} <= g.cone(n) and len(g.cone(n)) <= 8]
+    for n in sorted(near, key=lambda n: len(g.cone(n)))[:200]:
+        tab = g.truth(n, 8)
+        if tab is None:
+            continue
+        j, k, v = tab[0].index(t), tab[0].index(q), tab[1]
+        for x in range(len(v)):
+            if not x >> j & 1 and not x >> k & 1 and v[x] == v[x | 1 << j | 1 << k] != v[x | 1 << j] == v[x | 1 << k]:
+                return True
+    return False
 
 
 def _level_edge(g: Graph, t: int, copies: list[Ff]) -> bool:
@@ -624,13 +830,14 @@ def evaluate(design: Path, root: Path = ROOT) -> dict[str, Any]:
         why = "yosys (OSS CAD Suite) not found"
     else:
         try:
-            defines = [str(x) for x in (yaml.safe_load((design / "build.yaml").read_text()) or {}).get("defines") or []]
-        except (OSError, yaml.YAMLError):
-            defines = []
+            build = yaml.safe_load((design / "build.yaml").read_text()) or {}
+            defines, generics = [str(x) for x in build.get("defines") or []], {str(k): str(v) for k, v in (build.get("generics") or {}).items()}
+        except (OSError, yaml.YAMLError, AttributeError):
+            defines, generics = [], {}
         work = elab.workdir()
         try:
             for memories in (True, False):
-                el = elab.run_sv(sv + C._soc_stub(design, work), hdr, C.build_top(design), defines, work, cwd=root, ip_names=C._ip_names(ctx), flat=True, memories=memories)
+                el = elab.run_sv(sv + C._soc_stub(design, work), hdr, C.build_top(design), defines, work, cwd=root, ip_names=C._ip_names(ctx), flat=True, memories=memories, generics=generics)
                 if not el.ok or el.top not in el.flat:
                     break
                 g = Graph(el.flat, el.top)

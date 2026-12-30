@@ -288,7 +288,8 @@ def _errors(out: str) -> list[str]:
 
 
 def run_sv(sv: list[Path], hdr: list[Path], top: str | None, defines: list[str], work: Path, timeout: int = 300,
-           cwd: Path | None = None, ip_names: set[str] = frozenset(), flat: bool = False, memories: bool = True) -> Elab:
+           cwd: Path | None = None, ip_names: set[str] = frozenset(), flat: bool = False, memories: bool = True,
+           generics: dict[str, str] | None = None) -> Elab:
     """Elaborate the SystemVerilog sources with yosys-slang; module JSON in ``Elab.modules`` (``flat``: also ``Elab.flat``;
     ``memories=False``: every array becomes registers unless it asks for a RAM style, so that a synchroniser written as an array is seen as one)."""
     el = Elab()
@@ -311,6 +312,7 @@ def run_sv(sv: list[Path], hdr: list[Path], top: str | None, defines: list[str],
         args = ["read_slang", "--best-effort-hierarchy", "--empty-blackboxes", "--single-unit", "--allow-use-before-declare"] + ([] if memories else ["--no-implicit-memories"])
         if top:
             args += ["--top", top]
+        args += [f"-G {k}={v}" for k, v in (generics or {}).items()]
         args += [f"-D {d}" for d in defines] + [f"-I {i}" for i in incs] + [f"--isystem {i}" for i in incs]
         files = [str(stubfile)] if stubs else []
         files += [str(f) for f in sv]

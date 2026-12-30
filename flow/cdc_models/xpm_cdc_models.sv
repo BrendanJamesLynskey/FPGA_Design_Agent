@@ -58,19 +58,13 @@ module xpm_cdc_pulse #(
     output wire dest_pulse
 );
     logic sp = 1'b0, lvl = 1'b0, dq = 1'b0, po = 1'b0;
-    logic dl, dl_s;
-    // as in AMD's own model: the resets act only with RST_USED = 1, each on its own side, and the synchroniser between them has none (brief 500: a reset of one
-    // side alone makes a pulse that nobody sent)
-    wire srst = (RST_USED != 0) && src_rst;
-    wire drst = (RST_USED != 0) && dest_rst;
+    logic dl;
     always_ff @(posedge src_clk) begin
         sp <= src_pulse;
         if (src_pulse && !sp) lvl <= ~lvl;
-        if (srst) begin sp <= 1'b0; lvl <= 1'b0; end
     end
-    cdcm_sync #(.W(1), .STAGES(DEST_SYNC_FF), .KEY(4)) u (.clk(dest_clk), .d(lvl), .q(dl_s));
-    assign dl = dl_s & ~drst;
-    always_ff @(posedge dest_clk) begin dq <= dl; po <= dl ^ dq; if (drst) begin dq <= 1'b0; po <= 1'b0; end end
+    cdcm_sync #(.W(1), .STAGES(DEST_SYNC_FF), .KEY(4)) u (.clk(dest_clk), .d(lvl), .q(dl));
+    always_ff @(posedge dest_clk) begin dq <= dl; po <= dl ^ dq; end
     assign dest_pulse = REG_OUTPUT ? po : (dl ^ dq);
 endmodule
 

@@ -110,7 +110,6 @@ preflight() {
 # brief 500: asynchronous inputs, and the resets of both sides of a crossing, judged on the RTL this build reads (flow/edge_checks.py). The gates read the file;
 # a check that could not run says "not judged" in it.
 edge_checks() {
-  if [ -f "$1/edge_checks.json" ]; then return 0; fi
   (cd "$ROOT" && "$PY" -m flow.edge_checks "$DESIGN" --out "$1/edge_checks.json") || step_failed "the edge checks (flow/edge_checks.py)"
 }
 

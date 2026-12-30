@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write the edge fixtures of this folder as designs the flow can build: ``make_designs.py <repository> [name ...]`` makes ``designs/x500_<name>_f`` (the planted fault)
-and ``designs/x500_<name>_t`` (its clean twin) there. Used to run the whole flow on them; flow/tests/test_500_edge_checks.py reads the RTL directly."""
+and ``designs/x500_<name>_t`` (its clean twin) there; ``--more`` first: the single designs of ``more/`` instead. Used to run the whole flow on them; flow/tests/test_500_edge_checks.py reads the RTL directly."""
 import re
 import sys
 from pathlib import Path
@@ -39,9 +39,11 @@ def xdc(name: str, rtl: str) -> str:
 
 
 def main() -> int:
-    repo = Path(sys.argv[1])
-    for f in sorted((HERE / "rtl").glob("*.sv")):
-        if sys.argv[2:] and f.stem not in sys.argv[2:]:
+    more = sys.argv[1] == "--more"
+    repo, *names = sys.argv[2 if more else 1:]
+    repo = Path(repo)
+    for f in sorted((HERE / ("more" if more else "rtl")).glob("*.sv")):
+        if names and f.stem not in names:
             continue
         for kind in ("f", "t") if "`ifdef FAULT" in f.read_text() else ("t",):
             d = repo / "designs" / f"x500_{f.stem}_{kind}"
