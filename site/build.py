@@ -266,7 +266,7 @@ def block(name, d):
         import aims
         import gains
         import practices
-        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), gains.section(d["gains"], long=True) + practices.section(d["practices"]), aims.section(d["aims"]))
+        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), gains.section(d["gains"]) + practices.section(d["practices"]), aims.section(d["aims"]))
     if name == "questions_body":
         import questions_page
         return questions_page.body(d["questions"]["content"])
