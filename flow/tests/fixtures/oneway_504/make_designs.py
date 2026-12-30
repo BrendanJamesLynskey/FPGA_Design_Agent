@@ -26,6 +26,8 @@ CASES = {
     "own_line": ("none", False, FLOW_BACK),                 # planted: the flow's line, written by the design
     "own_line_var": ("none", False, "set A [get_clocks -of_objects [get_ports {CLK100MHZ}]]\nset B [get_clocks -of_objects [get_ports {CLK_B}]]\n"
                      "set_max_delay -datapath_only -from $A -to $B 10.000\n"),      # planted: the same through Tcl variables
+    "both_own_line_var": ("gray", True, "set A [get_clocks -of_objects [get_ports {CLK100MHZ}]]\nset B [get_clocks -of_objects [get_ports {CLK_B}]]\n"
+                          "set_max_delay -datapath_only -from $A -to $B 10.000\n"),     # planted: the same where the macro's own bound covers the direction
     "own_false_path": ("none", False, FLOW_BACK.replace("set_max_delay -datapath_only", "set_false_path").replace(" 10.000", "")),    # planted: a false path between the same clocks
 }
 

@@ -317,23 +317,32 @@ def flow_bound_directions(build_dir: Path) -> dict[tuple[str, str], dict[str, An
         plan = json.loads((Path(build_dir) / "clock_groups.json").read_text())
     except (OSError, ValueError):
         return {}
-    return {k: w for row in plan.get("written") or [] for w in row.get("directions") or [] for k in datapath_bound_keys(w.get("line") or "")}
+    out: dict[tuple[str, str], dict[str, Any]] = {}
+    for w in (w for row in plan.get("written") or [] for w in row.get("directions") or []):
+        for k in datapath_bound_keys(w.get("line") or ""):           # two domains can share one clock: what any of them declares counts
+            was = out.get(k)
+            out[k] = w if was is None or (w["declared"] and not was["declared"]) else {**was, "declared": was["declared"] + [x for x in w["declared"] if x not in was["declared"]]}
+    return out
 
 
-def is_flow_bound_no_path(row: dict[str, Any], flow_xdc: str, design_keys: set[tuple[str, str]], rows: list[dict[str, Any]]) -> bool:
-    """Brief 504: an ignored row that is the flow's own clock-pair bound (known_post.xdc) in a direction with no path at all: a design that crosses one way only.
-    Known by what it says, like :func:`is_flow_pair_bound`, and only when it can be nobody else's: a bound (not a false path between the same clocks), a pair the design's
-    XDC does not bound in the same words, and no more such rows in Vivado's report (``rows``: used and ignored) than the flow wrote lines: a design can write the line
-    through Tcl variables, which its text does not show."""
+def _flow_wrote_every_bound(row: dict[str, Any], flow_xdc: str, rows: list[dict[str, Any]]) -> bool:
+    """Brief 504: Vivado's report (``rows``: used and ignored) has no more clock-pair bounds with this row's From and To than the flow wrote lines. A design can write the
+    same line through Tcl variables: its text does not show the clocks, and Vivado prints them resolved."""
     def key(r: dict[str, Any]) -> tuple[str, str] | None:
         bound = (r.get("Setup") or "").startswith("max_dpo=") and _norm_obj(r.get("Through", "")) in ("*", "")
         return (_norm_obj(r.get("From", "")), _norm_obj(r.get("To", ""))) if bound else None
 
     k = key(row)
-    if (row.get("Status") or "").strip() != "Non-existent path" or k is None or k in design_keys:
-        return False
     wrote = sum(k in datapath_bound_keys(line) for line in flow_xdc.splitlines())
-    return 0 < wrote and len({r["position"] for r in rows if key(r) == k}) <= wrote
+    return k is not None and 0 < wrote and len({r["position"] for r in rows if key(r) == k}) <= wrote
+
+
+def is_flow_bound_no_path(row: dict[str, Any], flow_xdc: str, design_keys: set[tuple[str, str]], rows: list[dict[str, Any]]) -> bool:
+    """Brief 504: an ignored row that is the flow's own clock-pair bound (known_post.xdc) in a direction with no path at all: a design that crosses one way only.
+    Known by what it says, like :func:`is_flow_pair_bound`, and only when it can be nobody else's: a bound (not a false path between the same clocks), a pair the design's
+    XDC does not bound in the same words, and :func:`_flow_wrote_every_bound`."""
+    return ((row.get("Status") or "").strip() == "Non-existent path" and (_norm_obj(row.get("From", "")), _norm_obj(row.get("To", ""))) not in design_keys
+            and _flow_wrote_every_bound(row, flow_xdc, rows))
 
 
 _FLOW_SLOW_LINE = re.compile(r"^set_false_path -(from|to) (\[get_ports \{.*\}\])$")
@@ -650,7 +659,7 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
                 design_keys |= datapath_bound_keys(Path(f).read_text(errors="replace"))
             except OSError:
                 pass
-    pair_rows = [r for r in ign_gt if is_flow_pair_bound(r, at(r["position"]), flow_keys, design_keys)]
+    pair_rows = [r for r in ign_gt if is_flow_pair_bound(r, at(r["position"]), flow_keys, design_keys) and _flow_wrote_every_bound(r, post_text, exc + ign_all)]
     for r in pair_rows:
         info.append({"rule": "EXC-IGNORED-FLOW-PAIR-BOUND", "position": r["position"], "status": r.get("Status"), "file": at(r["position"])["file"], "line": at(r["position"])["line"],
                      "vivado": {k: v for k, v in r.items() if k in ("From", "Through", "To", "Setup", "Hold")}})

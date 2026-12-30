@@ -64,6 +64,23 @@ def test_planted_the_designs_own_line_over_no_path_still_fails(case, line):
     assert any(f["rule"] == "EXC-IGNORED" and f["file"] == "design.xdc" and line in f["text"] for f in r["failures"]), r["failures"]
 
 
+def test_planted_the_designs_bound_through_variables_fails_where_the_macro_covers_the_direction():
+    r = judge(REC / "both_own_line_var")
+    assert not r["pass"] and any(f["file"] == "design.xdc" and "-from $A -to $B" in f["text"] for f in r["failures"]), r
+
+
+@pytest.mark.parametrize("last", [False, True])
+def test_two_domains_on_one_clock_keep_what_either_declares(tmp_path, last):
+    d = shutil.copytree(REC / "declared_absent", tmp_path / "b")
+    plan = json.loads((d / "clock_groups.json").read_text())
+    other = json.loads(json.dumps(plan["written"][0]))
+    for w in other["directions"]:
+        w["declared"] = []
+    plan["written"].insert(1 if last else 0, other)
+    (d / "clock_groups.json").write_text(json.dumps(plan))
+    assert "sys_count" in gates._no_path_warnings(judge(d), "post_synth")[0]["note"]
+
+
 def test_a_crossing_nobody_declared_is_bounded():
     """Registers read from the other clock with no synchroniser: the flow's line is in use there (the structural CDC gates refuse the design)."""
     d = REC / "undeclared_raw"
