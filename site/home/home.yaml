@@ -5,7 +5,8 @@ author:                       # the one place for who made this and the one cont
   label: "Contact the author on LinkedIn"
   url: "https://www.linkedin.com/in/brendan-lynskey-a891705"
 next:
-  heading: "Read more or get in touch"
+  sister: "auto-FDE, by the same author, is an early prototype: where FPGA Force takes a written request towards a bitstream, it would build a small specialist agent for one routine job of a team."      # the planner's words, 29 December: a name only, no link, never the last line
+  heading: "About the author"
   label: "Read one complete run"
   href: "run.html"
 problem:                      # brief 478: one line of thought: the problem, the idea, how far it is, in use, the habits, where it is going
@@ -14,15 +15,15 @@ problem:                      # brief 478: one line of thought: the problem, the
   text: "A model that guesses what is missing can build the wrong thing well."
 adds:                         # brief 449 (the owner, 28 December): what the project adds, said outright. A purpose, not a result
   heading: "The idea: work as a good engineer does"
-  link: "A forward-deployed engineer (FDE) works between a customer and the model. FPGA Force acts as a specialist FDE for FPGA development."
-  gain: "The aim: less work on the wrong design, and better evidence for the right one."
+  link: "A forward-deployed engineer (FDE) sits with the customer and turns what they want into something that can be built. FPGA Force acts as a specialist FDE for FPGA development."
   points:
     - label: "Requirements"
-      text: "Use FPGA knowledge to see where to press, until the request can be read only one way."
+      text: "Use FPGA knowledge to find the gaps, until the request can be read only one way."
     - label: "Verification"
       text: "Keep checks that test whether each requirement was met."
     - label: "Validation"
       text: "Let the engineer confirm that the checks test what was wanted."
+  habits: {label: "The habits of a good team", href: "why.html#practices"}      # brief 491: the table itself is on why.html only
 progress:                     # brief 478: the one statement of how far the project is. No figure stands on this page; they are on Results
   heading: "Work in progress"
   who: "By one engineer, Brendan Lynskey."
@@ -36,6 +37,29 @@ progress:                     # brief 478: the one statement of how far the proj
     - label: "How it was tried"
       text: "In every measured run a model stood in for the engineer. The benchmark tasks are public, and there is no score on unseen tasks."
   figures: {label: "The measured results", href: "results.html#figures"}
+passes:                       # brief 491: what the project measured, each asserted against its record in site/home.py. No figure; no claim that the agent found these in a run
+  heading: "What a pass does not tell you"
+  lead: "Measured in this project: each design passed a check and was wrong. Rings mark the faults."
+  cases:                      # `id` is also what site/home.py draws
+    - id: pin
+      title: "Pin moved on purpose"
+      fine: "Simulation and every check inside the chip passed."
+      wrong: "No sound reached the audio jack; only measuring there showed it."
+      by: "A general coding agent built it."
+      alt: "A chip whose own checks pass. Its sound output goes to the pin of a light. The audio jack, ringed, gets nothing."
+      href: "expertise.html#hil"
+    - id: crossing
+      title: "Clock domain crossing"
+      fine: "Vivado's own report, used alone, missed about half of the planted mistakes."
+      wrong: "The flow's check, written with them in mind, flagged them all and passed the correct designs."
+      alt: "A register on clock A drives a register on clock B directly, with no synchroniser between them. The crossing is ringed."
+      href: "verification.html#caught"
+    - id: mux
+      title: "Clock mux"
+      fine: "Declaring the clocks exclusive made the timing pass."
+      wrong: "It also hid a real crossing."
+      alt: "Clock A and clock B enter a mux, whose output clocks a register. A path from a register on clock A to that one, which may be running on clock B, is ringed: it is no longer timed."
+      href: "expertise.html#clocking"
 example:                      # brief 469: one gap, drawn. Our own example, from no benchmark, pool or practice task
   label: "The form aimed at, not a recorded run."
   request: "Sound the buzzer when the door opens."
@@ -45,16 +69,16 @@ example:                      # brief 469: one gap, drawn. Our own example, from
     - {id: B, choice: "While open", see: "It sounds until the door shuts.", shape: held}
     - {id: C, choice: "Reminders", see: "It beeps until the door shuts.", shape: repeat}
 shown:                        # the detail behind "Work in progress", in a drawer under it
-  heading: "What has been shown, and what has not"
+  heading: "Shown, and not shown"
   points:
-    - "It has taken small designs from a written request to a bitstream that meets timing. Those runs were started from a terminal and ran unattended, with a model answering for the customer."
+    - "It has taken small designs from a written request to a bitstream that meets timing. Those runs were started from a terminal and ran unattended."
     - "One small design it built has passed its checks on a real board."
     - "The test of asking compared a short round of questions with none. The questions were a plain model's, not FPGA Force's own. The tasks were small and public, with one run each, in simulation."
-    - "The measurement can be judged. The hidden tests were proved on planted bugs, the rules were written first, and the misses are published. The benchmark was audited, and its faults were then mended."
+    - "The measurement can be judged. The hidden tests, which no agent sees, were proved on planted bugs, the rules were written first, and the misses are published. The benchmark was audited, and its faults were then mended."
 status:
   lines:
     - label: "That it is reliable"
-      text: "Fewer than half of the runs on benchmark tasks (set problems) pass both the agents' own checks and the hidden tests, which no agent sees. The tasks are public, so a model may have seen them. The fixes made since have shown no gain."
+      text: "Fewer than half of the runs on benchmark tasks (set problems) pass both the agents' own checks and the hidden tests. The tasks are public, so a model may have seen them. The fixes made since have shown no gain."
     - label: "That it beats a general agent"
       text: "Nobody has compared the designs both produce."
     - label: "That it saves anything"
@@ -62,7 +86,7 @@ status:
     - label: "That it scales"
       text: "How well it does on designs of several blocks has not been measured. No design that needs its own software has passed yet."
 team:
-  heading: "What a team of FPGA engineers would get"
+  heading: "What a team would get"
   know: "How would you know it is right? Read each requirement against the check named for it, and ask whether that check could fail. A design that misreads the request can still pass every check."
   gains:
     - id: time

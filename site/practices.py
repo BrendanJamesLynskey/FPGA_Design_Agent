@@ -1,5 +1,5 @@
 """Brief 457: The habits of a good engineering team, site/why/practices.yaml checked against the code and the records, turned into
-site/data/practices.json and drawn as one picture (home and why.html): each habit, what FPGA Force does about it, and how far that has got."""
+site/data/practices.json and drawn as one picture on why.html (home links to it, brief 491): each habit, what FPGA Force does about it, and how far that has got."""
 from __future__ import annotations
 
 import html
@@ -113,12 +113,10 @@ def _draw(P: dict, wide: bool) -> str:
     return home._svg("pr" + ("w" if wide else "n"), w, round(y), "What a good engineering team does, what FPGA Force does about it, and how far that has got", desc, "".join(o))
 
 
-def section(P: dict, long: bool = False) -> str:
+def section(P: dict) -> str:
     import agent_page
-    out = (f'<h2 id="practices">{e(P["heading"])}</h2>{f'<p>{e(P["intro"])}</p>' if long else ""}<figure class="hmfig practices">{agent_page.both(_draw(P, True), _draw(P, False))}'
+    out = (f'<h2 id="practices">{e(P["heading"])}</h2><p>{e(P["intro"])}</p><figure class="hmfig practices">{agent_page.both(_draw(P, True), _draw(P, False))}'
            f'<figcaption>{e(P["caption"])}</figcaption></figure>')
-    if not long:
-        return out + '<p><a href="why.html#practices-files">The files behind each state</a>.</p>'
     rows = "".join(f'<li><b>{e(r["practice"])}.</b> {e(P["states"][r["state"]]["label"])}. {e(r["proof"])} '
                    + " ".join(f'<a class="evsrc" href="{e(x["url"])}">{e(x["path"])}</a>' for x in r["records"]) + "</li>" for r in P["rows"])
     return out + f'<details class="more" id="practices-files"><summary>{e(P["files"])}</summary><ul>{rows}</ul></details>'

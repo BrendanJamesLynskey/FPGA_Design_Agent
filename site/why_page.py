@@ -84,7 +84,7 @@ def drawer(d: dict) -> str:
 def body(W: dict, sep: str = "", gains: str = "", aims: str = "") -> str:
     ctl = ('<div class="areactl" id="areactl" hidden><button type="button" id="expand-all">Expand all</button>'
            '<button type="button" id="collapse-all">Collapse all</button></div>')
-    hero = (f'<section class="hero whyhero"><p class="eyebrow">Why FPGA Force: the one-page summary</p><h1>{e(W["intro"]["answer"])}</h1>'
+    hero = (f'<section class="hero whyhero"><p class="eyebrow">Why FPGA Force</p><h1>{e(W["intro"]["answer"])}</h1>'
             f'<p class="lede">{e(W["intro"]["note"])}</p><p class="lede">{e(W["intro"]["link"])}</p></section>')
     return (hero + gains + drawer(W["drawers"][0]) + sep + figure(W["caption"]) + aims + '<h2 id="drawers">What makes it different</h2><p>Each opens to what it means, an example, '
             'and what it does not do yet.</p>' + ctl + "".join(drawer(d) for d in W["drawers"][1:])

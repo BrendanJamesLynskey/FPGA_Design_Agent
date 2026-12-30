@@ -69,7 +69,7 @@ values:
   rs81_p_prec: {source: results/281_req_style_rework/summary.json, expr: 'get:targets.r07_precision'}
   rs81_v_tgt: {source: results/281_req_style_rework/summary.json, expr: 'get:targets.r01_precision_target'}
   rs81_p_tgt: {source: results/281_req_style_rework/summary.json, expr: 'get:targets.r07_precision_target'}
-  # verification: the clock-crossing example and the formal count
+  # verification: the clock domain crossing example and the formal count
   c_mut: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=mutant'}
   c_ok: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=correct'}
   c_tool: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=mutant,report_cdc_alone_flags=true'}
@@ -144,7 +144,7 @@ drawers:
     title: FPGA design know-how, given to the agent
     claim: The agent is given an FPGA engineer's design know-how, not only the syntax of the language, and its flow follows AMD's own method. Whether that helps is not yet shown.
     means:
-      - "Writing HDL that simulates is the easy part of FPGA work. What takes years is knowing what the tools will not tell you: which clock crossings need a synchroniser, why a reset style costs timing, what differs between a 7-series part and an UltraScale+ part, and in what order to close timing, power and design-rule problems."
+      - "Writing HDL that simulates is the easy part of FPGA work. What takes years is knowing what the tools will not tell you: which clock domain crossings need a synchroniser, why a reset style costs timing, what differs between a 7-series part and an UltraScale+ part, and in what order to close timing, power and design-rule problems."
       - "What only you know, such as what the product must do and what surrounds it, comes from your request and the interview. The design know-how is given to the agent as a knowledge bank of short skills. Code now chooses the skills each role is given, from facts in the approved files; the effect of that has not been measured, and in the recorded runs most loaded the same few verification skills. The skills are written in the project's own words from AMD's documentation and from measurements made for it. AMD's published recommendations are the default: generated RTL follows them unless that is impossible, and a departure is named with its reason. The stages of the flow follow AMD's UltraFast methodology (UG949), and each stage ends in a gate that code checks."
       - "Where advice differs by device family, the bank records the difference with its source and says whether a tool run confirmed it or only the guides do, so the agent does not apply a rule from one family to another."
     example:
@@ -156,11 +156,11 @@ drawers:
     title: Several verification methods, in simulation and on the board
     claim: A design is checked by several independent kinds of evidence, because each kind misses what another catches.
     means:
-      - "A test the same model wrote shares that model's misreading of the specification, so the agent's own tests never count as a pass. The methods the project has, not all of them used in every run, are directed and self-checking simulation, constrained-random stimulus with functional and code coverage, UVM and pyuvm benches, cocotb tests, assertions and protocol checkers, formal proof (bounded model checking, k-induction and property-directed reachability, run with SymbiYosys and Yosys), Lean for selected proofs, mutation testing of the tests themselves, static and clock-crossing checks, and hardware in the loop on the board with instruments attached."
+      - "A test the same model wrote shares that model's misreading of the specification, so the agent's own tests never count as a pass. The methods the project has, not all of them used in every run, are directed and self-checking simulation, constrained-random stimulus with functional and code coverage, UVM and pyuvm benches, cocotb tests, assertions and protocol checkers, formal proof (bounded model checking, k-induction and property-directed reachability, run with SymbiYosys and Yosys), Lean for selected proofs, mutation testing of the tests themselves, static and clock domain crossing checks, and hardware in the loop on the board with instruments attached."
       - "In the measured runs of the agent no formal proof ran, and neither a coverage target nor a mutation score decided anything."
       - "Each method is used where it can find something the others cannot. The verification page says, method by method, what it catches, what it cannot, and the measured evidence."
     example:
-      text: "{c_mut} faulty clock-crossing designs were built, with {c_ok} correct ones for contrast. AMD's report_cdc on its own flagged {c_tool} of the {c_mut} faults. The flow's gate, which adds a structural check and an injected simulation, flagged {c_gate}, with {c_false} false alarms on the {c_ok} correct designs. The gate was written after those faults were known. Separately, {fn_pass} of {fn_jobs} formal jobs pass on the library's network blocks, which a general coding agent built ({u_tool})."
+      text: "{c_mut} faulty clock domain crossing designs were built, with {c_ok} correct ones for contrast. AMD's report_cdc on its own flagged {c_tool} of the {c_mut} faults. The flow's gate, which adds a structural check and an injected simulation, flagged {c_gate}, with {c_false} false alarms on the {c_ok} correct designs. The gate was written after those faults were known. Separately, {fn_pass} of {fn_jobs} formal jobs pass on the library's network blocks, which a general coding agent built ({u_tool})."
       sources: [results/16_cdc_gate_2026_1/mutant_table.json, site/data/verification.json]
     not_yet: "Each method has been shown on some designs, not every method on every design. The formal runs are bounded for some blocks, and the verification page says which; the mutation figures come from faults chosen by their author, on one reference design that a general coding agent built."
     link: {href: verification.html, label: "How the designs are verified, method by method"}
@@ -216,7 +216,7 @@ drawers:
     title: Many areas of expertise, each with its evidence
     claim: Each area states how far its evidence goes, computed from committed files, and never claims more than they show.
     means:
-      - "The agent's knowledge is grouped into areas such as clock crossings, constraints and timing closure, memory, AXI and the Zynq processing system, arithmetic and hardware in the loop. For each area the expertise page gives a level, computed from the items it holds: knowledge only, measured in Vivado, checked by the flow, or shown in agent runs. An area can be capped below its evidence, with the reason shown."
+      - "The agent's knowledge is grouped into areas such as clock domain crossings, constraints and timing closure, memory, AXI and the Zynq processing system, arithmetic and hardware in the loop. For each area the expertise page gives a level, computed from the items it holds: knowledge only, measured in Vivado, checked by the flow, or shown in agent runs. An area can be capped below its evidence, with the reason shown."
       - "The level is a statement about evidence, not about quality. An area at the top level has been exercised in recorded agent runs; one at the bottom has skills in the bank and nothing measured yet."
     example:
       text: "Of {areas} areas, {lv_agent} are shown in agent runs, {lv_checked} are checked by the flow, {lv_measured} are measured in Vivado and {lv_knowledge} is knowledge only. The bank's {skills} skills include {skills_used} that the areas use."
@@ -266,7 +266,7 @@ drawers:
     example:
       text: "The same four requests were run twice, with the portable setting and without it. {pt_clean} of {pt_runs} portable runs passed the portable check and Yosys generic synthesis and their tests; of the {pt_fpga_runs} runs without the setting, {pt_fpga_clean} did. Across the project's IP library, which a general coding agent wrote, {pt_ip_yes} of {ip_n} blocks pass the same check today and {pt_ip_no} do not, mostly for initial values, synthesis attributes and memories written inside the block."
       sources: [results/268_portable/README.md, results/268_portable/library_scan.json, ip_lib/axi_reg_slice/ip.yaml]
-    not_yet: "This is portable, synthesisable RTL that open tools accept and simulation verifies, not ASIC sign-off: no scan or test insertion, no power intent, no library-cell clock-crossing sign-off, no physical design and no foundry process kit. No area or clock estimate on an open process kit has been run, because none is on the build machine. The checks are structural and have stated limits, and the setting was measured on a few small blocks, one run each."
+    not_yet: "This is portable, synthesisable RTL that open tools accept and simulation verifies, not ASIC sign-off: no scan or test insertion, no power intent, no library-cell clock domain crossing sign-off, no physical design and no foundry process kit. No area or clock estimate on an open process kit has been run, because none is on the build machine. The checks are structural and have stated limits, and the setting was measured on a few small blocks, one run each."
     link: {href: agent.html, label: "How the agent's roles and services work"}
   - id: improves
     title: Faults found are fixed and recorded

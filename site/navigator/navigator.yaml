@@ -8,15 +8,15 @@ benefit: "You decide and steer; the agent does the work in between. The Navigato
 uses:
   - id: new-design
     title: "Start a new design and take it towards the board"
-    text: "Say what you want in ordinary words. The agent asks about what is unclear, then writes the design and its tests, runs them and builds it. The result page starts with what was not checked."
+    text: "Say what you want in ordinary words. The agent asks short questions with choices about what is unclear, then writes the design and its tests, runs them and builds it. The result page starts with what was not checked."
     limit: "Runs started from a terminal have reached the bitstream, the file a board loads, without help. No new design started from this page has got there unaided. In the closest one the last step failed, and worked only after a fault in FPGA Force was mended. The Navigator never loads a board."
     pictures:
       - name: request
         alt: "The page Your request: a short name, a choice of board, a choice of target, and a box holding a request in ordinary words for a counter shown on lights."
         caption: "Asking. The request is that of a public practice design, typed in as an example."
-      - name: question
-        alt: "A question from the agent: what should happen when a write over the serial link and a button press reach the counter in the same clock cycle? Below it are the proposed answer, that the write wins, the reason for asking, a box for another answer, and buttons to use the proposed answer or send your own."
-        caption: "Answering. Example data: a question from an earlier run of the same practice design, put back on the page."
+      - name: choices
+        alt: "A question from the agent: after the door opens, how long should the buzzer sound? The words of the request that raise it are quoted. The choices are one short beep, a longer fixed time, while the door is open, until someone silences it, none of these, and don't care."
+        caption: "Answering. The current form, with a question the agent asked about another request, the buzzer on the home page. No design has yet reached a bitstream from it."
       - name: map
         alt: "A map of the stages of a run. Clarify, planning, design and constraints have passed, synthesis is at work, and the later stages are not reached."
         caption: "Watching. A recorded run of another practice design, played back on the page. A stage that fails its check is done again."
@@ -52,7 +52,7 @@ details:
   head: ["What you want", "Where", "How far it has been tried"]
   rows:
     - ["A new design from your own words", "The Your request page", "A real run from the page, on one small design. It passed every check up to the last step, which writes the bitstream. That step failed, was mended and run again alone, and worked. An earlier run stopped early on a fault in FPGA Force itself, since mended."]
-    - ["An answer to the agent's question", "The Live page", "A real run from the page. The agent proposes an answer; you can use it or write your own."]
+    - ["An answer to the agent's question", "The Live page", "A real run from the page, with an earlier form that proposed one answer to each question. The form there now gives choices, with room for your own words or no preference. No design has yet reached a bitstream from its answers."]
     - ["A change during a run", "The Live page", "Real runs from a terminal. Going back to an earlier stage at such a request has been tried only with scripted answers in place of a model."]
     - ["Pause, carry on, stop after a stage", "The Live page", "The page's buttons send the right commands, tried with a stand-in for the agent."]
     - ["A change to a finished design", "The Start page, Change a finished design", "One real run from the page, for constraints only (the next row). From a terminal, real runs through design and simulation."]
@@ -67,11 +67,10 @@ details:
     - {label: "A change to a finished design", path: results/278_attach_live/README.md}
     - {label: "Blocks for any system", path: results/268_portable/README.md}
     - {label: "Existing designs checked", path: results/261_rtl_given/README.md}
-  note: "The page starts the same commands that can be typed in a terminal. A real run uses the model and the design tools. Those started from this page are not in the public repository, so there is no picture of them at work or of their results. What each picture shows is said under it. In the run behind the question picture a model stood in for the customer, and added that the press must still be counted."
+  note: "The page starts the same commands that can be typed in a terminal. A real run uses the model and the design tools. Those started from this page are not in the public repository, so there is no picture of them at work or of their results. What each picture shows is said under it. The question picture comes from a real run of the asking stage alone; the request also said how the door switch and the buzzer are wired."
 home:
   heading: "Steer the work from one page"
   text: "Ask for a design, answer questions, ask for changes."
-  limit: "The Navigator has taken one change to a finished design to a bitstream unaided, but no new design."
-  label: "More on the Navigator"
-  picture: question
-  caption: "Example data, from a recorded run."
+  label: "The Navigator"
+  picture: choices
+  caption: "The current form. No design has yet reached a bitstream from it."

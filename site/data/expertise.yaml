@@ -517,7 +517,7 @@ areas:
   - "A formal proof is required only where the test plan promises one and the proof tool is available. In the measured runs the agents did not have the tool."
 - id: hil
   name: Hardware in the loop
-  summary: Sensing a design on the board and feeding the result back - UART self-checks, ILA in batch, XADC, in-FPGA instruments, audio at the jack - with a known answer and a seeded fault for each path, plus the soak rig for clock crossings.
+  summary: Sensing a design on the board and feeding the result back - UART self-checks, ILA in batch, XADC, in-FPGA instruments, audio at the jack - with a known answer and a seeded fault for each path, plus the soak rig for clock domain crossings.
   about: "Hardware in the loop means running designs on a real board and checking what they do against the same Python model the simulation uses. The board is programmed into volatile memory only. Each sensing path has a known answer, a pass rule and a seeded fault that must fail: registers over the serial link, an on-chip logic analyser run from a script, the die sensors, instruments built into the design (frequency, frame checksum, logic analyser), and a tone captured at the audio jack. A seeded pin fault passed simulation and every in-FPGA check and was caught only at the jack. Drivers for a USB scope and logic analyser, a spectrum analyser and a Red Pitaya exist but have only been tested on synthetic data, because none was connected. Board steps are done by the harness, never by the model."
   kb: [procedures/board-onboarding, vendor/ross_distilled/debug-ila-vio, procedures/verification-stages~hw, procedures/ultrafast~configuration, techniques/debugging]
   checks:
@@ -550,7 +550,7 @@ areas:
   gaps:
   - "No USB scope, logic analyser, spectrum analyser, Red Pitaya or video capture was connected on the day, so those paths are drivers tested on synthetic data, not measurements."
   - "The soak's hardware logs are not among the committed results; the builds and simulations are."
-  - "Red Pitaya: the first image the agent built for it loaded at the board, but both agent blocks read zero; the cause (the vendor shell's clock-crossing bridge) was found offline, a bus adapter and loader fixes were made and the rebuilt image meets timing, but it has not been loaded on the board since, so its bring-up is still pending."
+  - "Red Pitaya: the first image the agent built for it loaded at the board, but both agent blocks read zero; the cause (the vendor shell's clock domain crossing bridge) was found offline, a bus adapter and loader fixes were made and the rebuilt image meets timing, but it has not been loaded on the board since, so its bring-up is still pending."
   - "Unattended soaks and board runs need the owner's approval."
   - "One December agent-built design has passed its board checks on the KR260; it is one design and one run, the checks are the agent's own and they are shallow. The November agent-built design did not pass every test."
 - id: power
