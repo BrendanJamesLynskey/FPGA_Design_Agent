@@ -56,6 +56,12 @@ passes:                       # brief 491: what the project measured, each asser
       wrong: "It also hid a real crossing."
       alt: "Clock A and clock B enter a mux, whose output clocks a register. A path from a register on clock A to that one, which may be running on clock B, is ringed: it is no longer timed."
       href: "expertise.html#clocking"
+  edges:                      # brief 507: the words of PR 585; the counts stand on the Results page (site/home.py reads them from docs/status.md)
+    heading: "Faults at a design's edges"      # a closed drawer: the page is at its word limit (site/reader_check.py)
+    text: "Every one of a set of planted faults at the edges of a design had passed the agent's checks; new checks drawn from an engineer's know-how now stop them, though none has yet stopped a fault in a live run."
+    detail:
+      - "{planted} faults were planted at the edges of small designs, and all {planted} passed the agent's checks as they then stood. New checks, on inputs with no timing relation to a clock and on a reset of one side of a clock domain crossing, catch all {planted} and flag none of their correct twins."
+      - "The faults were planted to test the checks; neither check has yet stopped a fault in a live run. What a check cannot judge is reported as not judged, never as a pass."
 example:                      # brief 469: one gap, drawn. Our own example, from no benchmark, pool or practice task
   label: "A sketch."
   request: "Sound the buzzer when the door opens."
@@ -82,7 +88,7 @@ status:
     - label: "That it saves anything"
       text: "No saving of time or money has been measured."
     - label: "That it scales"
-      text: "How well it does on designs of several blocks has not been measured. No design that needs its own software has passed yet."
+      text: "How well it does on designs of several blocks has not been measured. No design that needs its own software has yet passed both kinds of check, its own and the hidden tests."
 team:                         # 30 December: the page ends on this, an aim; the detail is in the drawer under it
   heading: "What a team would get"
   aim: "The aim, not yet measured. Engineers' time goes on what the design must do and on judging the evidence. Each design arrives with every requirement beside the check that tests it. Sign-off, and anything that touches a board, stays with an engineer."

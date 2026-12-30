@@ -9,7 +9,6 @@ text:
 values:
   fk_flow: {source: results/394_failure_kinds/round2.json, expr: 'get:counts.our_flow'}
   fk_unknown: {source: results/394_failure_kinds/round2.json, expr: 'get:counts.unknown'}
-  sp_attempts: {source: site/data/stand.json, expr: 'get:check.values.sw_attempts'}
   sp_ok: {source: results/337b3_first_attempt/run1c/grade.json, expr: 'get:passed'}
   sp_tests: {source: results/337b3_first_attempt/run1c/grade.json, expr: 'get:tests'}
   ba_against: {source: results/419_hidden_specs/README.md, expr: 're:contradicted the public request in (\d+) of \d+ tasks'}
@@ -383,7 +382,7 @@ groups:
     title: Designs with a processor, and the program for it
     prs: [501, 504, 507, 509, 513]
     changed: "The agent can be given a small RISC-V processor and asked for the design around it and the program that runs on it. A new role writes the program. The grader builds everything from source and refuses a design that answers in logic what the program should answer."
-    live: "Yes: {sp_attempts} recorded attempts, and none passed."
+    live: "Yes: no attempt has yet passed both its own checks and the hidden tests."
     result: "Faults in the project's own tools stopped the first attempts. In the last one the agent wrote the program, but its own checks rejected the design. Graded afterwards, the same files passed {sp_ok} of {sp_tests} hidden tests."
     limits: "The last attempt still counts as not passed, by the rule written before it. One design says nothing about a rate, and nothing here has run on a board."
     evidence: [docs/softcpu.md, results/337b3_first_attempt/README.md]

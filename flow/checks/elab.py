@@ -30,6 +30,7 @@ import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -77,6 +78,62 @@ UNISIM = re.compile(r"^(BUFG\w*|BUFH\w*|BUFR|BUFIO\w*|BUFMR\w*|IBUF\w*|OBUF\w*|I
                     r"xpm_\w+)$")
 
 
+#: AMD's crossing and FIFO macros with their real port directions and widths (UG974; flow/cdc_models), for a ``flat`` elaboration: a stub whose outputs are declared as
+#: inputs leaves everything behind the macro undriven. Parameters that a width uses carry AMD's default; the rest come from the instance.
+_XPM_PORTS: dict[str, tuple[dict[str, int], str]] = {
+    "xpm_cdc_single": ({}, "input src_clk, input src_in, input dest_clk, output dest_out"),
+    "xpm_cdc_array_single": ({"WIDTH": 2}, "input src_clk, input [WIDTH-1:0] src_in, input dest_clk, output [WIDTH-1:0] dest_out"),
+    "xpm_cdc_sync_rst": ({}, "input src_rst, input dest_clk, output dest_rst"),
+    "xpm_cdc_async_rst": ({}, "input src_arst, input dest_clk, output dest_arst"),
+    "xpm_cdc_pulse": ({"RST_USED": 1}, "input src_clk, input src_pulse, input dest_clk, input src_rst, input dest_rst, output dest_pulse"),
+    "xpm_cdc_gray": ({"WIDTH": 2}, "input src_clk, input [WIDTH-1:0] src_in_bin, input dest_clk, output [WIDTH-1:0] dest_out_bin"),
+    "xpm_cdc_handshake": ({"WIDTH": 1}, "input src_clk, input [WIDTH-1:0] src_in, input src_send, output src_rcv, input dest_clk, output [WIDTH-1:0] dest_out, "
+                                        "output dest_req, input dest_ack"),
+    "xpm_fifo_async": ({"WRITE_DATA_WIDTH": 32, "READ_DATA_WIDTH": 32, "WR_DATA_COUNT_WIDTH": 1, "RD_DATA_COUNT_WIDTH": 1},
+                       "input sleep, input rst, input wr_clk, input wr_en, input [WRITE_DATA_WIDTH-1:0] din, output full, output prog_full, "
+                       "output [WR_DATA_COUNT_WIDTH-1:0] wr_data_count, output overflow, output wr_rst_busy, output almost_full, output wr_ack, input rd_clk, "
+                       "input rd_en, output [READ_DATA_WIDTH-1:0] dout, output empty, output prog_empty, output [RD_DATA_COUNT_WIDTH-1:0] rd_data_count, "
+                       "output underflow, output rd_rst_busy, output almost_empty, output data_valid, input injectsbiterr, input injectdbiterr, "
+                       "output sbiterr, output dbiterr"),
+    "xpm_memory_sdpram": ({"WRITE_DATA_WIDTH_A": 32, "READ_DATA_WIDTH_B": 32, "ADDR_WIDTH_A": 6, "ADDR_WIDTH_B": 6, "BYTE_WRITE_WIDTH_A": 32},
+                          "input sleep, input clka, input ena, input [WRITE_DATA_WIDTH_A/BYTE_WRITE_WIDTH_A-1:0] wea, input [ADDR_WIDTH_A-1:0] addra, "
+                          "input [WRITE_DATA_WIDTH_A-1:0] dina, input injectsbiterra, input injectdbiterra, input clkb, input rstb, input enb, input regceb, "
+                          "input [ADDR_WIDTH_B-1:0] addrb, output [READ_DATA_WIDTH_B-1:0] doutb, output sbiterrb, output dbiterrb"),
+}
+
+
+@lru_cache(maxsize=1)
+def _primitive_ports() -> dict[str, str]:
+    """The port list of every AMD primitive in the Xilinx cell library that comes with yosys: ``{name: "input [3:0] A, output O"}``."""
+    tool = find_tool()
+    if tool is None:
+        return {}
+    d = Path(shutil.which(tool[0]) or tool[0]).parent.parent / "share" / "yosys" / "xilinx"
+    out: dict[str, str] = {}
+    for f in ("cells_xtra.v", "cells_sim.v"):
+        if not (d / f).is_file():
+            continue
+        for m in re.finditer(r"^module\s+(\w+)\s*(.*?)^endmodule", _strip((d / f).read_text(errors="replace")), re.M | re.S):
+            pp = re.findall(r"\b(input|output|inout)\b\s*(?:wire|reg)?\s*(\[\s*\d+\s*:\s*\d+\s*\])?\s*(\w+)", re.sub(r"\bfunction\b.*?\bendfunction\b", "", m.group(2), flags=re.S))
+            if pp:
+                out[m.group(1)] = ", ".join(dict.fromkeys(f"{a} {w + ' ' if w else ''}{n}" for a, w, n in pp))
+    return out
+
+
+def _flat_stub(name: str, texts: list[str]) -> str | None:
+    """``stub_from_instances`` with the real directions and widths where they are known; None when they are not."""
+    need, ports = _XPM_PORTS.get(name, ({}, _primitive_ports().get(name, "")))
+    site = stub_from_instances(name, texts)
+    if not ports or site is None:
+        return None
+    m = re.match(r"module \w+(?: #\((.*?)\))?\((?:input|\))", site, re.S)
+    have = {re.split(r"\s*=", x)[0].split()[-1]: x for x in (m.group(1) or "").split(", ") if x.strip()} if m else {}
+    pl = ", ".join([*(f"parameter {k} = {v}" for k, v in need.items()), *(x for k, x in have.items() if k not in need)])
+    # an instance's parameters are not in the JSON: the one that the reset check needs is kept as a wire
+    body = "wire [31:0] fda_rst_used = RST_USED;\n" if "RST_USED" in need else ""
+    return f"module {name}" + (f" #({pl})" if pl else "") + f"({ports});\n{body}wire fda_stub_unused = 1'b0;\nendmodule\n"
+
+
 def find_tool() -> tuple[str, dict[str, str]] | None:
     """(path of yosys, environment with the suite on the PATH), or None."""
     for base in (os.environ.get("FDA_OSS_CAD"), str(Path.home() / ".local/opt/oss-cad-suite")):
@@ -113,6 +170,10 @@ class Elab:
     languages: set[str] = field(default_factory=set)
     #: absolute path of the file each module was defined in, when the front end says (SystemVerilog)
     ok: bool = False
+    #: with ``flat=True``: the top after ``opt_dff`` as one module, blackboxes kept as instances (brief 500, flow/edge_checks.py)
+    flat: dict[str, Any] = field(default_factory=dict)
+    #: blackboxes whose port directions are not known: every port was declared an input
+    undirected: set[str] = field(default_factory=set)
 
 
 SV_EXT = {".sv", ".v", ".vlg", ".sverilog", ".verilog", ".vg"}
@@ -227,8 +288,10 @@ def _errors(out: str) -> list[str]:
 
 
 def run_sv(sv: list[Path], hdr: list[Path], top: str | None, defines: list[str], work: Path, timeout: int = 300,
-           cwd: Path | None = None, ip_names: set[str] = frozenset()) -> Elab:
-    """Elaborate the SystemVerilog sources with yosys-slang; module JSON in ``Elab.modules``."""
+           cwd: Path | None = None, ip_names: set[str] = frozenset(), flat: bool = False, memories: bool = True,
+           generics: dict[str, str] | None = None) -> Elab:
+    """Elaborate the SystemVerilog sources with yosys-slang; module JSON in ``Elab.modules`` (``flat``: also ``Elab.flat``;
+    ``memories=False``: every array becomes registers unless it asks for a RAM style, so that a synchroniser written as an array is seen as one)."""
     el = Elab()
     sv, hdr = [f.resolve() for f in sv], [f.resolve() for f in hdr]
     incs = sorted({str(f.parent) for f in sv + hdr})
@@ -242,18 +305,23 @@ def run_sv(sv: list[Path], hdr: list[Path], top: str | None, defines: list[str],
     prims = prim_stubs()
     out = work / "elab.json"
     out2 = work / "elab_sync.json"
+    out3 = work / "elab_flat.json"
     for attempt in range(4):
         stubfile = work / "stubs.sv"
         stubfile.write_text("\n".join(stubs.values()))
-        args = ["read_slang", "--best-effort-hierarchy", "--empty-blackboxes", "--single-unit", "--allow-use-before-declare"]
+        args = ["read_slang", "--best-effort-hierarchy", "--empty-blackboxes", "--single-unit", "--allow-use-before-declare"] + ([] if memories else ["--no-implicit-memories"])
         if top:
             args += ["--top", top]
+        args += [f"-G {k}={v}" for k, v in (generics or {}).items()]
         args += [f"-D {d}" for d in defines] + [f"-I {i}" for i in incs] + [f"--isystem {i}" for i in incs]
         files = [str(stubfile)] if stubs else []
         files += [str(f) for f in sv]
         script = (f"plugin -i slang; {' '.join(args)} {' '.join(files)}; proc; opt_expr; "
                   f"write_json {out}; setattr -set keep 1 t:* t:$* %d t:$*dff* t:$*latch* %u %u; opt_clean; opt_dff; "
                   f"write_json {out2}")
+        if flat:
+            keep = "; ".join(f"setattr -mod -set keep_hierarchy 1 A:hdlname={n} {n} {n}$*" for n in stubs)
+            script += f"; {keep + '; ' if keep else ''}flatten; opt_clean; write_json {out3}"
         out.unlink(missing_ok=True)
         out2.unlink(missing_ok=True)
         rc, log = _yosys([], script, cwd or work, timeout)
@@ -264,6 +332,11 @@ def run_sv(sv: list[Path], hdr: list[Path], top: str | None, defines: list[str],
             el.errors = _errors(log)
             return el
         for n in unknown:
+            real = _flat_stub(n, texts) if flat and n not in prims else None
+            if real:
+                stubs[n] = real
+                el.stubbed.add(n)
+                continue
             if n in prims:
                 stubs[n] = prims[n]
                 site = stub_from_instances(n, texts) if n in DDR_PRIMS else None
@@ -284,12 +357,15 @@ def run_sv(sv: list[Path], hdr: list[Path], top: str | None, defines: list[str],
                 return el
             stubs[n] = s
             el.stubbed.add(n)
+            el.undirected.add(n)
     else:
         el.errors = _errors(log)
         return el
     try:
         el.modules = json.loads(out.read_text()).get("modules", {})
         el.sync_modules = json.loads(out2.read_text()).get("modules", {})
+        if flat:
+            el.flat = json.loads(out3.read_text()).get("modules", {})
     except (OSError, ValueError) as e:
         el.errors = [f"yosys wrote no usable netlist: {e}"]
         return el

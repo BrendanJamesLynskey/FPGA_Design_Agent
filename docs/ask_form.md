@@ -6,8 +6,8 @@ reading the answers, and settles the rest itself. The command line's default doe
 
 Code: [agent/graph/ask_form.py](../agent/graph/ask_form.py). Tests: [agent/tests/test_487_ask_form.py](../agent/tests/test_487_ask_form.py),
 [agent/tests/test_499_ask_form.py](../agent/tests/test_499_ask_form.py), [agent/tests/test_501_points_kept.py](../agent/tests/test_501_points_kept.py),
-[navigator/tests/test_487_round.py](../navigator/tests/test_487_round.py). A dress run of the asking stage is all that has been run with a model; whether designs come
-out better has not been measured.
+[navigator/tests/test_487_round.py](../navigator/tests/test_487_round.py). It has been run with a model, in the asking
+stage and in a few whole runs, and no design has yet reached a bitstream from it in a run of the agent; whether designs come out better has not been measured.
 
 ## What a question looks like
 

@@ -144,7 +144,7 @@ def test_the_flows_own_line_over_constant_outputs_is_information(tmp_path: Path)
     info = [i for i in r["info"] if i["rule"] == "EXC-IGNORED-FLOW-SLOW-PORT"]
     assert info[0]["ports"] == ["led[*]", "alarm"] and "optimised away" in info[0]["note"]
     from flow import gates
-    w = gates._slow_port_warnings(r, "post_synth")
+    w = gates._no_path_warnings(r, "post_synth")
     assert w[0]["ports"] == ["led[*]", "alarm"]
 
 
