@@ -25,16 +25,17 @@ def test_the_words_are_the_yaml_and_the_records():
 
 def test_order_and_headline():
     assert re.search(r"<h1>(.*?)</h1>", HOME)[1] == HEADLINE and OWNERS in HOME
-    ids = ['id="problem"', 'id="adds"', 'id="progress"', 'id="shown"', 'id="passes"', 'id="journey"', 'id="gains"', 'id="navigator"', 'id="checking"', 'id="going"', 'id="premise"',
-           'id="next-step"']                                                   # brief 478: the problem, the idea, how far it is, what a pass does not tell (brief 491; the habits are on why.html), in use, where it is going, the author
+    ids = ['id="problem"', 'id="adds"', 'id="passes"', 'id="journey"', 'id="navigator"', 'id="checking"', 'id="progress"', 'id="shown"', 'id="going"', 'id="premise"',
+           'id="next-step"', 'id="benefit"', 'id="gains"']                                                   # brief 478: the problem, the idea, how far it is, what a pass does not tell (brief 491; the habits are on why.html), in use, where it is going, the author; from 30 December the know-how comes before how far it is, and the page ends on what a team would get
     at = [HOME.index(i) for i in ids]
     assert at == sorted(at), at
 
 
 def test_the_limits_are_said_in_view():
-    for must in ("Not shown yet", "That it is reliable: a design can pass its own checks and still be wrong.", "That it beats a general coding agent, or saves time or money.",
-                 "In every measured run a model stood in for the engineer.", "The benchmark tasks are public, and there is no score on unseen tasks."):
+    for must in ("Not shown yet", "That it is reliable: a design can pass its own checks and still be wrong.", "That it saves time or money.", "in which a model stood in for the engineer."):
         assert SEEN.count(must) == 1, must
+    for must in ("In every measured run a model stood in for the engineer.", "The benchmark tasks are public, and there is no score on unseen tasks.", "That it beats a general agent"):
+        assert must in HOME, must                                                # in the drawer "Shown, and not shown"
 
 
 def test_the_asking_result_keeps_its_halves_and_its_limits():
@@ -42,7 +43,7 @@ def test_the_asking_result_keeps_its_halves_and_its_limits():
     said = ("In a first test with a simulated customer, a short round of questions led to many more correct designs. "
             "That was partly because the customer corrected the agent's own choices.")
     pages = [" ".join(html.unescape(p).split()) for p in (HOME, (PUB / "questions.html").read_text())]
-    assert said in SEEN and "The questions came from a plain model, not FPGA Force." in SEEN
+    assert said not in SEEN and said in pages[0]                                 # 30 December: results of runs are not in view on the first page
     for page in pages:
         assert said + " That test compared asking with not asking. The questions were a plain model's, not FPGA Force's own." in page
         assert "scored slightly lower. That comparison built no designs." in page or "at the asking stage. That comparison built no designs." in page
@@ -88,12 +89,12 @@ def test_amendment_2():
 
 def test_amendment_3():
     """One agreed line on the author's other project (its words changed by the planner in brief 491, to set the two projects apart): once on the whole site, no link, and
-    the page ends on the author and the contact, not on it."""
+    the page does not end on it, but on what a team would get."""
     line = ("auto-FDE, by the same author, is an early prototype: where FPGA Force takes a written request towards a bitstream, "
             "it would build a small specialist agent for one routine job of a team.")
     assert sum(f.read_text().lower().count(line.split(",")[0].lower()) for f in PUB.rglob("*.html")) == 1
     end = HOME[HOME.index('id="next-step"'):]
-    assert f"<p>{line}</p>" in end and end.index(line) < end.index("Brendan Lynskey has worked") < end.index("linkedin.com")
+    assert f"<p>{line}</p>" in end and end.index("Brendan Lynskey has worked") < end.index("linkedin.com") < end.index(line) < end.index('id="benefit"')
 
 
 def test_what_a_pass_does_not_tell_you():

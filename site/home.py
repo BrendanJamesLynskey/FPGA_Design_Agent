@@ -90,13 +90,19 @@ def _rows(points: list) -> str:
 
 
 def about(H: dict) -> str:
-    """Under the headline (brief 478): the problem, drawn; the idea; and the one statement of how far it is, with its detail in a drawer."""
-    Q, D, W, X, L = H["problem"], H["adds"], H["progress"], H["shown"], H["progress"]["figures"]
+    """Under the headline (brief 478): the problem, drawn; the idea; and what a pass does not tell you."""
+    Q, D = H["problem"], H["adds"]
     return (f'<h2 id="problem">{e(Q["heading"])}</h2><p>{e(Q["known"])}</p><p>{e(Q["text"])}</p>{example(H)}'
             f'<h2 id="adds">{e(D["heading"])}</h2><p>{e(D["link"])}</p>{_rows(D["points"])}<p><a href="{e(D["habits"]["href"])}">{e(D["habits"]["label"])}</a>, and <a href="why.html#aims" id="why-cta">the aims</a>.</p>'
-            f'<h2 id="progress">{e(W["heading"])}</h2><div class="nextstep"><p>{e(W["who"])}</p>{_rows(W["points"])}<p><a href="{e(L["href"])}">{e(L["label"])}</a></p></div>'
+            f'{passes(H)}')
+
+
+def progress(H: dict) -> str:
+    """How far it is, with its detail in a drawer; below the know-how and the Navigator since 30 December."""
+    W, X, L = H["progress"], H["shown"], H["progress"]["figures"]
+    return (f'<h2 id="progress">{e(W["heading"])}</h2><div class="nextstep"><p>{e(W["who"])}</p>{_rows(W["points"])}<p><a href="{e(L["href"])}">{e(L["label"])}</a></p></div>'
             f'<details class="more" id="shown"><summary>{e(X["heading"])}</summary><h4>Shown</h4><ul class="limits3">' + "".join(f"<li>{e(t)}</li>" for t in X["points"])
-            + f'</ul><h4>Not shown</h4>{_rows(H["status"]["lines"])}</details>{passes(H)}')
+            + f'</ul><h4>Not shown</h4>{_rows(H["status"]["lines"])}</details>')
 
 
 def _fault(c: dict) -> str:
@@ -125,7 +131,7 @@ def passes(H: dict) -> str:
 
 def next_step(H: dict) -> str:
     N, A = H["next"], H["author"]
-    return (f'<h2 id="next-step">{e(N["heading"])}</h2><p>{e(N["sister"])}</p><p>{e(A["who"])} <a href="{e(A["url"])}" rel="me">{e(A["label"])}</a>.</p>')
+    return (f'<h2 id="next-step">{e(N["heading"])}</h2><p>{e(A["who"])} <a href="{e(A["url"])}" rel="me">{e(A["label"])}</a>.</p><p>{e(N["sister"])}</p>')
 
 
 def _svg(ident: str, w: int, h: int, title: str, desc: str, body: str) -> str:
@@ -254,7 +260,7 @@ def team(H: dict) -> str:
                     + (f'<p class="small">{e(g["more"])}</p>' if g.get("more") else "") + "</div>" for g in T["gains"])
     records = "".join(f'<li><b>{e(g["title"])}</b> ' + " ".join(f'<a class="evsrc" href="{e(r["url"])}">{e(r["path"])}</a>' for r in g["records"]) + "</li>"
                       for g in T["gains"] if g["records"])
-    return (f'<details class="more" id="gains"><summary>{e(T["heading"])}</summary>{desk_picture(T["know"])}<div class="gains">{cards}</div>'
+    return (f'<h2 id="benefit">{e(T["heading"])}</h2><p>{e(T["aim"])}</p><details class="more" id="gains"><summary>{e(T["drawer"])}</summary>{desk_picture(T["know"])}<div class="gains">{cards}</div>'
             f'<h4>The records behind each</h4><ul>{records}</ul></details>')
 
 

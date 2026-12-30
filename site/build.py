@@ -253,7 +253,7 @@ def block(name, d):
         if name == "home_going":
             import ideas
             return ideas.going(d["ideas"])
-        return {"home_about": home.about, "home_next": home.next_step, "home_team": home.team}[name](H)
+        return {"home_about": home.about, "home_next": home.next_step, "home_team": home.team, "home_progress": home.progress}[name](H)
     if name == "short_figures":
         import short
         return short.section(d["short"])

@@ -55,14 +55,14 @@
     "shape": "repeat"
    }
   ],
-  "label": "A sketch. A real question is shown below.",
+  "label": "A sketch.",
   "open": "Left open: for how long?",
   "request": "Sound the buzzer when the door opens."
  },
  "job": {
   "heading": "You specify, verify and validate. The agent implements. The board closes the loop.",
   "intro": "Solid boxes are the engineer's.",
-  "marker": "The ring follows a recorded run."
+  "marker": "The ring follows a recorded run, in which a model stood in for the engineer."
  },
  "next": {
   "heading": "About the author",
@@ -78,7 +78,7 @@
     "fine": "Simulation and every check inside the chip passed.",
     "href": "expertise.html#hil",
     "id": "pin",
-    "title": "Pin moved on purpose",
+    "title": "A planted wrong pin",
     "wrong": "No sound reached the audio jack; only measuring there showed it."
    },
    {
@@ -87,7 +87,7 @@
     "href": "verification.html#caught",
     "id": "crossing",
     "title": "Clock domain crossing",
-    "wrong": "The flow's check, written with them in mind, flagged them all and passed the correct designs."
+    "wrong": "FPGA Force's own check, written with them in mind, flagged them all and passed the correct designs."
    },
    {
     "alt": "Clock A and clock B enter a mux, whose output clocks a register. A path from a register on clock A to that one, which may be running on clock B, is ringed: it is no longer timed.",
@@ -103,7 +103,7 @@
  },
  "problem": {
   "heading": "A request leaves gaps",
-  "known": "In the author's experience, poor requirements capture is the root cause of many problems in FPGA design. Others arise at the edges: clock domain crossings, standards and so on.",
+  "known": "In the author's experience, poor requirements capture is the root cause of many problems in FPGA design. Others arise at a design's edges: clock domain crossings, standards and so on.",
   "text": "A model that guesses what is missing can build the wrong thing well."
  },
  "progress": {
@@ -118,16 +118,8 @@
     "text": "Small designs have gone from a written request to a bitstream. One has passed its own checks on a real board."
    },
    {
-    "label": "Asking helps",
-    "text": "In a first test with a simulated customer, a short round of questions led to many more correct designs. That was partly because the customer corrected the agent's own choices. The questions came from a plain model, not FPGA Force."
-   },
-   {
     "label": "Not shown yet",
-    "text": "That it is reliable: a design can pass its own checks and still be wrong. That it beats a general coding agent, or saves time or money."
-   },
-   {
-    "label": "How it was tried",
-    "text": "In every measured run a model stood in for the engineer. The benchmark tasks are public, and there is no score on unseen tasks."
+    "text": "That it is reliable: a design can pass its own checks and still be wrong. That it saves time or money."
    }
   ],
   "who": "By one engineer, Brendan Lynskey."
@@ -135,8 +127,10 @@
  "shown": {
   "heading": "Shown, and not shown",
   "points": [
+   "In every measured run a model stood in for the engineer. The benchmark tasks are public, and there is no score on unseen tasks.",
    "It has taken small designs from a written request to a bitstream that meets timing. Those runs were started from a terminal and ran unattended.",
    "One small design it built has passed its checks on a real board.",
+   "In a first test with a simulated customer, a short round of questions led to many more correct designs. That was partly because the customer corrected the agent's own choices.",
    "The test of asking compared a short round of questions with none. The questions were a plain model's, not FPGA Force's own. The tasks were small and public, with one run each, in simulation.",
    "The measurement can be judged. The hidden tests, which no agent sees, were proved on planted bugs, the rules were written first, and the misses are published. The benchmark was audited, and its faults were then mended."
   ]
@@ -162,6 +156,8 @@
   ]
  },
  "team": {
+  "aim": "The aim, not yet measured. Engineers' time goes on what the design must do and on judging the evidence. Each design arrives with every requirement beside the check that tests it. Sign-off, and anything that touches a board, stays with an engineer.",
+  "drawer": "What it gives back, and the catches",
   "gains": [
    {
     "catch": "No engineer has done that part in a measured run.",
