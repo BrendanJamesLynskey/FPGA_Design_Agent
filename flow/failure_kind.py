@@ -41,7 +41,7 @@ _LINE_RULES: tuple[tuple[str, str, re.Pattern], ...] = tuple((r, k, re.compile(p
     ("omission", "design", r"^omission: \S+ names the (?:port|signal) \S+, which the elaborated design does not have"),
     ("bench_lacks_test", "agent_bench", r"^V\d \w+_test_ran: no passing test with "),
     ("tool_judged_design", "design", r"^post_(?:synth|route):(?:post_(?:synth|route)_)?(?:setup|hold|pulse_width|timing_met|bus_skew_met|drc_clean|cdc_no_critical|"
-                                     r"cdc_structure_clean|async_inputs_synchronised|crossing_resets_paired|resets_clean|resources_in_range|methodology_no_critical|no_unconstrained_endpoints|io_timing_clean|power_junction_ok)\b"),
+                                     r"cdc_structure_clean|async_inputs_synchronised|crossing_resets_paired|clock_mux_clean|resets_clean|resources_in_range|methodology_no_critical|no_unconstrained_endpoints|io_timing_clean|power_junction_ok)\b"),
     ("resources", "design", r"^resources: "),
     ("report_gate", "design", r"^report gate RPT-"),
 ))

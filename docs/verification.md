@@ -191,13 +191,25 @@ the build as `edge_checks.json`; a build without that file has neither gate):
   FIFO's pointers, `xpm_cdc_pulse` with its resets on), the two are reset by the same sources and to the same value. A reset of one side alone makes an
   event that nobody sent.
 
-What either cannot judge is "not judged", with the reason, in the build's warnings, and then the gate is absent; it is never a pass. They do not see:
+What either of these two cannot judge is "not judged", with the reason, in the build's warnings, and then the gate is absent; it is never a pass. They do not see:
 whether a sender holds a bus while it is taken; a clear written as one case of the ordinary logic; a reset too short for the other clock, or a clock that has
 stopped; a request or an acknowledge that is one bit of a wider register answered through a state machine; which of two different clears is sent across to be the
 other; the logic around AMD's handshake macro when its two sides have different resets; VHDL. The flow's own simulation model of `xpm_cdc_pulse` has no
 resets, so a simulation here does not show a one-sided reset of that macro; AMD's model does. A finding inside an unchanged block of `ip_lib/` is a warning: the design cannot mend it. One is known: the JTAG
 register bus resets the receiver's copy of its command toggle and not the cable side's toggle, so a reset after an odd number of commands runs the last
 command again.
+
+Two gates judge clock multiplexers (brief 514, `flow/clock_mux_check.py`): `post_synth_clock_mux_clean` and `clock_mux_clean`, on the dump and the
+clock-interaction report that `flow/build.tcl` writes after synthesis and after routing.
+
+- They fail on: a LUT on a clock path (`CLKMUX-LUT`); the modes of a mux timed against each other (`CLKMUX-NO-GROUPS`); a clock group or false path that
+  leaves a real path between an input clock's own registers and the mux output out of timing (`CLKMUX-SRC-GROUPED`); a chain of clock buffers longer than the
+  cascade ring (`CLKMUX-CASCADE`). Vivado passes the third case with a positive slack, because the failing paths are no longer in the report.
+- A path that ends in a synchroniser's first stage, or reads a FIFO's distributed RAM, may be left out of timing and is no failure.
+- A design with no clock mux and no LUT on a clock has neither gate. A build without the dump, a dump cut off, or a mux whose fanout is too large to trace is
+  "not judged", with the reason, in the build's warnings: never a pass, and never a failure by itself.
+- They do not see: whether the select changes at a safe time; a register marked `ASYNC_REG` that is no right synchroniser (the structural check above judges
+  those, between clocks of different sources only); a mux inside a clock-modifying block (an MMCM's `CLKINSEL`).
 
 The planted faults of these two gates, each with its clean twin, are in `flow/tests/fixtures/edge_500/`. The fixtures that prove the first two checks are in `flow/tests/fixtures/cdc_mutants/` (rig mutants M1-M8, M10 and correct variants C1-C12);
 the table is `results/16_cdc_gate_2026_1/mutant_table.md` (re-measured on Vivado 2026.1, identical).

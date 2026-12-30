@@ -63,6 +63,7 @@ if {[file exists $fda_ce_sync_tcl]} { source $fda_ce_sync_tcl }
 set ::fda_checks_lib 1
 source $flow_dir/checks/vivado_checks.tcl
 source $flow_dir/cdc_paths.tcl
+source $flow_dir/clock_mux_dump.tcl    ;# briefs 208 and 514: clock multiplexers, read with report_clock_interaction by flow/clock_mux_check.py
 source $flow_dir/mcp_paths.tcl
 source $flow_dir/io_paths.tcl
 source $flow_dir/iob_paths.tcl
@@ -155,8 +156,15 @@ proc fda_qor {out stage} {
         puts "FLOW-QOR-UNAVAILABLE ($stage): licence tier"
     }
 }
+# brief 514: the clock-mux dump of one stage, for the gates post_synth_clock_mux_clean and clock_mux_clean. An error is recorded, never fatal: the gate then
+# reads "not judged"
+proc fda_clock_mux {out stage} {
+    if {[catch {clock_mux_dump $out/clock_mux_$stage.tsv} err]} {
+        set f [open $out/clock_mux_$stage.not_run.txt w]; puts $f "the clock-mux dump failed: $err"; close $f
+    }
+}
 # every file the rtl and post_synth stages write (the gates read these)
-set synth_files {methodology_rtl.rpt *_synth.rpt *_synth.txt *_synth.tsv post_synth.dcp}
+set synth_files {methodology_rtl.rpt *_synth.rpt *_synth.txt *_synth.tsv *_synth.not_run.txt post_synth.dcp}
 if {$resume_from ni {"" synth route}} { error "build.tcl: resume_from must be synth or route, not '$resume_from'" }
 
 if {$resume_from eq ""} {
@@ -247,6 +255,8 @@ if {$resume_from eq ""} {
     fda_qor $out synth
     report_utilization    -file $out/utilization_synth.rpt
     report_clock_interaction -delay_type min_max -file $out/clock_interaction_synth.rpt
+    fda_clock_mux $out synth
+    stage clock_mux_synth
     report_high_fanout_nets -timing -load_types -max_nets 25 -file $out/high_fanout_synth.rpt
     # brief 204a (flow/report_gates.py): logic levels against the period and the global clocks, before placement (UG949 p.200, p.234);
     # report_ip_status only when the session holds IP (a debug core); none of them can fail the build
@@ -351,6 +361,9 @@ if {$resume_from ne "route"} {
     report_timing_summary -max_paths 10 -report_unconstrained -file $out/timing_summary.rpt
     # brief 48: every clock pair as timed after routing; flow/gates.py reads it to fail an ILA build whose debug hub crossing is timed as synchronous
     report_clock_interaction -delay_type min_max -file $out/clock_interaction_route.rpt
+    stage clock_pairs_route
+    fda_clock_mux $out route
+    stage clock_mux_route
     check_timing -verbose -file $out/check_timing.rpt
     report_utilization    -file $out/utilization.rpt
     report_utilization    -hierarchical -file $out/utilization_hier.rpt
@@ -406,7 +419,7 @@ if {$resume_from ne "route"} {
     open_checkpoint $resume_dir/post_route.dcp
     set n [copy_reports $resume_dir $out [list {*}$synth_files *_place*.rpt timing_margin.txt post_route.dcp \
         timing_summary.rpt check_timing.rpt utilization.rpt utilization_hier.rpt methodology.rpt cdc.rpt drc.rpt \
-        qor_assessment_route.rpt *_route.rpt *_route.txt timing_worst_*.rpt power.rpt io.rpt xprobe.json \
+        qor_assessment_route.rpt *_route.rpt *_route.txt *_route.tsv *_route.not_run.txt timing_worst_*.rpt power.rpt io.rpt xprobe.json \
         result_dump.txt placement_id.json incremental_reuse.rpt]]
     puts "FLOW-RESUMED from $resume_dir/post_route.dcp ($n files copied)"
     stage resumed_route
