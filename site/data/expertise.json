@@ -5174,7 +5174,7 @@
    "gaps": [
     "No USB scope, logic analyser, spectrum analyser, Red Pitaya or video capture was connected on the day, so those paths are drivers tested on synthetic data, not measurements.",
     "The soak's hardware logs are not among the committed results; the builds and simulations are.",
-    "Red Pitaya: the first image the agent built for it loaded at the board, but both agent blocks read zero; the cause (the vendor shell's clock-crossing bridge) was found offline, a bus adapter and loader fixes were made and the rebuilt image meets timing, but it has not been loaded on the board since, so its bring-up is still pending.",
+    "Red Pitaya: the first image the agent built for it loaded at the board, but both agent blocks read zero; the cause (the vendor shell's clock domain crossing bridge) was found offline, a bus adapter and loader fixes were made and the rebuilt image meets timing, but it has not been loaded on the board since, so its bring-up is still pending.",
     "Unattended soaks and board runs need the owner's approval.",
     "One December agent-built design has passed its board checks on the KR260; it is one design and one run, the checks are the agent's own and they are shallow. The November agent-built design did not pass every test."
    ],
@@ -5239,7 +5239,7 @@
      "unit": "techniques"
     }
    ],
-   "summary": "Sensing a design on the board and feeding the result back - UART self-checks, ILA in batch, XADC, in-FPGA instruments, audio at the jack - with a known answer and a seeded fault for each path, plus the soak rig for clock crossings."
+   "summary": "Sensing a design on the board and feeding the result back - UART self-checks, ILA in batch, XADC, in-FPGA instruments, audio at the jack - with a known answer and a seeded fault for each path, plus the soak rig for clock domain crossings."
   },
   {
    "about": "The Nexys A7 has no heat sink, so power is a hard limit, not a nicety. The power-closure stage gate enforces it: the junction temperature Vivado computes for the board's real cooling must stay within the limit, and the total on-chip power and temperature must fit the budget for the board's power source, which the board tools check again before programming.",

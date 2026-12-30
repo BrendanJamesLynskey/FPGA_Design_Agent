@@ -13,13 +13,11 @@
 
 {{!navigator_home}}
 
-{{!home_practices}}
-
 {{!home_checking}}
 
 {{!home_going}}
 
-<h2 id="premise">Why the specification and the checks stay with a person</h2>
+<h2 id="premise">What stays with a person</h2>
 <p>What decides whether an FPGA design is right is what it was asked to do and whether the verification is thorough enough to trust. Both jobs stay with the person, together with validation. Verification asks whether the work meets its specification; validation asks whether the specification serves the goals.</p>
 <p>You bring what you know about the job: what the design is for, its limits and its surroundings. It is in your request, or the interview draws it out. The agents are given FPGA design know-how and a method of working: they write the model, the tests and the SystemVerilog, and drive the simulators, the vendor tools and the board.</p>
 <p>FPGA Force takes over writing the RTL. Trust is decided before and after it, in short loops of specify, build, verify and validate.</p>
@@ -47,7 +45,8 @@
 <h3>What this view rests on</h3>
 <p>{{stand.content.set333.text.held}} The <a href="results.html#stand">requirement by requirement table</a> is on the results page.</p>
 
-<h2 id="agentic">What is agentic about it, and what stops it</h2>
+<h3 id="agentic">What is agentic about it, and what stops it</h3>
+<p><a href="agent.html">How the agents are built</a>, drawn from the code.</p>
 <div class="who">
 <div><h3>The agents decide</h3><ul>
 <li>what to ask about a request before anything is written</li>
@@ -70,7 +69,7 @@
 <p class="small">The project itself is developed differently: AI planner sessions merge changes after the automatic checks pass, and deploy, with the owner's standing permission. The owner sets the goals and decides on boards, money and what is published.</p></div>
 </div>
 
-<h2 id="hard">What is hard about it</h2>
+<h3 id="hard">What is hard about it</h3>
 <p>A model that writes a design and its tests can make the same mistake in both, so a passing test proves little. FPGA Force therefore splits the work: one agent writes a model of the spec without seeing the RTL, another writes the tests from the spec and that model, and on benchmark tasks the result is judged by hidden tests that no agent sees. Your own request has no hidden tests, so there the judgement is yours.</p>
 <p>Vivado run from a script also does less than a careful engineer would: it drops constraints, misses clock domain crossings and lets over-broad timing exceptions hide failures. <a href="flow-notes.html">Beyond the flow</a> shows where, and what the environment adds.</p>
 <p>The board is where a design meets real pins and real time, so every result the board returns is read by code and can send the work back.</p>
@@ -81,7 +80,3 @@
 <p>The author specified the project and judges what it shows. A general coding agent built the showcase designs. FPGA Force's own agents built the designs in its recorded runs.</p>
 
 {{!home_next}}
-<ul class="nextlist" id="next">
-<li><a href="why.html">Why FPGA Force</a>, <a href="agent.html">the agents</a>, and <a href="questions.html">Have you tried ...?</a></li>
-<li>auto-FDE, by the same author, is an early prototype of a service that interviews an expert and builds a small, tested agent for one job. It has tried one FPGA job, with invented teams, and is not yet good enough to use.</li>
-</ul>
