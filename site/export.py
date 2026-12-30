@@ -564,7 +564,7 @@ def main():
     import navigator_page
     emit({"navigator": navigator_page.build()})                        # brief 476: what the Navigator is for, with pictures of the page
     import gains
-    emit({"gains": gains.build()})                                      # brief 414: what a business would gain (home and why.html)
+    emit({"gains": gains.build()})                                      # briefs 414, 510: what a business could gain (why.html)
     import home, runfull                                                # brief 417: the home page's words and the one complete run
     emit({"home": home.build(), "fullrun": runfull.build()})            # read board.json and journey.json, written above
     import questions                                                    # brief 402: "Have you tried ...?", site/questions/questions.yaml

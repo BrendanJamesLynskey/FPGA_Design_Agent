@@ -838,8 +838,7 @@ details.standrow > summary { grid-template-areas: "n" "s"; grid-template-columns
 @media (max-width: 640px) { .tally .trow { grid-template-columns: minmax(0, 1fr); } }
 .gains { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin: 0 0 1em; align-items: start; }
 .gain { border-top: 3px solid var(--ink); padding-top: 8px; } .gain h3 { margin: 0 0 .4em; } .gain p { font-size: .95rem; margin: 0 0 .6em; }
-.gainfig { margin: 1em 0; } .jr .box { fill: var(--panel); stroke: var(--ink-3); } .jr .gline { stroke: var(--ink); stroke-width: 5; }
-.lay-n .jr:has(.gline) { max-width: 340px; }
+.jr .box { fill: var(--panel); stroke: var(--ink-3); }
 .jr text { font-family: var(--f-body); } .lay-n .jr text { font-size: 11.4px; }
 .hero { padding-top: 26px; } h2#journey { margin-top: 1.1em; } h2#gains { margin-top: 1.5em; }
 @media (max-width: 640px) { .hero { padding-top: 12px; } }
@@ -944,7 +943,7 @@ details.more > summary::before { content: "+"; font: 700 1rem var(--f-mono); mar
 <main id="main" class="wrap">
 <h1>The agent</h1>
 <p class="lede">The agent is a small team of language models led by ordinary code. The code walks a design through fixed stages. The models write the specification, the tests and the design inside each stage, and the code decides from the tools' reports whether the stage has passed.</p>
-<p><b>What it cannot do yet.</b> There is no score on tasks it has never seen, and by default it designs one module at a time. One of its designs has passed its own checks on a board; an earlier one failed some of its board checks.</p>
+<p><b>Note:</b> this is still a work in progress.</p>
 <p>What the agent is meant to become, and how far each part is: <a href="why.html#aims">what it aims at</a>. A new front end for the requirements is being built.</p>
 <details class="more"><summary>The limits in full, with the figures</summary>
 <ul><li>It has no held-out score: the development runs are a record of the work, not a measure of how it does on new tasks.</li><li>On the board, one agent-built design (December) passed its register-bus checks: one design and one run, with checks written by the agent; the November design passed 3 of 3 serial-link tests and failed its internal signal captures.</li><li>By default it designs one module at a time. A route for designs made of blocks exists behind a switch that is off by default. One live run has split a design into blocks; it passed its hidden tests in simulation, and the flow did not sign it off because of a fault in its own checks. The project layer for multi-module designs is separate, and the controller does not drive it yet.</li><li>The November agent-built design reached the board at verification level V1 (the seed and mutation gates, V2 and V3, were not run in that run), and a diagnostic copy showed its RTL hard-wires the shell's build stamp, which its own hardware test never checked.</li><li>The Deep Agents harness has been run on the small T1 design and, in the harness experiments, on four small tasks up to simulation, with one model; how it compares with Claude Code on the benchmark has not been measured.</li></ul>

@@ -50,6 +50,7 @@ def test_home_and_the_navigator_page_agree_on_how_far_runs_have_got():
     """Briefs 478 and 482: a new design has reached a bitstream only from a terminal. Brief 491: home pictures the question form and says that no design has reached a bitstream from
     it; the change to a finished design, with its limit, is on the Navigator page alone."""
     for page in (HOME, PAGE):
-        assert "The current form" in view(page) and "No design has yet reached a bitstream from it." in view(page)
+        assert "The current form" in view(page)
+    assert "No design has yet reached a bitstream from it." in view(PAGE) and "No design has yet reached" not in view(HOME)      # brief 510: the detail is on the Navigator page
     assert "wrote a bitstream, without help" in view(PAGE)
     assert "Runs started from a terminal have reached the bitstream, the file a board loads, without help. No new design started from this page has got there unaided." in view(PAGE)

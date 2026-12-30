@@ -31,10 +31,10 @@ def test_order_and_headline():
     assert at == sorted(at), at
 
 
-def test_the_limits_are_said_in_view():
-    for must in ("Not shown yet", "That it is reliable: a design can pass its own checks and still be wrong.", "That it saves time or money.", "in which a model stood in for the engineer."):
-        assert SEEN.count(must) == 1, must
-    for must in ("In every measured run a model stood in for the engineer.", "The benchmark tasks are public, and there is no score on unseen tasks.", "That it beats a general agent"):
+def test_work_in_progress_is_said_in_view_and_the_limits_in_a_drawer():
+    """Brief 510, the owner: a casual reader needs to know that it is work in progress; the detail is one click away."""
+    assert SEEN.count("This is a work in progress.") == 1 and "Not shown yet" not in SEEN
+    for must in ("In every measured run a model stood in for the engineer.", "The benchmark tasks are public, and there is no score on unseen tasks.", "That it is reliable", "That it beats a general agent", "No saving of time or money has been measured."):
         assert must in HOME, must                                                # in the drawer "Shown, and not shown"
 
 

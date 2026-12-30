@@ -54,8 +54,8 @@ def test_the_pictures_are_drawn_from_the_records():
     assert 'id="share-fig"' in res
 
 
-def test_the_limits_are_in_view_on_the_home_page():
+def test_work_in_progress_is_in_view_on_the_home_page():
     home = (PUB / "index.html").read_text()
     seen = " ".join(t for tag, view, t in rc.read(home).blocks if view)
-    for must in ("Not shown yet", "That it is reliable", "there is no score on unseen tasks"):
+    for must in ("This is a work in progress.", "The measured results"):
         assert must in seen, must
