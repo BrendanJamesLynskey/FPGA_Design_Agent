@@ -750,6 +750,8 @@ def flow_false_from(post: str, xdc: list[tuple[str, str]]) -> list[str]:
 #: crossing primitives whose macro (or hand-built structure) bounds the data path with ``set_max_delay -datapath_only``: a clock group would override
 #: that bound (TIMING-24, EXC-IGNORED, CDC U5; measured on 224's p5 replay), so for such a pair the flow bounds the clock pair instead of grouping it
 BOUNDED_CROSSINGS = ("xpm_cdc_gray", "xpm_cdc_handshake", "xpm_fifo_async", "gray_pointer", "handshake_cdc", "async_fifo")
+#: brief 504: crossings declared once, from the sender to the receiver, that also carry a signal back (an acknowledge, a read pointer)
+TWO_WAY_CROSSINGS = ("ts_cross", "xpm_cdc_handshake", "xpm_fifo_async", "handshake_cdc", "async_fifo")
 GROUP_KINDS = {"async": "-asynchronous", "asynchronous": "-asynchronous", "exclusive": "-physically_exclusive",
                "physically_exclusive": "-physically_exclusive", "logically_exclusive": "-logically_exclusive", "related": None}
 
@@ -1104,8 +1106,15 @@ def clock_group_plan(ctx: Ctx, xdc: list[tuple[str, str]]) -> dict[str, list[dic
             # lists our line as EXC-IGNORED "Totally overridden ... FP/DPO", which flow/exceptions_check.py reports as information (EXC-IGNORED-FLOW-PAIR-BOUND).
             # brief 395 (361 p6 r3): a pin can carry several clocks, and then get_property gives a list that min() refuses; -min gives the least of them
             per = f"[expr {{min([get_property -min PERIOD {objs[0][0]}], [get_property -min PERIOD {objs[1][0]}])}}]"
-            plan["written"].append({**row, "mode": "bound", "line": "\n".join(
-                f"set_max_delay -datapath_only -from {a_[0]} -to {b_[0]} {per}" for a_, b_ in ((objs[0], objs[1]), (objs[1], objs[0])))})
+            # brief 504: a design may cross one way only, and a macro declared one way (a FIFO) still has paths both ways, so the text of the architecture cannot say which
+            # line covers nothing. Both are written, so a crossing nobody declared is bounded too; which way the architecture declares goes on record, and
+            # flow/exceptions_check.py reports a line Vivado calls "Non-existent path" (a declared one as a warning)
+            ways = []
+            for i, j in ((0, 1), (1, 0)):
+                decl = [f"{x.get('signal') or 'a signal with no name'} through {x.get('primitive')}" for x in xs
+                        if (str(x.get("from")), str(x.get("to"))) == (dn[i], dn[j]) or (str(x.get("primitive")) in TWO_WAY_CROSSINGS and (str(x.get("to")), str(x.get("from"))) == (dn[i], dn[j]))]
+                ways.append({"from": pair[i], "to": pair[j], "declared": decl, "line": f"set_max_delay -datapath_only -from {objs[i][0]} -to {objs[j][0]} {per}"})
+            plan["written"].append({**row, "mode": "bound", "line": "\n".join(w["line"] for w in ways), "directions": ways})
             continue
         gname = re.sub(r"\W+", "_", f"fda_{kind}_{pair[0]}_{pair[1]}")
         plan["written"].append({**row, "line": f"set_clock_groups {opt} -name {gname} -group {objs[0][0]} -group {objs[1][0]}"})
