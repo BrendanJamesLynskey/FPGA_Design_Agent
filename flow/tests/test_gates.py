@@ -102,6 +102,8 @@ def _build_dir(tmp: Path, prefix: str, top: str, bit: bool, variant: str = "base
         for name in STAGE_REPORTS:
             shutil.copy(DATA / f"good_{name}.rpt", d / f"{name}.rpt")
         shutil.copy(DATA / "good_power_board_env.rpt", d / "power.rpt")
+        for st in ("synth", "route"):            # brief 514: what a build of a design with no clock mux writes (without it the gates say "not judged")
+            (d / f"clock_mux_{st}.tsv").write_text("PART\txc7a100tcsg324-1\tartix7\t7\nEND\n")
     (d / "prepare.json").write_text(json.dumps({"top": top, "variant": variant, "build_stamp": "0"}))
     if bit:
         (d / f"{top}.bit").write_bytes(b"\x00" * 16)
