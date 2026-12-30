@@ -353,7 +353,7 @@ claims into linked statements and holds the agent's own choices against the cust
 
 ## Short questions with choices (brief 487, `--ask-form choices`, off by default)
 
-The interview puts at most eight short questions with choices, "None of these" and "Don't care", then at most three that an answer opened; the rest it settles
+The interview puts at most eight short questions with choices, "None of these" and "Don't care", then at most three after reading the answers; the rest it settles
 itself and lists as its own choice. For a person, the Navigator and the simulated customer alike. [ask_form.md](ask_form.md).
 
 ## A second read of the request (brief 390, `--judge on`, off by default)
