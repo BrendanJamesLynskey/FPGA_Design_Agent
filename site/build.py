@@ -30,7 +30,7 @@ SITE_URL = "https://fpgaforce.vercel.app"    # where the site is served; Open Gr
 REPO = "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent"
 
 PAGES = [  # file, nav label, title, description, data keys inlined
-    ("index.html", "Home", "FPGA Force", "An agentic FPGA design environment: from a plain-English request to a checked bitstream. Language-model agents write the spec, tests and RTL; checks run by code judge them, and a person approves anything that touches a board.", []),
+    ("index.html", "Home", "FPGA Force", "Models can write the RTL. The hard part is knowing what to build, and proving that it's right. Work in progress.", []),
     ("why.html", "Why", "Why FPGA Force", "What makes this agent different: each claim opens to what it means, an example from this project with its numbers, what it does not do yet, and where to read more.", []),
     ("agent.html", "The agent", "The agent", "The agent itself: a LangGraph controller over Deep Agents or Claude Code role agents, drawn from its code, with a recorded run replayed through the diagrams.", ["agent_graph"]),
     ("navigator.html", "The Navigator", "The Navigator", "The page an engineer uses to work with the agent: start a design, answer its questions, ask for changes while it works, change a finished design, or ask for only a part. Pictures of the real page, and what it cannot do yet.", []),
