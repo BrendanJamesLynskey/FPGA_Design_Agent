@@ -488,8 +488,8 @@ def judge_resets(g: Graph) -> dict[str, Any]:
                 out["judged"].append(f"{n} (no reset)")
             elif s != d:
                 out["findings"].append({"code": "EDGE-RST-ONESIDE", "where": n, "count": 1,
-                                        "message": f"xpm_cdc_pulse {n} (RST_USED = 1): src_rst comes from {', '.join(sorted(s)) or 'nothing'} and dest_rst from "
-                                                   f"{', '.join(sorted(d)) or 'nothing'}: reset both sides from the same sources, each on its own clock"})
+                                        "message": f"xpm_cdc_pulse {n} (RST_USED = 1): src_rst comes from {', '.join(sorted(s)) or 'nothing that acts after configuration'} and dest_rst from "
+                                                   f"{', '.join(sorted(d)) or 'nothing that acts after configuration'}: reset both sides from the same sources, each on its own clock"})
             else:
                 out["judged"].append(n)
         elif k == "xpm_cdc_handshake":
