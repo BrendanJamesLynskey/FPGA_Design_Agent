@@ -211,5 +211,5 @@ def body(S: dict) -> str:
                    f'<p class="evl">Evidence: {ev}</p></div></li>')
     out.append("</ol>")
     out.append(f'<h2 id="limits">Limits</h2><p>{E(T["limits"])}</p>')
-    out.append('<h2 id="next">Where to go next</h2><p><a href="changes.html">What&#39;s new</a> lists what has changed since, and <a href="results.html">Results</a> has the newer measurements.</p>')
+    out.append('<h2 id="next">Where to go next</h2><p><a href="changes.html">What&#39;s new</a> lists what has changed since.</p>')
     return "".join(out)
