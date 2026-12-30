@@ -6,7 +6,9 @@ the simulated customer):
 1. A model reads the request, the board's file and the points the Clarifier left open and writes questions about what only the customer can decide. The
    questions our code adds (registers, reset, clocks, crossings, protocol) go through the same form, with the choices written here, but only where the
    request leaves their own subject open (:func:`route`, brief 499). At most :data:`FIRST` are put, the riskiest; those that need thought come first.
-2. The answers are read: at most :data:`SECOND` more questions, what an answer opened first, then a decision that is still open.
+2. The answers are read, first against every long question that a short one replaced and every question that was not put, decision by decision (:func:`split`, brief 501):
+   what the customer has settled is closed, with his words; the rest stays open. Then at most :data:`SECOND` more questions, what an answer opened first, then
+   a decision that is still open, the one he would notice first in front.
 3. Everything else takes today's route: the proposed value, recorded as the agent's own. Where an answer made a proposed value wrong, the value that agrees
    with the answers is used.
 
@@ -30,7 +32,7 @@ from flow import safety_points
 
 FIRST, SECOND = 8, 3
 MAX_WORDS, HARD_WORDS, MAX_CHOICES, WHY_WORDS = 25, 32, 6, 20
-PROMPTS = tuple(f"graph/ask_form/{n}" for n in ("first_system", "second_system", "mend", "customer", "free_note"))
+PROMPTS = tuple(f"graph/ask_form/{n}" for n in ("first_system", "second_system", "mend", "customer", "free_note", "parts_system"))
 RECORD = "ask_form.json"
 PURPOSE = "asker"
 NONE_OF_THESE, DONT_CARE = "None of these: write your own", "Don't care"
@@ -38,6 +40,8 @@ NONE_OF_THESE, DONT_CARE = "None of these: write your own", "Don't care"
 DONT_CARE_ANSWER = "Don't care: I have no preference, any behaviour will do."
 OWN_CHARS = 400
 RISK = {"high": 0, "medium": 1, "low": 2}
+NO_VALUE = "The engineer chooses the simplest value that fits the request."
+AT_START = "What holds after power-up or reset"             # one line for all such values (brief 501)
 
 
 class Unusable(Exception):
@@ -377,7 +381,13 @@ def write(llm: Callable[[str, str], str], system: str, user: str, source: str, m
             q["place"] = ""
         out.append(q)
     log["cut"] = max(0, len(out) - most)
+    log["unput"] = [_unput(q) for q in [*(q for q in qs if hard_faults(q)), *out[most:]] if q["ask"]]
     return out[:most], v, log
+
+
+def _unput(q: dict[str, Any]) -> dict[str, Any]:
+    """A question of the writer that is not put, as a point like those of the first reading: what it asks is still open (brief 501)."""
+    return {"question": q["ask"], "default": _ours(q) or NO_VALUE, "reason": q["why"] or "The request leaves it open.", "risk": q["risk"], "points": q["points"]}
 
 
 def first_round(llm: Callable[[str, str], str], request: str, board: str, points: list[dict], ours: list[dict]) -> tuple[list[dict], dict]:
@@ -392,6 +402,7 @@ def first_round(llm: Callable[[str, str], str], request: str, board: str, points
     ranked = sorted([(r, n, k, q) for k, group in enumerate((qs, ours)) for r in range(len(RISK) + 1) for n, q in enumerate(x for x in group if rank(x) == r)], key=lambda t: t[:3])
     put = [q for *_, q in ranked[:FIRST]]
     log["not_put"] = [q["ask"] for *_, q in ranked[FIRST:]]
+    log["unput"] += [_unput(q) for *_, q in ranked[FIRST:] if q["by"] == "writer"]
     hard = [q for q in put if q["demanding"]][:2]
     return hard + [q for q in put if q not in hard], log
 
@@ -418,6 +429,163 @@ def same_question(a: str, b: str) -> bool:
     return _flat(a).lower() == _flat(b).lower() or bool(x and y) and len(x & y) >= 0.6 * len(x | y)
 
 
+# ---- no decision is lost when a long question is made short (brief 501) ---------------------------------------------------------------------
+# The model names the decisions in each point and what settles each; code holds the rest: a decision is closed only by words that stand in the answer (or the request) and
+# speak of it, or by a short question about it whose own value is listed; what the model leaves out of a point is put back; everything else is listed.
+
+_LINKS = frozenset("whether happen happens get gets got go goes give gives given take takes work works need needs let use used uses using set sets should your our my we us he his also just only same "
+                   "any all each every one two more most than so no not yes still while during once again exactly particular value values thing things kind".split())
+_AT_START = re.compile(r"(?i)\b(?:after|at|on|following) (?:a |the |every |each )?(?:power|reset|switch|start[- ]?up)|\b(?:reset|start(?:ing|[- ]up)?|initial|power[- ]?(?:up|on)) (?:value|state|content|setting)s?\b")
+
+
+_CASE = re.compile(r"(?i)\s*(?:if|unless|while|once|after|for example|such as|when(?! (?:do|does|is|are|will|may|can|should|must)\b))\b")
+
+
+def _says(*texts: Any) -> set[str]:
+    return {w for t in texts for w in _content(str(t or "")) if w not in _LINKS and len(w) > 1}
+
+
+def speaks_of(part: dict[str, Any], *texts: Any, beside: tuple | list = ()) -> bool:
+    """Do these texts speak of the decision: do they hold two in five of the words that name it, as the model put it or as the point did, and, with other decisions of the
+    same point ``beside`` it, a word that sets it apart from them? A pin and its active level share every other word; that is how a half got lost."""
+    have, others = _says(*texts), _says(*beside)
+    return any(w and 5 * len(w & have) >= 2 * len(w) and (not w - others or bool((w - others) & have)) for w in (_says(part["part"]), _says(part["from"])))
+
+
+def left_out(question_: str, parts: list[dict[str, Any]]) -> list[str]:
+    """The clauses of a point's question that none of its parts speaks of."""
+    have, out = _says(*(x for p in parts for x in (p["from"], p["part"]))), []
+    asked = [x for x in re.split(r"(?<=[.?!])\s+", _flat(question_)) if x.endswith("?")] or [_flat(question_)]
+    for clause in re.split(r"[,;:()]|\band\b|\bor\b|(?<=\?)", " ".join(asked)):
+        if _CASE.match(clause) and not clause.rstrip().endswith("?"):      # it names a case, and what is asked about it follows
+            continue
+        w = _says(clause)
+        if len(w) >= 2 and 2 * len(w & have) < len(w):
+            out.append(_flat(clause).rstrip("?"))
+    return out
+
+
+def _part(n: int, x: dict[str, Any], point: dict[str, Any], put: list[dict], answers: list[dict], request: str, others: list[dict]) -> tuple[dict[str, Any], str]:
+    """One decision as the model gave it, held against the records: ``(the part, why it was not taken as given)``."""
+    p = {"point": n, "from": _flat(x.get("from")), "part": _flat(x.get("part")).rstrip(".?"), "state": "ours", "value": _flat(x.get("value")),
+         "notice": x["notice"] if isinstance(x.get("notice"), str) and x["notice"] in RISK else "medium"}
+    why = "" if quoted_in(p["from"], point["question"]) else "from is not copied word for word from the point's question"
+    if why:
+        p["from"] = ""
+    if x.get("state") != "answered":
+        return p, why
+    by, words = x.get("question"), _flat(x.get("words"))
+    # with words of its own the answer says something on this decision; with words that settle another decision of the point as well, or with none, it must name what sets this one apart
+    same = lambda y: by == y.get("question") and (IV._norm(words) in IV._norm(_flat(y.get("words"))) or IV._norm(_flat(y.get("words"))) in IV._norm(words))      # noqa: E731
+    beside = [str(y.get("part")) for y in others] if not words or any(same(y) for y in others) else []
+    if type(by) is not int or not 0 <= by <= len(put):
+        return p, "question is not the number of a short question"
+    if by == 0:
+        near = next((s for s in re.split(r"(?<=[.;?!])\s+|\n", request) if quoted_in(words, s)), "")
+        if len(words.split()) >= 2 and near and speaks_of(p, near, beside=beside):
+            return {**p, "state": "answered", "by": 0, "words": words}, why
+        return p, "the words are not in the request, or do not speak of this decision: quote those that do, or it is ours"
+    q, a = put[by - 1], answers[by - 1]
+    p["by"] = by
+    if a.get("status") != "answered":                             # its own line lists the value taken, if it has one
+        return ({**p, "state": "listed"}, why) if _ours(q) and speaks_of(p, q["ask"], _ours(q), beside=beside) else (p, why)
+    said = str(a.get("answer") or "")
+    if a.get("dont_care"):
+        return ({**p, "state": "answered", "words": said}, why) if speaks_of(p, q["ask"], beside=beside) else (p, "that question does not ask for this decision: it is ours")
+    if quoted_in(words, said):
+        if speaks_of(p, q["ask"], words, beside=beside):
+            return {**p, "state": "answered", "words": words}, why
+        p["near"] = q["ask"]                                      # the customer sees which answer the value was read from
+    return p, "the words are not in that answer, or do not speak of this decision: quote those that do, or it is ours"
+
+
+def read_parts(v: dict[str, Any], points: list[dict], put: list[dict], answers: list[dict], request: str) -> tuple[list[dict[str, Any]], list[str]]:
+    """``(every decision of every point, the faults)``. A point the reply leaves out is one open decision; so is a clause of its question that no part speaks of."""
+    given: dict[int, list[dict]] = {}
+    for row in _rows(v, "points"):
+        if type(row.get("point")) is int and 1 <= row["point"] <= len(points):
+            given.setdefault(row["point"], []).extend(x for x in _rows(row, "parts") if _flat(x.get("part")))
+    out, bad = [], []
+    for n, point in enumerate(points, 1):
+        mine = []
+        for k, x in enumerate(rows := given.get(n, [])):
+            p, why = _part(n, x, point, put, answers, request, [y for j, y in enumerate(rows) if j != k])
+            mine.append(p)
+            if why:
+                bad.append(f"point {n}, \"{p['part']}\": {why}")
+        if not mine:
+            bad.append(f"point {n} is missing")
+            out.append({"point": n, "from": _flat(point["question"]), "part": _flat(point["question"]).rstrip("?."), "state": "ours", "value": "", "notice": ""})
+            continue
+        for clause in left_out(point["question"], mine):
+            bad.append(f"point {n}: no part takes up \"{clause}\"")
+            mine.append({"point": n, "from": clause, "part": clause, "state": "ours", "value": "", "notice": ""})
+        if any(p["state"] != "ours" for p in mine):
+            bad += [f"point {n}, \"{p['part']}\": it needs a value" for p in mine if p["state"] == "ours" and not p["value"]]
+        out += mine
+    return out, bad
+
+
+def split(llm: Callable[[str, str], str], request: str, points: list[dict], put: list[dict], answers: list[dict]) -> tuple[list[dict[str, Any]], dict]:
+    """The decisions in the points and what has become of each. Faults go back once; what is still faulty is ours, and listed. Without a usable reply every point stays open whole."""
+    log: dict[str, Any] = {"calls": 1, "faults": []}
+    system = _p("graph/ask_form/parts_system")
+    user = (f"The request:\n{request.strip()}\n\nThe short questions, with the customer's answers:\n" + "\n".join(f"{n}. {told(q, a)}" for n, (q, a) in enumerate(zip(put, answers), 1))
+            + f"\n\nPoints:\n{_points(points)}")
+    best, bad = read_parts({}, points, put, answers, request)
+    try:
+        raw = llm(system, user)
+        best, bad = read_parts(_json(raw), points, put, answers, request)
+        if bad:
+            log["calls"], log["faults"] = 2, bad
+            again = read_parts(_json(llm(system, f"{user}\n\n{_p('graph/ask_form/mend').strip()}\n\nThe reply:\n{raw}\n\nFaults:\n" + "\n".join(f"- {b}" for b in bad))), points, put, answers, request)
+            if len(again[1]) <= len(bad):
+                best, bad = again
+    except Unusable as e:
+        log["unusable"] = str(e)
+    log["left"] = bad
+    return best, log
+
+
+def rows_of(points: list[dict], parts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The lines that list what is still ours: one a point, under its own question when nothing of it is settled, else under the decisions that are left; the values after
+    power-up or reset together in one line. ``{"question", "default", "reason", "risk", "replaces", "parts"}``."""
+    out, start = [], []
+    for n, point in enumerate(points, 1):
+        mine = [p for p in parts if p["point"] == n]
+        ours = [p for p in mine if p["state"] == "ours"]
+        if not IV.is_register_question(point["question"]) and code_form(point, {}) is None:        # those are found again by their words
+            start += [(point, p) for p in ours if p["value"] and _AT_START.search(f"{p['part']} | {p['from']}")]
+    if len(start) < 2:
+        start = []
+    grouped = {id(p) for _, p in start}
+    for n, point in enumerate(points, 1):
+        mine = [p for p in parts if p["point"] == n]
+        ours = [p for p in mine if p["state"] == "ours" and id(p) not in grouped]
+        if not ours:
+            continue
+        whole = len(ours) == len(mine)
+        near = list(dict.fromkeys(p["near"] for p in ours if p.get("near")))
+        reason = "; ".join(f'Read from the answer to "{x}", which does not say it in so many words.' for x in near) or point["reason"]
+        text = point["question"] if whole else "; ".join(p["part"] for p in ours)
+        given = [p for p in ours if p["value"]]
+        each = " ".join(f"{p['part']}: {p['value'].rstrip('.')}." for p in given)
+        if len(ours) == 1:
+            value = ours[0]["value"] or point["default"]
+        elif whole and len(given) < len(ours):                    # the proposal stands, but for what an answer changed
+            value = point["default"] + (f" After the answers: {each}" if given else "")
+        elif given:                                               # the line's question names the decisions, in this order
+            value = " ".join(dict.fromkeys(f"{p['value'].rstrip('.')}." for p in given))
+        else:
+            value = point["default"]
+        out.append({"question": text, "default": value, "reason": reason, "risk": point.get("risk"), "replaces": [] if whole else [point["question"]], "parts": ours})
+    if start:
+        risks = [x["risk"] for x, _ in start if x.get("risk") in RISK]
+        out.append({"question": AT_START, "default": " ".join(f"{p['part']}: {p['value'].rstrip('.')}." for _, p in start), "reason": "The answers leave it open.",
+                    "risk": min(risks, key=RISK.get) if risks else None, "replaces": list(dict.fromkeys(x["question"] for x, _ in start)), "parts": [p for _, p in start]})
+    return out
+
+
 def second_round(llm: Callable[[str, str], str], request: str, board: str, points: list[dict], put: list[dict], answers: list[dict], spec: dict[str, Any],
                  remaining: set[int]) -> tuple[list[dict], dict[int, str], dict[str, int], dict]:
     """(questions, values for points, requirements a "don't care" sets free, log). What an answer opened comes first; free places go to decisions still open.
@@ -441,6 +609,9 @@ def second_round(llm: Callable[[str, str], str], request: str, board: str, point
         else:
             (still if by is None else opened).append(q)
     log["cut"] += max(0, len(opened) + len(still) - SECOND)
+    told_notice = [p.get("notice") for p in points]
+    still.sort(key=lambda q: min([RISK[told_notice[n - 1]] for n in q["points"] if told_notice[n - 1]] or [RISK[q["risk"]]]))      # brief 501: what the customer would notice first
+    log["unput"] += [_unput(q) for q in [*opened, *still][SECOND:]]
     opens = [*opened, *still][:SECOND]
     settle = {s["point"]: _flat(s.get("value")) for s in _rows(v, "settle") if type(s.get("point")) is int and 1 <= s["point"] <= len(points) and _flat(s.get("value"))}
     ids, idle = {str(r["id"]) for r in reqs}, {n for n, a in enumerate(answers, 1) if a.get("dont_care")}
@@ -552,9 +723,13 @@ def _board(rt: Any) -> str:
         return ""
 
 
+def _ours(q: dict[str, Any]) -> str:
+    """What is built if nobody answers this question; "" when it has no such value."""
+    return q.get("default") or (answer_text(q["choices"][q["ours"] - 1]) if q["choices"] and q["ours"] else "")
+
+
 def question(q: dict[str, Any], qid: str) -> IV.Question:
-    ours = q["choices"][q["ours"] - 1] if q["choices"] and q["ours"] else None
-    return IV.Question(id=qid, text=q["ask"], default=q.get("default") or (answer_text(ours) if ours else "The engineer chooses the simplest value that fits the request."),
+    return IV.Question(id=qid, text=q["ask"], default=_ours(q) or NO_VALUE,
                        reason=q.get("reason") or q["why"] or "The request leaves it open.", clarifier_risk=q["risk"], choices=q["choices"], replaces=q.get("replaces") or None)
 
 
@@ -594,7 +769,7 @@ def run(rt: Any, iv: IV.Interview, spec: dict[str, Any], opened: list[dict], who
     soft = "loose" if level_source == "default" else level      # a question that was not put cannot have been left unanswered, unless the user asked for that strictness
     from agent.graph.lab_interview import TAG
     taken_up = {t: k for k in iv.kept.values() for t in k.get("replaces") or []}      # a point answered in an earlier visit under the short question's words
-    known, ours, settled, points, lab, again = [], [], [], [], [], {}
+    known, ours, settled, points, lab, again, long_ones = [], [], [], [], [], {}, []
     for o in opened:
         o = {**o, "question": str(o.get("question") or ""), "default": str(o.get("default") or ""), "reason": str(o.get("reason") or o.get("default") or "")}
         q = IV.Question(id=f"q{len(known) + 1}", text=o["question"], default=o["default"], reason=o["reason"], clarifier_risk=o.get("risk") if o.get("risk") in RISK else None)
@@ -610,6 +785,8 @@ def run(rt: Any, iv: IV.Interview, spec: dict[str, Any], opened: list[dict], who
                 way = "point"                                    # a person is asked about addresses only when the design has registers
             if way in ("point", "both"):
                 points.append(o)
+            elif way == "put" and form["ask"] == REGISTER_FORM["ask"] and o["question"] != IV._p("graph/interview/ensure_register_question_1"):
+                long_ones.append(o)                              # it may ask more than our short question does (brief 501)
             if way == "leave":
                 settled.append(form)
             elif way != "point" and (twin := next((x for x in ours if x["ask"] == form["ask"]), None)):
@@ -656,32 +833,68 @@ def run(rt: Any, iv: IV.Interview, spec: dict[str, Any], opened: list[dict], who
         iv.leave_to_us(q, soft)
     put = one["questions"]
     answers = put_round(rt, iv, 1, put, who, request, level) if put else []
-    remaining = set(range(1, len(points) + 1)) - {n for q in put for n in q["points"]}
-    for q, a in zip(put, answers):                                # nobody answered a question that took up several points: each keeps its own entry
-        if a["status"] != "answered" and len(q["points"]) > 1:
-            remaining |= set(q["points"])
+    log = one.get("log") or {}
+    # what the second round and the list have to account for: the points, the long questions on registers that ours took the place of, and what was written and not put
+    points = [*points, *(o for o in long_ones if any(o["question"] in q["replaces"] for q in put)),
+              *(x for x in log.get("unput") or [] if not speaks_of({"part": x["question"], "from": ""}, *(points[n - 1]["question"] for n in x["points"])))]
+    parts: list[dict[str, Any]] = []
     settle: dict[int, str] = {}
     free: dict[str, str] = {}
+    if points and put:
+        def make_parts() -> dict:
+            got, plog = split(model, request, points, put, answers)
+            return {"parts": got, "log": plog}
+        parts = json.loads(json.dumps(step("parts", _key(key, answers, [p["question"] for p in points]), make_parts)["parts"]))
+    else:
+        parts = read_parts({}, points, [], [], request)[0]
+    # the second call sees the decisions in place of the points: numbered as they stand, those the customer has settled as taken up
+    alone = {n for n in range(1, len(points) + 1) if sum(p["point"] == n for p in parts) == 1}
+    items = [{"question": points[p["point"] - 1]["question"] if p["point"] in alone else p["part"], "default": p["value"] or points[p["point"] - 1]["default"], "notice": p["notice"]} for p in parts]
+    left = {k for k, p in enumerate(parts, 1) if p["state"] == "ours"}
     if any(a["status"] == "answered" for a in answers):
         def make_second() -> dict:
-            qs, s, f, log = second_round(model, request, board, points, put, answers, spec, remaining)
-            return {"questions": qs, "settle": {str(k): v for k, v in s.items()}, "free": {k: put[n - 1]["ask"] for k, n in f.items()}, "log": log}
-        two = step("second", _key(key, answers), make_second)
+            asked = [{**q, "points": [k for k, p in enumerate(parts, 1) if p.get("by") == n]} for n, q in enumerate(put, 1)]
+            qs, s, f, log2 = second_round(model, request, board, items, asked, answers, spec, left)
+            for q in qs:                                          # it closes the long question as well; what is left of that gets its own line
+                q["replaces"] = list(dict.fromkeys(points[parts[k - 1]["point"] - 1]["question"] for k in q["points"]))
+            return {"questions": qs, "settle": {str(k): v for k, v in s.items()}, "free": {k: put[n - 1]["ask"] for k, n in f.items()}, "log": log2}
+        two = step("second", _key(key, answers, items), make_second)
         settle, free = {int(k): v for k, v in (two.get("settle") or {}).items()}, two.get("free") or {}
         risky = {q["ask"] for q in put if safety_points.is_hazard(q["ask"], str(q.get("why") or ""))}
         free = {k: ask for k, ask in free.items() if ask not in risky}                  # brief 493: nothing is set free by a point that can damage the board
-        if two.get("questions"):
-            for q, a in zip(two["questions"], put_round(rt, iv, 2, two["questions"], who, request, level)):
-                if a["status"] == "answered" or len(q["points"]) == 1:                  # as in the first round
-                    remaining -= set(q["points"])
-                    settle = {n: v for n, v in settle.items() if n not in q["points"]}
+        for k, v in settle.items():
+            if parts[k - 1]["state"] != "answered":               # what the customer settled stands; a value nobody answered may be changed by an answer to another question
+                parts[k - 1].update(state="ours", value=v)
+        for q, a in zip(two.get("questions") or [], put_round(rt, iv, 2, two["questions"], who, request, level) if two.get("questions") else []):
+            for p in (parts[k - 1] for k in q["points"]):          # closed only by an answer that speaks of it, as in the first round
+                beside = [x["part"] for x in parts if x is not p and x["point"] == p["point"]]
+                if a["status"] == "answered" and speaks_of(p, q["ask"], "" if a.get("dont_care") else a["answer"], beside=beside):
+                    p.update(state="answered", words=a["answer"], round=2)
+                elif a["status"] != "answered" and _ours(q) and speaks_of(p, q["ask"], _ours(q), beside=beside):
+                    p.update(state="listed", round=2)
+        for x in (two.get("log") or {}).get("unput") or []:       # a new decision that found no place is listed as well
+            if not x["points"] and x["default"] != NO_VALUE:
+                points = [*points, x]
+                parts.append({"point": len(points), "from": x["question"], "part": x["question"].rstrip("?"), "state": "ours", "value": "", "notice": ""})
     for form in [*settled, *(f for f in ours if f["ask"] not in {q["ask"] for q in put})]:
         for text in form["replaces"]:
             iv.leave_to_us(IV.Question(id=f"r{len(iv.questions) + 1}", text=text, default=form["default"], reason=form["reason"]), soft)
-    for n, p in enumerate(points, 1):
-        if n in remaining or n in settle:
-            iv.leave_to_us(IV.Question(id=f"r{len(iv.questions) + 1}", text=p["question"], default=settle.get(n) or p["default"], reason=p["reason"],
-                                       clarifier_risk=p.get("risk") if p.get("risk") in RISK else None), soft)
+    rows = rows_of(points, parts)
+    closed = {t for x in rows for t in (x["question"], *x["replaces"])} | {t for q in iv.questions for t in (q.text, *(q.replaces or []))}
+    for n, p in enumerate(points, 1):                             # settled by the request itself: it is listed under its own question, with those words
+        if p["question"] not in closed:
+            mine = [x for x in parts if x["point"] == n]
+            rows.append({"question": p["question"], "default": " ".join(dict.fromkeys(f"{(x['value'] or p['default']).rstrip('.')}." for x in mine)), "risk": p.get("risk"), "replaces": [], "parts": [],
+                         "reason": "The request says: " + "; ".join(dict.fromkeys(f'"{x["words"]}"' for x in mine if x.get("words")))})
+    for x in rows:
+        got = iv.leave_to_us(IV.Question(id=f"r{len(iv.questions) + 1}", text=x["question"], default=x["default"], reason=x["reason"],
+                                         clarifier_risk=x["risk"] if x["risk"] in RISK else None, replaces=x["replaces"] or None), soft)
+        for p in x["parts"]:
+            p.update(state="open" if got.status == "unresolved" else "own choice", line=x["question"])
+    if not rec.get("finished"):                                   # what became of every decision, and the lines of ours that a later write of spec.yaml must not lose
+        rec["ledger"] = [{"question": points[p["point"] - 1]["question"], **{k: p[k] for k in ("part", "state", "by", "words", "line") if p.get(k) not in (None, "")}} for p in parts]
+        rec["own"] = [q.text for q in iv.questions if q.status == "defaulted"]
+        log_routing_event(rt, "ask_form_points", **{k.replace(" ", "_"): sum(p["state"] == k for p in parts) for k in ("answered", "listed", "own choice", "open")}, lines=len(rows))
     iv.max_questions = len(iv.questions) + 12                    # what is still asked in today's form (settings to confirm) has today's limit
     if not rec.get("finished"):
         rec["finished"] = True
@@ -716,6 +929,11 @@ def keep_free(rt: Any, spec: dict[str, Any]) -> dict[str, Any]:
     if not gone or not keep or (len(keep) == len(reqs) and spec.get("free_choices")):
         return spec
     return {**spec, "requirements": keep, "free_choices": gone}
+
+
+def own_lines(rt: Any) -> set[str]:
+    """The questions whose value this form listed as the agent's own choice (brief 501): :func:`agent.graph.answers_kept.put_back` keeps them in the specification."""
+    return set(load(rt).get("own") or []) if on(getattr(rt, "cfg", None)) else set()
 
 
 def remember_free(rt: Any, spec: dict[str, Any]) -> None:

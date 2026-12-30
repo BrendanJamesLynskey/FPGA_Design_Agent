@@ -156,6 +156,9 @@ class Interview:
         asked = {t for q in self.questions if q.status != "unresolved" for t in (q.text, *(q.replaces or ()))}     # an unresolved question stays open in spec.yaml
         spec = dict(spec)
         spec["open_questions"] = [o for o in spec.get("open_questions") or [] if o.get("question") not in asked]
+        still = {o.get("question") for o in spec["open_questions"]}                       # brief 501: what is left of a question that a short one replaced
+        spec["open_questions"] += [{"question": q.text, "default": q.default, "reason": q.reason, "risk": q.risk} for q in self.questions
+                                   if q.status == "unresolved" and q.replaces and q.text not in still and not still & set(q.replaces)]
         spec["resolved_questions"] = [*(spec.get("resolved_questions") or []),
                                       *({"question": q.text, "answer": q.answer, "status": q.status, "by": q.by,
                                          "default_reason": q.reason, "risk": q.risk,

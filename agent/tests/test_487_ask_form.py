@@ -44,21 +44,42 @@ LOCK = q("On holiday, should button btnC still open the valve?", "must open `val
 ALARM = q(points=[2])
 
 
+def part(words, text, question=None, said="", **kw):
+    """One decision in a point, as the model gives it: ours, or settled by a short question."""
+    return {"from": words, "part": text, "state": "ours" if question is None else "answered", "question": question, "words": said, "value": "", "notice": "medium", **kw}
+
+
 class Runner:
     def run(self, kind, argv, cwd, env=None, timeout=600):
         return RunResult(0, "", "", 0.0)
 
 
 class Writer:
-    """The question writer: the replies in order; every call is kept."""
+    """The question writer: the replies in order; every call is kept. The call that splits the points into decisions (brief 501) is kept apart and answered from
+    ``parts``; without them it says that each question settled the whole of the points it took up."""
 
-    def __init__(self, *replies):
-        self.replies, self.calls = list(replies), []
+    def __init__(self, *replies, parts=None):
+        self.replies, self.calls, self.parts, self.split_calls, self.wrote = list(replies), [], parts, [], []
 
     def __call__(self, system, user):
+        if system == "[graph/ask_form/parts_system]":
+            self.split_calls.append(user)
+            return json.dumps({"questions": [], "points": self.all_settled(user) if self.parts is None else self.parts})
         self.calls.append((system, user))
         r = self.replies.pop(0) if self.replies else {"questions": []}
+        self.wrote += [x for x in r.get("questions") or [] if isinstance(x, dict) and x.get("ask") and isinstance(x.get("points", []), list)] if isinstance(r, dict) and isinstance(r.get("questions"), list) else []
         return r if isinstance(r, str) else json.dumps(r)
+
+    def all_settled(self, user):
+        put, points = user.split("customer's answers:\n")[1].split("\n\nPoints:\n")
+        said = {m[1]: (int(m[0]), re.sub(r"^(?:choice \(\d+\)|none of these; in the customer's own words:) ", "", m[2])) for m in re.findall(r"(?m)^(\d+)\. (.*)\n(?:   \(.*\n)*   Answer: (.*)$", put)}
+        out = []
+        for n, text in re.findall(r"(?m)^(\d+)\. (.*?) \| proposed: ", points):
+            for w in [*self.wrote, af.REGISTER_FORM]:
+                if w["ask"] in said and (int(n) in (w.get("points") or []) or w is af.REGISTER_FORM and IV.is_register_question(text)):
+                    k, words = said[w["ask"]]
+                    out.append({"point": int(n), "parts": [{"from": text, "part": w["ask"], "state": "answered", "question": k, "words": words, "value": "As answered."}]})
+        return out
 
 
 @pytest.fixture()
@@ -115,7 +136,9 @@ def test_a_person_answers_a_round_in_one_pause_and_only_what_was_opened_is_asked
     second = {"questions": [q("How long should an extra watering on holiday last?", "only for two seconds then", [{"text": "Two seconds", "see": "A short watering."}, {"text": "Eight seconds", "see": "As usual."}], opened_by=2),
                             q("Which colour should the lamp have?", "alarm", opened_by=9)],
               "settle": [{"point": 1, "value": "With run off btnC does nothing."}, {"point": 3, "value": "Binary."}, {"point": 77, "value": "x"}], "free": []}
-    w = Writer({"questions": [ALARM, LOCK]}, second)
+    w = Writer({"questions": [ALARM, LOCK]}, second, parts=[
+        {"point": 1, "parts": [part(POINTS[0]["question"], "Whether btnC works in holiday or run off")]}, {"point": 3, "parts": [part(POINTS[2]["question"], "The FSM encoding")]},
+        {"point": 2, "parts": [part(POINTS[1]["question"], "Whether the alarm stays latched", 1, "Only when I reset it")]}])
     rt, spec = world(w)
     p, _ = step(rt, spec)
     assert (p["kind"], p["form"], p["round"], p["total"], len(p["questions"])) == ("question", "choices", 1, 2, 2)
@@ -477,9 +500,11 @@ def test_a_bench_question_keeps_its_tag_and_is_not_one_of_the_eight(world):
 
 
 def test_several_points_in_a_question_nobody_answered_each_keep_an_entry(world, tmp_path, monkeypatch):
-    rt, spec, _ = oracle_world(world, tmp_path, monkeypatch, [{"pick": 0, "answer": "not specified", "quote": None}], Writer({"questions": [{**ALARM, "points": [1, 2]}]}))
+    rt, spec, _ = oracle_world(world, tmp_path, monkeypatch, [{"pick": 0, "answer": "not specified", "quote": None}], Writer({"questions": [{**ALARM, "points": [1, 2]}]}, parts=[
+        {"point": 1, "parts": [part(POINTS[0]["question"], "Whether btnC works in holiday or run off", 1)]},
+        {"point": 2, "parts": [part(POINTS[1]["question"], "How the alarm is latched", 1)]}, {"point": 3, "parts": [part(POINTS[2]["question"], "The FSM encoding")]}]))
     s, _ = gr._interview(rt, spec, {})
-    assert {POINTS[0]["question"], POINTS[1]["question"], ALARM["ask"]} <= {x["question"] for x in s["resolved_questions"]}
+    assert {POINTS[0]["question"], POINTS[1]["question"], ALARM["ask"]} <= {x["question"] for x in s["resolved_questions"]}      # its line does not speak of either
 
 
 def test_an_empty_answer_is_no_answer_and_a_pick_in_quotes_is_a_pick(world, tmp_path, monkeypatch):

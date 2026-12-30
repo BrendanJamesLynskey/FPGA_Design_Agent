@@ -71,14 +71,18 @@ def load(run_dir: Any) -> list[dict[str, Any]]:
         return []
 
 
-def restore(spec: dict[str, Any], record: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+def restore(spec: dict[str, Any], record: list[dict[str, Any]], own: set[str] = frozenset()) -> tuple[dict[str, Any], list[str]]:
     """``spec`` with every answer of the customer (``SETTLED``) in ``resolved_questions`` once, as recorded, and the questions put back (missing, changed or
-    repeated). A default nobody answered is never put back: the interview may ask it again. With nothing to put back the same object is returned."""
+    repeated). A default nobody answered is not put back, since the interview may ask it again, but for those named in ``own`` (brief 501: the choices that the
+    short questions listed as the agent's own; nobody is asked again): one that is gone, and not open again, comes back. With nothing to put back the same object is returned."""
     res = list(spec.get("resolved_questions") or [])
     back: list[str] = []
     for r in record:
         text = r.get("question")
         if r.get("status") not in SETTLED:
+            if text in own and r.get("status") == "defaulted" and not any(isinstance(x, dict) and x.get("question") == text for x in [*res, *(spec.get("open_questions") or [])]):
+                res.append(dict(r))
+                back.append(str(text))
             continue
         at = [i for i, x in enumerate(res) if isinstance(x, dict) and x.get("question") == text]
         if len(at) == 1 and (res[at[0]].get("answer"), res[at[0]].get("status")) == (r.get("answer"), r.get("status")):
@@ -134,7 +138,8 @@ def put_back(rt: Any, spec: dict[str, Any]) -> dict[str, Any]:
     if not on(rt.cfg):
         return spec
     try:
-        new, back = restore(spec, load(getattr(rt, "run_dir", None)))
+        from agent.graph import ask_form
+        new, back = restore(spec, load(getattr(rt, "run_dir", None)), ask_form.own_lines(rt))
         if back:
             new = apply_register_answer(new)         # the write that lost the answers may have moved the map: the answered one stands, as when it was asked again
             (Path(rt.design) / "spec.yaml").write_text(yaml.safe_dump(new, sort_keys=False))

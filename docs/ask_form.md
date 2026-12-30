@@ -5,7 +5,7 @@ proposed answer, up to a dozen or more. `--ask-form choices` puts **at most eigh
 reading the answers, and settles the rest itself. The command line's default does not change; the Navigator ticks the new form for a design started there.
 
 Code: [agent/graph/ask_form.py](../agent/graph/ask_form.py). Tests: [agent/tests/test_487_ask_form.py](../agent/tests/test_487_ask_form.py),
-[agent/tests/test_499_ask_form.py](../agent/tests/test_499_ask_form.py),
+[agent/tests/test_499_ask_form.py](../agent/tests/test_499_ask_form.py), [agent/tests/test_501_points_kept.py](../agent/tests/test_501_points_kept.py),
 [navigator/tests/test_487_round.py](../navigator/tests/test_487_round.py). A dress run of the asking stage is all that has been run with a model; whether designs come
 out better has not been measured.
 
@@ -35,9 +35,28 @@ A question of our code takes one of the eight places only if your request leaves
 
 One more call reads the answers. It may ask three questions at most. What an answer opened comes first; a free place may go to a decision that is still open and
 would change what you get. Code leaves out a question that names an answer you did not give, and one that puts again what was asked: a point with "don't care" or
-no answer is never put a second time. It also gives the
+no answer is never put a second time. Among the decisions still open, the one you would notice first goes in front. The call also gives the
 value to use for a remaining point where the proposed one no longer fits what was answered. Everything not asked is recorded as the agent's own choice, as
 before. A later visit of the same run asks nothing more.
+
+## What a short question leaves out
+
+A short question often takes up half of a long one: it asks which pin a sensor is on, and the long question also asked which level is active. Before the second
+round one more call takes every long question that a short one replaced, and every question that was written and not put, apart into its separate decisions. Each
+ends in one of three states, stored in `ledger` of `ask_form.json`:
+
+| State | What it needs |
+|---|---|
+| Answered by you | Words that stand in your answer or your request and that speak of this decision. Code checks both; without them "answered" is refused. A short question on this very decision that you left open is on the list with the value taken ("listed") |
+| The agent's own choice | A line on the list: the decision and the value that will be built |
+| Open | With `--requirements standard` or `strict`: it stays in `open_questions` |
+
+A decision that the call leaves out is put back by code, and without a usable reply every long question is listed whole. What is still open may be asked in the
+second round, within its three questions. The list has one line for each long question, with only the decisions that are left; values after power-up or reset share
+one line. A later write of `spec.yaml` that loses one of these lines gets it back.
+
+The check compares words, not meaning. An answer in other words than the question can be refused: the decision is then listed as ours with the value read from that
+answer, and the reason names the answer. An answer close to the decision can pass although it does not quite settle it.
 
 ## Who answers
 
