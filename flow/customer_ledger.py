@@ -22,6 +22,10 @@ against it:
   list) is not a failure before that stage. It does not apply (``applies: False``, passes) when no ledger exists, as with a given
   specification and no interview.
 
+* ``sentences`` / ``check_cut`` / ``with_cuts`` (brief 492, only with ``--claims``): a sentence that holds several claims is cut into linked statements
+  (``CUST-19a``, ``CUST-19b``), each with the exact words it rests on. The entries and their ids stay as they are; the cuts stand beside them under ``cuts``. Whoever
+  proposes a cut, :func:`check_cut` decides whether it holds, and a sentence whose cut does not hold stays whole and says why.
+
 Every message names the ids, so the role that owns them can fix them: ``customer requirement CUST-nn has no spec requirement ...``
 goes back to the spec (stage 0); the other two lines are the stage's own repair.
 """
@@ -124,8 +128,194 @@ def extend_ledger(design: Path, answers: list[dict] | None) -> Path:
             entries.append({**e, "id": f"CUST-{top:02d}"})
             have.add((e["source"], e["text"]))
     p = design / LEDGER
-    p.write_text(json.dumps({"schema": SCHEMA, "entries": entries}, indent=1) + "\n")
+    texts = {x["text"] for x in sentences(entries)} if cur.get("cuts") else set()
+    cuts = [c for c in cur.get("cuts") or [] if c["text"] in texts]
+    p.write_text(json.dumps({"schema": SCHEMA, "entries": entries, **({"cuts": cuts} if cuts else {})}, indent=1) + "\n")
     return p
+
+
+# ---- one sentence, several claims (brief 492) ------------------------------------------------------------------------------------------
+
+#: words a cut may leave out, because they only join
+JOINERS = {"and", "but", "also"}
+_CONDITION = r"(?:if|when|whenever|while|after|until|till|unless|before|during|(?<!at\s)once(?!\s+(?:an?|every|each|per|more|only)\b)|as\s+long\s+as|as\s+soon\s+as|even\s+if|even\s+when)"
+#: a time, a rate or a place that hangs on what stands before it: "runs the fan | for 5 minutes | every hour"
+_HANGS = re.compile(r"(?i)(?:for|every|each|within|at|on|in|by|to|with|without|via|over|from|alternating)\b")
+#: an opening that sets the case for what follows: "In manual mode, ...", "With the lid open, ..."
+_OPENING = re.compile(r"(?i)(?:in|with|without|except|at|under|for|upon|given|besides|apart|on(?=\s+(?:the|an?|each|every|any|reset|power)))\b[^,;:]*,(?!\d)")
+_NEGATION = re.compile(r"(?i)\b(?:never|not|no|neither|cannot|\w+n['\u2019]t)\b")
+_TOGETHER = re.compile(r"(?i)\b(?:together|respectively|simultaneously|at the same time|in (?:that|this) order)\b")
+_WORD = re.compile(r"[^\s,;:.!?()\"“”]+(?:[.:,][^\s,;:.!?()\"“”]+)*")
+MAX_PIECES = 16
+
+
+def sentences(entries: list[dict]) -> list[dict[str, Any]]:
+    """``[{"of": [entry ids], "text"}]``: the statements as sentences. A line break of the customer's can leave half a sentence in one entry and the rest in the next; the halves
+    are read together here, and the entries stay as they are."""
+    out: list[dict[str, Any]] = []
+    last = None
+    for e in entries:
+        t = " ".join(str(e["text"]).split())
+        runs_on = last is not None and e["source"] == last["source"] and not re.search(r"[.!?:;)]$", " ".join(str(last["text"]).split())) and re.match(r"[a-z]", t)
+        if runs_on:
+            out[-1]["of"].append(e["id"])
+            out[-1]["text"] += " " + t
+            out[-1]["starts"].append(len(out[-1]["text"]) - len(t))
+        else:
+            out.append({"of": [e["id"]], "text": t, "starts": [0]})
+        last = e
+    return out
+
+
+def _spans(text: str, piece: list[str]) -> list[tuple[int, int]] | None:
+    """Where the fragments of a piece stand in the sentence, in order and apart; None when one does not stand there, whole words only."""
+    out, at = [], 0
+    for f in piece:
+        f = " ".join(str(f).split()).strip(" ,;")
+        m = re.compile(r"(?<!\w)" + re.escape(f) + r"(?!\w)").search(text, at) if f else None
+        if m is None:
+            return None
+        out.append(m.span())
+        at = m.end()
+    return out
+
+
+def _conditions(text: str) -> list[tuple[int, int, bool]]:
+    """``(start, end, does it lead?)`` of each condition: from its word to the next comma or stop. It leads when it opens the sentence or what stands after a stop."""
+    out = [(0, m.end() - 1, True)] if (m := _OPENING.match(text)) else []
+    for m in re.finditer(r"(?i)(?<![\w-])" + _CONDITION + r"\b", text):
+        if out and m.start() < out[-1][1]:
+            continue
+        if out and out[0][0] == 0 and m.start() == 0:
+            continue
+        stop = re.compile(r",(?!\d)|;|\.(?=\s|$)|:(?=\s)").search(text, m.end())
+        out.append((m.start(), stop.start() if stop else len(text), not text[:m.start()].strip() or bool(re.search(r"[;:.,]\s*(?:(?:and|but)\s+)?$", text[:m.start()]))))
+    return out
+
+
+def check_cut(text: str, pieces: list[list[str]]) -> list[str]:
+    """What is wrong with a proposed cut of one sentence, each piece a list of fragments copied from it (empty: it holds). Every piece stands in the customer's words;
+    no word but a joining one is left out; every piece says something that no other does; a cut falls only where the sentence has a joint; and a condition stays with all
+    that it governs, so that no figure loses the case it is for."""
+    text = " ".join(str(text).split())
+    if not 2 <= len(pieces) <= MAX_PIECES:
+        return [f"{len(pieces)} piece(s); a cut gives 2 to {MAX_PIECES}"]
+    at = [_spans(text, p) for p in pieces]
+    bad = [f"piece {i}: not in the sentence word for word, or not in its order: {' / '.join(map(str, p))!r}" for i, (p, a) in enumerate(zip(pieces, at), 1) if not a]
+    if bad:
+        return bad
+    words = [(m.start(), m.end()) for m in _WORD.finditer(text)]
+    has = lambda n, w: any(s <= w[0] and w[1] <= e for s, e in at[n])     # noqa: E731
+    who = {w: [n for n in range(len(pieces)) if has(n, w)] for w in words}
+    lost = [text[a:b] for (a, b), n in who.items() if not n and text[a:b].lower() not in JOINERS]
+    if lost:
+        bad.append("words of the sentence are in no piece: " + " ".join(lost))
+    own = [any(n == [i] for w, n in who.items() if text[w[0]:w[1]].lower() not in JOINERS) for i in range(len(pieces))]
+    bad += [f"piece {i + 1} says nothing that another piece does not say" for i, o in enumerate(own) if not o]
+    for i, spans in enumerate(at):
+        for k, (s, e) in enumerate(spans):
+            before, after = text[:s].rstrip(), text[e:].lstrip()
+            shared = lambda pos, side: sum(any(x[side] == pos for x in a) for a in at) > 1     # noqa: E731
+            joint = lambda t: bool(re.search(r"(?:[,;:.()!?]|\b(?:and|but|also))$", t, re.I))     # noqa: E731
+            if before and not joint(before) and not (k and (shared(spans[k - 1][1], 1) or _HANGS.match(text[s:]))):
+                bad.append(f"piece {i + 1} starts in the middle of a phrase: ...{before[-20:]} | {text[s:s + 20]}...")
+            last = next((w for w in reversed(words) if s <= w[0] and w[1] <= e), None)
+            head = shared(e, 1) or (k + 1 < len(spans) and last is not None and len(who[last]) > 1)      # the beginning that this piece shares with another
+            if after and not joint(text[s:e]) and not re.match(r"(?i)[,;:.()!?]|(?:and|but|also)\b", after) and not head and not _HANGS.match(after):
+                bad.append(f"piece {i + 1} stops in the middle of a phrase: ...{text[max(s, e - 20):e]} | {after[:20]}...")
+    for m in re.finditer(r"(?i)\b(?:or|nor|than)\b", text):                                # two sides of one choice, or a limit and its figure
+        w = next((w for w in words if w[0] == m.start()), None)
+        n = words.index(w) if w in words else 0
+        if 0 < n < len(words) - 1 and not who[words[n - 1]] == who[w] == who[words[n + 1]]:
+            bad.append(f"the cut parts the two sides of \"{text[m.start():m.end()]}\"")
+    if m := _TOGETHER.search(text):
+        bad.append(f"\"{m.group(0)}\" joins the claims: they are one")
+    for m in re.finditer(r"(?i)\band\b", text):                                            # a bare "and": what stands before it may reach over it
+        clause = max((x.end() for x in re.finditer(r"[,;:](?!\d)|\.(?=\s)", text[:m.start()])), default=0)
+        near = [w for w in words if clause <= w[0] and w[1] <= m.start()]
+        w_after = next((w for w in words if w[0] >= m.end()), None)
+        if not near or not w_after or text[:m.start()].rstrip().endswith((",", ";")):
+            continue
+        parted = set(who[w_after]) - set(who[near[-1]])
+        first = text[clause:m.start()]
+        if re.search(r"(?i)\bbetween\b", first) and set(who[w_after]) != set(who[near[-1]]):
+            bad.append("the cut parts the two ends of a range")
+        for x in _NEGATION.finditer(first):
+            w = next((w for w in near if w[0] <= clause + x.start() < w[1]), None)
+            if w and parted - set(who[w]):
+                bad.append(f"\"{x.group(0)}\" may reach over the \"and\", and a piece has lost it")
+        end = re.compile(r"[,;:](?!\d)|\.(?=\s|$)").search(text, m.end())
+        rest = text[m.end():end.start() if end else len(text)]
+        if parted and (c := re.search(r"(?i)(?<![\w-])" + _CONDITION + r"\b", rest)) and not re.search(r"(?i)(?<![\w-])(?:" + _CONDITION + r"|(?:each|every) time)\b", first):
+            w = next((w for w in words if w[0] == m.end() + c.start()), None)
+            if w and set(who[near[-1]]) - set(who[w]):
+                bad.append(f"the condition \"{rest[c.start():][:60]}\" may hold for what stands before the \"and\" too")
+    for s, e, leads in _conditions(text):
+        inside = [w for w in words if s <= w[0] and w[1] <= e]
+        full = [i for i in range(len(pieces)) if all(has(i, w) for w in inside)]
+        if any(i not in full for w in inside for i in who[w] if len(who[w]) < len(pieces)) and any(set(who[w]) - set(full) for w in inside):
+            some = sorted({i + 1 for w in inside for i in who[w] if i not in full})
+            if not leads or any(has(i - 1, inside[0]) for i in some):
+                bad.append(f"piece {some[0]} holds only part of the condition \"{text[s:e][:60]}\"")
+        if leads:
+            stop = re.compile(r";|\.(?=\s|$)").search(text, e)
+            rest = [w for w in words if w[0] >= e and w[1] <= (stop.start() if stop else len(text))]
+            if left := sorted({i + 1 for w in rest for i in who[w] if i not in full}):
+                bad.append(f"piece {left[0]} has lost its condition \"{text[s:e][:60]}\"")
+        else:
+            prev = [w for w in words if w[1] <= s]
+            if prev and full and not set(full) & set(who[prev[-1]]):
+                bad.append(f"the condition \"{text[s:e][:60]}\" is cut from what it governs")
+    return list(dict.fromkeys(bad))
+
+
+def with_cuts(ledger: dict, proposed: dict[str, list[list[str]]]) -> dict:
+    """``ledger`` with the cuts of ``proposed`` (first entry id of a sentence -> its pieces) under ``cuts``. A cut that :func:`check_cut` refuses leaves the sentence whole, with
+    the reason. A sentence that already has its cut keeps it, so an id once given stays."""
+    done = {c["text"]: c for c in ledger.get("cuts") or []}
+    for s in sentences(ledger["entries"]):
+        if s["text"] in done or s["of"][0] not in proposed:
+            continue
+        pieces = [[" ".join(str(f).split()).strip(" ,;") for f in p] for p in proposed[s["of"][0]]]
+        if why := check_cut(s["text"], pieces):
+            done[s["text"]] = {"of": s["of"], "text": s["text"], "pieces": [], "whole": "; ".join(why)[:400]}
+            continue
+        rows = []
+        for n, p in enumerate(pieces):
+            at = _spans(s["text"], p) or []
+            ends = [*s["starts"][1:], len(s["text"]) + 1]
+            rows.append({"id": f"{s['of'][0]}{chr(97 + n)}", "of": [i for i, a, b in zip(s["of"], s["starts"], ends) if any(x < b and y > a for x, y in at)], "words": p, "text": " ... ".join(p)})
+        done[s["text"]] = {"of": s["of"], "text": s["text"], "pieces": rows}
+    order = {s["text"]: n for n, s in enumerate(sentences(ledger["entries"]))}
+    return {**ledger, "cuts": sorted((c for t, c in done.items() if t in order), key=lambda c: order[c["text"]])}
+
+
+def pieces(ledger: dict | None) -> dict[str, dict[str, Any]]:
+    """Every piece by its id, in the shape of an entry (``id``, ``text``, ``source``, ``kind``) with ``of``, ``words``, the ``sentence`` and ``own``: the places in it that only this
+    piece holds."""
+    out: dict[str, dict[str, Any]] = {}
+    by = {e["id"]: e for e in (ledger or {}).get("entries") or []}
+    for c in (ledger or {}).get("cuts") or []:
+        kinds = [by[i]["kind"] for i in c["of"] if i in by]
+        at = {p["id"]: _spans(c["text"], p["words"]) or [] for p in c["pieces"]}
+        for p in c["pieces"]:
+            own = [m.span() for m in _WORD.finditer(c["text"]) if m.group(0).lower() not in JOINERS
+                   and [i for i, a in at.items() if any(s <= m.start() and m.end() <= e for s, e in a)] == [p["id"]]]
+            out[p["id"]] = {**p, "source": by[c["of"][0]]["source"] if c["of"][0] in by else "request", "kind": "requirement" if "requirement" in kinds else kinds[0] if kinds else "context",
+                            "sentence": c["text"], "sentence_of": c["of"], "own": own}
+    return out
+
+
+def statements(ledger: dict | None) -> dict[str, dict[str, Any]]:
+    """What a requirement can rest on, by id: the pieces of a sentence that was cut, and every other entry."""
+    cut = {i for p in pieces(ledger).values() for i in p["of"]}
+    return {**{e["id"]: e for e in (ledger or {}).get("entries") or [] if e["id"] not in cut}, **pieces(ledger)}
+
+
+def resolve(ledger: dict | None, ids: list[str]) -> list[str]:
+    """The statements behind the ids of a ``from``: a piece is itself, and a sentence that was cut stands for all its pieces."""
+    ps = pieces(ledger)
+    return list(dict.fromkeys(x for i in ids for x in ([i] if i in ps else [p for p, v in ps.items() if i in v["of"]] or [i])))
 
 
 def load_ledger(design: Path) -> dict[str, Any] | None:
@@ -193,8 +383,9 @@ def link_gaps(ledger: dict | None, spec: dict) -> list[dict]:
     if not ledger:
         return []
     named: set[str] = set()
+    ps = pieces(ledger)
     for r in _reqs(spec):
-        named.update(c for c in _froms(r))
+        named.update(x for c in _froms(r) for x in (c, *(ps[c]["sentence_of"] if c in ps else ())))      # brief 492: a piece accounts for the sentence it was cut from; pieces no one names are listed on page 1
     declined = _declined(spec)
     gaps: list[dict] = []
     for e in ledger["entries"]:
@@ -220,7 +411,7 @@ def link_problems(ledger: dict | None, spec: dict) -> list[str]:
     """The ledger entries the spec does not account for, and the ids it names that do not exist. One line each."""
     if not ledger:
         return []
-    ids = {e["id"] for e in ledger["entries"]}
+    ids = {e["id"] for e in ledger["entries"]} | set(pieces(ledger))
     probs: list[str] = []
     for r in _reqs(spec):
         for c in _froms(r):

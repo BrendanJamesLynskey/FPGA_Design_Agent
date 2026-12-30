@@ -7,7 +7,7 @@ Literature was searched on 2026-11-20 with a US-only web search and a few page f
 ## Short answer
 
 Yes, in one narrow place: proving, for all widths and all lengths, that a datapath **algorithm** or **arithmetic identity** is right, and recording that proof as evidence next to the simulation and SymbiYosys results.
-No, for control logic, handshakes, clock crossings and liveness, where model checking stays the better tool. The experiment proved the checksum equations of brief 119's TCP fast path for all inputs, with a model writing
+No, for control logic, handshakes, clock domain crossings and liveness, where model checking stays the better tool. The experiment proved the checksum equations of brief 119's TCP fast path for all inputs, with a model writing
 the proofs and Lean's kernel checking them. The model's first try did not compile; it took four rounds of checker feedback. The approach is **not new**: three arXiv papers from May to July 2026 already combine LLM agents, Lean 4 and RTL (see the survey). What may be new is the combination described under "What can honestly be claimed".
 
 ## 1. Where Lean fits, honestly
@@ -73,7 +73,7 @@ Defensible interview phrasing: "ITP on hardware has a long history and LLM agent
 
 1. **Add a "proved for all widths" tier** for datapath algorithms and arithmetic identities where per-width SymbiYosys proofs do not cover the claim: checksums, gray-code one-bit steps, CRC and parity identities, modular and fixed-point arithmetic (NTT butterflies, rounding), the algorithm layer of a divider or a sorter. One theorem per requirement clause.
 2. **Use it as a spec-checking role.** Writing a statement forces the requirement into a precise form; reading a statement is cheaper for a human than reading a proof. This fits the project's "the human specifies and judges; the agent implements".
-3. **Keep SymbiYosys for** control logic, handshakes, FIFOs, clock-crossing protocols, bounded progress, and anything whose counterexample matters.
+3. **Keep SymbiYosys for** control logic, handshakes, FIFOs, clock domain crossing protocols, bounded progress, and anything whose counterexample matters.
 4. **Costs and risks.** A separate model of the RTL (transcription risk, mitigated by a cross-check and, later, by generation from RTL as Rtl2lean does); a 3 GB toolchain; proof-writing time (about 17 minutes of model time here, 13.6 of them for the first, failed attempt; a human must still read the statements); a trust base that needs two tiers; a model can write a theorem that is true but too weak, so statements need human approval and a frozen-statement check.
 5. **Next step if adopted (a brief of its own):** the gray-code one-bit-step lemma for all widths (complements brief 115), then a Rtl2lean-style generated link for one small module, then the matrix method below. Do not add Lean to CI until the toolchain is cached.
 

@@ -43,7 +43,7 @@ def test_each_picture_is_described_small_and_has_a_phone_version():
 
 def test_the_home_page_shows_one_picture_and_leads_to_the_page():
     assert HOME.count('class="shot"') == 1 and 'href="navigator.html">' + html.escape(NP.build()["home"]["label"]) in HOME
-    assert HOME.index('id="progress"') < HOME.index('id="navigator"') < HOME.index('id="going"')               # brief 491: the habits left home
+    assert HOME.index('id="navigator"') < HOME.index('id="progress"') < HOME.index('id="going"')               # brief 491: the habits left home
 
 
 def test_home_and_the_navigator_page_agree_on_how_far_runs_have_got():

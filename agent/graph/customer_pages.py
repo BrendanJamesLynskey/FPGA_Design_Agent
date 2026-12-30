@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from agent.core.prompts import load as _p
-from agent.graph import answers_kept, fault_step
+from agent.graph import answers_kept, claims, fault_step, own_choices
 from agent.graph.fault_step import line_sha, read, sha
 from flow import line_claims, planned_fault
 
@@ -404,6 +404,8 @@ def make_page1(rt: Any, st: dict, ask: Callable[[str, str, str], str]) -> dict:
     if earlier:
         shown = [{k: v for k, v in x.items() if k != "was"} for x in earlier["lines"] if x.get("source") != "record"]
         src += _p(EARLIER).replace("{page}", json.dumps({"title": earlier["title"], "lines": shown, "left_out": earlier["left_out"]}, indent=1))
+    if claims.on(rt.cfg, "split"):
+        src += claims.for_writer(rt)                          # brief 492: the customer's separate statements
     say, best = src, None
     for n in range(1, ASKS + 1):
         a = ask(WRITER, say, f"page1_v{st['version'] + 1}_{n}")
@@ -440,6 +442,8 @@ def make_page1(rt: Any, st: dict, ask: Callable[[str, str, str], str]) -> dict:
     left += [{"what": x["line"], "why": "taken off by code: the page is full"} for x in over]
     good, off, wrong_figures = from_record(rt, good[:MAX_LINES], ws)
     left += off
+    if claims.on(rt.cfg, "choices"):                          # brief 492: a choice of the agent's that undercuts the customer's words is his to decide
+        good = own_choices.on_page(rt, good, ws, ask, f"own_choices_page1_v{st['version'] + 1}")
     good.sort(key=lambda x: ORDER[x["kind"]])
     number(good, earlier)
     st.update(version=st["version"] + 1, words_sha=key, signed=None)
@@ -448,6 +452,8 @@ def make_page1(rt: Any, st: dict, ask: Callable[[str, str, str], str]) -> dict:
             "refs": {x["id"]: list(dict.fromkeys(r for q in x["quotes"] for r in where(ws, q)[:1])) for x in good},
             "quoted": {x["id"]: [[(where(ws, q) or ["?"])[0], q] for q in x["quotes"]] for x in good if x.get("conflict")},
             "faults_left": wrong, "assumptions": assumptions(rt), "disagreements": wrong_figures}
+    if claims.on(rt.cfg, "split") and (n := claims.counted(rt, page, _spec(rt))):
+        page["statements"] = n
     if wrong_figures:
         _log(rt, "customer_page1_figures", version=page["version"], disagreements=wrong_figures)
     fault_step._write(folder(rt) / f"page1_v{st['version']}.json", page)
@@ -551,8 +557,10 @@ def _weaker(rt: Any, page: dict) -> tuple[dict[str, str], dict[str, list[str]]]:
         if not weak:
             return whole, part
         spec = yaml.safe_load((Path(rt.design) / "spec.yaml").read_text()) or {}
-        entries = {str(e.get("id")): e for e in (read(Path(rt.design) / "build" / "trace" / "customer_ledger.json") or {}).get("entries") or []}
-        for rid, mine in rw.lines_of([r for r in spec.get("requirements") or [] if isinstance(r, dict)], entries, page).items():
+        from flow import customer_ledger as cl
+        ledger = read(Path(rt.design) / "build" / "trace" / "customer_ledger.json") or {}
+        reqs = [{**r, "from": cl.resolve(ledger, rw._froms(r))} for r in spec.get("requirements") or [] if isinstance(r, dict)]
+        for rid, mine in rw.lines_of(reqs, {str(i): e for i, e in cl.statements(ledger).items()}, page).items():
             for lid, same in mine.items() if rid in weak else ():
                 if same:
                     whole[lid] = f"{weak[rid]['word']}: {weak[rid].get('word_why')}"
@@ -567,10 +575,15 @@ def _weaker(rt: Any, page: dict) -> tuple[dict[str, str], dict[str, list[str]]]:
 SAYS = {line_claims.WHOLE: "shown", line_claims.PART: "shown in part", line_claims.UNKNOWN: "shown for some of the line"}
 
 
-def _result(cov: dict, tests: list[str], n: int) -> str:
+def _result(cov: dict, tests: list[str], n: int, small: bool = False) -> str:
+    """``small``: the bench did not notice the smallest fault in this line."""
     say = cov["say"].replace("the line says more than one thing, and the record does not tell which was broken", "which part is not known")
     say = say.replace("the line says more than one thing of it, and the record does not tell which was broken", "which of its claims is not known")
-    return SAYS[cov["cover"]] + (f" ({say})" if say else "") + ": " + ", ".join(tests[:n]) + (f" and {len(tests) - n} more" if len(tests) > n else "")
+    return SAYS[cov["cover"]] + (", but not for the smallest fault" if small else "") + (f" ({say})" if say else "") + ": " + ", ".join(tests[:n]) + (f" and {len(tests) - n} more" if len(tests) > n else "")
+
+
+def _small_missed(r: dict) -> bool:
+    return (r.get("first") or {}).get("mark") == "yes" and str((r.get("small") or {}).get("text")).startswith("NOT SHOWN")
 
 
 def _seen_by(r: dict) -> list[str]:
@@ -580,6 +593,10 @@ def _seen_by(r: dict) -> list[str]:
 def rows(rt: Any, st: dict, page: dict) -> list[dict]:
     """Page 2's rows, worked out from the records now."""
     out, step, (whole, part) = [], st.get("step"), _weaker(rt, page)
+    told, texts = page.get("statements"), {}
+    if told:
+        from flow import customer_ledger as cl
+        texts = {i: e["text"] for i, e in cl.statements(cl.load_ledger(rt.design)).items()}
     for x in (x for x in page["lines"] if x["kind"] == "settled"):
         row: dict[str, Any] = {"id": x["id"], "line": x["line"], "judge": x["judge"], "small": None}
         if x["judge"] == "hardware":
@@ -606,8 +623,13 @@ def rows(rt: Any, st: dict, page: dict) -> list[dict]:
             now = bool(d and d["status"] == "pass" and (d["rtl_sha"], d["bench_sha"]) == (fault_step.rtl_sha(rt.design), fault_step.bench_sha(rt.design)))
             row["tests"] = tests
             row["cover"] = cov = line_claims.cover(x["line"], [row[k]["seen"] for k in ("first", "small") if (row[k] or {}).get("mark") == "yes"], _outputs(rt)) if "yes" in marks else None
+            if cov and told and (said := claims.broken_of(folder(rt) / "faults" / x["id"], x, rt.design, _spec(rt))):       # brief 492: which of the statements behind it
+                by = claims.cover(x, said, [k for k in ("first", "small") if (row[k] or {}).get("mark") == "yes"], [i for i in said["items"] if i in texts], texts)
+                if by and claims.weaker(by["cover"], cov["cover"]):
+                    row["statements"] = by["statements"]
+                    row["cover"] = cov = {**cov, "cover": by["cover"], "say": by["say"]}
             row["result"] = ("not run on the design as it is now" if not now else whole[x["id"]] if x["id"] in whole
-                             else _result(cov, tests, 2) if cov
+                             else _result(cov, tests, 2, _small_missed(row)) if cov
                              else f"tests passed, not shown to fail: {why}" if (why := NOT_SHOWN_WHY.get(marks[0])) else "tests passed, not shown to fail")
             if now and x["id"] in part and x["id"] not in whole:
                 row["result"] += f"; the bench checks less, or not at all, for {', '.join(part[x['id']][:4])}"
@@ -661,6 +683,22 @@ def signature(st: dict) -> str:
             f"{UNSIGNED}.")
 
 
+def _count_foot(page: dict, rs: list[dict] | None = None) -> list[str]:
+    """The customer's separate statements, counted (brief 492); nothing when no sentence was cut."""
+    if not (n := page.get("statements")):
+        return []
+    on = {i for ids in n["on"].values() for i in ids}
+    out = f"Your words hold {len(n['all'])} separate statements; {len(on)} of them stand in the requirements above."
+    if rs is None:
+        if off := [t for i, t in n["all"].items() if i not in on]:
+            out += " Not above: " + "; ".join(f"\"{_short(t, 12)}\"" for t in off[:6]) + (f"; and {len(off) - 6} more" if len(off) > 6 else "") + "."
+        if none := [t for i, t in n["all"].items() if i in n["no_requirement"]]:
+            out += " No requirement of the specification is linked to: " + "; ".join(f"\"{_short(t, 12)}\"" for t in none[:6]) + (f"; and {len(none) - 6} more" if len(none) > 6 else "") + "."
+        return [out]
+    good = {i for r in rs for i in r.get("statements") or [] if r["result"].startswith("shown")} & on
+    return [out + f" {len(good)} of those were broken on purpose and the bench noticed, by the reading of a fresh model that saw the recordings only."]
+
+
 def print1(page: dict, st: dict, asked_: list[tuple[str, str]] = (), full: bool = True) -> dict[str, Any]:
     """Page 1 as blocks; :func:`to_md` and :func:`to_html` print them. ``full`` False leaves out the specification's own assumptions and says how many there are."""
     def ref(x: dict) -> str:
@@ -691,7 +729,7 @@ def print1(page: dict, st: dict, asked_: list[tuple[str, str]] = (), full: bool 
             "rows": [[x["id"], x["line"], ref(x), check(x), x["must_fail_if"]] for x in kind["settled"]],
             "after": [("Assumed by the engineer: say no to any", [(x["id"], assumed(x)) for x in kind["assumed"]]), *ask, *also,
                       ("Not on this table (notes of the writer of this page, not checked)", [("", f"{x['what'].rstrip('.')}" + (f" ({x['why'].rstrip('.')})" if x["why"] else "")) for x in page["left_out"]])],
-            "foot": ([f"The specification makes {len(more)} more assumptions, listed in page1.md."] if more and not full else [])
+            "foot": _count_foot(page) + ([f"The specification makes {len(more)} more assumptions, listed in page1.md."] if more and not full else [])
             + ([] if st.get("signed") else ["Signed: ____________________  Date: ____________"])}
 
 
@@ -708,7 +746,7 @@ NO_SMALL = "- (no time, count, limit or wait in the line)"
 def print2(rt: Any, page: dict, st: dict, rs: list[dict], readings: list[dict], words_: int = 40, short: bool = False) -> dict[str, Any]:
     step, table = st.get("step"), []
     for r in rs:
-        table.append([r["id"], r["line"], _result(r["cover"], _seen_by(r), 1) if short and r.get("cover") and r["result"].startswith("shown") else r["result"], cell(r["first"], words_), cell(r["small"], words_) if r["small"] else "-" if r["judge"] != "simulation" else NO_SMALL])
+        table.append([r["id"], r["line"], _result(r["cover"], _seen_by(r), 1, _small_missed(r)) if short and r.get("cover") and r["result"].startswith("shown") else r["result"], cell(r["first"], words_), cell(r["small"], words_) if r["small"] else "-" if r["judge"] != "simulation" else NO_SMALL])
     by = {x["id"]: x for x in page["lines"]}
     said = [(y["id"], f"{_short(by[y['id']]['line'], 7) if short else by[y['id']]['line']} The design: {y['reading']}") for y in readings if y["id"] in by]
     unread = [x["id"] for x in page["lines"] if x["kind"] != "settled" and x["id"] not in {y["id"] for y in readings}]
@@ -721,6 +759,7 @@ def print2(rt: Any, page: dict, st: dict, rs: list[dict], readings: list[dict], 
     if any((r.get("cover") or {}).get("cover") in (line_claims.PART, line_claims.UNKNOWN) for r in rs):
         foot.append("\"In part\" and \"for some of the line\": the line says more than one thing and not all of it was broken, or the record does not tell. "
                     "It is worked out from the line's words and from the outputs that changed.")
+    foot += _count_foot(page, rs)
     if not step:
         foot.append("The fault step has not run.")
     elif step["status"] != "done":
@@ -910,6 +949,8 @@ def _fault_node(rt: Any) -> None:
         step = fault_step.Step(rt, folder(rt) / "faults", page["lines"], st["used"], limits_of(rt.cfg), getattr(rt, "pages_llm", None),
                                log=lambda ev, **k: _log(rt, ev, **k), save=lambda: save_state(rt, st))
         st["step"] = step.run()
+        if claims.on(rt.cfg, "split"):                        # brief 492: which of the statements behind a line its faults broke
+            claims.ask_all(rt, page, _spec(rt), folder(rt) / "faults", ask)
         try:
             read_openings(rt, st, page, ask)
         except Exception as e:                                # noqa: BLE001 (page 2 then names the points as not read)

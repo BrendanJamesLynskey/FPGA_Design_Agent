@@ -25,7 +25,7 @@ Other flags: `--build-dir` (where the reports are; default `<design>/build/base`
 | latency budget by stage, with the component of each stage | `latency_stages.yaml`, its recorded bench clocks and post-route stage slack (`flow/latency`) | gap: latency unknown; a latency request becomes a question |
 | WNS, WHS, TNS, clocks, worst path and the component it is in | `timing_summary.rpt`, `timing_worst_setup.rpt`, or a closure-loop `digest.json` | gap |
 | LUT and FF per component (own, excluding nested components) | `utilization_hier.rpt` | gap; totals only from a digest |
-| clock crossings | `cdc_summary.rpt` (`report_cdc -summary`) | gap |
+| clock domain crossings | `cdc_summary.rpt` (`report_cdc -summary`) | gap |
 | build wall time | `run.json` | cost has no wall-time figure |
 
 The analysis never starts Vivado, a simulation or a build: with no reports it says so and offers to build. **Excluded components are not in it at all** (rows, stages, the cell names of a worst path inside one, and their share of the totals are dropped; this needs the manifest to give the excluded component its `instance`, otherwise the reports cannot be attributed to it); frozen ones are listed, read only. Every number is a **fact** with a stable id (`stage.cross_go.clocks`, `timing.wns_ns`, `res.rx_mac.lut`), a value, the file and locator it came
@@ -42,7 +42,7 @@ Each option has a scope (whole design, a subsystem or individual modules, as the
   the blind arm, the clocks) of the touched stages, the LUTs or FFs in scope, one clock period. Ranges are estimates, not promises.
 - **Cost** is computed: the model gives build-and-check rounds (a guess); Vivado runs equal those; wall time is rounds times the recorded Vivado run. Model spend is not estimated.
 - **Contract change** is computed by code and the model cannot clear it: a change touching stages in two components (it moves logic across an edge), an interface change the option declares, or a
-  clock-crossing stage. Such an option needs the owner's approval: `--choose` refuses until the components are in `approved_contract_changes` of `project.yaml`, a file the agent cannot write.
+  clock domain crossing stage. Such an option needs the owner's approval: `--choose` refuses until the components are in `approved_contract_changes` of `project.yaml`, a file the agent cannot write.
   The flag is conservative: a stage edit that keeps every port can still be flagged because it changes a timing relationship at a boundary.
 - **Not touched** is computed: every other component, frozen ones marked read only. `needs_board` is forced true for a crossing stage.
 - **Ambiguous or unsupported request**: a question, no options, and no model call. "Faster" alone is ambiguous (latency, clock rate or size?); throughput, power (not analysed yet) and

@@ -129,7 +129,18 @@ def held(line: dict[str, Any], entries: dict[str, dict[str, Any]]) -> set[str]:
     """The customer's statements that a line rests on: its quotes stand in them or they in its quotes, whole or by a sentence (a quote may run over two statements)."""
     quotes = [_norm(q) for q in line.get("quotes") or []]
     quotes += [s for q in quotes for x in re.split(r"(?<=[.;?!])\s+", q) if len(s := _norm(x)) >= 20]
-    return {i for i, e in entries.items() if (t := _norm(e.get("text"))) and any(q and (q in t or (len(t) >= 12 and t in q)) for q in quotes)}
+    return {i for i, e in entries.items() if (_in_piece(quotes, e) if "own" in e else
+                                              (t := _norm(e.get("text"))) and any(q and (q in t or (len(t) >= 12 and t in q)) for q in quotes))}
+
+
+def _in_piece(quotes: list[str], e: dict[str, Any]) -> bool:
+    """Does a line rest on this piece of a sentence that was cut (brief 492)? One of its quotes holds a word that only this piece has."""
+    text = str(e["sentence"]).replace("\u201c", '"').replace("\u201d", '"').replace("\u2019", "'").lower()
+    for q in quotes:
+        at = text.find(q) if q else -1
+        if at >= 0 and any(a < at + len(q) and b > at for a, b in e["own"]) or (len(text) >= 12 and text.rstrip(".") in q):
+            return True
+    return False
 
 
 def lines_of(requirements: list[dict[str, Any]], entries: dict[str, dict[str, Any]], page: dict[str, Any]) -> dict[str, dict[str, bool]]:
@@ -163,7 +174,7 @@ def records(design: Path, spec: dict[str, Any]) -> dict[str, Any]:
     design = Path(design)
     run = design.parent
     out: dict[str, Any] = {"lines": {}, "rows": {}, "why": STEP_OFF, "changes": _json(run.joinpath(*CHANGES)) or {}, "said": {}, "twice": set(),
-                           "reqs": {str(r.get("id")): r for r in spec.get("requirements") or [] if isinstance(r, dict)}, "outputs": outputs_of(spec), "page": {}, "entries": {}}
+                           "reqs": {str(r.get("id")): r for r in spec.get("requirements") or [] if isinstance(r, dict)}, "outputs": outputs_of(spec), "page": {}, "entries": {}, "claims": {}}
     names: list[str] = []
     for p in sorted((design / "tests").glob("*.py")):
         names += re.findall(r"^\s*async def (\w+)", p.read_text(errors="replace"), re.M) if not p.stem.endswith("_hw") else []
@@ -182,7 +193,15 @@ def records(design: Path, spec: dict[str, Any]) -> dict[str, Any]:
         if (step.get("rtl_sha"), step.get("bench_sha")) != (fault_step.rtl_sha(design), fault_step.bench_sha(design)):
             out["why"] = "the design or its bench changed since each line was broken on purpose"
             return out
-        entries = {str(e.get("id")): e for e in (_json(design / "build" / "trace" / "customer_ledger.json") or {}).get("entries") or []}
+        from flow import customer_ledger as cl
+        ledger = _json(design / "build" / "trace" / "customer_ledger.json") or {}
+        entries = {str(i): e for i, e in cl.statements(ledger).items()}
+        if cl.pieces(ledger):                                 # brief 492: the links go to the pieces of a sentence that was cut
+            from agent.graph import claims
+            out["reqs"] = {i: {**r, "from": cl.resolve(ledger, _froms(r))} for i, r in out["reqs"].items()}
+            for x in page.get("lines") or []:
+                if got := claims.broken_of(run / "customer_pages" / "faults" / str(x["id"]), x, design, spec):
+                    out["claims"][str(x["id"])] = got
         out["lines"], out["entries"] = lines_of(list(out["reqs"].values()), entries, page), entries
         out["page"] = {str(x["id"]): x for x in page.get("lines") or []}
         out["rows"] = {str(r["id"]): r for r in two["rows"]}
@@ -196,6 +215,33 @@ def lines_broken(design: Path) -> bool:
     """Were the customer's lines broken on purpose in this run, as far as page 2's record goes?"""
     two = _json(Path(design).parent / "customer_pages" / "page2.json") or {}
     return any((r.get(k) or {}).get("mark") in ("yes", "not shown") for r in two.get("rows") or [] if r.get("judge") == "simulation" for k in ("first", "small"))
+
+
+def _by_claims(rid: str, lid: str, got: dict[str, Any], said: dict[str, Any], rec: dict[str, Any]) -> str:
+    """:func:`_alone` for a line whose statements were told apart (brief 492): "" when the very fault that was noticed broke every statement of the line that this requirement rests
+    on, and this requirement as it is written, by the reading of the recordings (:func:`agent.graph.claims.ask_broken`); the outputs that moved must not speak against it."""
+    from flow import line_claims as lc
+    line, req = rec["page"].get(lid) or {}, rec["reqs"][rid]
+    mine = sorted(held(line, rec["entries"]) & set(_froms(req)))
+    read = lambda i: (said["items"].get(i) or {}).get("broken")     # noqa: E731
+    if off := [i for i in mine if read(i) != "yes"]:
+        return f"but the fault did not break, or is not known to have broken, the words it rests on (\"{rec['entries'][off[0]]['text']}\")"
+    me = said["items"].get(rid) or {}
+    if me.get("broken") != "yes" or me.get("part"):
+        return ("but only a part of this requirement was broken: " + me["part"]) if me.get("broken") == "yes" else f"but the recordings do not show this requirement broken ({me.get('why') or 'no reading'})"
+    first, drives = set((got.get("cover") or {}).get("broken") or []), _drives(req, rec["outputs"])
+    if first and drives and not drives & first:
+        return f"but it showed at {lc._and(sorted(first))}, not at {lc._and(sorted(drives))}, which this requirement speaks of"
+    own = lc.claims(str(req.get("text") or ""))
+    moved = got.get("seen")
+    if moved and len(own["parts"]) > 1 and (still := sorted(n for n in lc.named("; ".join(own["parts"]), rec["outputs"], loose=True) if n not in {*moved["first"], *moved["later"]})):
+        return f"but {lc._and(still)}, which this requirement speaks of too, did not change"
+    if own["times"] or len(own["parts"]) > max(1, len(mine)):
+        return "but this requirement says more than one thing, and the record does not tell which was broken"
+    given = {f for i in mine for f in _figures(str(rec["entries"][i].get("text") or ""))}
+    if not given & _figures(str(req.get("text"))) <= given & _figures(str(line.get("line"))):
+        return "but the line and this requirement do not hold the same figures of the customer's"
+    return ""
 
 
 def _alone(rid: str, lid: str, got: dict[str, Any], rec: dict[str, Any]) -> str:
@@ -250,7 +296,7 @@ def _faults(rid: str, tests: set[str], rec: dict[str, Any]) -> tuple[str, str]:
                 whys.append((3, share(lid), lid, f"line {lid}: {got.get('text')}"))
             elif not seen:
                 whys.append((1, share(lid), lid, f"a fault in line {lid} was noticed, but by no test that names this requirement"))
-            elif why := _alone(rid, lid, got, rec):
+            elif why := (_by_claims(rid, lid, got, rec["claims"][lid][kind], rec) if kind in rec["claims"].get(lid, {}) else _alone(rid, lid, got, rec)):
                 whys.append((0, share(lid), lid, f"line {lid} was broken on purpose and {seen[0]}, which names this requirement, failed, {why}"))
             else:
                 more = "; the smallest fault was not noticed" if kind == "first" and (row.get("small") or {}).get("mark") == "not shown" else ""

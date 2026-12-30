@@ -29,7 +29,7 @@ python3 -m flow.iplookup search ...                                  # the same 
 - **Costs are Artix-7.** LUT, FF, DSP, block RAM and Fmax come from `ip_lib/<entry>/char/xc7a100tcsg324-1.json` (Vivado 2026.1, out of
   context, one run each). For another part the answer is "no characterisation", never an estimate. Latency and II are the `ip.yaml` predictions.
 - **No VHDL, no FIFO.** Every entry is SystemVerilog (0 `.vhd`); `--language vhdl` still finds entries but marks them not available.
-  There is no FIFO or clock-crossing block: the answer is AMD's XPM macros (`xpm_fifo_async`, `xpm_cdc_*`), whose timing
+  There is no FIFO or clock domain crossing block: the answer is AMD's XPM macros (`xpm_fifo_async`, `xpm_cdc_*`), whose timing
   exceptions `flow/xpm_cdc.tcl` applies in this flow. The lookup says so when a request names a FIFO or a crossing.
 - **The "verified" label is read, never made.** It comes from `ip_lib/<entry>/verified.json` (brief 144, the record behind
   `VERIFIED.md`). On a checkout without that record it is `unknown`. The entry's own `declared_status` is its author's text and is not a verification.

@@ -21,7 +21,8 @@ MAX_EDITS = 3
 #: a line with a time, a count, a limit or a wait gets a second fault, the smallest one (one clock, one count, one long wait)
 SMALL = re.compile(r"\b\d[\d,_]*\s*(?:ns|us|ms|s|seconds?|minutes?|clocks?|cycles?|ticks?|times|samples?|steps?|readings?|bytes?|words?|entries|[kM]?Hz|baud)\b"
                    r"|\b(?:clocks?|cycles?|ticks?|periods?|time-?outs?|delays?|durations?|milliseconds?|at least|at most|up to|(?:no )?more than|less than|exactly|within"
-                   r"|counts?|counted|counter|full|empty|wraps?|limits?|threshold|maximum|minimum|waits?|stretch\w*|until|steady|debounced?|how long)\b", re.I)
+                   r"|counts?|counted|counter|full|empty|wraps?|limits?|threshold|maximum|minimum|waits?|stretch\w*|until|steady|debounced?|how long)\b"
+                   r"|\d\s*(?:\u00b0|\u00ba|\u2103|deg(?:rees?|C|F)?\b)", re.I)          # brief 492: a temperature limit is a limit
 
 
 def wants_small(line: dict) -> bool:

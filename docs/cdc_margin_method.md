@@ -1,4 +1,4 @@
-# Clock-crossing margins: one method for AMD and Altera
+# Clock domain crossing margins: one method for AMD and Altera
 
 Brief 207, 2026-11-24. The owner asked: "Clock-crossing margins: can we develop our own method that combines the two?" Altera's
 Design Recommendations suggest adding clock uncertainty of 10 to 15 % of the clock delay. AMD removes the sources of uncertainty and

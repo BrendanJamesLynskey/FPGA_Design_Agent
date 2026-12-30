@@ -226,7 +226,7 @@
             h("p", { class: "mute" }, "The stage table and the chart below describe one chain only: the one marked yes. A build without a stage table has its total from the same bench but no per-stage breakdown.")] : null,
           L.problems.length ? h("div", { class: "banner" }, h("strong", null, "Not reconciled. "), L.problems.join("; ")) : null,
           chainChart(L),
-          h("p", { class: "mute" }, "Bar width is the clocks a stage adds (simulation, in-phase clocks, worst case). Hatched: receive clock. Crossed: the clock crossing. Solid grey: transmit clock. A dashed tick is a stage that adds no clock. A heavy outline is timing-critical (worst setup slack below the threshold); the chain is latency-critical and the two are different paths."),
+          h("p", { class: "mute" }, "Bar width is the clocks a stage adds (simulation, in-phase clocks, worst case). Hatched: receive clock. Crossed: the clock domain crossing. Solid grey: transmit clock. A dashed tick is a stage that adds no clock. A heavy outline is timing-critical (worst setup slack below the threshold); the chain is latency-critical and the two are different paths."),
           srcLine(L.sources.stages, "stage file"), srcLine(L.sources.simulation, "simulated clocks"), L.sources.slack ? srcLine(L.sources.slack, "post-route slack") : h("p", { class: "src" }, L.sources.slack_missing_note),
           table(["stage", "domain", "kind", "clocks", "cumulative", "ns", "setup slack ns"], L.stages.map(function (st) {
             return { cells: [st.id, st.domain, st.kind, num(st.clocks), num(st.cumulative_clocks), num(st.ns), st.netlist ? num(st.netlist.setup_slack_ns) + (st.timing_critical ? " (critical)" : "") : "not recorded"], onclick: function () { openStage(L, st); } };

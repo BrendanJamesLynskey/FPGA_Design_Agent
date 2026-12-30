@@ -148,6 +148,7 @@ The kind is decided by fixed rules (`classify_statement`), not by a model, so it
 statement escapes the gate, and a wrongly marked `requirement` is cleared by declining it with a reason. Statements are split by the splitter of
 brief 327 (`tools/requirement_trace/trace.py`, `split_atoms`). The request's ids never move: answers are appended after them, and a later change to
 `spec.md` does not renumber the ledger. Since brief 339 an answer keeps its id when the ledger is refreshed, and a later answer takes the next free id.
+With `--claims split` (brief 492, off by default) a sentence with several claims also has pieces (`CUST-07a`, `CUST-07b`, under `cuts`); a link to a piece accounts for its sentence.
 
 **The link.** Each requirement in `spec.yaml` may carry `from: [CUST-nn, ...]`. Every `requirement`-kind entry must be named by one, or listed with a
 reason in `declined_customer_requirements: [{id, reason}]`. The Clarifier reads the ledger (it is in its read list) and its prompt says so.

@@ -261,7 +261,7 @@ evidence, `docs/traceability_v1.md`) that the larger design's testplan includes 
 **Integration guidance** (`integration.md`): the port timing budget (the registered or combinational nature of each input and output, so the integrator knows what the block's measured Fmax
 assumes: phase 0 measured out of context with no I/O delay, and says so); constraints to carry (clock period, `set_max_delay`/multicycle only where the contract allows, `RLOC` or pblock for
 the structural variant, false paths never inside the block); an **in-context check** the agent must run after integrating (rerun the harness on the instance, then a timing check of the block's
-paths in the full design against the surface's promise, with the failure modes listed: a path through a port the OOC run left unconstrained, a clock crossing at the boundary); and the
+paths in the full design against the surface's promise, with the failure modes listed: a path through a port the OOC run left unconstrained, a clock domain crossing at the boundary); and the
 versions: the Vivado release and part the surface was measured on, with the rule that a different release or family is a different surface, not a number to carry over.
 
 An entry is **retrievable** when its contract, model, harness, one variant's verify record and one surface exist, and **admitted** when the owner or the planner (on the owner's delegation, recorded as

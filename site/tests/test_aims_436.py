@@ -34,7 +34,7 @@ def test_no_figure_is_in_view_on_the_home_page():
 
 def test_the_first_screen_says_that_it_does_not_work_reliably_yet():
     page = (PUB / "index.html").read_text()
-    hero = page[page.index('<section class="hero">'):page.index('id="shown"')]
+    hero = page[page.index('<section class="hero">'):page.index('id="shown"')]                # from 30 December the statement stands below the know-how and the Navigator
     D, W = home.build()["adds"], home.build()["progress"]                          # brief 478, less the aim's own sentence (brief 491, for length; the headline and its first line state the aim): the idea, then the one statement "Work in progress"
     for t in (D["heading"], D["link"], W["who"], *(x["text"] for x in [*D["points"], *W["points"]])):
         assert html.escape(t) in hero, t

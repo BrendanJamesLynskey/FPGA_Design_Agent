@@ -56,7 +56,7 @@ from agent.graph.roles import ROLES, RoleJail, model_role, role_inputs, role_ses
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
-from agent.graph import answers_kept, ask_form, bench_change, customer, customer_pages, hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
+from agent.graph import answers_kept, ask_form, bench_change, claims, customer, customer_pages, hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
 from agent.graph import visit_cost
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
@@ -202,6 +202,7 @@ class Config:
     judge: str = "off"               # brief 390: on = a fresh read of the request against the RTL and one against the agent's bench, in stage 2 (docs/judge.md)
     customer_pages: str = "off"      # brief 461: on = page 1 before the build, and after stage 2 each line broken on purpose and page 2 (docs/customer_pages.md)
     customer_pages_limits: tuple = ()   # brief 461: --customer-pages-limit NAME=N over the fault step's limits
+    claims: str = "off"              # brief 492: split = a customer's sentence with several claims is cut into linked statements; choices = the agent's own choices against the customer's words; on = both (agent.graph.claims)
     sim_only: bool = False           # brief 455: --sim-only: all services on, stage 2 judged by lint, block tests and simulation alone; no Vivado (needs stop_after 0 to 2)
     library_trial: bool = False            # brief 465: with --reuse on and a stand-in customer: this run measures the use of the library, so the library is offered (never in a benchmark run)
     reuse: str = "off"                     # brief 386: on: a verified library block may be named in architecture.yaml, copied in frozen and re-tested (docs/reuse.md)
@@ -492,6 +493,24 @@ def _clarify_customer_links(rt: Runtime, summary: dict) -> list[str]:
     except Exception as e:                                       # noqa: BLE001 (a record must never stop the run)
         log_routing_event(rt, "customer_ledger_error", error=f"{type(e).__name__}: {e}"[:300])
         return []
+
+
+def _claims_at_gate(rt: Runtime, state: State, spec: dict, settled: bool) -> tuple[dict, list[str]]:
+    """Brief 492, ``--claims`` (default off: nothing is called or written). ``(the specification as it now stands on disk, failing lines)``. The customer's sentences are cut as soon
+    as the interview has ended; the agent's own choices and the links are looked at once the specification would pass. A failing line comes only while two further visits are left."""
+    if getattr(rt.cfg, "claims", "off") == "off":
+        return spec, []
+    from agent.graph import own_choices
+    st = customer_pages.load_state(rt)
+    ask = customer_pages._asker(rt, st)
+    own: list[str] = []
+    if settled and claims.on(rt.cfg, "choices"):
+        used = stage0_wait.charged(0, int((state.get("visits") or {}).get("0", 0)), int(state.get("free0_total") or 0))
+        spec, own = own_choices.at_gate(rt, spec, used + 1 < entry_limit(0, rt.cfg.run_limits, False), ask)
+    if claims.on(rt.cfg, "split"):
+        spec = claims.at_gate(rt, spec, settled and not own, ask)
+    customer_pages.save_state(rt, st)
+    return spec, own
 
 
 def _judged_before_interview(rt: Runtime, spec: dict, ev: dict) -> list[str]:
@@ -1222,6 +1241,7 @@ def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (),
     prompt += left_to_right_note(getattr(rt.cfg, "board", None))             # brief 356: here, not at each call, so no role, repair or later stage can miss it
     prompt += widths_note(getattr(rt.cfg, "board", None))                    # brief 358: the board's port widths, the same way
     prompt += ask_form.note(rt, role)                                        # brief 487: the points the customer does not care about ("" without one)
+    prompt += claims.note(rt, role)                                          # brief 492: link to the statements of a sentence that was cut ("" without one)
     prompt += answers_kept.note(rt, role)                                    # brief 440/444, --answers-note on (default off): the customer's request and answers, word for word
     required_facts.check(rt.cfg, getattr(rt, "design", None), role, n, prompt)     # brief 393: they are there, or the run stops before the call
     skill_compiler.prepare(rt, role, n, allowed)                              # brief 393: the skills this call is sent, chosen by code
@@ -3357,6 +3377,10 @@ def _node_gate(state: State) -> dict:
                 if omitted:                                          # brief 406: the Clarifier is told what failed (first: the message has a length limit)
                     detail.append("[spec.yaml] " + independent.omission.told(omitted))
                 independent.write_record(rt)
+                spec, own = _claims_at_gate(rt, state, spec, settled=not (errs or cust or out.get("stop")))      # brief 492
+                cust += own
+                if own:
+                    detail.append("[spec.yaml] " + cut.listed(own, sep="; "))
                 ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, not spec.get("open_questions"), errs + cust
                 if errs:
                     detail.append("[spec.yaml] " + cut.listed(errs, sep="; "))
@@ -4111,7 +4135,7 @@ def route_exhausted_stop(rt: Runtime, n: int, target: int, cause: str | None, ro
                                            "other_lines": [x[:200] for x in rest[:6]]}}
     upd.update(hist_mod.annotate(state, {"cause": cause, "routed_to": {"stage": target, "stage_name": tname, "refused": "no visits left"},
                                          "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}))
-    ids = [m.group(1) for r in rows if r["target"] == target for m in [re.match(r"customer (?:requirement|convention) (CUST-\d+)\b", r["line"])] if m]
+    ids = [m.group(1) for r in rows if r["target"] == target for m in [re.match(r"customer (?:requirement|convention) (CUST-\d+[a-p]?)\b", r["line"])] if m]
     if ids:                                                       # brief 339: the stop line names the gate and the ids the spec still does not account for
         upd["stop"] += f"; gate customer_reqs: {len(ids)} customer statements still not in the spec after the reserved clarify visit ({', '.join(ids[:12])}{', ...' if len(ids) > 12 else ''})"
         upd["stop_detail"]["customer_ids"] = ids
@@ -4496,7 +4520,7 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
         prior = [*(pj.get("determinism_history") or []), *([pj["determinism"]] if pj.get("determinism") else [])] or None
     except (OSError, ValueError):
         pass
-    (run_dir / "config.json").write_text(json.dumps({**{k: str(v) for k, v in cfg.__dict__.items() if not k.startswith("customer_pages") or customer_pages.on(cfg)},
+    (run_dir / "config.json").write_text(json.dumps({**{k: str(v) for k, v in cfg.__dict__.items() if (not k.startswith("customer_pages") or customer_pages.on(cfg)) and (k != "claims" or v != "off")},
                                                      **({"determinism_history": prior} if prior else {}),
                                                      "run_limits": cfg.run_limits, "profile": cfg.profile,
                                                      "roles": cfg.roles or {}, "role_models": cfg.role_models(),
