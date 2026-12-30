@@ -306,7 +306,7 @@ def write_file(s: Session, path: str, content: str) -> dict:
             raise SecurityError("role", f"the {s.jail.role} sub-agent may not write {rel}: {why}")
     if s.jail.policy is not None:                     # brief 102: contract changes and build.yaml coverage, before anything is written
         s.jail.policy.check_content(rel.as_posix(), content)
-    bad = check_artefact(str(rel), content)
+    bad = check_artefact(str(rel), content, s.board)
     if bad:                                           # 05c2 fix 4: one clear error, the previous file is kept
         return {"ok": False, "output": f"not written: {bad}", "invalid": True}
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -528,7 +528,7 @@ def quartus_top_findings(s: Session, cfg: dict) -> list[dict]:
                     bad.append({"file": Path(f).name, "rule": "FDA-CON-7", "line": 0, "text": f"module {top}", "message": str(e)})
             others |= {str(p).strip() for m in parse_modules(text, Path(f).name) if m.name != top for p in m.ports}
     texts = [f.read_text() for f in con_files(s, cfg) if f.suffix.lower() == ".sdc"]
-    return bad + sdc.top_findings(s.root / "boards" / s.board, top, ports, "\n".join(texts) if texts else None, spec_ports_of(s), others)
+    return bad + sdc.top_findings(s.root / "boards" / s.board, top, ports, "\n".join(texts) if texts else None, spec_ports_of(s), others, tied_ports_of(s))
 
 
 def pin_group_findings(s: Session) -> tuple[list[dict], list[str]]:
@@ -595,7 +595,7 @@ def spec_port_findings(s: Session, cfg: dict, xdc_check: bool = True) -> list[di
         xdc_ports = set().union(*(parse_xdc(t)[0] for t in texts)) if texts else None
     return con.check_top_ports(top, set(mods[0].ports), con.spec_port_names(spec), xdc_ports,
                                s.root / "boards" / s.board, shell=not srcorder.no_shell(s.design), other_module_ports=others,
-                               spec_clocks=con.spec_clock_port_names(spec))
+                               spec_clocks=con.spec_clock_port_names(spec), tied=tied_ports_of(s))
 
 
 def complete_findings(s: Session, cfg: dict) -> tuple[list[dict], list[str]]:
@@ -1471,7 +1471,7 @@ def check_constraints(s: Session) -> dict:
     sports = spec_ports_of(s)
     for f in files:
         text = f.read_text()
-        for x in con.check_xdc(text, s.root / "boards" / s.board, spec_ports=sports, spec_clocks=spec_clocks_of(s), requested=requested_ports_of(s)) + con.check_xdc_safety(text):
+        for x in con.check_xdc(text, s.root / "boards" / s.board, spec_ports=sports, spec_clocks=spec_clocks_of(s), requested=requested_ports_of(s), tied=tied_ports_of(s)) + con.check_xdc_safety(text):
             found.append({"file": f.name, **x})
     notes: list[str] = []
     note = record_port_map(s, sports, spec_clocks_of(s))     # brief 309: a spec port matched to a board port by a unique normalised name
@@ -1502,7 +1502,7 @@ def check_sdc_constraints(s: Session) -> dict:
         return {"ok": False, "output": "no design.sdc yet: call board_constraints to write it", "findings": []}
     for f in sdcs:
         text = f.read_text()
-        found += [{"file": f.name, **x} for x in sdc.check_sdc(text, s.root / "boards" / s.board) + sdc.check_sdc_safety(text)]
+        found += [{"file": f.name, **x} for x in sdc.check_sdc(text, s.root / "boards" / s.board, tied_ports_of(s)) + sdc.check_sdc_safety(text)]
     early = getattr(s, "stage", "constraints") in EARLY_STAGES
     if cfg:
         found += (spec_port_findings if early else top_port_findings)(s, cfg)
@@ -1520,6 +1520,12 @@ def spec_ports_of(s: Session) -> list[str]:
     except yaml.YAMLError:
         return []
     return con.spec_port_names(spec)
+
+
+def tied_ports_of(s: Session) -> dict:
+    """Brief 493: the ports spec.yaml ties to a connector pin (``flow.connector_ports.ties``)."""
+    from flow import connector_ports
+    return connector_ports.of_design(s.design, s.root / "boards" / s.board)
 
 
 def requested_ports_of(s: Session) -> set[str]:
@@ -1547,7 +1553,7 @@ def record_port_map(s: Session, spec_ports: list[str], spec_clocks: list[str] | 
         board_dir = s.root / "boards" / s.board
         board = yaml.safe_load((board_dir / "board.yaml").read_text())
         from tools.inventory_check import parse_xdc
-        m = con.match_board_ports(spec_ports, set(parse_xdc((board_dir / board["master_xdc"]).read_text())[0]), spec_clocks, (board.get("clock") or {}).get("port"))
+        m = con.match_board_ports(spec_ports, set(parse_xdc((board_dir / board["master_xdc"]).read_text())[0]), con.on_board_clocks(spec_clocks, tied_ports_of(s)), (board.get("clock") or {}).get("port"))
     except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError):
         return None
     if not m["mapped"] and not m["ambiguous"]:
@@ -1630,7 +1636,7 @@ def board_constraints(s: Session, map: list[dict[str, str]] | None = None, write
     r = con.generate_xdc(board_dir, map)
     if not r["ok"]:
         return {"ok": False, "output": "not written:\n" + "\n".join(r["errors"]), "errors": r["errors"]}
-    found = [x for x in con.check_xdc(r["xdc"], board_dir, spec_ports=spec_ports_of(s), spec_clocks=spec_clocks_of(s), requested=requested_ports_of(s)) + con.check_xdc_safety(r["xdc"])]
+    found = [x for x in con.check_xdc(r["xdc"], board_dir, spec_ports=spec_ports_of(s), spec_clocks=spec_clocks_of(s), requested=requested_ports_of(s), tied=tied_ports_of(s)) + con.check_xdc_safety(r["xdc"])]
     wrote = None
     if write:
         p = s.jail.resolve("design.xdc", write=True)
@@ -1652,10 +1658,10 @@ def board_constraints_sdc(s: Session, board_dir: Path, map: list[dict[str, str]]
         return {"output": "board resources (name[first:last]):\n" + con.describe_catalogue(cat) + "\nThis board is built by Quartus: the tool writes design.sdc "
                 "(timing only) and the flow assigns the pins by port name, so each top-level port uses the board's own name in capitals (LEDR, KEY; one "
                 "bit may be a one-bit port without the brackets: KEY0 is KEY[0], ARDUINO_IO0 is ARDUINO_IO[0]).", "resources": sorted(cat)}
-    r = sdc.generate_sdc(board_dir, map)
+    r = sdc.generate_sdc(board_dir, map, tied_ports_of(s))
     if not r["ok"]:
         return {"ok": False, "output": "not written:\n" + "\n".join(r["errors"]), "errors": r["errors"]}
-    found = sdc.check_sdc(r["sdc"], board_dir) + sdc.check_sdc_safety(r["sdc"])
+    found = sdc.check_sdc(r["sdc"], board_dir, tied_ports_of(s)) + sdc.check_sdc_safety(r["sdc"])
     wrote = None
     if write:
         p = s.jail.resolve("design.sdc", write=True)

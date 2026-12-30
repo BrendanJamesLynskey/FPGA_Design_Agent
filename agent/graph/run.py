@@ -855,7 +855,7 @@ def _jail_backend(rt: Runtime, role: str):
             if why:
                 from deepagents.backends.protocol import WriteResult
                 return WriteResult(error=why)
-            bad = check_artefact(_canon(rt, file_path), content)
+            bad = check_artefact(_canon(rt, file_path), content, rt.cfg.board)
             if bad:
                 from deepagents.backends.protocol import WriteResult
                 return WriteResult(error=f"not written: {bad}")
@@ -878,7 +878,7 @@ def _jail_backend(rt: Runtime, role: str):
                 why = None if isinstance(r, str) else jail.content_refusal(_canon(rt, file_path), r[0])
                 if why:
                     return EditResult(error=why)
-                bad = None if isinstance(r, str) else check_artefact(_canon(rt, file_path), r[0])
+                bad = None if isinstance(r, str) else check_artefact(_canon(rt, file_path), r[0], rt.cfg.board)
                 if bad:
                     return EditResult(error=f"not written: {bad}")
             return super().edit(file_path, old_string, new_string, replace_all)
@@ -972,7 +972,7 @@ def _validating_state_backend(rt: Runtime):
 
     class ValidatingStateBackend(StateBackend):
         def write(self, file_path, content):
-            bad = check_artefact(_canon(rt, file_path), content)
+            bad = check_artefact(_canon(rt, file_path), content, rt.cfg.board)
             if bad:
                 return WriteResult(error=f"not written: {bad}")
             return super().write(file_path, content)
@@ -982,7 +982,7 @@ def _validating_state_backend(rt: Runtime):
             if fd is not None and fd.get("encoding") != "base64":
                 r = perform_string_replacement(file_data_to_string(fd), old_string, new_string, replace_all)
                 if not isinstance(r, str):
-                    bad = check_artefact(_canon(rt, file_path), r[0])
+                    bad = check_artefact(_canon(rt, file_path), r[0], rt.cfg.board)
                     if bad:
                         return EditResult(error=f"not written: {bad}")
             return super().edit(file_path, old_string, new_string, replace_all)
@@ -2075,6 +2075,8 @@ def node_work(state: State) -> dict:
         if n == 9:                                       # brief 221: instrument steps for the requirements an instrument can check (no lab file: nothing written)
             from hil import lab_bringup
             lab_bringup.apply_to_design(rt.design, _spec(rt))
+            from flow import safety_points
+            safety_points.put_in_bringup(rt.design, _spec(rt))        # brief 493: first in the guide
         if len(svc) == 3:                                # brief 411 (with a service off, a line about a given artefact is a finding, not a role's to mend)
             told.check(rt, state, n)
         files = [p for p in rt.design.rglob("*") if p.is_file() and "build" not in p.relative_to(rt.design).parts
@@ -2389,6 +2391,8 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         for i, (qt, qd, qr) in enumerate(_assur.structure_questions(spec, rec["effective"])):
             ask_one(Question(id=f"s{i + 1}", text=qt, default=qd, reason=qr))
         spec["dependability"] = [{"question": q.text, "answer": q.answer, "status": q.status} for q in iv.questions if q.id.startswith("s")]
+    from flow import safety_points
+    spec = safety_points.in_spec(spec)                            # brief 493: "don't care" does not settle what can damage the board
     (rt.design / "spec.yaml").write_text(yaml.safe_dump(spec, sort_keys=False))
     from agent.graph.lab_interview import record_answers as _lab_record
     _lab_record(rt.design, spec.get("resolved_questions") or [])     # brief 221: the answers about the bench go into the design's lab.yaml, with provenance

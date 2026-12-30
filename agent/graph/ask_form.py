@@ -26,6 +26,7 @@ from typing import Any, Callable
 
 from agent.core.prompts import load as _p
 from agent.graph import interview as IV
+from flow import safety_points
 
 FIRST, SECOND = 8, 3
 MAX_WORDS, HARD_WORDS, MAX_CHOICES, WHY_WORDS = 25, 32, 6, 20
@@ -570,6 +571,8 @@ def run(rt: Any, iv: IV.Interview, spec: dict[str, Any], opened: list[dict], who
             return {"questions": qs, "settle": {str(k): v for k, v in s.items()}, "free": {k: put[n - 1]["ask"] for k, n in f.items()}, "log": log}
         two = step("second", _key(key, answers), make_second)
         settle, free = {int(k): v for k, v in (two.get("settle") or {}).items()}, two.get("free") or {}
+        risky = {q["ask"] for q in put if safety_points.is_hazard(q["ask"], str(q.get("why") or ""))}
+        free = {k: ask for k, ask in free.items() if ask not in risky}                  # brief 493: nothing is set free by a point that can damage the board
         if two.get("questions"):
             put_round(rt, iv, 2, two["questions"], who, request, level)
     for form in ours:
@@ -626,5 +629,6 @@ def note(rt: Any, role: str) -> str:
     if not on(getattr(rt, "cfg", None)) or role not in ("clarify", "model", "tests", "rtl"):
         return ""
     from agent.graph import answers_kept
-    asks = [str(r["question"]) for r in answers_kept.load(getattr(rt, "run_dir", None)) if r.get("dont_care")]
+    asks = [str(r["question"]) for r in answers_kept.load(getattr(rt, "run_dir", None)) if r.get("dont_care")
+            and not safety_points.is_hazard(str(r["question"]), str(r.get("default_reason") or ""))]                # brief 493: that one is open, not free
     return _p("graph/ask_form/free_note") + "\n".join(f"- {a}" for a in asks) + "\n" if asks else ""

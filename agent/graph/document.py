@@ -39,6 +39,7 @@ from typing import Any, Callable
 import yaml
 
 from flow import handover as H
+from flow import safety_points
 
 ROOT = H.ROOT
 LLM = Callable[[str, str], str]
@@ -785,6 +786,7 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
     if sp_gap:
         gap("simulated_parameters", sp_gap)
     seg_gap, seg_q = segment_order(design)
+    safe = [p["point"] for p in safety_points.points(spec)]                 # brief 493: first among the open questions
     if seg_gap:
         gap("seg_bit_order", seg_gap)
     if (tl := tautologies(design)):
@@ -858,9 +860,10 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
                if vg and (design / "tests" / f"test_{design.name}_rtl.py").is_file() else []),
              {"what": "rebuild the bitstream with the flow", "cmd": f"flow/run_vivado.sh {rd} base", "heavy": True,
               "minutes": base_min, "needs": f"Vivado {rel_now} and a heavy slot" + base_mem}],
-         "evidence": ev, "measurements": ms, "gaps": gaps, "next_steps": ["WRITE"], "open_questions": [seg_q] if seg_q else [],
+         "evidence": ev, "measurements": ms, "gaps": gaps, "next_steps": ["WRITE"], "open_questions": [*safe, *([seg_q] if seg_q else [])],
          **({"numbers_allow": allow} if (allow := [*(cited_lines(seg_gap, seg_q, sp_gap) if (seg_gap or sp_gap) else []),
-                                                   *({"token": n, "reason": "a number in the customer's statement the flow quotes in a gap"} for n in sorted(quoted))]) else {}),
+                                                   *({"token": n, "reason": "a number in the customer's statement the flow quotes in a gap"} for n in sorted(quoted)),
+                                                   *({"token": n, "reason": "a number in the open safety point the flow quotes"} for n in sorted(set(H.NUMWORD.findall(" ".join(safe))) - quoted))]) else {}),
          "history": [{"date": _date(run_id), "brief": "agent run",
                       "note": ("resumed from an earlier handover (summary.json resumed_from names it); " if resumed_from else "")
                       + "produced by the agent graph; stages that passed: " + (", ".join(passed) or "none")

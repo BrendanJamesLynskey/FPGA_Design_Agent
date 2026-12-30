@@ -500,6 +500,7 @@ def build(design: Path, runs: Path | None, also: list[Path] | None = None, cover
     entries = [e for e in (plan.get("proof") or []) if isinstance(e, dict)]
     re_entries, _bad = vg.replan_entries(plan, spec_reqs)
     gates_json = json.loads(gates.read_text()) if gates and gates.exists() else None
+    gate_names = vg.analysis_gates(spec.get("board"))                       # brief 493
     hw_json = json.loads(hw.read_text()) if hw and hw.exists() else None
     elems, binds = rtl_elements(rtl_files, chk_dir, known)
 
@@ -530,7 +531,7 @@ def build(design: Path, runs: Path | None, also: list[Path] | None = None, cover
                     rp = e.get("replan")
                     if rp:
                         a = by_name.get(("test", str(e["artefact"]))) if rp["to"] == "simulation" else None
-                        row = vg.trace_table([r], [e], res, fr, gates_json, hw_json)
+                        row = vg.trace_table([r], [e], res, fr, gates_json, hw_json, gate_names)
                         resu = a["result"] if a else (row[0].get("replacement_result", row[0]["result"]) if row else "fail")
                         ver.append({"artefact": str(e["artefact"]), "via": f"replan formal->{rp['to']}", "result": resu, "why": rp["why"],
                                     "detail": f"re-planned ({rp['why']})"})
@@ -541,7 +542,7 @@ def build(design: Path, runs: Path | None, also: list[Path] | None = None, cover
                                     "detail": a["detail"] if a else "named in the testplan proof list but no such .sby job"})
             else:                                           # analysis, hardware: flow gates and bring-up steps
                 es = [e for e in entries if e.get("requirement") == rid and e.get("method") == m and e.get("artefact")]
-                for row in vg.trace_table([{"id": rid, "proof": [m]}], es, res, fr, gates_json, hw_json):
+                for row in vg.trace_table([{"id": rid, "proof": [m]}], es, res, fr, gates_json, hw_json, gate_names):
                     if row["artefact"] != "-":
                         ver.append({"artefact": row["artefact"], "via": "testplan proof", "result": row["result"],
                                     "detail": row["detail"], **({"awaiting": True} if row.get("awaiting") else {})})

@@ -61,6 +61,13 @@ EXC-IGNORED-CE-SYNC (information only, brief 465): the same for the library's ow
 and a design whose XDC has a false path from the input port already covers it. No edit of the design removes the library's row. Only a row with exactly
 that text, beyond our XDC files, whose paths are all taken by false paths that are not themselves ignored; its multicycle rows fail as before.
 
+EXC-IGNORED-FLOW-XPM-FIRST-STAGE (information only, brief 493): the same for the flow's own copy of AMD's rule for the first stage of an XPM synchroniser
+(flow/xpm_cdc.tcl writes ``set_false_path -to`` the first stages, as xpm_cdc_single and xpm_cdc_array_single do). ``set_false_path -from [get_ports ...]`` on an
+asynchronous input is what UG949 recommends (v2025.2, p. 178), and UG974 (v2026.1, p. 7) needs no other constraint on a macro whose SRC_INPUT_REG is 0, so a
+design that writes it is right and the flow's copy is the redundant one. Until brief 493 this row failed the design. Only a row beyond our XDC files that
+names nothing but first-stage data pins, and whose paths are all taken by false paths that are not themselves ignored: a clock group over it, the
+same line in the design's XDC, and any other status still fail.
+
 Each failure names the exception's XDC file and line where it can be found: report_exceptions numbers exceptions by
 ``Position``, the order in which timing constraints were read (``xdc_positions``, checked against the fixtures of
 brief 20), and the log names file and line for its messages. Raw tool text only, no fix hints.
@@ -101,6 +108,9 @@ GT_WIZARD_TOKENS = ("reset_synchronizer", "bit_synchronizer", "gtwiz_reset_inst"
 METHODOLOGY_RULES = ("TIMING-24", "TIMING-29", "TIMING-46", "TIMING-47", "XDCH-1")
 
 
+_STATUS = re.compile(r"(?:(?:Totally|Partially) overridden|Non-existent|Invalid)\b.*")
+
+
 def _table(text: str) -> list[dict[str, str]]:
     """The rows of a report_exceptions table: the header line starting ``Position`` and its dashed rule give the
     column spans; a row is a line whose first column is a number."""
@@ -113,7 +123,7 @@ def _table(text: str) -> list[dict[str, str]]:
             rows = []
             for row in lines[i + 2:]:
                 if not row.strip():
-                    if rows:
+                    if rows and not row:             # the empty line after the table; a line of spaces is inside a wrapped cell (brief 493)
                         break
                     continue
                 if not re.match(r"\d+\s", row):
@@ -128,7 +138,12 @@ def _table(text: str) -> list[dict[str, str]]:
                 for k, (a, b) in enumerate(spans):
                     end = spans[k + 1][0] if k + 1 < len(spans) else len(row)
                     cells.append(row[a:end].strip())
-                rows.append(dict(zip(names, cells)))
+                got = dict(zip(names, cells))
+                m = _STATUS.search(row)
+                if m and "Status" in got and not _STATUS.match(got["Status"]):          # brief 493: a list of pins printed over several lines pushes the last columns left
+                    to, setup, hold = (re.split(r"\s{2,}", row[spans[names.index("To")][0]:m.start()].rstrip()) + ["", ""])[:3]
+                    got.update({"To": to, "Setup": setup, "Hold": hold, "Status": m.group().strip()})
+                rows.append(got)
             return rows
     return []
 
@@ -218,6 +233,20 @@ def is_ce_sync_first_stage(row: dict[str, Any], last_own_position: int, ignored_
         return False
     m = re.fullmatch(r"Totally overridden path by (FP \d+(?:\s+-\s+FP \d+)*)", (row.get("Status") or "").strip())
     return bool(m) and not {int(n) for n in re.findall(r"\d+", m.group(1))} & ignored_positions
+
+
+def is_flow_xpm_first_stage(row: dict[str, Any], last_own_position: int, ignored_positions: set[int]) -> bool:
+    """Brief 493: an ignored row that is the flow's own copy of AMD's false path to the first stage of the XPM synchronisers (flow/xpm_cdc.tcl, applied after every XDC
+    file), every path of which other false paths, themselves not ignored, already take. A clock group or a delay bound over it, or the same line in an XDC file, is not this."""
+    if row["position"] <= last_own_position or (row.get("Setup"), row.get("Hold")) != ("false", "false"):
+        return False
+    frm, thr, to = (re.sub(r"[\s\\]+", "", row.get(c, "")) for c in ("From", "Through", "To"))
+    m = re.fullmatch(r"\[get_pins(?:\[list((?:\{[^{}]+\})+)\]|(\{[^{}]+\}))\]", to)
+    pins = re.findall(r"\{([^{}]+)\}", (m.group(1) or m.group(2))) if m else []
+    if (frm, thr) != ("*", "*") or not pins or not all(re.fullmatch(r"\S*\bsyncstages_ff_reg\[0\](?:\[\d+\])?/D", p) for p in pins):
+        return False
+    st = re.fullmatch(r"Totally overridden path by (FP \d+(?:\s+-\s+FP \d+)*)", (row.get("Status") or "").strip())
+    return bool(st) and not {int(n) for n in re.findall(r"\d+", st.group(1))} & ignored_positions
 
 
 def _norm_obj(text: str) -> str:
@@ -566,6 +595,13 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
                      "note": "the library's false path to the first stage of a ce_sync: other false paths already take all of it, so the crossing is excepted either way",
                      "vivado": {k: v for k, v in r.items() if k in ("From", "Through", "To", "Setup", "Hold")}})
     ign = [r for r in ign if r not in ce_rows]
+    first_rows = [r for r in ign if is_flow_xpm_first_stage(r, last_own, ign_pos)]
+    for r in first_rows:
+        info.append({"rule": "EXC-IGNORED-FLOW-XPM-FIRST-STAGE", "position": r["position"], "status": r.get("Status"),
+                     "note": "the flow's false path to the first stage of the XPM synchronisers: other false paths already take all of it, so the crossing is excepted either way",
+                     "vivado": {k: v for k, v in r.items() if k in ("From", "Through", "To", "Setup", "Hold")}})
+    ign = [r for r in ign if r not in first_rows]
+    debug_ip |= {r["position"] for r in first_rows}
     debug_ip |= {r["position"] for r in ce_rows}
     debug_ip |= {r["position"] for r in xpm_rows}      # their coverage-0 entries are excused with the debug-core ones (same set below)
     has_wiz = any("gtwizard_ultrascale" in x.read_text(errors="replace")[:20000] for x in sorted((d / "ip").glob("*/*.xci"))) if (d / "ip").is_dir() else False

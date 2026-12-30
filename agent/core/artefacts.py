@@ -45,8 +45,9 @@ def _mapping(rel: str, text: str) -> tuple[dict[str, Any] | None, str | None]:
     return data, None
 
 
-def check_testplan(data: dict[str, Any]) -> list[str]:
-    """What flow/verif_gates.py reads from a testplan, as problems (empty list: it can read it)."""
+def check_testplan(data: dict[str, Any], board: str | None = None) -> list[str]:
+    """What flow/verif_gates.py reads from a testplan, as problems (empty list: it can read it). Brief 493: an analysis proof that names a gate the board's build does not
+    have is one of them (``unknown_analysis_refs``, the same code V1 runs)."""
     errs = [f"missing key {k!r}" for k in PLAN_KEYS if k not in data]
     b = data.get("bench")
     if "bench" in data and not (isinstance(b, dict) and isinstance(b.get("modules"), list) and b.get("dir")):
@@ -75,7 +76,8 @@ def check_testplan(data: dict[str, Any]) -> list[str]:
                                                and e.get("method") in PROOF_METHODS for e in pr):
             errs.append("'proof' must be a list of mappings {requirement: <spec.yaml requirement id>, method: "
                         f"{'|'.join(PROOF_METHODS)}, artefact: <test, formal job, bring-up step or flow gate>}}")
-    return errs
+    from flow.verif_gates import unknown_analysis_refs
+    return errs + unknown_analysis_refs(data, board)
 
 
 def check_probes(data: dict[str, Any]) -> list[str]:
@@ -83,8 +85,8 @@ def check_probes(data: dict[str, Any]) -> list[str]:
     return cp(data)
 
 
-def check_artefact(rel: str, content: str) -> str | None:
-    """One clear error for a malformed known artefact, or ``None``. ``rel`` is design-relative."""
+def check_artefact(rel: str, content: str, board: str | None = None) -> str | None:
+    """One clear error for a malformed known artefact, or ``None``. ``rel`` is design-relative; ``board`` is the run's."""
     rel = rel.lstrip("/")
     low = rel.lower()
     if low == "spec.yaml":
@@ -98,7 +100,7 @@ def check_artefact(rel: str, content: str) -> str | None:
         data, err = _mapping(rel, content)
         if err:
             return err
-        errs = check_testplan(data)
+        errs = check_testplan(data, board)
         return f"{rel}: {'; '.join(errs)}" if errs else None
     if low == "build.yaml":
         data, err = _mapping(rel, content)
