@@ -31,7 +31,7 @@ def build() -> dict:
         assert g["state"] == "Design aim" or g["records"], f"{g['id']}: {g['state']} without a record"
         assert not re.search(r"\d", " ".join(g[k] for k in ("title", "text", "how", "catch"))), f"{g['id']}: a figure typed in the prose"
         g["records"] = [expertise.link(r) for r in g["records"]]
-    front = [*y["problem"].values(), *(y["adds"][k] for k in ("heading", "link")), *(x["text"] for k in ("adds", "progress") for x in y[k]["points"]), y["progress"]["who"], *y["shown"]["points"], y["author"]["who"], y["example"]["request"], y["example"]["open"], *(c[k] for c in y["example"]["choices"] for k in ("choice", "see")), *(x["text"] for x in y["status"]["lines"]), y["passes"]["heading"], y["passes"]["lead"], *(c[k] for c in y["passes"]["cases"] for k in ("title", "fine", "wrong")), *(y["passes"]["edges"][k] for k in ("heading", "text", "label")), y["next"]["sister"]]
+    front = [*y["problem"].values(), *(y["adds"][k] for k in ("heading", "link")), *(x["text"] for k in ("adds", "progress") for x in y[k]["points"]), y["progress"]["who"], *y["shown"]["points"], y["author"]["who"], y["example"]["request"], y["example"]["open"], *(c[k] for c in y["example"]["choices"] for k in ("choice", "see")), *(x["text"] for x in y["status"]["lines"]), y["passes"]["heading"], y["passes"]["lead"], *(c[k] for c in y["passes"]["cases"] for k in ("title", "fine", "wrong")), *(y["passes"]["edges"][k] for k in ("heading", "text")), y["next"]["sister"]]
     assert not any(re.search(r"\d", t) for t in front), "the home page states the aim and holds no figure (brief 436)"
     j = lambda p: json.loads((ROOT / p).read_text())                                    # noqa: E731
     bring = j("site/data/board.json")["agent_bringups"]
@@ -131,7 +131,7 @@ def passes(H: dict) -> str:
     cards = "".join(f'<li>{_fault(c)}<p><strong><a href="{e(c["href"])}">{e(c["title"])}</a></strong></p><p>{e(c["fine"])}</p><p><b>{e(c["wrong"])}</b>{" " + e(c["by"]) if c.get("by") else ""}</p></li>'
                     for c in X["cases"])
     return (f'<h2 id="passes">{e(X["heading"])}</h2><p>{e(X["lead"])}</p><ul class="passes">{cards}</ul>'
-            f'<details class="more" id="edges-home"><summary>{e(X["edges"]["heading"])}</summary><p>{e(X["edges"]["text"])} <a href="{e(X["edges"]["href"])}">{e(X["edges"]["label"])}</a>.</p></details>')
+            f'<details class="more" id="edges-home"><summary>{e(X["edges"]["heading"])}</summary><p>{e(X["edges"]["text"])}</p></details>')
 
 
 def next_step(H: dict) -> str:
