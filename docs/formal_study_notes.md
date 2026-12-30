@@ -18,7 +18,7 @@ liveness, fairness and the ranking function; 8 abstraction; 9 the mutants; 10 re
 | `rm_gp_props.sv` | the properties and their helper invariants, one module bound to `rate_match_gp` |
 | `rm_gp_bind.sv` | the `bind` line (the RTL is not touched) |
 | `rm_gp_fv_top.sv` | the harness: the block with two free clocks and free inputs |
-| `xpm_formal.sv` | formal stand-ins for the three AMD clock-crossing macros the block instantiates (section 4) |
+| `xpm_formal.sv` | formal stand-ins for the three AMD clock domain crossing macros the block instantiates (section 4) |
 | `rm_gp.sby` | the SymbiYosys jobs: `safety_bmc`, `safety_prove`, `progress_bmc`, `progress_prove`, `cover` |
 | `run_formal.py` | runs the jobs and the mutants, writes the result files; also called by `tests/test_b115_formal.py` and CI |
 

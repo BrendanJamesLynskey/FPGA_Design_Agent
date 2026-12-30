@@ -91,7 +91,7 @@ file and every `sources`, `constraints` and `ip_tcl` entry then join its `checks
 ## Lean proofs (`formal_lean`, brief 125)
 
 Lean 4 is used narrowly: for datapath algorithms and arithmetic identities where per-width SymbiYosys proofs do not cover the claim ("proved for all widths"), and as a
-spec-checking role (a theorem statement is a precise requirement that a human reads). SymbiYosys stays the tool for control, handshakes, FIFOs and clock crossings. Background and
+spec-checking role (a theorem statement is a precise requirement that a human reads). SymbiYosys stays the tool for control, handshakes, FIFOs and clock domain crossings. Background and
 the survey are in [lean_assessment.md](lean_assessment.md); the Lean project is [formal/lean](../formal/lean/README.md). Code: `flow/lean_tier.py`; tests `flow/tests/test_125_lean_tier.py`.
 
 An item names the theorem and how the Lean model meets the RTL:

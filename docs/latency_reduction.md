@@ -8,7 +8,7 @@ characterisation) is planned in [latency_phase2_plan.md](latency_phase2_plan.md)
 ## Two different critical paths
 
 - The **timing-critical path** has the worst slack. It limits the clock period.
-- The **latency-critical path** is the chain of registers and clock crossings from the first bit of the input on the wire to the first bit
+- The **latency-critical path** is the chain of registers and clock domain crossings from the first bit of the input on the wire to the first bit
   of the output on the wire. Its latency is (registers on that chain) x (clock period), plus the transceiver (GT) and the optics.
 
 Cutting a register usually beats shaving picoseconds. Shaving picoseconds matters only when it lets the clock go faster or lets two stages
@@ -18,7 +18,7 @@ merge into one. A loop that confuses the two shortens the wrong path.
 
 | Tool | What it returns | Where the numbers come from |
 | --- | --- | --- |
-| `latency_path(path, refresh)` | every register and clock crossing of the chain (`tick_to_trade` or `echo`) with its clock domain, clocks and ns added, cumulative clocks, the registers it is made of and, when a post-route checkpoint has been read, the setup slack of those registers, marked timing-critical when below 0.30 ns | the design's `latency_stages.yaml` (structure, written from the RTL), the whole-core bench (`refresh` re-runs it, about a minute; simulation only), `flow/latency/netlist_slack.tcl` on a post-route checkpoint |
+| `latency_path(path, refresh)` | every register and clock domain crossing of the chain (`tick_to_trade` or `echo`) with its clock domain, clocks and ns added, cumulative clocks, the registers it is made of and, when a post-route checkpoint has been read, the setup slack of those registers, marked timing-critical when below 0.30 ns | the design's `latency_stages.yaml` (structure, written from the RTL), the whole-core bench (`refresh` re-runs it, about a minute; simulation only), `flow/latency/netlist_slack.tcl` on a post-route checkpoint |
 | `latency_budget(path, refresh)` | the table to reason from: per stage the clocks, ns, why it exists, what removing it risks, the technique that removes it, the clocks that could come out; then the board's share (GT, optics, wire-to-wire from the recorded stage 3 run) and the unattributed residual | as above, plus `results/b96/hw/*/stage3.json` |
 
 Both **reconcile**: the stage clocks, summed per segment, must equal what the bench measured (the 96 numbers: 11 digital clocks from the GT

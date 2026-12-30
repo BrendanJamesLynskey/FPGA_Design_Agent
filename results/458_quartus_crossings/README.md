@@ -1,7 +1,7 @@
 # Brief 458: clock crossings and timing exceptions judged on the Quartus flow
 
 No agent was run and no board was used. The gates and what each one judges are in
-[docs/quartus_back_end.md](../../docs/quartus_back_end.md#clock-crossings-on-the-devices-own-netlist-brief-458); the seeded faults and their
+[docs/quartus_back_end.md](../../docs/quartus_back_end.md#clock-domain-crossings-on-the-devices-own-netlist-brief-458); the seeded faults and their
 harmless twins are under [flow/quartus/proof/faults](../../flow/quartus/proof/faults) (f20 to f39).
 
 No Quartus figures are published here (licence section 2.2.8).

@@ -81,7 +81,7 @@ missing fails the gate that reads it.
 | `rtl_methodology_no_critical` | not judged | n/a | Quartus Standard/Lite has no methodology check on the elaborated RTL |
 | (synthesis failure stops the flow) | `post_synth_analysis_ok` | n/a | `<top>.map.rpt` Analysis & Synthesis Status is Successful |
 | `post_synth_no_unconstrained_endpoints` | same name | partly | the Timing Analyzer's unconstrained-path report on the netlist after synthesis (`post_map.sta.rpt`), every count 0 |
-| `post_synth_cdc_no_critical`, `post_synth_cdc_structure_clean` | `post_synth_cdc_synchronised` | partly | Design Assistant's clock-crossing rules D101 and D103, on a stand-in family (below). A finding is open after synthesis and answered by the routed netlist ("The netlist decides", below). It is a rule check on structure, not Vivado's CDC report, so the Vivado gates stay in `not_judged` by name |
+| `post_synth_cdc_no_critical`, `post_synth_cdc_structure_clean` | `post_synth_cdc_synchronised` | partly | Design Assistant's clock domain crossing rules D101 and D103, on a stand-in family (below). A finding is open after synthesis and answered by the routed netlist ("The netlist decides", below). It is a rule check on structure, not Vivado's CDC report, so the Vivado gates stay in `not_judged` by name |
 | (part of the `resets` checks) | `post_synth_reset_synchronised` | partly | Design Assistant's reset rules R101 to R105, on the stand-in |
 | (latch, gated-clock and loop rules of `drc_clean`) | `post_synth_structure_rules_clean` | partly | Design Assistant's rules C101, C102, A101, A103, A104, A107 and A108, on the stand-in |
 | (none: stricter than the Vivado flow) | `post_synth_async_inputs_synchronised` | n/a | the design's own netlist: an input pin with a false path must reach a register that feeds only one more register (or the asynchronous clears of a reset synchroniser) |
@@ -107,7 +107,7 @@ missing fails the gate that reads it.
 | `drc_clean` | not judged | n/a | Design Assistant's structure rules are a gate of their own after synthesis (above); critical warnings and pins have their own gates |
 | (critical warnings are judged per report) | `no_critical_warnings` | n/a | no Critical Warning line in the map, fit, sta or asm report |
 | `methodology_no_critical` | not judged | n/a | no report_methodology counterpart |
-| `cdc_no_critical` | not judged | n/a | no report_cdc counterpart in Quartus Standard/Lite. `crossings_have_synchronisers` answers its main question only (see "Clock crossings on the device's own netlist") |
+| `cdc_no_critical` | not judged | n/a | no report_cdc counterpart in Quartus Standard/Lite. `crossings_have_synchronisers` answers its main question only (see "Clock domain crossings on the device's own netlist") |
 | `post_route_qor_assessment` | not judged | n/a | no report_qor_assessment counterpart |
 | `power_junction_ok` | not judged | n/a | the Power Analyzer (`quartus_pow`) is not run |
 | `exceptions_clean`, `io_timing_clean` | not judged | n/a | our checks read Vivado reports |
@@ -139,7 +139,7 @@ Recorded and not judged, with the reason:
   read register with an initial 1, as seeded here, kept both the level and the memory block, so no rule was written for it.
 * **Attributes that are hints** (`ram_style` and others) and `ASYNC_REG` are recorded as warnings.
 
-### Clock crossings on the device's own netlist (brief 458)
+### Clock domain crossings on the device's own netlist (brief 458)
 
 `constraint_checks.tcl` also lists every register-to-register path between two clocks after the fit (`crossings.txt`), cut or timed, with what the
 end node feeds and what feeds it. `flow/quartus/crossings.py` reads that list beside `report_metastability`, `report_clock_transfers`,
@@ -242,7 +242,7 @@ What this can surprise you with:
 * D101 and D103 look at data only. A register that crosses into an asynchronous clear is judged by the reset rules R101 to R105, which stay failures after synthesis.
 * The names are compared as they stand. A register that the device's own synthesis renamed or moved into a memory block has no answer and fails.
 
-### Clock crossings, resets and structure: what is checked and on what (brief 352)
+### Clock domain crossings, resets and structure: what is checked and on what (brief 352)
 
 Design Assistant (`quartus_drc`) does not support MAX 10. The flow maps the same sources and the same `design.sdc` to a stand-in family and
 runs Design Assistant there (`build/base/design_assistant/`, `flow/quartus/structure.py`). So its findings are about the RTL's structure; they say
@@ -262,7 +262,7 @@ The tests are seeded faults in synthetic form: a missing synchroniser, a raw res
 | Stage | On this board |
 |---|---|
 | Constraints (3) | `board_constraints` writes `design.sdc`: the board clock, `derive_clock_uncertainty`, and false paths on the asynchronous inputs and slow outputs the board file names. An `.xdc` listed or lying in the design is an error (rule FDA-SDC-1). Code: `agent/core/constraints_sdc.py` |
-| Roles' instructions | the constraints, clock-crossing and stage 9 instructions, the tool descriptions and the knowledge skills are chosen by the board's vendor. A test assembles every role's request for this board and fails on AMD-only advice (`agent/tests/test_352_vendor_advice.py`) |
+| Roles' instructions | the constraints, clock domain crossing and stage 9 instructions, the tool descriptions and the knowledge skills are chosen by the board's vendor. A test assembles every role's request for this board and fails on AMD-only advice (`agent/tests/test_352_vendor_advice.py`) |
 | Stages 4 to 8 | judged on the gates above. Every stage also needs `build_matches_design`: it fails when the design has an `.xdc`, an SDC command outside the allow-list or a wrong or missing board clock, or when the sources or constraints changed after the reports were made. A failed gate goes to its owner: pins, clocks and unconstrained paths to the constraints stage; synthesis errors, crossings, resets, structure and timing to the RTL. There is no separate placement stage: it is judged by the routed result |
 | Stage 9 | one build. It stops for the owner's approval, bound to the SHA-256 of the `.sof`. An approved run loads that `.sof` into SRAM, checks the board over the UART and records it (see "On the board"). With no board, no adapter or a load that was not confirmed it stops with the reason, and asks for no repair of the design |
 | `check` tool | the checks that read the sources only; it never starts Vivado here |
@@ -393,7 +393,7 @@ the register map, is to read the device's JTAG USERCODE after loading: Quartus s
 - Debug: no Signal Tap variant.
 - Constraints: a `set_max_delay` removed by a more specific `set_max_delay` is not reported.
 - Attributes: only the four names above are judged.
-- CDC: Quartus has no report_cdc counterpart here; what the crossing gates do not answer is listed under "Clock crossings on the device's own netlist".
+- CDC: Quartus has no report_cdc counterpart here; what the crossing gates do not answer is listed under "Clock domain crossings on the device's own netlist".
 - The power analyser, the methodology and QoR checks (see the gate table).
 - Cyclone IV/V families, VHDL tops, non-ANSI or parameterised port lists, IP generation, a build cache.
 - The board's VGA, SDRAM, accelerometer and ADC pins (not in `pins.yaml` yet).
