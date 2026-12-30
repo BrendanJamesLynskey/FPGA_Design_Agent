@@ -10,7 +10,7 @@ the SystemVerilog, and drives the simulators and the vendor tools to a bitstream
 the customer in every measured run.
 
 **How this project can add value to a model.** Capable models can already write and build FPGA code. A forward-deployed
-engineer (FDE) works between a customer and the model. FPGA Force acts as a specialist FDE for FPGA development: the aim is that the right
+engineer (FDE) sits with the customer and turns what they want into something that can be built. FPGA Force acts as a specialist FDE for FPGA development: the aim is that the right
 thing gets built, and that the engineer using it can see that it was.
 
 - **Requirements:** FPGA knowledge, used to question the request until the specification can be read only one way.
@@ -36,7 +36,8 @@ off in every recorded run), and otherwise the spec counts as signed off once no 
 
 ## How a run goes
 
-1. **Interview.** The agents ask what the request left out and write the spec, for the engineer to agree. In every measured run a model stood in for the engineer.
+1. **Interview.** The agents ask what the request left out and write the spec, for the engineer to agree. The [Navigator](navigator/README.md) asks
+   [short questions with choices](docs/ask_form.md); no design has yet reached a bitstream from that form. In every measured run a model stood in for the engineer.
 2. **Design.** An architecture, then a golden model (from the spec alone) and the SystemVerilog, written by separate agents.
 3. **Check.** Simulation against the model, lint, deliberate bugs that the tests must catch.
 4. **Build.** The vendor tools, in the stages of AMD's UltraFast methodology, each stage ending in a gate run by code.

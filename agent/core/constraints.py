@@ -17,6 +17,9 @@ Rules (raw findings, rule id plus the offending line; no fix hints):
   enable that makes the path multi-cycle: a word such as enable, en, CE, "1 in N", "every N") and to
   ``set_max_delay -datapath_only`` (the comment must name the synchroniser or crossing structure: sync, synchroniser,
   ASYNC_REG, Gray, handshake, FIFO, XPM).
+- Brief 493, over ``FDA-CON-3``, ``-7`` and ``-8``: a signal on a connector keeps its own name (``spi_cs_n``) on the top when spec.yaml ties the port to a connector pin
+  (``flow/connector_ports.py``) and design.xdc puts it on exactly that pin. Another pin is ``FDA-CON-3``; a pin used twice is ``FDA-CON-4``; a near miss of a board name, a
+  signal tied to no pin and a renamed fixed peripheral (LED, switch, display) stay ``FDA-CON-7``.
 - ``FDA-CON-10`` (brief 20) a ``set_multicycle_path N -setup`` with no ``set_multicycle_path N-1 -hold`` on the same
   ``-from``/``-through``/``-to`` (any ``-start``/``-end`` choice): the hold check then moves N-1 cycles with the
   capture edge (UG903 ch. 5; brief 20 E2 measured it: Vivado raises only XDCH-1, a Warning, and hold fails by 4.7 ns at
@@ -86,7 +89,7 @@ from typing import Any
 
 import yaml
 
-from flow import spec_read
+from flow import connector_ports, spec_read
 from tools.inventory_check import board_gt_pins, parse_gt_pins, parse_xdc  # noqa: F401  (brief 336)
 
 #: brief 420: the one text on an unused input, in every message that asks for a port the design may not use; what it says is what the write tool accepts
@@ -253,10 +256,29 @@ def connector_clock_pins(xdc_text: str) -> dict[str, str]:
     return {m.group(1): m.group(2) for m in map(row.search, xdc_text.splitlines()) if m}
 
 
-def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clocks: Any = None, requested: Any = None) -> list[dict[str, Any]]:
+def on_board_clocks(spec_clocks: Any, tied: dict[str, connector_ports.Pin] | None) -> list[str]:
+    """Brief 493: the spec's clock-role ports without the ones that come in on a connector (an SPI clock), so that the only one left can be the board's clock (brief 319)."""
+    off = {_base(p) for p in tied or {}}
+    return [c for c in spec_clocks or [] if _base(c) not in off]
+
+
+def tied_port_problem(port: str, pin: str, tie: connector_ports.Pin, by_pin: dict[str, str], requested: Any = None) -> tuple[str, str] | None:
+    """Brief 493: ``(rule, message)`` for a port with a name of its own that spec.yaml ties to a connector pin, or None when design.xdc puts it on exactly that pin."""
+    near = None if _base(port) in (requested or ()) else connector_ports.near_board_name(port, set(by_pin.values()))
+    if near:
+        return "FDA-CON-7", (f"port {port} is a near miss of the board's own port name {near} and would be read as it. Name it for the signal it carries, or use {tie.port}, the "
+                             f"board's name for the pin spec.yaml ties it to")
+    if pin != tie.pin:
+        return "FDA-CON-3", (f"{port} on {pin}{f' ({by_pin[pin]})' if pin in by_pin else ''}, but spec.yaml ties {port} to {tie.port}, which is {tie.pin}")
+    return None
+
+
+def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clocks: Any = None, requested: Any = None,
+              tied: dict[str, connector_ports.Pin] | None = None) -> list[dict[str, Any]]:
     """``spec_ports`` (brief 309): the spec's port names; one that matches a board port by a unique normalised name (``match_board_ports``) may be the
     design's own name for it in the XDC. ``spec_clocks`` (brief 319): the spec's clock-role ports (``spec_clock_port_names``); the only one is the board's clock.
-    ``requested`` (brief 455): the port names the request fixes (``requested_port_names``); they are the design's own names, checked by pin."""
+    ``requested`` (brief 455): the port names the request fixes (``requested_port_names``); they are the design's own names, checked by pin.
+    ``tied`` (brief 493): the ports spec.yaml ties to a connector pin (``flow.connector_ports``); each keeps its own name on exactly that pin."""
     board = yaml.safe_load((board_dir / "board.yaml").read_text())
     master, _ = parse_xdc((board_dir / board["master_xdc"]).read_text())
     clock_port = board["clock"]["port"]
@@ -312,11 +334,18 @@ def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clock
     out += io_delay_findings(xdc_text, board)
     seen: dict[str, str] = {}
     master_ports = set(master)
-    aliases = match_board_ports(spec_ports, master_ports, spec_clocks, clock_port) if spec_ports else None
+    aliases = match_board_ports(spec_ports, master_ports, on_board_clocks(spec_clocks, tied), clock_port) if spec_ports else None
     for port, (pin, std) in mine.items():
         n = next((i for i, l in enumerate(lines, 1) if f"{{ {port} }}" in l or f"{{{port}}}" in l), 1)
         problem = port_name_problem(port, master_ports, aliases, requested)
-        if problem:
+        tie = (tied or {}).get(port)
+        if tie and port_name_problem(port, master_ports) is not None:          # brief 493: a name of its own, tied to a connector pin
+            if wrong := tied_port_problem(port, pin, tie, by_pin, requested):
+                add(wrong[0], n, wrong[1])
+        elif problem:
+            if _base(port) in {_base(p) for p in spec_ports or []} and _base(port) not in (aliases or {}).get("ambiguous", {}):
+                problem += (". A signal on a connector keeps the name spec.yaml gives it when its ports entry there says which connector pin it is on "
+                            "(board_pin_role: the connector's port in the master XDC); this one's entry names no such pin, or more than one")
             add("FDA-CON-7", n, problem)
         if port in master:                                     # the master's own name: pin and standard must match
             if pin != master[port][0]:
@@ -451,8 +480,16 @@ def spec_clock_port_names(spec: Any) -> list[str]:
     return out
 
 
+def own_name_hint(name: str, tied: dict[str, connector_ports.Pin] | None) -> str:
+    """Brief 493: what to do when the top calls a tied signal by the board's name for its pin."""
+    pins = [t for p, t in (tied or {}).items() if _base(p) == name]
+    return (f" It is on a connector ({', '.join(t.port for t in pins)}), so it keeps its own name: call the top's port {name}, and put it on "
+            f"{', '.join(t.pin for t in pins)} in the constraints") if pins else ""
+
+
 def check_top_ports(top: str, top_ports: set[str] | None, spec_ports: list[str], xdc_ports: set[str] | None,
-                    board_dir: Path, shell: bool, other_module_ports: set[str] | None = None, spec_clocks: Any = None) -> list[dict[str, Any]]:
+                    board_dir: Path, shell: bool, other_module_ports: set[str] | None = None, spec_clocks: Any = None,
+                    tied: dict[str, connector_ports.Pin] | None = None) -> list[dict[str, Any]]:
     """FDA-CON-8 and FDA-CON-9. ``top_ports`` is None when the top module's source does not exist yet (nothing to
     check); ``xdc_ports`` None when there is no design.xdc. Findings have ``file`` "rtl" and line 0.
 
@@ -470,7 +507,7 @@ def check_top_ports(top: str, top_ports: set[str] | None, spec_ports: list[str],
     try:
         _b = yaml.safe_load((board_dir / "board.yaml").read_text())
         from tools.inventory_check import parse_xdc as _parse
-        mapped = match_board_ports(spec_ports, set(_parse((board_dir / _b["master_xdc"]).read_text())[0]), spec_clocks, (_b.get("clock") or {}).get("port"))["mapped"]
+        mapped = match_board_ports(spec_ports, set(_parse((board_dir / _b["master_xdc"]).read_text())[0]), on_board_clocks(spec_clocks, tied), (_b.get("clock") or {}).get("port"))["mapped"]
     except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError):
         mapped = {}
 
@@ -481,7 +518,7 @@ def check_top_ports(top: str, top_ports: set[str] | None, spec_ports: list[str],
         if name not in have and name not in elsewhere and re.split(r"[:.\s]+", name.strip())[-1] not in elsewhere and mapped.get(name) not in have:
             add("FDA-CON-8", f"spec.yaml declares port {name}, but the top module {top} has no port {name}. Every port "
                 f"the spec declares must exist on the top, even when the design does not use it: declare it, never "
-                f"delete it, and {UNUSED_SINK}.")
+                f"delete it, and {UNUSED_SINK}." + own_name_hint(name, tied))
     board = yaml.safe_load((board_dir / "board.yaml").read_text())
     uart = [board["uart"][k]["port"] for k in ("fpga_rx", "fpga_tx") if k in (board.get("uart") or {})]
     if len(uart) == 2:

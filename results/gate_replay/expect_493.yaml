@@ -1,0 +1,7 @@
+# Brief 493: a test plan that proves a requirement by a gate no build has fails when it is read, instead of waiting for a later stage. The first replay was run with an empty list
+# (no change was predicted) and showed this one, which is right: the plan of this kept run cites post_route:cdc for five requirements; the gate is post_route:cdc_no_critical, so
+# the evidence it waited for could never be made. The constraint checks and the exceptions gate move no verdict of the corpus (the replay reads what they recorded).
+expect:
+  - key: "333a2_p5_async_fifo_r1/2.6"
+    fields: [verdict, first_failing_gate, n_fails, route, customer_ok, customer_problems]
+    reason: "REQ-03, REQ-27, REQ-44, REQ-54 and REQ-55 cite post_route:cdc, which no build has"

@@ -1,19 +1,17 @@
 # "Ideas not yet tested" (brief 457; the owner, 28 December). At most eight, the best first. Every idea says what exists today, so that "not tested" stays true: when one
 # is tried, take it out here in the same pull request as its record. The prose holds no figure (site/ideas.py refuses a digit; MAX 10 is a device family's name).
-# `home`: shown on the home page too; risky interfaces are already in the picture of habits there.
+# `home`: shown on the home page too, with this one sentence: why an engineer would want it, and what would end it (`end`, shortened).
 # `acts`: the stages of a project the idea would change, by position in `stages`.
 title: "Ideas not yet tested"
 lede: "Where FPGA Force could go next. None of these has been tested, though parts of some exist, and no gain is claimed."
 note: "Open an idea for why an engineer would want it, what exists today, and what result would keep it or end it."
-direction: "The main direction is to build in what an experienced FPGA engineer knows, to catch mistakes early."
-shown: {text: "On small designs, each with one planted clock-crossing mistake, the flow's check flagged them all. It was written with those mistakes in mind. The vendor tool's report, used alone, missed about half.", label: "The figures", href: "verification.html#caught"}   # brief 488; the record is asserted in site/home.py
-beyond: "Ideas beyond that:"
+direction: "The aim is to build in what an experienced FPGA engineer knows."
 stages: ["Requirements", "Architecture", "Design", "Checks", "Build", "Board"]
 narrow: ["Reqs.", "Arch.", "Design", "Checks", "Build", "Board"]       # the same, on a phone
 figure: "Where in a project each idea would act"
 ideas:
   - id: change
-    home: true
+    home: "Late changes go wrong at the constraint or test nobody revisited; the idea is dropped if it misses one."
     short: "Show what a change touches"
     title: "Show what a changed requirement touches"
     line: "See every block, constraint and check that rests on a requirement before agreeing to change it."
@@ -25,6 +23,7 @@ ideas:
     acts: [0, 1, 2, 3, 4, 5]
     records: [docs/traceability.md, docs/agent.md]
   - id: risky
+    home: "Pin and clock faults show early; dropped if the full design would show them as quickly."
     short: "Risky interfaces first"
     title: "Bring up the risky interfaces first"
     line: "Prove the memory, link or converter interface on the real board with a small design first."
@@ -36,11 +35,10 @@ ideas:
     acts: [1, 5]
     records: [docs/methodology.md]
   - id: families
-    home: true
     short: "Several device families"
     title: "One specification, several device families"
     line: "Build the same request for different vendors' devices, each following its own vendor's advice."
-    why: "Good practice is not the same everywhere: resets, power-up values, memory modes, clock crossings and constraint formats all vary. A hand port carries one family's habits into another."
+    why: "Good practice is not the same everywhere: resets, power-up values, memory modes, clock domain crossings and constraint formats all vary. A hand port carries one family's habits into another."
     exists: "The repository has flows for more than one vendor behind the same starting command. The second vendor's flow supports the MAX 10 family, with fewer checks. No result of FPGA Force's agents is claimed for it."
     test: "Build a set of requests for a family from each vendor, with the same functional checks, and have engineers who know each family review every difference."
     keep: "Both versions pass the same checks, and each difference is explained by that vendor's own guidance."

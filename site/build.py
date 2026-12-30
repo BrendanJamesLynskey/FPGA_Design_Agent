@@ -31,7 +31,7 @@ REPO = "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent"
 
 PAGES = [  # file, nav label, title, description, data keys inlined
     ("index.html", "Home", "FPGA Force", "An agentic FPGA design environment: from a plain-English request to a checked bitstream. Language-model agents write the spec, tests and RTL; checks run by code judge them, and a person approves anything that touches a board.", []),
-    ("why.html", "Why", "Why FPGA Force", "The one-page summary: what makes this agent different; each claim opens to what it means, an example from this project with its numbers, what it does not do yet, and where to read more.", []),
+    ("why.html", "Why", "Why FPGA Force", "What makes this agent different: each claim opens to what it means, an example from this project with its numbers, what it does not do yet, and where to read more.", []),
     ("agent.html", "The agent", "The agent", "The agent itself: a LangGraph controller over Deep Agents or Claude Code role agents, drawn from its code, with a recorded run replayed through the diagrams.", ["agent_graph"]),
     ("navigator.html", "The Navigator", "The Navigator", "The page an engineer uses to work with the agent: start a design, answer its questions, ask for changes while it works, change a finished design, or ask for only a part. Pictures of the real page, and what it cannot do yet.", []),
     ("changes.html", "What's new", "What changed in the agent since 23 November", "Every merged change to the agent since 23 November 2026, in plain words: what it does, what a committed record shows and with which model, what it does not show, and the evidence, each linked to its pull request.", []),
@@ -39,7 +39,7 @@ PAGES = [  # file, nav label, title, description, data keys inlined
     ("worked-example.html", "Worked example", "Worked example: a 10G trading path on the KR260", "One design end to end, seen as who did what: what the human specified, what the agent built, what verified it, what the board measured, and where human judgement mattered, each linked to its committed record.", ["kr260"]),
     ("inspect.html", "Inspect it", "Inspect the implementation", "Everything the agent writes is open to inspection but need not be read: where the RTL, generated documents, reports, checkpoints and run records are, and how to open them.", []),
     ("how.html", "How it works", "How it works", "The stages, the verification stages, mutation testing, the knowledge bank and the tools, with a stage walk-through replayed from a real run record.", ["replay", "loop"]),
-    ("verification.html", "Verification", "How the designs are verified", "Each verification technique the agent and the flow use, simulation, hidden tests, coverage, mutation testing, protocol checkers, formal proofs, clock-crossing checks, static checks, the board and traceability: what it finds and cannot find, where it runs, and the measured evidence, with every number read from a committed result file.", []),
+    ("verification.html", "Verification", "How the designs are verified", "Each verification technique the agent and the flow use, simulation, hidden tests, coverage, mutation testing, protocol checkers, formal proofs, clock domain crossing checks, static checks, the board and traceability: what it finds and cannot find, where it runs, and the measured evidence, with every number read from a committed result file.", []),
     ("traceability.html", "Traceability", "What is specified, and what checks it", "Every requirement of a design against the checks that name it, by method: simulation, formal, timing, the board. Naming is not yet proof of testing. Each status is computed from the evidence files; gaps, stale evidence and requirements that only hardware can close are shown plainly.", []),
     ("verified.html", "Verified", "What verified has to mean here", "What the verified label means: a generated, hash-pinned record of what is verified ships with every design, arithmetic function and IP-library entry, and the label is earned only when every criterion is met; otherwise it names what is missing.", []),
     ("flow-notes.html", "Beyond the flow", "Beyond the standard flow", "Where the agent's flow goes further than the standard Vivado flow: missing CDC constraints, crossings report_cdc cannot see, timing exceptions that hide failures, and more, each with its evidence and status.", ["flow_notes"]),
@@ -250,9 +250,6 @@ def block(name, d):
             return home.job(H, d["journey"], pictures.journey(d["journey"]))
         if name == "home_checking":
             return home.checking(H)
-        if name == "home_practices":                             # brief 457
-            import practices
-            return practices.section(d["practices"])
         if name == "home_going":
             import ideas
             return ideas.going(d["ideas"])
@@ -269,7 +266,7 @@ def block(name, d):
         import aims
         import gains
         import practices
-        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), gains.section(d["gains"], long=True) + practices.section(d["practices"], long=True), aims.section(d["aims"]))
+        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]), gains.section(d["gains"], long=True) + practices.section(d["practices"]), aims.section(d["aims"]))
     if name == "questions_body":
         import questions_page
         return questions_page.body(d["questions"]["content"])

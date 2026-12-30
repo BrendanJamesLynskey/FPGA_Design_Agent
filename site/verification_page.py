@@ -145,13 +145,13 @@ def body(S: dict) -> str:
     C = S["content"]
     T, V = C["text"], C["values"]
     out = ['<p class="eyebrow">Verification</p><h1>How the designs are verified</h1>',
-           f'<p class="lede">{E(T["lede"])} The check on clock crossings flagged planted faults that Vivado&#39;s own crossing report missed; it was written after those faults were known. The checks have also let some wrong designs through.</p>']
+           f'<p class="lede">{E(T["lede"])} The check on clock domain crossings flagged planted faults that Vivado&#39;s own crossing report missed; it was written after those faults were known. The checks have also let some wrong designs through.</p>']
     import pictures
     tool = C["cdc"]["totals"][C["cdc"]["cols"].index("AMD report_cdc")]
     gate = C["cdc"]["totals"][C["cdc"]["cols"].index("The gate")]
     assert (tool, gate, len(C["cdc"]["rows"])) == (V["c_tool"], V["c_gate"], V["c_mut"]) and tool < gate and V["d_esc"] > 0
     out.append('<h2 id="caught">What the checks caught, and what they missed</h2>'
-               + pictures.tally([("Unsafe clock crossings planted on purpose: Vivado's own crossing report", [("both", tool), ("no", V["c_mut"] - tool)]),
+               + pictures.tally([("Unsafe clock domain crossings planted on purpose: Vivado's own crossing report", [("both", tool), ("no", V["c_mut"] - tool)]),
                                  ("The same planted faults: the agent's crossing check", [("both", gate), ("no", V["c_mut"] - gate)]),
                                  ("Faults planted in the reference design: its tests, first time run", [("both", V["m_n"] - V["m_surv"]), ("no", V["m_surv"])]),
                                  ],
@@ -160,7 +160,7 @@ def body(S: dict) -> str:
                + pictures.tally([("The agent's November runs: did a wrong design get past its own checks?", [("both", V["d_runs"] - V["d_esc"]), ("no", V["d_esc"])])],
                                 [("both", "no"), ("no", "yes: its own checks passed and the hidden tests failed")], "One square is one run.")
                + f'<details class="more"><summary>The figures, and what they do not show</summary><p>{E(T["best"])}</p><p>{E(T["nulls"])}</p>'
-               f'<p>Clock crossings: the gate flagged {V["c_gate"]} of {V["c_mut"]}, the tool&#39;s own report {V["c_tool"]}. November runs: in {V["d_esc"]} of {V["d_runs"]} the agent&#39;s own checks passed and the hidden tests failed. '
+               f'<p>Clock domain crossings: the gate flagged {V["c_gate"]} of {V["c_mut"]}, the tool&#39;s own report {V["c_tool"]}. November runs: in {V["d_esc"]} of {V["d_runs"]} the agent&#39;s own checks passed and the hidden tests failed. '
                f'Reference design: the first-run mutation score was {fm(V["m_first"])} %; the {V["m_surv"]} survivors were reset-state faults the tests had never looked at.</p></details>'
                f'<details class="more"><summary>Terms used on this page</summary><p>{E(T["how_to_read"])}</p></details>')
     out.append(f'<h2 id="map">Which technique runs where</h2><p>{E(T["map_intro"])}</p>')

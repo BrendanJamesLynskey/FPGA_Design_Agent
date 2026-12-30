@@ -25,6 +25,7 @@ def build() -> dict:
         assert all(i[k] for k in FIELDS) and i["records"], f"{i['id']}: an idea says why, what exists, how it would be tested, and what would keep it or end it"
         assert not re.search(r"\d", " ".join(i[k] for k in FIELDS).replace("MAX 10", "")), f"{i['id']}: a figure typed in the prose"
         assert i["acts"] and set(i["acts"]) <= set(range(len(y["stages"]))), i["id"]
+        assert not re.search(r"\d", i.get("home", "")) and ("home" not in i or "dropped if" in i["home"]), f"{i['id']}: home says what would end the idea"
         i["records"] = [expertise.link(r) for r in i["records"]]
     return y
 
@@ -58,11 +59,11 @@ def body(I: dict) -> str:
                    f'<dl class="stand3"><div><dt>Why an engineer would want it</dt><dd>{e(i["why"])}</dd></div><div><dt>What exists today</dt><dd>{e(i["exists"])}</dd></div>'
                    f'<div><dt>How it would be tested</dt><dd>{e(i["test"])}</dd></div><div><dt>Worth keeping if</dt><dd>{e(i["keep"])}</dd></div>'
                    f'<div><dt>Dropped if</dt><dd>{e(i["end"])}</dd></div></dl><p class="small muted">What exists today, in the files: {files}</p></div></details>')
-    return "".join(out) + ('</div><p class="next">Next: <a href="index.html#practices">what is used, built or in progress</a>, and <a href="questions.html">which ideas about agents have been tried</a>.</p>')
+    return "".join(out) + ('</div><p class="next">Next: <a href="why.html#practices">what is used, built or in progress</a>, and <a href="questions.html">which ideas about agents have been tried</a>.</p>')
 
 
 def going(I: dict) -> str:
     """The home page's "Where it is going" (brief 478): the direction, some of the ideas, and the way to the aims. No trial is reported here."""
-    top = "".join(f'<li><b><a href="ideas.html#{e(i["id"])}">{e(i["title"])}</a></b></li>' for i in I["ideas"] if i.get("home"))
-    return (f'<h2 id="going">Where it is going</h2><p>{e(I["direction"])} {e(I["shown"]["text"])} <a href="{e(I["shown"]["href"])}">{e(I["shown"]["label"])}</a>.</p><p>{e(I["beyond"])}</p><ul class="limits3">{top}</ul>'
-            f'<p><a href="ideas.html"><strong>{e(I["title"])}</strong></a>, and <a href="why.html#aims" id="why-cta">the aims</a>.</p>')
+    top = "".join(f'<li><b><a href="ideas.html#{e(i["id"])}">{e(i["title"])}.</a></b> {e(i["home"])}</li>' for i in I["ideas"] if i.get("home"))
+    return (f'<h2 id="going">Where it is going</h2><p>{e(I["direction"])}</p><ul class="limits3">{top}</ul>'
+            f'<p><a href="ideas.html"><strong>{e(I["title"])}</strong></a>.</p>')

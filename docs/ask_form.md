@@ -41,7 +41,7 @@ An answer is stored as the text of the choice with what it said you would see, o
 
 | Guess | What happens |
 |---|---|
-| "Don't care" means "use your proposal" | It is an answer: any behaviour will do. A requirement that rests on that point alone, and is not linked to your words, leaves `requirements` for `free_choices` in `spec.yaml`, the writing roles are told, and it is never asked again. Nothing in code stops a test from checking that point by accident |
+| "Don't care" means "use your proposal" | It is an answer: any behaviour will do. A requirement that rests on that point alone, and is not linked to your words, leaves `requirements` for `free_choices` in `spec.yaml`, the writing roles are told, and it is never asked again. Nothing in code stops a test from checking that point by accident. **Except a point that can damage the board** (the voltage on a connector): the design goes on and nobody is asked again, but the point stays open in `open_safety_points` of `spec.yaml`, first among the hand-over's open questions and first in the bring-up guide ([flow/safety_points.py](../flow/safety_points.py)) |
 | "Accept default", typed as an answer | Waives the question, as before |
 | A choice number that does not exist, or a choice that needs words without them | That question alone is put again, with the reason; the other answers are kept |
 | An unanswered risky point stops the run | Not when it was never put, unless you gave `--requirements standard` or `strict`: then it counts as unanswered |

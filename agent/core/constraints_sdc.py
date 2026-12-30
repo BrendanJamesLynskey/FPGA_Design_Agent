@@ -30,6 +30,7 @@ from typing import Any
 import yaml
 
 from agent.core import constraints as con
+from flow import connector_ports
 from flow.quartus import project as qp
 
 SDC_COMMANDS = {
@@ -77,10 +78,10 @@ def _is_output(board: dict[str, Any], pins: dict[str, dict[str, Any]], port: str
     return False if port == res.get("uart_rx") else True if port == res.get("uart_tx") else None
 
 
-def generate_sdc(board_dir: Path, mapping: list[dict[str, str]]) -> dict[str, Any]:
+def generate_sdc(board_dir: Path, mapping: list[dict[str, str]], tied: dict[str, Any] | None = None) -> dict[str, Any]:
     """``design.sdc`` for ``mapping`` = ``[{resource, port}]``; ``{ok, sdc, ports: {port: width}, needs_timing, errors}``.
 
-    ``port`` must be the board's own name for the resource (the pins are assigned by name). ``needs_timing``: ports that are neither slow nor a clock;
+    ``port`` must be the board's own name for the resource (the pins are assigned by name), or a name spec.yaml ties to it (``tied``, brief 493). ``needs_timing``: ports that are neither slow nor a clock;
     they get no line here, because a delay that nobody took from a data sheet would be invented."""
     board, pins, cat = _board(board_dir), qp.board_pins(Path(board_dir).name), resource_catalogue(board_dir)
     errors: list[str] = []
@@ -100,14 +101,16 @@ def generate_sdc(board_dir: Path, mapping: list[dict[str, str]]) -> dict[str, An
             continue
         targets = [have[i] for i in want]
         base = targets[0].split("[")[0]
-        if len(targets) == 1 and qp.board_port(port, pins) == targets[0]:
+        if len(targets) == 1 and qp.board_port(port, pins, tied) == targets[0]:
             named = [(port, targets[0])]
+        elif len(targets) > 1 and [qp.board_port(f"{port}[{i}]", pins, tied) for i in range(len(targets))] == targets:
+            named = [(f"{port}[{i}]", t) for i, t in enumerate(targets)]
         elif port == base and [t for t in targets] == [f"{base}[{i}]" for i in range(len(targets))]:
             named = [(t, t) for t in targets]
         else:
             alias = f" (or {qp.scalar_name(targets[0])})" if len(targets) == 1 and qp.scalar_name(targets[0]) else ""
             errors.append(f"resource {res} -> port {port!r}: on this board the pins are assigned by the port's name, so the top-level port must be called "
-                          f"{base if len(targets) > 1 else targets[0]}{alias}, not {port}" + ("; a bus starts at bit 0" if port == base else ""))
+                          f"{base if len(targets) > 1 else targets[0]}{alias}, not {port}, unless spec.yaml ties {port} to that connector pin (board_pin_role)" + ("; a bus starts at bit 0" if port == base else ""))
             continue
         dup = [t for _, t in named if t in {b for _, b in chosen}]
         if dup:
@@ -175,7 +178,8 @@ def _hits(pattern: str, port: str) -> bool:
     return bool(re.match(rx, port)) or port.split("[")[0] == pattern
 
 
-def check_sdc(text: str, board_dir: Path) -> list[dict[str, Any]]:
+def check_sdc(text: str, board_dir: Path, tied: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """``tied`` (brief 493): the ports spec.yaml ties to a connector pin, which keep their own names (``flow.connector_ports``)."""
     board, pins = _board(board_dir), qp.board_pins(Path(board_dir).name)
     lines = text.splitlines()
     out: list[dict[str, Any]] = []
@@ -186,7 +190,7 @@ def check_sdc(text: str, board_dir: Path) -> list[dict[str, Any]]:
     clocks, clk = clock_ports(board_dir), board["clock"]
     want = 1000.0 / float(clk["freq_mhz"])
     seen_clock = uncertainty = False
-    names = {*pins, *(n for n in map(qp.scalar_name, pins) if n and qp.board_port(n, pins))}
+    names = {*pins, *(n for n in map(qp.scalar_name, pins) if n and qp.board_port(n, pins)), *(n for n in tied or {} if qp.board_port(n, pins, tied))}
     for n, raw in enumerate(lines, 1):
         code = raw.split("#", 1)[0]
         if not code.strip():
@@ -216,7 +220,8 @@ def check_sdc(text: str, board_dir: Path) -> list[dict[str, Any]]:
     if not uncertainty:
         add("FDA-SDC-3", 0, "no derive_clock_uncertainty: without it the timing analyser leaves the clock's jitter and uncertainty out of every slack")
     out += con._multicycle_pairs(lines) + con._sta_book_findings(lines)
-    out += con.io_delay_findings(text, {"slow_ports": [*(board.get("slow_ports") or []), *_alias_patterns(board)]})
+    out += con.io_delay_findings(text, {"slow_ports": [*(board.get("slow_ports") or []), *_alias_patterns(board),
+                                                     *(re.escape(n) for n in tied or {} if (b := qp.board_port(n, pins, tied)) and _slow(board, b))]})
     return out
 
 
@@ -271,7 +276,7 @@ def build_blockers(design: Path, constraint_files: list[Path], board_dir: Path) 
     has the wrong period or has no uncertainty (setup and hold would then be judged against the wrong clock)."""
     out = xdc_findings(design, constraint_files)
     text = "\n".join(f.read_text(errors="replace") for f in constraint_files if f.suffix == ".sdc")
-    return out + [x for x in check_sdc_safety(text) + check_sdc(text, board_dir) if x["rule"] in BLOCKING]
+    return out + [x for x in check_sdc_safety(text) + check_sdc(text, board_dir, connector_ports.of_design(design, board_dir)) if x["rule"] in BLOCKING]
 
 
 # ---- the design as a whole --------------------------------------------------------------------------------------------------
@@ -284,7 +289,7 @@ def xdc_findings(design: Path, constraint_files: list[Path]) -> list[dict[str, A
 
 
 def top_findings(board_dir: Path, top: str, ports: list[tuple[str, str]] | None, sdc_text: str | None, spec_ports: list[str],
-                 other_module_ports: set[str] | None = None) -> list[dict[str, Any]]:
+                 other_module_ports: set[str] | None = None, tied: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """The top module against the board, the spec and the SDC. ``ports``: ``flow.quartus.project.top_ports``'s list (None: no source yet, nothing to check)."""
     if ports is None:
         return []
@@ -294,13 +299,13 @@ def top_findings(board_dir: Path, top: str, ports: list[tuple[str, str]] | None,
     def add(rule: str, msg: str) -> None:
         out.append({"file": "rtl", "rule": rule, "line": 0, "text": f"module {top}", "message": msg})
 
-    unknown = [p for _, p in ports if qp.board_port(p, pins) is None]
+    unknown = [p for _, p in ports if qp.board_port(p, pins, tied) is None]
     for b in dict.fromkeys(p.split("[")[0] for p in unknown):
-        add("FDA-CON-7", f"top port {b} ({', '.join(p for p in unknown if p.split('[')[0] == b)[:80]}) is not in the board's pin list, so it would get no pin. The board's ports: "
+        add("FDA-CON-7", f"top port {b} ({', '.join(p for p in unknown if p.split('[')[0] == b)[:80]}) is not in the board's pin list and spec.yaml ties it to no connector pin (board_pin_role), so it would get no pin. The board's ports: "
                          f"{', '.join(sorted({x.split('[')[0] for x in pins}))}")
     where: dict[str, list[str]] = {}
     for _, p in ports:
-        if b := qp.board_port(p, pins):
+        if b := qp.board_port(p, pins, tied):
             where.setdefault(b, []).append(p)
     for b, ps in where.items():
         if len(ps) > 1:
@@ -308,10 +313,10 @@ def top_findings(board_dir: Path, top: str, ports: list[tuple[str, str]] | None,
     have = {p.split("[")[0] for _, p in ports}
     elsewhere = {con._base(p) for p in other_module_ports or ()}
     for s in dict.fromkeys(spec_ports):
-        same = have | {qp.board_port(p, pins) for _, p in ports}
+        same = have | {qp.board_port(p, pins, tied) for _, p in ports}
         if s not in same and s not in elsewhere and re.split(r"[:.\s]+", s.strip())[-1] not in elsewhere:
             add("FDA-CON-8", f"spec.yaml declares port {s}, but the top module {top} has no port {s}. Every port the spec declares must exist on the top, even "
-                             f"when the design does not use it: declare it, never delete it, and {con.UNUSED_SINK}.")
+                             f"when the design does not use it: declare it, never delete it, and {con.UNUSED_SINK}." + con.own_name_hint(s, tied))
     if sdc_text is None:
         return out
     covered = {"input": set(), "output": set()}

@@ -60,7 +60,7 @@ kinds:
   - {id: sim,    label: Simulation}
   - {id: formal, label: Formal}
   - {id: timing, label: Timing}
-  - {id: cdc,    label: Clock crossings}
+  - {id: cdc,    label: Clock domain crossings}
   - {id: board,  label: Board}
 requirements:
   - id: R1
@@ -83,7 +83,7 @@ requirements:
     cells:
       timing: {state: pass, text: "worst setup slack +{gp_wns} ns, every one of {gp_gates_all} flow gates true", file: results/b96e/builds/rm_gp/digest.json}
   - id: R5
-    text: No clock crossing the tools cannot see, and no waiver
+    text: No clock domain crossing the tools cannot see, and no waiver
     cells:
       cdc:    {state: pass, text: "report_cdc: no critical row, no waiver; the variant with {direct_cdc1} critical rows was rejected", file: results/b96e/builds/rm_gp_direct/cdc_summary.txt}
   - id: R6

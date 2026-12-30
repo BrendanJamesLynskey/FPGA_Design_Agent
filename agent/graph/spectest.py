@@ -98,6 +98,14 @@ def board_pack_text(board: str, boards_root: Path | None = None) -> str:
     return "\n\n".join(parts) or "(no board pack)"
 
 
+def own_names_text(design: Path, board: str, boards_root: Path | None = None) -> str:
+    """Brief 493: the top's ports that keep a name of their own on a connector pin (``flow.connector_ports``), as a line of the board pack; "" when there is none, so any
+    other design's request is unchanged. Without it the bench would drive ``JA[1]``, a port the top does not have."""
+    from flow import connector_ports
+    t = {n: p for n, p in connector_ports.of_design(design, (boards_root or ROOT / "boards") / board).items() if n != p.port}          # the board's own names are in the pack
+    return "\n\nTop-level ports on a connector, by the names the design declares: " + ", ".join(f"{n} (board pin {p.port})" for n, p in t.items()) if t else ""
+
+
 def shell_ref_text(root: Path | None = None) -> str:
     """For a design with the test shell: the frame protocol and the UART bus model a bench uses to reach its registers."""
     r = root or ROOT
@@ -135,7 +143,7 @@ def role_prompt(design: Path, board: str, root: Path | None = None) -> str:
         _p("graph/spectest/role_prompt_1") + shell_ref_text(root))
     nos = (_p("graph/spectest/role_prompt_2")) if srcorder.no_shell(design) else ""
     spec_md = (design / "spec.md").read_text() if (design / "spec.md").is_file() else "(no spec.md)"
-    return (_p("graph/spectest/role_prompt_3").format(spec_md, interview_text(design), board_pack_text(board), data_text(design), shell, nos))
+    return (_p("graph/spectest/role_prompt_3").format(spec_md, interview_text(design), board_pack_text(board) + own_names_text(design, board), data_text(design), shell, nos))
 
 
 def repair_prompt(design: Path, board: str, reason: str, evidence: str, root: Path | None = None) -> str:

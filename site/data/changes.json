@@ -1427,7 +1427,7 @@
       "title": "Does a pblock on the latency-critical path help? No."
      }
     ],
-    "title": "Timing and clock crossings"
+    "title": "Timing and clock domain crossings"
    },
    {
     "id": "expertise_areas",
@@ -1464,7 +1464,7 @@
       "title": "Data movement and DMA"
      },
      {
-      "changed": "The vendor shell's timing was studied, a goal kind for a block that goes into someone else's shell was added, and the two instruments were re-run. At the board the first image loaded but both agent blocks read zero; the cause was found offline in the vendor's clock-crossing bridge, a bus adapter and loader fixes were added, and a rebuilt image closed timing by splitting the frequency counter's span path over two clocks.",
+      "changed": "The vendor shell's timing was studied, a goal kind for a block that goes into someone else's shell was added, and the two instruments were re-run. At the board the first image loaded but both agent blocks read zero; the cause was found offline in the vendor's clock domain crossing bridge, a bus adapter and loader fixes were added, and a rebuilt image closed timing by splitting the frequency counter's span path over two clocks.",
       "evidence": [
        {
         "path": "results/235_redpitaya/README.md",
@@ -2273,7 +2273,7 @@
       "title": "DSP slices, and the clock-buffer cap on Fmax"
      },
      {
-      "changed": "A clock_mux check finds clock multiplexers and how they are constrained; a clock-crossing margin method, with a cdc_margin check, serves both AMD and Altera; initial values in RTL became a setting (default allow); an init_values check warns where an initial value of one keeps a register out of a DSP or block RAM.",
+      "changed": "A clock_mux check finds clock multiplexers and how they are constrained; a clock domain crossing margin method, with a cdc_margin check, serves both AMD and Altera; initial values in RTL became a setting (default allow); an init_values check warns where an initial value of one keeps a register out of a DSP or block RAM.",
       "evidence": [
        {
         "path": "results/208/README.md",
@@ -2293,7 +2293,7 @@
        }
       ],
       "id": "clocks",
-      "limits": "Two AMD families and three Altera ones; the clock-crossing method is measured on a small set of probe designs.",
+      "limits": "Two AMD families and three Altera ones; the clock domain crossing method is measured on a small set of probe designs.",
       "pages": [
        {
         "href": "expertise.html#clocking",
@@ -2336,7 +2336,7 @@
        }
       ],
       "result": "Measured on Vivado 2026.1 and Quartus Prime Lite: on AMD parts every fabric flip-flop takes an initial value of zero or one for free; on Altera the core registers power up at zero, and a one costs inverters, except in the I/O registers.",
-      "title": "Clock muxes, clock-crossing margin and register start values"
+      "title": "Clock muxes, clock domain crossing margin and register start values"
      }
     ],
     "title": "Timing closure and device facts"
@@ -2651,7 +2651,7 @@
      }
     ],
     "pr": 329,
-    "title": "Clock muxes, clock-crossing margin and register start values"
+    "title": "Clock muxes, clock domain crossing margin and register start values"
    },
    {
     "group": "closure",
@@ -2671,7 +2671,7 @@
      }
     ],
     "pr": 330,
-    "title": "Clock muxes, clock-crossing margin and register start values"
+    "title": "Clock muxes, clock domain crossing margin and register start values"
    },
    {
     "group": "closure",
@@ -2691,7 +2691,7 @@
      }
     ],
     "pr": 332,
-    "title": "Clock muxes, clock-crossing margin and register start values"
+    "title": "Clock muxes, clock domain crossing margin and register start values"
    },
    {
     "group": "closure",
@@ -2711,7 +2711,7 @@
      }
     ],
     "pr": 334,
-    "title": "Clock muxes, clock-crossing margin and register start values"
+    "title": "Clock muxes, clock domain crossing margin and register start values"
    },
    {
     "group": "closure",
@@ -2731,7 +2731,7 @@
      }
     ],
     "pr": 335,
-    "title": "Clock muxes, clock-crossing margin and register start values"
+    "title": "Clock muxes, clock domain crossing margin and register start values"
    },
    {
     "group": "hardware",
@@ -4541,7 +4541,7 @@
        "title": "355b: no second false path to a synchroniser fed only by false-pathed ports"
       }
      ],
-     "text": "A design whose inputs are all switches or buttons no longer fails the constraints stage on a line the flow wrote itself. The flow tells Vivado to ignore timing from slow inputs, and separately to ignore timing into every synchroniser; when all the synchronisers are fed by those inputs, Vivado reports the second instruction as overridden and the exception gate failed it. A switch debouncer from the December success-rate runs stopped there, and no edit of the design could clear it. The second instruction is now left out for a synchroniser fed only by inputs the flow has already dealt with. The gate itself is unchanged: a timing exception in the design's own constraints that overrides a synchroniser's rule still fails, tried two ways in Vivado. Built before and after from the same netlist, the timing, clock-crossing and constraint reports are identical apart from the row that is gone. The saved exception reports of the December runs give the recorded verdict in 75 of 75 cases. One design was built, as far as synthesis."
+     "text": "A design whose inputs are all switches or buttons no longer fails the constraints stage on a line the flow wrote itself. The flow tells Vivado to ignore timing from slow inputs, and separately to ignore timing into every synchroniser; when all the synchronisers are fed by those inputs, Vivado reports the second instruction as overridden and the exception gate failed it. A switch debouncer from the December success-rate runs stopped there, and no edit of the design could clear it. The second instruction is now left out for a synchroniser fed only by inputs the flow has already dealt with. The gate itself is unchanged: a timing exception in the design's own constraints that overrides a synchroniser's rule still fails, tried two ways in Vivado. Built before and after from the same netlist, the timing, clock domain crossing and constraint reports are identical apart from the row that is gone. The saved exception reports of the December runs give the recorded verdict in 75 of 75 cases. One design was built, as far as synthesis."
     },
     {
      "evidence": [
@@ -4990,7 +4990,7 @@
        "title": "268: portable target (rtl.target portable): checks, gate, interview, Navigator switch, library scan, measured runs"
       }
      ],
-     "text": "A portable setting for IP blocks that are not for an FPGA: --target portable (also an interview question and a Start-page switch) asks for RTL with no vendor primitives, attributes or initial values, a reset on every state register, and memories and clock crossings behind swappable wrappers. Open tools check it: a source scan, a Yosys elaboration and Yosys generic synthesis. Four portable runs passed; the same scan finds one of four runs made without the setting portable. Not ASIC sign-off."
+     "text": "A portable setting for IP blocks that are not for an FPGA: --target portable (also an interview question and a Start-page switch) asks for RTL with no vendor primitives, attributes or initial values, a reset on every state register, and memories and clock domain crossings behind swappable wrappers. Open tools check it: a source scan, a Yosys elaboration and Yosys generic synthesis. Four portable runs passed; the same scan finds one of four runs made without the setting portable. Not ASIC sign-off."
     },
     {
      "evidence": [
@@ -5810,7 +5810,7 @@
        "title": "308: read '> N years' MTBF figures as lower bounds; stop a failed implementation gate reaching the programming pause"
       }
      ],
-     "text": "Two faults that the live pilot runs of the previous brief exposed were fixed. First, the synchroniser reliability report writes a figure above its range as \"greater than\" followed by its largest value (with the symbol), and the parser could not read the symbol, so each such chain counted as having no figure and failed the specification's reliability gate, which also failed the post-route clock-crossing gate. The parser now reads such a figure as a lower bound (at least that long), records that it was a bound, and the reports print it; a less-than figure never shows a target met; no threshold changed. Second, a failed implementation gate was not stopping the run: stage five sends every post-route failure to the timing-closure stage, which checked only setup, hold and pulse width, so it passed and the run went on to the pause for the programming approval with the gate still false. The timing-closure stage now checks every post-route gate that the power and design-rule stages do not own, and a bus-skew or clock-crossing failure goes back to the constraints stage; if the repair does not work the run stops at the stage's visit limit with the gate named. The gate was re-evaluated from the saved reports of the five pilot runs of the previous brief that reached the pause: false before the fix and true after it in all five. That is a re-evaluation of the gate, not a new run; no live agent run and no board."
+     "text": "Two faults that the live pilot runs of the previous brief exposed were fixed. First, the synchroniser reliability report writes a figure above its range as \"greater than\" followed by its largest value (with the symbol), and the parser could not read the symbol, so each such chain counted as having no figure and failed the specification's reliability gate, which also failed the post-route clock domain crossing gate. The parser now reads such a figure as a lower bound (at least that long), records that it was a bound, and the reports print it; a less-than figure never shows a target met; no threshold changed. Second, a failed implementation gate was not stopping the run: stage five sends every post-route failure to the timing-closure stage, which checked only setup, hold and pulse width, so it passed and the run went on to the pause for the programming approval with the gate still false. The timing-closure stage now checks every post-route gate that the power and design-rule stages do not own, and a bus-skew or clock domain crossing failure goes back to the constraints stage; if the repair does not work the run stops at the stage's visit limit with the gate named. The gate was re-evaluated from the saved reports of the five pilot runs of the previous brief that reached the pause: false before the fix and true after it in all five. That is a re-evaluation of the gate, not a new run; no live agent run and no board."
     },
     {
      "evidence": [
@@ -6126,7 +6126,7 @@
        "title": "320: four flow tests explained and fixed, agent-added waiver lists ignored, translate_off scanned in agent files, report gates on later builds"
       }
      ],
-     "text": "Four tests in the flow test suite had been reported as failing on the unmodified main branch. Two of them failed because an earlier test set an environment variable that points the loader at the private prompts and then deleted it, so every later test lost the owner's own setting; that test now restores it. One needs the private prompt text, which a working copy does not have, and now skips naming that reason (the build server has the prompts and runs it). The fourth asked the Lean tool for its version from the wrong folder and recorded the default toolchain instead of the pinned one, and its driver test needed the Lean tool on the search path; both are fixed. Separately, three lists inside files the design and verification agents write could excuse a finding: the clock-crossing waivers in the architecture file, the waivers in the test plan and the waivers in the state-machine coverage file. An agent run now takes a copy of them before its first role speaks, and an entry that is neither in that copy nor in a file only the owner writes excuses nothing; the gate result lists it as ignored. A region switched off with a synthesis pragma in a file the agent wrote is now scanned by the standards and portability checks instead of skipped. The checks of the synthesis report also run at the later stages that rebuild, because two of the eighteen saved runs wrote RTL after the synthesis stage. The waiver tests were written first and failed on the old code. Not changed: lint itself, two further agent-written files that soften a check (the declared crossing types and the formal depth justifications), and a second agent run in the same design takes the first run's waivers as its starting point. No board, no synthesis, no agent run."
+     "text": "Four tests in the flow test suite had been reported as failing on the unmodified main branch. Two of them failed because an earlier test set an environment variable that points the loader at the private prompts and then deleted it, so every later test lost the owner's own setting; that test now restores it. One needs the private prompt text, which a working copy does not have, and now skips naming that reason (the build server has the prompts and runs it). The fourth asked the Lean tool for its version from the wrong folder and recorded the default toolchain instead of the pinned one, and its driver test needed the Lean tool on the search path; both are fixed. Separately, three lists inside files the design and verification agents write could excuse a finding: the clock domain crossing waivers in the architecture file, the waivers in the test plan and the waivers in the state-machine coverage file. An agent run now takes a copy of them before its first role speaks, and an entry that is neither in that copy nor in a file only the owner writes excuses nothing; the gate result lists it as ignored. A region switched off with a synthesis pragma in a file the agent wrote is now scanned by the standards and portability checks instead of skipped. The checks of the synthesis report also run at the later stages that rebuild, because two of the eighteen saved runs wrote RTL after the synthesis stage. The waiver tests were written first and failed on the old code. Not changed: lint itself, two further agent-written files that soften a check (the declared crossing types and the formal depth justifications), and a second agent run in the same design takes the first run's waivers as its starting point. No board, no synthesis, no agent run."
     },
     {
      "evidence": [
@@ -6146,7 +6146,7 @@
        "title": "323: a three-input clock mux as a cascade of two-input stages is constrained (checked in synthesis), agent-written crossings and depth arguments ignored, translate_off regions read as xvlog compiles them"
       }
      ],
-     "text": "Four loose ends of the clock and trust work are closed. A clock mux of three inputs, built as two cascaded two-input clock buffers, is now constrained by the flow: generated clocks on each stage's output and one exclusive group over the last stage's clocks only, never a group on the sources (which would hide the crossing taken when another input is selected). In one small synthesis of such a design every generated clock has a master and the crossings through the cascade stay visible; the same run found a real fault in the first version (the tool requires a flag the flow had left off the first clock of the second stage), which unit tests could not have found and which is fixed. A mux of more than two inputs in a single entry is still refused. Second, the lists that declare a design's clock crossings and the written arguments that a bounded verification depth is enough are now treated like the waiver lists before them: an entry the agent writes during a run is ignored and reported, an entry that was there at the start or that the owner approved counts. Third, the simulator's compiler was measured on regions switched off with a synthesis pragma: it compiles them, in all three comment forms, so the flow's scans now read them too instead of skipping them. Fourth, the committed record of the b96 tests has all its tests now, but three outcomes differ from the daily fresh run (one skipped test passes there, two passing tests skip on a runner without the simulator or board lock), so it was not re-recorded and the issue stays open. Tests were written first and failed on the old code. Two tiny synthesis runs, one design; no board, no model run."
+     "text": "Four loose ends of the clock and trust work are closed. A clock mux of three inputs, built as two cascaded two-input clock buffers, is now constrained by the flow: generated clocks on each stage's output and one exclusive group over the last stage's clocks only, never a group on the sources (which would hide the crossing taken when another input is selected). In one small synthesis of such a design every generated clock has a master and the crossings through the cascade stay visible; the same run found a real fault in the first version (the tool requires a flag the flow had left off the first clock of the second stage), which unit tests could not have found and which is fixed. A mux of more than two inputs in a single entry is still refused. Second, the lists that declare a design's clock domain crossings and the written arguments that a bounded verification depth is enough are now treated like the waiver lists before them: an entry the agent writes during a run is ignored and reported, an entry that was there at the start or that the owner approved counts. Third, the simulator's compiler was measured on regions switched off with a synthesis pragma: it compiles them, in all three comment forms, so the flow's scans now read them too instead of skipping them. Fourth, the committed record of the b96 tests has all its tests now, but three outcomes differ from the daily fresh run (one skipped test passes there, two passing tests skip on a runner without the simulator or board lock), so it was not re-recorded and the issue stays open. Tests were written first and failed on the old code. Two tiny synthesis runs, one design; no board, no model run."
     },
     {
      "evidence": [

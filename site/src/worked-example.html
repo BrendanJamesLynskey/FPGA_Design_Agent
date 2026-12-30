@@ -9,7 +9,7 @@
 <li>a real 10GBASE-R link on the KR260's SFP+ cage, with its own PCS and MAC, because AMD's 10G Ethernet core is refused on the free Basic licence</li>
 <li>a mock trading path behind it, with the latency of every register on the path stated</li>
 <li>that latency is always given with its definition (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/latency_definitions.md">definitions</a>)</li>
-<li>decisions along the way: the elastic buffer is an option and the default build stays as it was; no waiver for a clock-crossing finding, decided case by case</li>
+<li>decisions along the way: the elastic buffer is an option and the default build stays as it was; no waiver for a clock domain crossing finding, decided case by case</li>
 </ul></div>
 <div><h3>The coding agent implemented</h3><ul>
 <li>the 64B/66B PCS (scrambler, gearbox, block lock) and a 64-bit MAC, with a Python twin as the independent reference</li>
@@ -20,7 +20,7 @@
 <div><h3>You judged</h3><ul>
 <li>whether the evidence per requirement was thorough enough (next section)</li>
 <li>which results to trust: a summary that said "open 0" was not</li>
-<li>which design to keep when two met the numbers but one failed a clock-crossing check</li>
+<li>which design to keep when two met the numbers but one failed a clock domain crossing check</li>
 <li>what the board must still show before a claim is made</li>
 </ul></div>
 </div>
@@ -48,7 +48,7 @@
 <div class="cols">
 <div class="card"><h3>The eye scan that counted nothing</h3>
 <p>The first overnight eye scan took {{kr260.facts.eye_nodata_points}} points and counted no samples at any of them. Its summary said "open 0", which reads like a closed eye. The agent's twin and its simulation stand-in had been built from the same reading of the guide as the driver, so no test of its own could catch the fault. An independent read of AMD's transceiver guide found the cause: on this device family the masks are {{kr260.facts.eye_mask_words}} words, not five. The board found a second fault, the sampling clock phase, which no document-reading would have shown. The first measured eye is {{kr260.facts.eye_width}} unit intervals wide after the equaliser, on one board and one module. Records: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/b96d/hw/README.md"><code>results/b96d/hw/</code></a>.</p></div>
-<div class="card"><h3>Faster, but with a clock crossing the tool cannot classify</h3>
+<div class="card"><h3>Faster, but with a clock domain crossing the tool cannot classify</h3>
 <p>A variant that read the buffer directly was faster in simulation ({{kr260.facts.sim_direct_ttt}} against {{kr260.facts.sim_gp_ttt}} clocks) and met timing (worst slack +{{kr260.facts.direct_wns}} ns), but report_cdc listed {{kr260.facts.direct_cdc1}} critical rows. With no waivers allowed, it was not kept; the variant with an explicit gray-pointer crossing was, with none. Records: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/results/b96e/builds"><code>results/b96e/builds/</code></a>.</p></div>
 <div class="card"><h3>Pre-registered, so a miss counts</h3>
 <p>Predictions were written down before the board ran (for the bypass test, with the pass and fail rule as code with unit tests). That is how the miss by {{kr260.facts.miss96c_lo}} to {{kr260.facts.miss96c_hi}} clocks above became a finding with a partly explained cause, and not a number quietly adjusted afterwards.</p></div>
