@@ -144,9 +144,10 @@ def test_each_reset_fault_makes_an_event_nobody_sent(repo, tmp_path, name):
     assert _simulate(repo / "designs" / f"x500_{name}_f", tmp_path)[1] > own_words
 
 
-# ---- single designs in other styles, from a review of the first version: what each check says of them ----------------------------------------------------------------------
+# ---- single designs in other styles, from a review of the first version and from a run of the agent: what each check says of them ----------------------------------------------------------------------
 MORE = {"in_raw_clear": (EC.INPUTS, "fail"), "in_generic": (EC.INPUTS, "pass"), "rst_case": (EC.RESETS, "fail"), "rst_gray_macro": (EC.RESETS, "fail"),
         "rst_receiver_enable": (EC.RESETS, "fail"), "rst_masked_pin": (EC.RESETS, "fail"), "rst_gated": (EC.RESETS, "pass"), "rst_stretcher": (EC.RESETS, "pass"),
+        "rst_count_fault": (EC.RESETS, "fail"), "rst_count_follows": (EC.RESETS, "pass"),
         "rst_two_decodes": (EC.RESETS, "not judged"), "rst_state_machine": (EC.RESETS, "not judged")}
 
 

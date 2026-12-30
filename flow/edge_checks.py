@@ -510,8 +510,8 @@ def _crossings(g: Graph) -> dict[int, tuple[Ff, Any]]:
             src = con["src_in" if port == "dest_out" else "src_in_bin"][i]
             a = g.q.get(g.through(src))
             if a is None:                                           # logic in front of the macro (Gray coding, registered inside it): one register of one clock behind it
-                own = {g.q.get(n) for n in g.cone(src)}
-                if None not in own and len({h[0] for h in own}) == 1:
+                own = {g.q[n] for n in g.cone(src) if n in g.q}       # an input timed by the sender's clock may be part of that logic (a counter's next value)
+                if len({h[0] for h in own}) == 1:
                     a = min(own, key=lambda h: (abs(h[1] - i), h))
             if a:
                 out[net] = (a, g.through(con["dest_clk"][0]))
@@ -645,6 +645,11 @@ def judge_resets(g: Graph) -> dict[str, Any]:
             out["judged"].append(f"{g.name(a)} (a level: nothing is kept in two places)")
     for n, c in g.cells.items():
         k = "" if c["type"].startswith("$") else g.kind(n)
+        if k in ("xpm_cdc_single", "xpm_cdc_array_single", "xpm_cdc_gray"):
+            src = c["connections"].get("src_in_bin" if k == "xpm_cdc_gray" else "src_in", [])
+            unknown = [b for i, b in enumerate(src) if any(x in g.q for x in g.cone(b)) and c["connections"]["dest_out_bin" if k == "xpm_cdc_gray" else "dest_out"][i] not in crossing]
+            if unknown:
+                out["not_judged"].append(f"{n} ({k}): the register that sends {g.name(unknown[0])} was not found")
         if k == "xpm_cdc_pulse":
             used = "".join(str(b) for b in g.mods[c["type"]].get("netnames", {}).get("fda_rst_used", {}).get("bits", []))
             s, d = (g.sources(c["connections"].get(p, ["0"])[0]) for p in ("src_rst", "dest_rst"))
