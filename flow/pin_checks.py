@@ -9,7 +9,7 @@ They ask what no gate asked before: flow/io_check.py judges an interface only wh
 sends its data in answer to a clock the FPGA makes. The data pin is then no asynchronous input, whatever the specification calls it: it must be taken late enough after the clock
 edge that sends it. The check finds such inputs itself: it runs the part of the netlist around the register that takes the pin, with random inputs, and counts the clocks from
 each edge of every output to the moment the pin is sampled (a synchroniser samples earlier than the register behind it). An input that is taken once in every period of one
-output answers that output. What the netlist cannot show is asked for by name (``io_interfaces:``, ``kind: sampled_read``), and until it is there the read is not judged.
+output answers that output (when nothing is declared, only outputs whose name, note or constraint says that they are a clock or a strobe are looked at). What the netlist cannot show is asked for by name (``io_interfaces:``, ``kind: sampled_read``), and until it is there the read is not judged.
 
   PIN-READ-EARLY   the pin is sampled before the bit can have arrived: clock-to-output delay of the device, traces and (after routing) the FPGA's own two pin delays
   PIN-READ-FIRST   the first bit of a transfer is taken before the device has sent one (the wrong clock edge for its mode)
@@ -63,6 +63,7 @@ CLOCK_TEXT = re.compile(r"\b(?:serial|bit|shift|spi|i2s|i2c|word|sample|conversi
 SELECT_TEXT = re.compile(r"\b(?:chip|slave|device)[ -](?:select|enable)\b|\b(?:write|read|load|data|address)[ -](?:strobe|enable)\b|\blatch\b|\bframe[ -]sync\w*", re.I)
 OPEN_TEXT = re.compile(r"\bopen[ -]?(?:drain|collector)\b|\b(?:i2c|i\u00b2c|smbus|pmbus)(?: serial| bus)? (?:data|clock|sda|scl|line)\b|\b1-?wire\b|\bwired[ -]?(?:and|or)\b", re.I)
 PUSH_TEXT = re.compile(r"\bpush[ -]?pull\b|\bnot (?:an? )?open[ -]?drain\b|\b3-?wire\b", re.I)
+OPEN_WORDS = re.compile(r"\bopen[ -]?(?:drain|collector)\b", re.I)
 NOT_PUSH = re.compile(r"\b(?:never|not|no|must not|don't|do not)\b[^.;,]{0,40}\bpush[ -]?pull\b", re.I)
 OPEN_NAME = re.compile(r"(?:^|_)(?:sda|scl)(?:_?(?:io|b))?\d*$", re.I)
 
@@ -386,6 +387,14 @@ class Spec:
             walk({k: v for k, v in d.items() if k != "io_interfaces"})
         return " ; ".join(out).replace("open_drain: True", "open drain").replace("open_drain: False", "push-pull").replace("_", " ")
 
+    def key(self, port: str, key: str) -> Any:
+        """The value of ``key`` on this port's own row of ``ports:``."""
+        for d in self.docs:
+            for p in d.get("ports") or []:
+                if isinstance(p, dict) and str(p.get("name")).split("[")[0] == port.split("[")[0] and key in p:
+                    return p[key]
+        return None
+
     def read_of(self, port: str) -> dict[str, Any] | None:
         base = port.split("[")[0]
         for i in self.interfaces:
@@ -402,7 +411,7 @@ class Spec:
                 return "clock"
             if base == str(i.get("select_port")):
                 return "select"
-        if port in self.gen or CLOCK_NAME.search(base):
+        if port in self.gen or port.endswith(".USRCCLKO") or CLOCK_NAME.search(base):
             return "clock"
         if SELECT_NAME.search(base):
             return "select"
@@ -556,6 +565,8 @@ def find_reads(g: Graph, skip: Iterable[str], spec: Spec) -> tuple[list[dict[str
             mine = {n: v for n, v in outs.items() if n != port and any(x in g.q and g.clock(g.q[x]) == clk for x in g.cone(v))}
             if told:
                 mine = {n: v for n, v in mine.items() if n in (str(told.get("clock_port")), str(told.get("select_port")))} or mine
+            else:                                                    # not declared: only an output whose name, note or constraint says that it is a clock or a strobe
+                mine = {n: v for n, v in mine.items() if spec.role(n)}
             if not mine:
                 continue
             found = None
@@ -859,8 +870,10 @@ def judge_pins(g: Graph, spec: Spec, slow: Iterable[str]) -> dict[str, Any]:
         text = spec.text(name)
         text = NOT_PUSH.sub("", text)
         two_way = enable != "1"
-        said_open = bool(OPEN_TEXT.search(text)) and not PUSH_TEXT.search(text)
-        maybe = not said_open and not PUSH_TEXT.search(text) and bool(OPEN_NAME.search(name.split("[")[0])) and two_way
+        key = spec.key(name, "open_drain")                          # the port's own yes or no goes before its words
+        says, push = bool(OPEN_TEXT.search(text)), bool(PUSH_TEXT.search(text))
+        said_open = key if isinstance(key, bool) else says and not push
+        maybe = not said_open and not isinstance(key, bool) and (push and bool(OPEN_WORDS.search(text)) or not push and bool(OPEN_NAME.search(name.split("[")[0])) and two_way)
         if said_open or maybe:
             r = _high(g, value, enable, low)
             if r == "no":
@@ -871,7 +884,7 @@ def judge_pins(g: Graph, spec: Spec, slow: Iterable[str]) -> dict[str, Any]:
                                         "one is a released line"})
                 continue
             elif r == "yes":
-                out["not_judged"].append(f"pin {name} has the name of an I2C line and is driven high: wrong if the line is open drain. Say in spec.yaml which it is (open_drain: true or false on the port)")
+                out["not_judged"].append(f"pin {name} " + ("is described with both open drain and push-pull" if push else "has the name of an I2C line") + " and is driven high: wrong if the line is open drain. Say in spec.yaml which it is (open_drain: true or false on the port)")
             else:
                 out["not_judged"].append(f"pin {name}: open drain, and whether its driver is ever on with a one was not seen")
         role = spec.role(name)

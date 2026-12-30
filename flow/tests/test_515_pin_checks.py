@@ -86,7 +86,11 @@ def test_without_the_data_sheet_a_read_is_not_judged_and_asks_by_name(tmp_path_f
 # ---- designs by a reviewer who had the check's code and not these fixtures: the first version caught none of the eight faults and stopped two of the four right designs ----------
 REVIEW = {"r_f1_vote": (PC.READS, "fail"), "r_f2_lastbit": (PC.READS, "fail"), "r_f3_ddr": (PC.READS, "not judged"), "r_f4_xpm": (PC.READS, "fail"), "r_ok1_hold": (PC.READS, "after routing"),
           "r_ok2_late_strobe": (PC.READS, "after routing"), "p_f1_locked": (PC.PINS, "fail"), "p_f2_syncn": (PC.PINS, "fail"), "p_f3_bank": (PC.PINS, "not judged"),
-          "p_f4_odnote": (PC.PINS, "fail"), "p_ok1_trig": (PC.PINS, "pass"), "p_ok2_submux": (PC.PINS, "pass")}
+          "p_f4_odnote": (PC.PINS, "fail"), "p_ok1_trig": (PC.PINS, "pass"), "p_ok2_submux": (PC.PINS, "pass"),
+          # a second reviewer, on the mended version: seven of eight faults stopped, none of the four right designs; b_f4 passed because its note also says "push-pull" of another line
+          "a_f1_sync_margin": (PC.READS, "fail"), "a_f2_par_strobe": (PC.READS, "fail"), "a_f3_i2s_decode": (PC.READS, "fail"), "a_f4_wrong_mode": (PC.READS, "fail"),
+          "a_r1_delayed_take": (PC.READS, "after routing"), "a_r2_mode3_tight": (PC.READS, "after routing"), "b_f1_cnt_strobe": (PC.PINS, "fail"), "b_f2_cs_decode": (PC.PINS, "fail"),
+          "b_f3_onewire_boost": (PC.PINS, "fail"), "b_f4_sda_push": (PC.PINS, "not judged"), "b_r1_cs_decode_ok": (PC.PINS, "pass"), "b_r2_iobuf_gray": (PC.PINS, "pass")}
 
 
 @pytest.fixture(scope="module")
@@ -105,6 +109,21 @@ def test_a_reviewers_designs(review, name):
     r = PC.evaluate(review / "designs" / name, review)
     assert r["checks"][gate]["verdict"] == want, r["checks"][gate]
     assert all(v for k, v in r["gates"].items() if k != gate)
+
+
+@needs_elab
+def test_the_ports_own_word_on_open_drain_goes_first(review):
+    d = review / "designs" / "b_f4_sda_push"
+    y = d / "spec.yaml"
+    old = y.read_text()
+    doc = yaml.safe_load(old)
+    try:
+        for said, want in ((True, "fail"), (False, "pass")):
+            next(p for p in doc["ports"] if "sda" in p["name"])["open_drain"] = said
+            y.write_text(yaml.safe_dump(doc))
+            assert PC.evaluate(d, review)["checks"][PC.PINS]["verdict"] == want
+    finally:
+        y.write_text(old)
 
 
 @needs_elab

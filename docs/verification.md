@@ -223,7 +223,7 @@ io_interfaces:
     data_sheet: {tco_max_ns: 40, tco_min_ns: 5, trace_ns: 1}     # trace_ns: both traces together
 ```
 
-Without them the read is "not judged" and the warning says which are missing: never a pass, and never a failure by itself. The two checks do not see: a clock sent through an ODDR or
+Without them the read is "not judged" and the warning says which are missing: never a pass, and never a failure by itself. The two checks do not see: an undeclared read whose clock has no name, note or constraint that calls it a clock or a strobe; a clock sent through an ODDR or
 made by another block; a word shifted by a whole bit, except when the takes run one bit behind the clock edges; whether the sampled clock rate changes with a setting (then "not judged");
 the setup and hold of data the FPGA sends; the bits of an output bus that leave at different times; an open-drain line that nothing in the specification calls so (a pin named like an I2C line
 is asked about); VHDL. The planted faults with their clean twins are in `flow/tests/fixtures/pins_515/`.

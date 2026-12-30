@@ -1,0 +1,13 @@
+schema: fpga-design-agent/spec/v0
+name: b_r1_cs_decode_ok
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: pins_top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: CLK100MHZ, dir: in, width: 1, note: "board clock"}
+  - {name: CPU_RESETN, dir: in, width: 1, note: "reset button"}
+  - {name: LED, dir: out, width: 4, note: "LEDs"}
+  - {name: dev_cs_n, dir: out, width: 4, note: "chip select of each of four devices"}
+  - {name: dev_sck, dir: out, width: 1, note: "SPI clock"}
+  - {name: dev_mosi, dir: out, width: 1, note: "SPI data"}

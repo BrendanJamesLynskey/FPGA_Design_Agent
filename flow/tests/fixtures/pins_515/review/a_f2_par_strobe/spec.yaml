@@ -1,0 +1,14 @@
+schema: fpga-design-agent/spec/v0
+name: a_f2_par_strobe
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: pins_top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: CLK100MHZ, dir: in, width: 1, note: "board clock"}
+  - {name: CPU_RESETN, dir: in, width: 1, note: "reset button"}
+  - {name: LED, dir: out, width: 4, note: "LEDs"}
+  - {name: adc_d, dir: in, width: 8, note: "ADC parallel data bus, driven while RD is low", async: true}
+  - {name: adc_rd_n, dir: out, width: 1, note: "ADC read strobe"}
+io_interfaces:
+  - {name: adc, kind: sampled_read, ports: [adc_d], clock_port: adc_rd_n, launch_edge: falling, first_bit: clock, data_sheet: {tco_max_ns: 55, tco_min_ns: 2}}

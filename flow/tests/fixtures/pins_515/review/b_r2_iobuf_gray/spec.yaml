@@ -1,0 +1,13 @@
+schema: fpga-design-agent/spec/v0
+name: b_r2_iobuf_gray
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: pins_top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: CLK100MHZ, dir: in, width: 1, note: "board clock"}
+  - {name: CPU_RESETN, dir: in, width: 1, note: "reset button"}
+  - {name: LED, dir: out, width: 4, note: "LEDs"}
+  - {name: i2c_sda, dir: inout, width: 1, note: "I2C data line, open drain"}
+  - {name: i2c_scl, dir: inout, width: 1, note: "I2C clock line, open drain"}
+  - {name: lat_stb, dir: out, width: 1, note: "output latch strobe"}
