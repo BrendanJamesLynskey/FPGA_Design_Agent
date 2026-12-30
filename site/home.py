@@ -55,14 +55,16 @@ def build() -> dict:
 
 
 def check_passes(cdc: list, j) -> None:
-    """Brief 491: each sentence under "What a pass does not tell you" against its record."""
+    """Brief 491: each sentence under "Mistakes that the usual checks miss" (brief 512) against its record. The pin check itself is run in site/tests/test_home_417.py."""
     good = [r for r in cdc if r["kind"] == "correct"]
     assert good and not any(r["gate_flags"] for r in good), "crossing: the check passed the correct designs"
-    V = j("results/208/measured.json")["vivado"]
+    M = j("results/208/measured.json")
+    V, found = M["vivado"], {r["arm"]: r["blocking"] for r in M["check"]}
     for part in ("a7", "k26"):
         none, grouped, kept = (V[f"{part}_u_{k}"]["route"] for k in ("none", "srclog", "genphys"))
         assert none["timing"]["wns"] < 0 < grouped["timing"]["wns"] and kept["timing"]["wns"] < 0, "mux: only declaring the source clocks exclusive made the timing pass"
         assert none["cdc"]["crossings"] and kept["cdc"]["crossings"] and not grouped["cdc"]["crossings"], "mux: the crossing is there and is no longer reported"
+        assert found[f"{part}_u_srclog"] == ["CLKMUX-SRC-GROUPED"], "mux: the clock mux check finds the hidden crossing"
     jack = {k: c["pass"] for k, c in j("results/b30/hil_runs/b30_hil_audio_pinfault.hil.json")["checks"].items()}
     assert [k for k, ok in jack.items() if not ok] == ["tone_at_the_jack"] and len(jack) > 1, "pin: only the measurement at the jack fails"
     assert all(c["pass"] for c in j("results/b30/hil_runs/b30_hil_audio.hil.json")["checks"].values()), "pin: the unmoved design passes"
@@ -128,7 +130,7 @@ def _fault(c: dict) -> str:
 
 def passes(H: dict) -> str:
     X = H["passes"]
-    cards = "".join(f'<li>{_fault(c)}<p><strong><a href="{e(c["href"])}">{e(c["title"])}</a></strong></p><p>{e(c["fine"])}</p><p><b>{e(c["wrong"])}</b>{" " + e(c["by"]) if c.get("by") else ""}</p></li>'
+    cards = "".join(f'<li>{_fault(c)}<p><strong><a href="{e(c["href"])}">{e(c["title"])}</a></strong></p><p>{e(c["fine"])}</p><p><b>{e(c["wrong"])}</b></p></li>'
                     for c in X["cases"])
     return (f'<h2 id="passes">{e(X["heading"])}</h2><p>{e(X["lead"])}</p><ul class="passes">{cards}</ul>'
             f'<details class="more" id="edges-home"><summary>{e(X["edges"]["heading"])}</summary><p>{e(X["edges"]["text"])}</p></details>')

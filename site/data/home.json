@@ -74,12 +74,11 @@
   "cases": [
    {
     "alt": "A chip whose own checks pass. Its sound output goes to the pin of a light. The audio jack, ringed, gets nothing.",
-    "by": "A general coding agent built it.",
-    "fine": "Simulation and every check inside the chip passed.",
+    "fine": "Simulation and every check inside the chip pass, but no sound reaches the audio jack.",
     "href": "expertise.html#hil",
     "id": "pin",
-    "title": "A planted wrong pin",
-    "wrong": "No sound reached the audio jack; only measuring there showed it."
+    "title": "Wrong pin",
+    "wrong": "FPGA Force compares each pin with the board's own file, and flags it."
    },
    {
     "alt": "A register on clock A drives a register on clock B directly, with no synchroniser between them. The crossing is ringed.",
@@ -87,15 +86,15 @@
     "href": "verification.html#caught",
     "id": "crossing",
     "title": "Clock domain crossing",
-    "wrong": "FPGA Force's own check, written with them in mind, flagged them all and passed the correct designs."
+    "wrong": "FPGA Force's own check flagged them all, and passed the correct designs."
    },
    {
     "alt": "Clock A and clock B enter a mux, whose output clocks a register. A path from a register on clock A to that one, which may be running on clock B, is ringed: it is no longer timed.",
-    "fine": "Declaring the clocks exclusive made the timing pass.",
+    "fine": "Declaring the clocks exclusive makes the timing pass, but hides a real crossing.",
     "href": "expertise.html#clocking",
     "id": "mux",
     "title": "Clock mux",
-    "wrong": "It also hid a real crossing."
+    "wrong": "FPGA Force's own check finds the hidden crossing."
    }
   ],
   "edges": {
@@ -106,8 +105,8 @@
    "heading": "Faults at a design's edges",
    "text": "Every one of a set of planted faults at the edges of a design had passed the agent's checks; new checks drawn from an engineer's know-how now stop them."
   },
-  "heading": "What a pass does not tell you",
-  "lead": "Measured in this project: each design passed a check and was wrong. Rings mark the faults."
+  "heading": "Mistakes that the usual checks miss",
+  "lead": "Each design below passes an ordinary check and is still wrong. FPGA Force has its own check for each. Rings mark the faults."
  },
  "problem": {
   "heading": "A request leaves gaps",

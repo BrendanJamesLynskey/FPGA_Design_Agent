@@ -32,26 +32,25 @@ progress:                     # brief 478: the one statement of how far the proj
       text: "Small designs have gone from a written request to a bitstream. One has passed its own checks on a real board."
   figures: {label: "The measured results", href: "results.html#figures"}
 passes:                       # brief 491: what the project measured, each asserted against its record in site/home.py. No figure; no claim that the agent found these in a run
-  heading: "What a pass does not tell you"
-  lead: "Measured in this project: each design passed a check and was wrong. Rings mark the faults."
+  heading: "Mistakes that the usual checks miss"
+  lead: "Each design below passes an ordinary check and is still wrong. FPGA Force has its own check for each. Rings mark the faults."
   cases:                      # `id` is also what site/home.py draws
     - id: pin
-      title: "A planted wrong pin"
-      fine: "Simulation and every check inside the chip passed."
-      wrong: "No sound reached the audio jack; only measuring there showed it."
-      by: "A general coding agent built it."
+      title: "Wrong pin"
+      fine: "Simulation and every check inside the chip pass, but no sound reaches the audio jack."
+      wrong: "FPGA Force compares each pin with the board's own file, and flags it."
       alt: "A chip whose own checks pass. Its sound output goes to the pin of a light. The audio jack, ringed, gets nothing."
       href: "expertise.html#hil"
     - id: crossing
       title: "Clock domain crossing"
       fine: "Vivado's own report, used alone, missed about half of the planted mistakes."
-      wrong: "FPGA Force's own check, written with them in mind, flagged them all and passed the correct designs."
+      wrong: "FPGA Force's own check flagged them all, and passed the correct designs."
       alt: "A register on clock A drives a register on clock B directly, with no synchroniser between them. The crossing is ringed."
       href: "verification.html#caught"
     - id: mux
       title: "Clock mux"
-      fine: "Declaring the clocks exclusive made the timing pass."
-      wrong: "It also hid a real crossing."
+      fine: "Declaring the clocks exclusive makes the timing pass, but hides a real crossing."
+      wrong: "FPGA Force's own check finds the hidden crossing."
       alt: "Clock A and clock B enter a mux, whose output clocks a register. A path from a register on clock A to that one, which may be running on clock B, is ringed: it is no longer timed."
       href: "expertise.html#clocking"
   edges:                      # brief 507: the words of PR 585; the counts stand on the Results page (site/home.py reads them from docs/status.md)
