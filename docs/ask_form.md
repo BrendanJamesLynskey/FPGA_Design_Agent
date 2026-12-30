@@ -1,10 +1,11 @@
 # Short questions with choices: `--ask-form choices`
 
 How the interview asks what the request leaves open. `--ask-form proposed` (the default) is the form there was: one question at a time, each with one
-proposed answer, up to a dozen or more. `--ask-form choices` puts **at most eight short questions with choices**, then **at most three** that an answer
-opened, and settles the rest itself. The command line's default does not change; the Navigator ticks the new form for a design started there.
+proposed answer, up to a dozen or more. `--ask-form choices` puts **at most eight short questions with choices**, then **at most three** after
+reading the answers, and settles the rest itself. The command line's default does not change; the Navigator ticks the new form for a design started there.
 
 Code: [agent/graph/ask_form.py](../agent/graph/ask_form.py). Tests: [agent/tests/test_487_ask_form.py](../agent/tests/test_487_ask_form.py),
+[agent/tests/test_499_ask_form.py](../agent/tests/test_499_ask_form.py),
 [navigator/tests/test_487_round.py](../navigator/tests/test_487_round.py). A dress run of the asking stage is all that has been run with a model; whether designs come
 out better has not been measured.
 
@@ -20,9 +21,21 @@ A model writes the questions (the purpose `asker` in the [model table](model_con
 one that still cannot be put. The questions our code adds (registers, reset, clocks, crossings, protocol, DMA) have their own short form and choices in the code
 and count towards the eight. When there are more than eight the riskiest go first, the writer's and the code's turn about.
 
+A question of our code takes one of the eight places only if your request leaves its own subject open:
+
+| Question of our code | Put when |
+|---|---|
+| Register addresses | The request has registers and gives no addresses. A question on anything else about the registers, such as their values after reset, is never replaced by it: the writer sees it as one of the open points |
+| How the clocks relate | The request suggests that they are related (one source, a PLL, derived, switched). Otherwise they are treated as unrelated, which is always safe, and nobody is asked |
+| Protocol and DMA | The request does not speak of that subject. If it does, the writer judges whether anything of it is still open |
+| Reset, asynchronous reset, portable target, its reset style | The request does not settle it. An asynchronous reset that only our own specification mentions is not asked about |
+| Failure rate of a crossing, spacing of events | A place is free after every other question, since the default is the safe one. A failure rate that the request states is used and not asked |
+
 ## The second round
 
-One more call reads the answers. It may ask three questions at most, each tied to the answer that opened it (code drops one that is not). It also gives the
+One more call reads the answers. It may ask three questions at most. What an answer opened comes first; a free place may go to a decision that is still open and
+would change what you get. Code leaves out a question that names an answer you did not give, and one that puts again what was asked: a point with "don't care" or
+no answer is never put a second time. It also gives the
 value to use for a remaining point where the proposed one no longer fits what was answered. Everything not asked is recorded as the agent's own choice, as
 before. A later visit of the same run asks nothing more.
 

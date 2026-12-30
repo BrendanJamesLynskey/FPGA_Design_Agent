@@ -4,9 +4,9 @@ Default ``proposed``: today's form, one question at a time with one proposed ans
 the simulated customer):
 
 1. A model reads the request, the board's file and the points the Clarifier left open and writes questions about what only the customer can decide. The
-   questions our code adds (registers, reset, clocks, crossings, protocol) go through the same form, with the choices written here. At most
-   :data:`FIRST` are put, the riskiest; those that need thought come first.
-2. The answers are read for what they opened: at most :data:`SECOND` more questions.
+   questions our code adds (registers, reset, clocks, crossings, protocol) go through the same form, with the choices written here, but only where the
+   request leaves their own subject open (:func:`route`, brief 499). At most :data:`FIRST` are put, the riskiest; those that need thought come first.
+2. The answers are read: at most :data:`SECOND` more questions, what an answer opened first, then a decision that is still open.
 3. Everything else takes today's route: the proposed value, recorded as the agent's own. Where an answer made a proposed value wrong, the value that agrees
    with the answers is used.
 
@@ -176,6 +176,68 @@ def code_form(o: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any] | None:
     return {**json.loads(json.dumps(form)), "by": "code", "place": "", "likely": None, "replaces": [text], "default": default, "reason": reason, "points": []}
 
 
+# ---- is the subject of one of our own questions still open? (brief 499) ------------------------------------------------------------------
+# A question of ours takes one of the eight places only if the request leaves its own subject open. "point": the request speaks of the subject, so the writer, who reads
+# the request, judges whether anything of it is still open. "leave": it is settled, or its default is the safe one: no place, the default stands as in today's route.
+
+_SPEAKS = {                                                      # words of a request on a subject, beside those by which the question itself is recognised (``seen``)
+    "session": r"\blog(?:s|ged)?[- ](?:in|on)\b",
+    "delimiting": r"\b(?:messages?|packets?|frames?|lines?)\b[^.\n]{0,40}\b(?:ends?|ended|preceded|starts?) (?:with|in|by)\b|\bfixed[- ](?:size|length)\b|\bbytes long\b",
+    "encodings": r"\b(?:most|least|high\w*|low\w*)[- ](?:significant )?byte first\b",
+    "largest": r"\b(?:up to|at most|no (?:more|longer) than|never (?:more|longer) than)\s+[\d,]+\s*(?:-?\s*)(?:bytes?|octets?)\b",
+    "gaps": r"\b(?:miss(?:ed|ing)|lost)\b[^.\n]{0,20}\b(?:messages?|packets?)\b",
+    "direction": r"\b(?:into|to|from|out of) (?:the )?(?:DDR\d?|DRAM|(?:\w+ )?memory)\b",
+    "port": r"\b(?:DDR\d?|DRAM|BRAM|block RAM|PS memory|processor'?s? memory|on-chip memory)\b"}
+_NOT = r"(?i)\b(?:not|no|never|neither|nor|without|don'?t|doesn'?t|isn'?t|aren'?t)\b(?!\s+(?:\w+\s+){0,2}(?:sure|know|known|certain|clear|idea)\b)[^.;,\n]{0,60}"
+_CLOCKS_RELATED = (r"(?i)\b(?:same|one|common|single|shared?) (?:\w+ )?(?:source|oscillator|crystal|MMCM|PLL|clock generator)\b|\b(?:MMCM|PLL)\b"
+                   r"|\bclocks?\b[^.\n]{0,60}\b(?:(?:derived|generated|made|multiplied) from|divided (?:down|by|from))\b"
+                   r"|\bclocks\b[^.\n]{0,40}\b(?:in step|in phase|phase[- ]aligned|locked|related|synchronous)\b|\bclock mux\b"
+                   r"|\b(?:switch\w*|select\w*|choose\w*) between\b[^.\n]{0,40}\bclocks?\b|\bone (?:clock )?(?:is used )?at a time\b")
+_NO_RESET = r"(?i)\b(?:no|without(?: an?| any)?) reset(?:s|\b(?! (?:values?|states?)))|\bnothing (?:resets|restarts)\b"
+_PORTABLE = r"(?i)\bportable (?:rtl|ip|block|core|design)\b|\bvendor[\s-](?:neutral|independent|agnostic)\b"
+_SYNC_RESET = r"(?i)(?<!a)\bsynchronous(?:ly)? (?:active[- ]\w+ )?reset"
+_ADDRESS_ROW = re.compile(r"(?im)^\W*0x[0-9a-f]+\W+[a-z_]\w*|^\W*[a-z_]\w*(?:\s*\([^)\n]*\))?\W+0x[0-9a-f]+\b|\b[a-z_]\w*(?:\s*\([^)\n]*\))? (?:is )?at (?:address )?0x[0-9a-f]+\b")
+#: what a question on registers may ask beside their addresses
+_MORE_THAN_ADDRESSES = re.compile(r"(?i)\b(?:reset|start\w*|initial|default|power[- ]?(?:up|on))[- ](?:values?|states?|contents?)\b|\b(?:after|at|on) (?:a |the )?(?:reset|power|switch|start)|\bholds?\b|\bun(?:named|listed|used)\b")
+
+
+def addresses_open(request: str) -> bool:
+    """The request has registers (or another interface that software uses) and does not give their addresses. Two names, each paired with an address, give them."""
+    return IV.request_needs_register_map(request) and len(_ADDRESS_ROW.findall(request)) < 2
+
+
+def route(o: dict[str, Any], spec: dict[str, Any], request: str) -> tuple[str, dict[str, Any] | None]:
+    """Where an open question goes: ``("put", form)`` our short question takes its place among the eight, ``("both", form)`` it is put and the question stays a point
+    as well (it asks more than that), ``("point", None)`` the writer sees it, ``("leave", form)`` nobody is asked and the default stands."""
+    form = code_form(o, spec)
+    if form is None:
+        return "point", None
+    text, says = form["replaces"][0], re.sub(_NOT, " ", request)
+    for kind in (IV.PROTOCOL_QUESTIONS, IV.DMA_QUESTIONS):
+        if topic := next((q for q in kind if q.text == text), None):
+            spoken = re.search(topic.seen, request) or re.search("(?i)" + _SPEAKS.get(topic.topic, r"(?!)"), request)
+            return ("point", None) if spoken else ("put", form)
+    ask = form["ask"]
+    if ask == REGISTER_FORM["ask"]:
+        if not addresses_open(request):
+            return "point", None                                 # it asks something else, for example what a register holds after reset
+        if text != IV._p("graph/interview/ensure_register_question_1") and _MORE_THAN_ADDRESSES.search(text):
+            return "both", {**form, "replaces": []}
+        return "put", form
+    if form["reason"] == IV.CLOCK_RELATION_REASON:
+        return "put" if re.search(_CLOCKS_RELATED, says) else "leave", form
+    if ask == MTBF_FORM["ask"]:
+        said = next((x for x in re.split(r"(?<=[.;])\s+|\n", request) if re.search(IV.MTBF_SEEN, x) and IV.parse_mtbf_answer(x)), None)
+        return ("leave", {**form, "default": _flat(said)}) if said else ("put", {**form, "spare": True})
+    if ask == PULSE_FORM["ask"]:
+        return "put", {**form, "spare": True}
+    settled = (ask == RESET_FORM["ask"] and form["default"] == IV.RESET_MODEL_DEFAULT and re.search(_NO_RESET, request)
+               or ask == ASYNC_FORM["ask"] and not IV.REQUEST_ASYNC_RESET.search(says)                      # only our own specification speaks of one, or the customer does not want it
+               or ask == TARGET_FORM["ask"] and re.search(_PORTABLE, says)
+               or ask == STYLE_FORM["ask"] and re.search(_SYNC_RESET, says) and not IV.REQUEST_ASYNC_RESET.search(says))
+    return "leave" if settled else "put", form
+
+
 # ---- one question: read, checked, shown, answered ------------------------------------------------------------------------------------
 _ADDED = re.compile(r"(?i)^\W*(?:none of (?:these|the above)|something else|other\b.{0,20}|(?:i )?don'?t (?:care|mind)|no preference|not sure)\W*$")
 _MARK = re.compile(r"(?i)\s*[(\[]?\s*(?:judged )?(?:the )?most likely\s*[)\]]?\s*$")
@@ -325,8 +387,9 @@ def first_round(llm: Callable[[str, str], str], request: str, board: str, points
     qs, _, log = write(llm, _p("graph/ask_form/first_system"), user, request, FIRST, len(points))
     for q in qs:
         q["replaces"] = [points[n - 1]["question"] for n in q["points"]]
-    # riskiest first; within a risk, the writer's and ours turn about (each list is in its own order of importance)
-    ranked = sorted([(r, n, k, q) for k, group in enumerate((qs, ours)) for r in RISK.values() for n, q in enumerate(x for x in group if RISK[x["risk"]] == r)], key=lambda t: t[:3])
+    # riskiest first; within a risk, the writer's and ours turn about (each list is in its own order of importance); ours with a safe default only where a place is free
+    rank = lambda q: len(RISK) if q.get("spare") else RISK[q["risk"]]                                      # noqa: E731
+    ranked = sorted([(r, n, k, q) for k, group in enumerate((qs, ours)) for r in range(len(RISK) + 1) for n, q in enumerate(x for x in group if rank(x) == r)], key=lambda t: t[:3])
     put = [q for *_, q in ranked[:FIRST]]
     log["not_put"] = [q["ask"] for *_, q in ranked[FIRST:]]
     hard = [q for q in put if q["demanding"]][:2]
@@ -341,9 +404,24 @@ def told(q: dict[str, Any], a: dict[str, Any]) -> str:
     return "\n".join([*lines, f"   Answer: {said}"])
 
 
+_SMALL = frozenset("a an the this that these those it its is are be was do does did can may must shall should will would how what when which who where whether why long much many and or of in on at to "
+                   "for from with by as if then there you your they them after before".split())
+
+
+def _content(ask: str) -> set[str]:
+    return {re.sub(r"(?:ing|ed|es|s)$", "", w) for w in re.findall(r"[a-z0-9_]+", _flat(ask).lower()) if w not in _SMALL}
+
+
+def same_question(a: str, b: str) -> bool:
+    """Two short questions with nearly the same words."""
+    x, y = _content(a), _content(b)
+    return _flat(a).lower() == _flat(b).lower() or bool(x and y) and len(x & y) >= 0.6 * len(x | y)
+
+
 def second_round(llm: Callable[[str, str], str], request: str, board: str, points: list[dict], put: list[dict], answers: list[dict], spec: dict[str, Any],
                  remaining: set[int]) -> tuple[list[dict], dict[int, str], dict[str, int], dict]:
-    """(questions, values for points, requirements a "don't care" sets free, log)."""
+    """(questions, values for points, requirements a "don't care" sets free, log). What an answer opened comes first; free places go to decisions still open.
+    Left out: a question that names an answer it cannot come from, and one that puts again what was asked (brief 499)."""
     reqs = [r for r in spec.get("requirements") or [] if isinstance(r, dict) and r.get("id")]
     user = (f"The request:\n{request.strip()}\n\nThe board file:\n{board.strip() or '(none)'}\n\nThe questions, with the customer's answers:\n"
             + "\n".join(f"{n}. {told(q, a)}" for n, (q, a) in enumerate(zip(put, answers), 1))
@@ -351,14 +429,25 @@ def second_round(llm: Callable[[str, str], str], request: str, board: str, point
             + "\n".join(f"Question {n} took up: {', '.join(map(str, q['points']))}" for n, q in enumerate(put, 1) if q["points"])
             + "\n\nRequirements written so far:\n" + ("\n".join(f"{r['id']}: {_flat(r.get('text'))}" for r in reqs) or "(none)"))
     source = "\n".join([request, *(str(a.get("answer") or "") for a in answers)])
-    qs, v, log = write(llm, _p("graph/ask_form/second_system"), user, source, SECOND, len(points))
-    opens = [q for q in qs if 1 <= q.get("opened_by", 0) <= len(put) and answers[q["opened_by"] - 1].get("status") == "answered" and not answers[q["opened_by"] - 1].get("dont_care")]
-    log["not_opened"] = [q["ask"] for q in qs if q not in opens]             # a question that no answer opened belongs in the first round or nowhere
+    qs, v, log = write(llm, _p("graph/ask_form/second_system"), user, source, FIRST, len(points))
+    told_us = [a.get("status") == "answered" and not a.get("dont_care") for a in answers]
+    opened, still, log["not_opened"], log["asked_before"] = [], [], [], []
+    for q in qs:
+        by = q.get("opened_by")
+        if by is not None and not (1 <= by <= len(put) and told_us[by - 1]):
+            log["not_opened"].append(q["ask"])                   # it names an answer that was not given
+        elif any(same_question(q["ask"], p["ask"]) or not ok and set(q["points"]) & set(p["points"]) for p, ok in zip(put, told_us) if by is None or not ok):
+            log["asked_before"].append(q["ask"])                 # "no answer" and "don't care" are not asked again, nor is what was answered
+        else:
+            (still if by is None else opened).append(q)
+    log["cut"] += max(0, len(opened) + len(still) - SECOND)
+    opens = [*opened, *still][:SECOND]
     settle = {s["point"]: _flat(s.get("value")) for s in _rows(v, "settle") if type(s.get("point")) is int and 1 <= s["point"] <= len(points) and _flat(s.get("value"))}
     ids, idle = {str(r["id"]) for r in reqs}, {n for n, a in enumerate(answers, 1) if a.get("dont_care")}
     free = {str(f["requirement"]): f["question"] for f in _rows(v, "free") if str(f.get("requirement")) in ids and type(f.get("question")) is int and f["question"] in idle}
     for q in opens:
-        q["replaces"], q["points"] = [], []
+        q["points"] = [n for n in q["points"] if n in remaining]
+        q["replaces"] = [points[n - 1]["question"] for n in q["points"]]
     return opens, settle, free, log
 
 
@@ -505,7 +594,7 @@ def run(rt: Any, iv: IV.Interview, spec: dict[str, Any], opened: list[dict], who
     soft = "loose" if level_source == "default" else level      # a question that was not put cannot have been left unanswered, unless the user asked for that strictness
     from agent.graph.lab_interview import TAG
     taken_up = {t: k for k in iv.kept.values() for t in k.get("replaces") or []}      # a point answered in an earlier visit under the short question's words
-    known, ours, points, lab, again = [], [], [], [], {}
+    known, ours, settled, points, lab, again = [], [], [], [], [], {}
     for o in opened:
         o = {**o, "question": str(o.get("question") or ""), "default": str(o.get("default") or ""), "reason": str(o.get("reason") or o.get("default") or "")}
         q = IV.Question(id=f"q{len(known) + 1}", text=o["question"], default=o["default"], reason=o["reason"], clarifier_risk=o.get("risk") if o.get("risk") in RISK else None)
@@ -515,10 +604,18 @@ def run(rt: Any, iv: IV.Interview, spec: dict[str, Any], opened: list[dict], who
             again.setdefault(str(taken_up[q.text]["question"]), []).append(q)
         elif TAG.search(q.text):
             lab.append(q)                                        # its tag is what writes lab.yaml: never reworded, and not one of the eight
-        elif (form := code_form(o, spec)) and not (form["ask"] == REGISTER_FORM["ask"] and rt.cfg.interview == "on" and not IV.spec_read.register_rows(spec)):
-            ours.append(form)                                    # a person is asked about addresses only when the design has registers
         else:
-            points.append(o)
+            way, form = route(o, spec, request)
+            if form and form["ask"] == REGISTER_FORM["ask"] and rt.cfg.interview == "on" and not IV.spec_read.register_rows(spec):
+                way = "point"                                    # a person is asked about addresses only when the design has registers
+            if way in ("point", "both"):
+                points.append(o)
+            if way == "leave":
+                settled.append(form)
+            elif way != "point" and (twin := next((x for x in ours if x["ask"] == form["ask"]), None)):
+                twin["replaces"] += form["replaces"]             # two open questions on one subject are one short question
+            elif way != "point":
+                ours.append(form)
     rec = load(rt)
     key = _key(request, [o["question"] for o in points], [q["ask"] for q in ours])
     llm = None
@@ -541,7 +638,7 @@ def run(rt: Any, iv: IV.Interview, spec: dict[str, Any], opened: list[dict], who
         return rec[name]
 
     done = (rec.get("first") or {}).get("key") not in (None, key) and rec.get("finished")
-    if done or not (points or ours):                              # the customer has had both rounds: what a later visit opens is settled by us and listed
+    if done or not (points or ours or settled):                          # the customer has had both rounds: what a later visit opens is settled by us and listed
         one = {"questions": []}
     else:
         def make_first() -> dict:
@@ -574,10 +671,13 @@ def run(rt: Any, iv: IV.Interview, spec: dict[str, Any], opened: list[dict], who
         risky = {q["ask"] for q in put if safety_points.is_hazard(q["ask"], str(q.get("why") or ""))}
         free = {k: ask for k, ask in free.items() if ask not in risky}                  # brief 493: nothing is set free by a point that can damage the board
         if two.get("questions"):
-            put_round(rt, iv, 2, two["questions"], who, request, level)
-    for form in ours:
-        if not any(form["replaces"] == q.get("replaces") for q in put):
-            iv.leave_to_us(IV.Question(id=f"r{len(iv.questions) + 1}", text=form["replaces"][0], default=form["default"], reason=form["reason"]), soft)
+            for q, a in zip(two["questions"], put_round(rt, iv, 2, two["questions"], who, request, level)):
+                if a["status"] == "answered" or len(q["points"]) == 1:                  # as in the first round
+                    remaining -= set(q["points"])
+                    settle = {n: v for n, v in settle.items() if n not in q["points"]}
+    for form in [*settled, *(f for f in ours if f["ask"] not in {q["ask"] for q in put})]:
+        for text in form["replaces"]:
+            iv.leave_to_us(IV.Question(id=f"r{len(iv.questions) + 1}", text=text, default=form["default"], reason=form["reason"]), soft)
     for n, p in enumerate(points, 1):
         if n in remaining or n in settle:
             iv.leave_to_us(IV.Question(id=f"r{len(iv.questions) + 1}", text=p["question"], default=settle.get(n) or p["default"], reason=p["reason"],
