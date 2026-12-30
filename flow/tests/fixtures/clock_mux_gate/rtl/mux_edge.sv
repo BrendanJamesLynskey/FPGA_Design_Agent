@@ -1,6 +1,7 @@
 // Brief 514: two related clocks (one MMCM, 100 and 150 MHz) into one clock multiplexer, with real paths between clk0's own
 // registers and the registers on the multiplexed clock. PIPE=0: three 32-bit adders lie on the way from clk0 into the multiplexed domain, which
 // cannot be done in the 3.333 ns left when clk1 is selected. PIPE=1: the adders are registered on clk0 first, so the crossing is one gate deep.
+// PIPE=2: the same, and the crossing starts on the falling edge of clk0, which gives it half a cycle of hold margin (KR260: hold after placement was -0.500 ns).
 module mux_edge #(parameter int US = 0, parameter int PIPE = 0) (
   input  logic       clk,        // US=0: 100 MHz; US=1: 25 MHz
   output logic [1:0] led);
@@ -42,7 +43,13 @@ module mux_edge #(parameter int US = 0, parameter int PIPE = 0) (
       q2    <= q1 + {q1[15:0], q1[31:16]} + 32'h9E3779B9;
       sum_q <= q2 + {q2[15:0], q2[31:16]} + 32'h9E3779B9;
     end
-    assign into = sum_q;
+    if (PIPE == 2) begin : g_fall
+      logic [31:0] sum_n = '0;
+      always_ff @(negedge clk0) sum_n <= sum_q;
+      assign into = sum_n;
+    end else begin : g_rise
+      assign into = sum_q;
+    end
   end else begin : g_comb
     assign into = sum;
   end
