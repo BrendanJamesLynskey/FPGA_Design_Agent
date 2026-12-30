@@ -1,6 +1,6 @@
 # FPGA Force
 
-**Models can write the RTL. The hard part is knowing what to build, and proving that it's right. FPGA Force is aimed at requirements capture and verification.**
+**Models can write the RTL. The hard part is knowing what to build, and proving that it's right. With FPGA Force, the engineer focusses on requirements capture and verification.**
 
 Work in progress: from a plain-English request towards a checked bitstream. It was developed as the
 FPGA Design Agent; the repository and the Python package keep that name. Site: **[fpgaforce.vercel.app](https://fpgaforce.vercel.app)** (built from [site/](site)).
