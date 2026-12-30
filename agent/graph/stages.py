@@ -153,6 +153,8 @@ _FLOW_STAGES = {"stage_rtl": ["rtl"], "stage_post_synth": ["post_synth"], "stage
 _ROUTE_RULES = {"setup", "hold", "pulse_width"}
 # brief 20: the exception check (flow/exceptions_check.py) joins the constraints and timing gates where the build has it
 _EDGE_GATES = ("post_synth_async_inputs_synchronised", "post_synth_crossing_resets_paired")      # flow/edge_checks.py: both are mended in the RTL, whatever names the text holds
+#: brief 515: the pin checks (flow/pin_checks.py): a read taken too early and a pin that can glitch or fight are mended in the RTL
+_PIN_GATES = ("post_synth_serial_reads_in_time", "post_synth_pins_driven_cleanly", "serial_reads_in_time")
 #: brief 514: the clock-mux check (flow/clock_mux_check.py) after synthesis and after routing; a LUT on a clock or a chain past the cascade ring is mended in the RTL,
 #: every other blocking code in the constraints
 _MUX_GATES = {"post_synth": "post_synth_clock_mux_clean", "post_route": "clock_mux_clean"}
@@ -228,6 +230,9 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
     edge = st.get("edge") or {}                # brief 500: which input or crossing, and what is wrong with it
     bad = [b + (f" ({edge.get('error') or cut.listed([f['code'] + ' ' + f['message'] for f in (edge.get(b.split(':', 1)[1]) or {}).get('findings') or []], cut.INNER_CHARS, '; ')})"
                 if edge and b.endswith(_EDGE_GATES) else "") for b in bad]
+    pins = st.get("pins") or {}                # brief 515: which pin, what is wrong with it, and with what numbers
+    bad = [b + (f" ({pins.get('error') or cut.listed([f['code'] + ' ' + f['message'] for f in (pins.get(b.split(':', 1)[1]) or {}).get('findings') or []], cut.INNER_CHARS, '; ')})"
+                if pins and b.endswith(_PIN_GATES) else "") for b in bad]
     mux = (st.get("clock_mux") or {}).get("findings") or []       # brief 514: which mux, which clocks, what is hidden, and the constraint to write
     if mux:
         bad = [b + (f" ({cut.listed([f['code'] + ' ' + f['where'] + ': ' + f['message'] for f in mux], cut.INNER_CHARS, '; ')}; rule {mux[0]['rule']}: {mux[0]['fix']})"
@@ -575,6 +580,8 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
         return "rtl" if re.search(r"CLKMUX-(LUT|CASCADE)\b", text.split("; rule HDL-")[0]) else "constraints"        # brief 514
     if stage.n in (4, 6, 8) and any(f"post_synth:{k}" in text for k in _EDGE_GATES):
         return "rtl"
+    if stage.n in (4, 6, 8) and any(f":{k}" in text for k in _PIN_GATES):
+        return "rtl"                                               # brief 515
     if stage.n in (4, 8) and any(k in text for k in ("unconstrained", "TIMING", "XDC", "methodology")):
         return "constraints"
     if stage.n == 4:

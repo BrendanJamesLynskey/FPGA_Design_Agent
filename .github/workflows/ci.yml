@@ -274,6 +274,8 @@ jobs:
         run: python -m pytest -q flow/tests/test_71b_reset_elab.py flow/tests/test_71_check_suite.py
       - name: The checks at the design's edges, on planted faults and their clean twins (brief 500)
         run: python -m pytest -q flow/tests/test_500_edge_checks.py
+      - name: The checks at the pins that meet another chip, on planted faults and their clean twins (brief 515)
+        run: python -m pytest -q flow/tests/test_515_pin_checks.py
       - name: eqy equivalence gate and Yosys synthesis (brief 101; the suite is the pinned one above)
         run: |
           $FDA_OSS_CAD/bin/eqy --version

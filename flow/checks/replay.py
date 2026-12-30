@@ -32,7 +32,7 @@ PAIRS = {
     "synth": {"methodology": ["post_synth_methodology_no_critical"], "drc": ["post_synth_drc_clean"],
               "cdc": ["post_synth_cdc_no_critical", "post_synth_cdc_structure_clean"],
               "exceptions": ["post_synth_exceptions_clean"], "io": ["post_synth_io_constraints_clean"],
-              "clock_mux": ["post_synth_clock_mux_clean"]},
+              "clock_mux": ["post_synth_clock_mux_clean"], "pins": ["post_synth_serial_reads_in_time", "post_synth_pins_driven_cleanly"]},
     "route": {"methodology": ["methodology_no_critical"], "drc": ["drc_clean"], "cdc": ["cdc_no_critical"],
               "exceptions": ["exceptions_clean"], "io": ["io_timing_clean"], "clock_mux": ["clock_mux_clean"]},
 }

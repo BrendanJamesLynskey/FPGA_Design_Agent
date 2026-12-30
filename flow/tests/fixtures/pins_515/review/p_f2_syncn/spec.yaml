@@ -1,0 +1,11 @@
+schema: fpga-design-agent/spec/v0
+name: p_f2_syncn
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: pins_top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: btn, dir: in, width: 1, note: "send button", async: true}
+  - {name: dac_sync_n, dir: out, width: 1, note: "DAC frame synchronisation, low for the whole 32 bit frame"}
+  - {name: dac_sclk, dir: out, width: 1, note: "DAC serial clock"}
+  - {name: dac_din, dir: out, width: 1, note: "DAC data"}

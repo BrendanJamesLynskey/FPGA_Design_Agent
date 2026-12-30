@@ -1151,6 +1151,26 @@ def _constants(ctx: Ctx) -> dict[str, Any]:
     return _result(fs, parts, records=[out])
 
 
+def _pins(ctx: Ctx) -> dict[str, Any]:
+    """Brief 515: the two checks at the pins (flow/pin_checks.py), by the functions the build's gates use: before synthesis on the elaborated RTL, after routing
+    with the FPGA's own pin delays when the build has them. "Not judged" is a partial check that says what it lacks, never a pass."""
+    from flow import pin_checks as PC
+    rec = PC.evaluate(ctx.design, ctx.root)
+    parts = dict(rec["checks"])
+    t = ctx.build / "pin_delays_route.tsv"
+    if ctx.scope == "route" and t.is_file():
+        try:
+            parts[PC.READS_ROUTED] = PC.judge_routed(rec, PC.parse_delays(t.read_text(errors="replace")), ctx.design)
+        except ValueError as e:
+            parts[PC.READS_ROUTED] = {"verdict": "not judged", "findings": [], "not_judged": [str(e)], "judged": []}
+    fs = {(f["code"], f["where"]): {"tool": "pins", "code": f["code"], "severity": "error", "where": f["where"], "key": f"pins:{f['code']} {f['where']}", "message": f["message"], "blocking": True}
+          for v in parts.values() for f in v["findings"]}
+    why = "; ".join(w for v in parts.values() for w in v["not_judged"][:3])
+    if not fs and why and not any(v["judged"] for v in parts.values()):
+        return _result([], {"pins": "not run: " + why[:600]}, [], "not judged: " + why[:600])
+    return _result(list(fs.values()), {"pins": "ran", **({"rest": "not run: " + why[:600]} if why else {})})
+
+
 def _stale(ctx: Ctx) -> dict[str, Any]:
     """The stale-data check (brief 106, flow/stale_check.py): a build or simulation result whose inputs changed since, and a
     document that cites a build that is not the current one. A design with no build and no stamp has nothing to compare."""
@@ -1263,6 +1283,9 @@ register(Check("gt_plan", "source", ALL, {"gt": ("GT-PLAN",)},
 register(Check("constants", "source", ALL, {"constants": ("CONST-ID-01", "CONST-ID-02", "CONST-LIT-01", "CONST-CLK-01")},
                "constants derived by code from the spec and the board file (design ID, identity words, clock period) against the RTL and XDC "
                "(flow/derived_constants.py, brief 106)", _constants))
+register(Check("pins", "source", ALL, {"pins": ("PIN-READ-EARLY", "PIN-READ-FIRST", "PIN-GLITCH", "PIN-DRIVEN-HIGH")},
+               "pins outside the chip (flow/pin_checks.py, brief 515): a serial input sampled before the device can have sent the bit, a serial clock, select or "
+               "strobe that can glitch, an open-drain line driven high; what the data sheet must give is asked for by name", _pins, gate_mirror=True))
 register(Check("stale", "records", POST, {"stale": ("STALE-EVID-01", "STALE-CLAIM-01")},
                "build and simulation evidence whose inputs changed since it was made, and documents citing a build that is not current "
                "(flow/stale_check.py, brief 106)", _stale, waivable=False))

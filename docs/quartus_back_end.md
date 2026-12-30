@@ -112,6 +112,7 @@ missing fails the gate that reads it.
 | `power_junction_ok` | not judged | n/a | the Power Analyzer (`quartus_pow`) is not run |
 | `exceptions_clean`, `io_timing_clean` | not judged | n/a | our checks read Vivado reports |
 | `post_synth_clock_mux_clean`, `clock_mux_clean` (brief 514) | not judged | n/a | our clock-multiplexer check reads a dump of Vivado's netlist |
+| `post_synth_serial_reads_in_time`, `post_synth_pins_driven_cleanly`, `serial_reads_in_time` (brief 515) | not judged | n/a | `flow/pin_checks.py` runs with `flow/run_vivado.sh` only |
 | (write_bitstream failing stops the flow) | `assembler_ok` | n/a | `<top>.asm.rpt` Assembler Status is Successful. Every Error line of the reports is in gates.json `errors`, so a flow that stopped early (the timing analyser runs after the assembler) names its cause |
 | `bitstream_present` | `bitstream_present` | yes | `<top>.sof` present and non-empty; SHA-256 recorded |
 

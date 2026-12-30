@@ -26,6 +26,8 @@ Vivado 2026.1; and AMD UG903, UG906, UG835, UG949 (all v2026.1), cited by chapte
 | `cdc_no_critical` | `cdc.rpt` | CDC-n |
 | `post_synth_exceptions_clean`, `exceptions_clean` | `exceptions_{ignored,coverage}_<stage>.rpt`, `mcp_paths_<stage>.txt`, `vivado.log`, methodology | EXC-IGNORED, EXC-NO-PATH, EXC-XDC-MSG, EXC-MCP-ENABLE, TIMING-24/29/47, XDCH-1 |
 | `post_synth_clock_mux_clean`, `clock_mux_clean` | `clock_mux_<stage>.tsv`, `clock_interaction_<stage>.rpt` | CLKMUX-LUT, CLKMUX-NO-GROUPS, CLKMUX-SRC-GROUPED, CLKMUX-CASCADE |
+| `post_synth_serial_reads_in_time`, `serial_reads_in_time` | `pin_checks.json`, `pin_delays_route.tsv`, `io_interfaces` in `spec.yaml` | PIN-READ-EARLY, PIN-READ-FIRST |
+| `post_synth_pins_driven_cleanly` | `pin_checks.json` | PIN-GLITCH, PIN-DRIVEN-HIGH |
 | `bitstream_present` | Vivado log | the first ERROR before `write_bitstream` |
 
 Fix order: clock definitions (TIMING-1/2/3/4/17), then clock relationships (TIMING-6/7/8), then I/O delays, then

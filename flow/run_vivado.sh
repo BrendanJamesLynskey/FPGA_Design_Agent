@@ -111,6 +111,8 @@ preflight() {
 # a check that could not run says "not judged" in it.
 edge_checks() {
   (cd "$ROOT" && "$PY" -m flow.edge_checks "$DESIGN" --out "$1/edge_checks.json") || step_failed "the edge checks (flow/edge_checks.py)"
+  # brief 515: reads that answer a clock this FPGA sends, and the pins that must not glitch or fight, on the same RTL
+  (cd "$ROOT" && "$PY" -m flow.pin_checks "$DESIGN" --out "$1/pin_checks.json") || step_failed "the pin checks (flow/pin_checks.py)"
 }
 
 run_variant() {
