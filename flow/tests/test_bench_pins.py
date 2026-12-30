@@ -83,6 +83,13 @@ CLEAN = {
     "one_way": (test_body("dut.sda.value = 1", "assert int(dut.jb.value) == 255"), ONEWAY, "top"),
     "only_read": (test_body("dut.oe.value = 1", "await RisingEdge(dut.sda)", "v = dut.jb.value", "v[0] = 1", "assert int(dut.sda.value) == 1",
                             "dut.clk.value = int(dut.jb[2].value)", "print(dut.sda)"), TOP, "top"),
+    "a_helper_takes_the_line_in_and_the_line_out": (
+        "class Uart:\n    def __init__(self, clk, rx, tx):\n        self.clk, self.rx, self.tx = clk, rx, tx\n\n    def send(self):\n        self.rx.value = 1\n\n"
+        + test_body("Uart(dut.clk, dut.oe, dut.sda).send()", "for sig, v in ((dut.clk, 1), (dut.oe, 0)):", "    sig.value = v",
+                    "for line, seen in zip([dut.oe], [dut.sda]):", "    line.value = 1", "    assert int(seen.value) == 1"), TOP, "top"),
+    "two_classes_with_one_attribute_name": (
+        "class Watch:\n    def __init__(self, line):\n        self.line = line\n\nclass Drive:\n    def __init__(self, line):\n        self.line = line\n\n"
+        "    def go(self):\n        self.line.value = 1\n\n" + test_body("Watch(dut.sda)", "Drive(dut.oe).go()"), TOP, "top"),
     "release": (test_body("from cocotb.handle import Release", "dut.sda.value = Release()"), TOP, "top"),
 }
 
@@ -110,6 +117,12 @@ def test_a_swallowed_write_is_a_warning_only(tmp_path):
     for handled in ("    raise", "    assert False, 'lost'"):
         assert not judge(tmp_path, test_body("try:", "    dut.sda.value = 1", "except Exception:", handled), ONEWAY)["swallowed"]
     assert not judge(tmp_path, test_body("try:", "    dut.sda.value = 1", "except TypeError:", "    pass"), ONEWAY)["swallowed"]
+
+
+def test_a_method_that_shares_a_writers_name_is_no_swallowed_write(tmp_path):
+    body = ("async def read(dut):\n    dut.sda.value = 1\n\ndef load(f):\n    try:\n        return f.read()\n    except Exception:\n        return ''\n\n" + test_body("await read(dut)"))
+    assert not judge(tmp_path, body, ONEWAY)["swallowed"]
+    assert judge(tmp_path, body + test_body("try:", "    await read(dut)", "except Exception:", "    pass").replace("def t(", "def u("), ONEWAY)["swallowed"]
 
 
 @pytest.mark.parametrize("rtl, want", [

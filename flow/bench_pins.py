@@ -27,7 +27,7 @@ _DIRS = {"input", "output", "inout", "ref"}
 _SETTERS = {"set", "setimmediatevalue", "_set_value"}
 #: calls that take a handle and cannot write it
 _READERS = {"RisingEdge", "FallingEdge", "Edge", "ValueChange", "ClockCycles", "Timer", "First", "Combine", "with_timeout", "int", "str", "bool", "len", "print",
-            "repr", "format", "hex", "bin", "isinstance", "hasattr", "id", "type", "info", "debug", "warning", "error", "getattr", "range", "dict"}
+            "repr", "format", "hex", "bin", "isinstance", "hasattr", "dir", "id", "type", "info", "debug", "warning", "error", "getattr", "range", "dict"}
 _PASS_ON = {"list", "tuple", "set", "sorted", "reversed", "enumerate", "zip", "iter", "next"}
 _FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 _USES_COCOTB = re.compile(r"^\s*(?:from|import)\s+cocotb(?:ext)?\b", re.M)
@@ -134,8 +134,11 @@ def bench_modules(test_module: str | list[str], test_dir: Path, roots: Iterable[
     out, unread = [], []
     while todo:
         name, here, must = todo.pop()
-        rel = Path(*name.split(".")) if name else Path()
-        f = next((p for d in [here, *dirs] for p in (d / rel.with_suffix(".py"), d / rel / "__init__.py") if name and p.is_file()), None)
+        parts = [x for x in name.split(".") if x not in ("", "*")]           # ``from . import x`` has no module name
+        if not parts:
+            continue
+        rel = Path(*parts)
+        f = next((p for d in [here, *dirs] for p in (d / rel.with_suffix(".py"), d / rel / "__init__.py") if p.is_file()), None)
         if f is None:
             if must:
                 unread.append(name)
@@ -176,7 +179,8 @@ class _Bench:
         self.parent: dict[int, ast.AST] = {}                  # node -> the function or module whose names it uses
         self.file: dict[int, Path] = {}
         self.env: dict[tuple[int, str], set[str]] = {}
-        self.attrs: dict[str, set[str]] = {}
+        self.attrs: dict[str, dict[str, set[str]]] = {}       # attribute -> class that set it on ``self`` ("" otherwise) -> tags
+        self.inside: dict[int, ast.ClassDef] = {}
         self.returns: dict[int, set[str]] = {}
         self.nodes: list[ast.AST] = []
         for f, tree in modules:
@@ -193,6 +197,10 @@ class _Bench:
     def _index(self, node: ast.AST, scope: ast.AST) -> None:
         for c in ast.iter_child_nodes(node):
             self.parent[id(c)] = scope
+            if isinstance(c, ast.ClassDef):
+                self.inside[id(c)] = c
+            elif id(node) in self.inside:
+                self.inside[id(c)] = self.inside[id(node)]
             self.file[id(c)] = self.file[id(scope)]
             self.nodes.append(c)
             if isinstance(c, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -217,6 +225,20 @@ class _Bench:
             scope = self.parent.get(id(scope))
         return {DUT} if name == "dut" else set()
 
+    def _attr(self, e: ast.Attribute, at: ast.AST) -> set[str]:
+        """What the attribute can hold: on ``self``, what its own class (or a class it is built on) set; on another object, what any class set."""
+        by_class = self.attrs.get(e.attr, {})
+        own = self.inside.get(id(at))
+        if not (isinstance(e.value, ast.Name) and e.value.id in ("self", "cls") and own):
+            return set().union(*by_class.values(), set())
+        names, todo = {""}, [own]
+        while todo:
+            c = todo.pop()
+            if c.name not in names:
+                names.add(c.name)
+                todo += [k for b in c.bases for k in self.classes.get(_last(b), [])]
+        return set().union(*[by_class.get(n, set()) for n in names], set())
+
     def _member(self, name_tags: set[str]) -> set[str]:
         """The pins a signal name of these tags can be."""
         names = {t[2:] for t in name_tags if t.startswith("S:")}
@@ -236,7 +258,7 @@ class _Bench:
             if DUT in base and e.attr in self.inouts:
                 return {f"P:{e.attr}"}
             if e.attr != "value" and (isinstance(e.value, ast.Name) and e.value.id in ("self", "cls") or not base):
-                return set(self.attrs.get(e.attr, set()))
+                return self._attr(e, at)
             return set()
         if isinstance(e, ast.Subscript):
             base = self.tags(e.value, at)
@@ -259,7 +281,7 @@ class _Bench:
             return set().union(*[self.tags(x, at) for x in e.values])
         if isinstance(e, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):
             for g in e.generators:
-                self._bind(g.target, self.tags(g.iter, at), at)
+                self._loop(g.target, g.iter, at)
             return self.tags(e.value if isinstance(e, ast.DictComp) else e.elt, at)
         return set()
 
@@ -285,26 +307,52 @@ class _Bench:
         if isinstance(target, ast.Name):
             self._add(self.env, (id(self.parent[id(at)]), target.id), tags)
         elif isinstance(target, ast.Attribute) and target.attr != "value":
-            self._add(self.attrs, target.attr, tags)
+            own = self.inside.get(id(at))
+            of_self = own and isinstance(target.value, ast.Name) and target.value.id in ("self", "cls")
+            self._add(self.attrs.setdefault(target.attr, {}), own.name if of_self else "", tags)
         elif isinstance(target, (ast.Tuple, ast.List)):
             for t in target.elts:
                 self._bind(t, tags, at)
         elif isinstance(target, (ast.Starred, ast.Subscript)):
             self._bind(target.value, tags, at)
 
+    def _assign(self, target: ast.AST, value: ast.AST, at: ast.AST) -> None:
+        """``a, b = x, y`` and ``for a, b in zip(xs, ys)`` give each name its own value, not every value."""
+        if isinstance(target, (ast.Tuple, ast.List)) and not any(isinstance(t, ast.Starred) for t in target.elts):
+            if isinstance(value, (ast.Tuple, ast.List)) and len(value.elts) == len(target.elts):
+                for t, v in zip(target.elts, value.elts):
+                    self._assign(t, v, at)
+                return
+        self._bind(target, self.tags(value, at), at)
+
+    def _loop(self, target: ast.AST, iterable: ast.AST, at: ast.AST) -> None:
+        if isinstance(target, (ast.Tuple, ast.List)):
+            n = len(target.elts)
+            if isinstance(iterable, (ast.Tuple, ast.List)) and iterable.elts and all(isinstance(x, (ast.Tuple, ast.List)) and len(x.elts) == n for x in iterable.elts):
+                for x in iterable.elts:
+                    self._assign(target, x, at)
+                return
+            if isinstance(iterable, ast.Call) and _last(iterable.func) == "zip" and len(iterable.args) == n:
+                for t, a in zip(target.elts, iterable.args):
+                    self._loop(t, a, at)
+                return
+            if isinstance(iterable, ast.Call) and _last(iterable.func) == "enumerate" and n == 2 and iterable.args:
+                self._loop(target.elts[1], iterable.args[0], at)
+                return
+        self._bind(target, self.tags(iterable, at), at)
+
     def _flow(self, n: ast.AST) -> None:
         if isinstance(n, ast.Assign):
-            v = self.tags(n.value, n)
             for t in n.targets:
-                self._bind(t, v, n)
+                self._assign(t, n.value, n)
         elif isinstance(n, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
             self._bind(n.target, self.tags(n.value, n), n)
         elif isinstance(n, (ast.For, ast.AsyncFor)):
-            self._bind(n.target, self.tags(n.iter, n), n)
+            self._loop(n.target, n.iter, n)
         elif isinstance(n, ast.Return) and n.value is not None:
             self._add(self.returns, id(self.parent[id(n)]), self.tags(n.value, n))
         elif isinstance(n, ast.Call):
-            if isinstance(n.func, ast.Attribute) and n.func.attr in ("append", "extend", "add", "insert", "update"):
+            if isinstance(n.func, ast.Attribute) and n.func.attr in ("append", "extend", "add", "insert", "update", "setdefault"):
                 for a in n.args:
                     self._bind(n.func.value, self.tags(a, n), n)
             for f, skip in self._targets(n):
@@ -323,7 +371,8 @@ class _Bench:
         """The functions of the bench a call can run, with how many parameters the call does not pass (``self``)."""
         name = _last(c.func)
         out = []
-        for cls in self.classes.get(name, []):
+        own = self.inside.get(id(c))
+        for cls in [own] if name == "cls" and own else self.classes.get(name, []):
             out += [(f, 1) for f in cls.body if isinstance(f, ast.FunctionDef) and f.name == "__init__"]
         for f in self.funcs.get(name, []):
             args = f.args.args
@@ -370,7 +419,7 @@ class _Bench:
                     judge(n.args[0], n)
                 elif name == "setattr" and len(n.args) == 3 and "S:value" in self.tags(n.args[1], n):
                     judge(n.args[0], n)
-                elif name not in _READERS | _PASS_ON and name not in ("append", "extend", "add", "insert", "update") and not self._targets(n):
+                elif name not in _READERS | _PASS_ON and name not in ("append", "extend", "add", "insert", "update", "setdefault") and not self._targets(n):
                     for a in [*n.args, *(k.value for k in n.keywords)]:
                         t = self.tags(a, n)
                         pins = sorted(x[2:] for x in t if x.startswith("P:"))
@@ -397,8 +446,10 @@ class _Bench:
                 body = n.body
             else:
                 continue
+            awaited = {id(y.value) for s in body for y in ast.walk(s) if isinstance(y, ast.Await)}
             for x in (y for s in body for y in ast.walk(s)):
-                if self._is_write(x) or (isinstance(x, ast.Call) and _last(x.func) in writers):
+                # a helper of the bench that writes: called by its own name, or awaited (``f.read()`` of a file is no bus read)
+                if self._is_write(x) or (isinstance(x, ast.Call) and _last(x.func) in writers and (isinstance(x.func, ast.Name) or id(x) in awaited)):
                     out.append(self._where(x, ""))
                     break
         return out
