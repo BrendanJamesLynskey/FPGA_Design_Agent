@@ -1,0 +1,10 @@
+# the same RTL with the right constraint: the slow path is seen, and setup fails
+top: mux_edge
+part: xc7a35ticsg324-1L
+board: arty_a7_35t
+sources:
+  - flow/tests/fixtures/clock_mux_gate/rtl/mux_edge.sv
+constraints:
+  - flow/tests/fixtures/clock_mux_gate/xdc/arty.xdc
+  - flow/tests/fixtures/clock_mux_gate/xdc/groups_on_mux_output.xdc
+generics: {US: 0, PIPE: 0}

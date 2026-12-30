@@ -192,7 +192,8 @@ def test_the_mux_findings_carry_the_template_and_it_is_what_the_xdc_check_accept
         dump = CM.parse_dump((fix / arm_name / "clock_mux.tsv").read_text())
         pairs = parse_clock_pairs((fix / arm_name / "clock_interaction.rpt").read_text())
         msg = next(f["message"] for f in CM.findings(dump, pairs) if f["code"] == code)
-        assert "create_generated_clock" in msg and "-physically_exclusive" in msg and "-source [get_pins <mux>/I0]" in msg, arm_name
+        assert "create_generated_clock" in msg and "-physically_exclusive" in msg and "-source [get_pins g_bufgmux.u_mux/I0]" in msg and "<" not in msg, arm_name
+        assert _safety("\n".join(x for x in msg[msg.index("create_generated_clock"):].split("; ") if x.startswith(("create_", "set_")))) == []      # brief 514: filled in for this mux
     # the template, filled in for a mux, is accepted by the XDC safety check, and the recorded run of it (a7_u_genphys) is not flagged
     filled = (CM.TEMPLATE.split(": ", 1)[1].replace("; ", "\n").replace("<mux>", "u_mux").replace("<a>", "clk_a").replace("<b>", "clk_b"))
     assert _safety(filled) == []

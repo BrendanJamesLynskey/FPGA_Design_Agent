@@ -153,6 +153,9 @@ _FLOW_STAGES = {"stage_rtl": ["rtl"], "stage_post_synth": ["post_synth"], "stage
 _ROUTE_RULES = {"setup", "hold", "pulse_width"}
 # brief 20: the exception check (flow/exceptions_check.py) joins the constraints and timing gates where the build has it
 _EDGE_GATES = ("post_synth_async_inputs_synchronised", "post_synth_crossing_resets_paired")      # flow/edge_checks.py: both are mended in the RTL, whatever names the text holds
+#: brief 514: the clock-mux check (flow/clock_mux_check.py) after synthesis and after routing; a LUT on a clock or a chain past the cascade ring is mended in the RTL,
+#: every other blocking code in the constraints
+_MUX_GATES = {"post_synth": "post_synth_clock_mux_clean", "post_route": "clock_mux_clean"}
 _EXC_GATES = {"post_synth": "post_synth_exceptions_clean", "post_route": "exceptions_clean"}
 # brief 20 part B: the I/O check (flow/io_check.py) likewise
 _IO_GATES = {"post_synth": "post_synth_io_constraints_clean", "post_route": "io_timing_clean"}
@@ -161,7 +164,7 @@ _IO_GATES = {"post_synth": "post_synth_io_constraints_clean", "post_route": "io_
 def _with_exceptions(gates: dict | None, flow_stage: str, only: set[str]) -> set[str]:
     st = ((gates or {}).get("stages") or {}).get(flow_stage) or {}
     have = st.get("gates") or {}
-    return only | {n for n in (_EXC_GATES[flow_stage], _IO_GATES[flow_stage]) if n in have}
+    return only | {n for n in (_EXC_GATES[flow_stage], _IO_GATES[flow_stage], _MUX_GATES[flow_stage]) if n in have}
 
 
 def io_text(st: dict) -> str:
@@ -225,6 +228,10 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
     edge = st.get("edge") or {}                # brief 500: which input or crossing, and what is wrong with it
     bad = [b + (f" ({edge.get('error') or cut.listed([f['code'] + ' ' + f['message'] for f in (edge.get(b.split(':', 1)[1]) or {}).get('findings') or []], cut.INNER_CHARS, '; ')})"
                 if edge and b.endswith(_EDGE_GATES) else "") for b in bad]
+    mux = (st.get("clock_mux") or {}).get("findings") or []       # brief 514: which mux, which clocks, what is hidden, and the constraint to write
+    if mux:
+        bad = [b + (f" ({cut.listed([f['code'] + ' ' + f['where'] + ': ' + f['message'] for f in mux], cut.INNER_CHARS, '; ')}; rule {mux[0]['rule']}: {mux[0]['fix']})"
+                    if b.endswith("clock_mux_clean") else "") for b in bad]
     if st.get("io_timing"):                    # brief 20 part B: which delay, where in the XDC, and why
         bad = [b + (f" ({io_text(st)})" if b.endswith(("io_timing_clean", "io_constraints_clean")) else "") for b in bad]
     xp = (gates or {}).get("xprobe")           # brief 18: present only for a build run with FDA_XPROBE=1
@@ -564,6 +571,8 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
         return "arch" if all("architecture.yaml:" in f or _ARCH_DECLARATION.search(f) for f in fails if "standards STD-" in f) else "rtl"
     if stage.n == 2 and "model" in text and "spec" in text and not text.startswith("model contract:"):
         return "spec"                    # brief 317: a model.py contract finding is never the clarifier's, whatever words it holds
+    if stage.n in (3, 4, 6, 8) and "clock_mux_clean" in text:
+        return "rtl" if re.search(r"CLKMUX-(LUT|CASCADE)\b", text.split("; rule HDL-")[0]) else "constraints"        # brief 514
     if stage.n in (4, 6, 8) and any(f"post_synth:{k}" in text for k in _EDGE_GATES):
         return "rtl"
     if stage.n in (4, 8) and any(k in text for k in ("unconstrained", "TIMING", "XDC", "methodology")):

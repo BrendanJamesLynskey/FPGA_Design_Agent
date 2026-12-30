@@ -12,6 +12,13 @@
 #   INTER   <mux cell> <A|C> <count> <example>   registers outside the fanout that feed it (A) or that it feeds (C)
 #   INTERCLK <mux cell> <A|C> <clocks of those registers, comma list> <count> <example register>
 #   (structural, constraint-independent; one all_fanin and one all_fanout per mux, review fix of brief 208)
+# Brief 514 (the dump is also written by flow/build.tcl, for the gates post_synth_clock_mux_clean and clock_mux_clean):
+#   HIDDEN  <mux cell> <A|C> <from clock> <to clock> <exception> <safe ends> <other ends> <example start pin> <example end pin>
+#           the paths of those INTER registers that Vivado leaves out of timing (get_timing_paths -user_ignored: a clock group or a false path). A safe
+#           end is the first stage of a synchroniser (ASYNC_REG) or a register that reads a FIFO's distributed RAM; the first stage of AMD's Gray
+#           macro is not one, because the macro bounds that path and a bound that is still there is not "ignored". The example is an "other" end if any.
+#   HIDDENSCAN <mux cell> <A|C> ok|failed|cut <why>      whether that list is complete for this mux and direction
+#   END     the last line: a dump without it was cut off
 # Driver fields: "-" when the pin has no net (unconnected), "?" when the net has no driver the dump can see (a black box
 # or a hierarchical boundary); MUXCTL constant field: 0, 1, "-" (driven by logic) or "x" (no net).
 proc _cm_clocks {pin} {
@@ -38,6 +45,32 @@ proc _cm_const {pin} {
   if {$t eq "GROUND"} { return 0 }
   if {$t eq "POWER"} { return 1 }
   return "-"
+}
+proc _cm_hidden {fh name dir from to nmodes} {
+  # the ignored paths from the cells <from> to the cells <to>; returns "" or why the list is not complete
+  set limit 20000
+  if {[llength $from] == 0 || [llength $to] == 0} { return "" }
+  if {[catch {set paths [get_timing_paths -user_ignored -from $from -to $to -nworst $nmodes -max_paths $limit]} err]} { return "failed\t[string map {\n { } \t { }} $err]" }
+  set rows [dict create]; set seen [dict create]
+  foreach p $paths {
+    set ep [get_property ENDPOINT_PIN $p]; set sp [get_property STARTPOINT_PIN $p]
+    set ce [get_property ENDPOINT_CLOCK $p]; set cs [get_property STARTPOINT_CLOCK $p]
+    if {[dict exists $seen "$ep $cs $ce"]} continue
+    dict set seen "$ep $cs $ce" 1
+    set c [get_cells -quiet -of_objects [get_pins -quiet $ep]]
+    set s [get_cells -quiet -of_objects [get_pins -quiet $sp]]
+    set safe 0
+    if {$c ne "" && [get_property -quiet ASYNC_REG $c] in {1 TRUE} && ![string match *dest_graysync_ff* $ep]} { set safe 1 }
+    if {$s ne "" && [regexp {^RAM(D|S|32|64|128|256|512)} [get_property REF_NAME $s]]} { set safe 1 }
+    set k [list $cs $ce [get_property EXCEPTION $p]]
+    if {![dict exists $rows $k]} { dict set rows $k [list 0 0 $sp $ep] }
+    lassign [dict get $rows $k] ns no es ee
+    if {$safe} { incr ns } else { if {$no == 0} { set es $sp; set ee $ep }; incr no }
+    dict set rows $k [list $ns $no $es $ee]
+  }
+  dict for {k v} $rows { puts $fh [join [list HIDDEN $name $dir {*}$k {*}$v] "\t"] }
+  if {[llength $paths] >= $limit} { return "cut\tmore than $limit paths" }
+  return ""
 }
 proc clock_mux_dump {out} {
   set fh [open $out w]
@@ -84,7 +117,7 @@ proc clock_mux_dump {out} {
         set other {}
         if {[llength $pins]} { set other [get_cells -quiet [all_fanout -quiet -flat -endpoints_only -only_cells $pins] -filter {IS_SEQUENTIAL}] }
       }
-      set n 0; set ex "-"; set byclk [dict create]
+      set n 0; set ex "-"; set byclk [dict create]; set cells [dict create]
       foreach c $other {
         set cn [get_property NAME $c]
         if {[dict exists $foset $cn]} continue
@@ -93,18 +126,33 @@ proc clock_mux_dump {out} {
         set ck [_cm_clocks [get_pins -quiet -of_objects $c -filter {IS_CLOCK}]]
         if {![dict exists $byclk $ck]} { dict set byclk $ck [list 0 $cn] }
         dict set byclk $ck [list [expr {[lindex [dict get $byclk $ck] 0] + 1}] [lindex [dict get $byclk $ck] 1]]
+        dict lappend cells $ck $c
       }
       puts $fh [join [list INTER $name $dir $n $ex] "\t"]
       dict for {ck v} $byclk { puts $fh [join [list INTERCLK $name $dir $ck [lindex $v 0] [lindex $v 1]] "\t"] }
+      # which of those paths the constraints leave out of timing (brief 514)
+      set nm [expr {max(1, [llength [get_clocks -quiet -of_objects $opin]])}]
+      set scan ""
+      dict for {ck cl} $cells {
+        if {$dir eq "A"} { set r [_cm_hidden $fh $name $dir $cl $fo $nm] } else { set r [_cm_hidden $fh $name $dir $fo $cl $nm] }
+        if {$r ne ""} { set scan $r }
+      }
+      if {$scan eq ""} { set scan "ok\t-" }
+      puts $fh "HIDDENSCAN\t$name\t$dir\t$scan"
     }
   }
-  # LUTs whose output reaches a clock pin (directly or through clock buffers)
-  foreach l [get_cells -quiet -hier -filter {IS_PRIMITIVE && REF_NAME =~ LUT*}] {
+  # LUTs whose output reaches a clock pin (directly or through clock buffers). The candidates come from one all_fanin over the clock pins, not one
+  # all_fanout for each LUT of the design (brief 514: every build runs this)
+  set luts {}
+  set ckpins [get_pins -quiet -hier -filter {IS_CLOCK && IS_LEAF}]
+  if {[llength $ckpins]} { set luts [get_cells -quiet [all_fanin -quiet -flat -only_cells $ckpins] -filter {IS_PRIMITIVE && REF_NAME =~ LUT*}] }
+  foreach l $luts {
     set o [get_pins -of_objects $l -filter {DIRECTION == OUT}]
     set ck [get_pins -quiet [all_fanout -quiet -flat -endpoints_only $o] -filter {IS_CLOCK}]
     if {[llength $ck] > 0} {
       puts $fh [join [list LUTCLK [get_property NAME $l] [get_property REF_NAME $l] [llength $ck] [_cm_clocks $o]] "\t"]
     }
   }
+  puts $fh "END"
   close $fh
 }

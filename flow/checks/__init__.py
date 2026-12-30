@@ -68,6 +68,7 @@ BUILD_FILES = {
     "clock_utilization": {"synth": "clock_utilization_synth.rpt", "route": "clock_utilization_route.rpt"},
     "clock_networks": {"synth": "clock_networks_synth.rpt", "route": "clock_networks_synth.rpt"},
     "congestion": {"route": "congestion_route.rpt"},
+    "clock_mux": {"synth": "clock_mux_synth.tsv", "route": "clock_mux_route.tsv"},      # brief 514: the gates of flow/gates.py read the same files
 }
 #: the post-synthesis report the high-fanout check reads at both scopes
 BUILD_FILES["high_fanout"]["route"] = "high_fanout_synth.rpt"
@@ -691,14 +692,14 @@ def _clock_mux(ctx: Ctx) -> dict[str, Any]:
     if p is None:
         return _not_run(ctx.not_run_reason("clock_mux"))
     from flow import clock_mux_check as CM
-    from flow.constraint_gates import parse_clock_pairs
     ci = ctx.report("clock_interaction")
-    pairs = parse_clock_pairs(ci.read_text(errors="replace")) if ci else None
+    r = CM.judge(p.read_text(errors="replace"), ci.read_text(errors="replace") if ci else None)       # the verdict of the build's gates too (brief 514)
     fs = [{"tool": "clock_mux", "code": f["code"], "severity": "error" if f["blocking"] else "advisory", "where": f["where"],
-           "key": f"clock_mux:{f['code']} {f['where']}", "message": f["message"], "blocking": f["blocking"]}
-          for f in CM.findings(CM.parse_dump(p.read_text(errors="replace")), pairs)]
-    parts = {"clock_mux": "ran", "clock_interaction": "ran" if ci else "not run: " + ctx.not_run_reason("clock_interaction")}
-    return _result(fs, parts, [p, ci])
+           "key": f"clock_mux:{f['code']} {f['where']}", "message": f["message"], "blocking": f["blocking"]} for f in r["findings"]]
+    why = "not judged: " + "; ".join(r["not_judged"])
+    if r["verdict"] == "not_judged":                # never a pass: no part of the check has run
+        return _result(fs, {"clock_mux": why}, [p, ci], why)
+    return _result(fs, {"clock_mux": "ran", **({"rest": why} if r["not_judged"] else {})}, [p, ci])
 
 
 def _dsp_ram(ctx: Ctx) -> dict[str, Any]:
@@ -1195,7 +1196,7 @@ register(Check("clock_mux", "vivado", POST, {"clock_mux": ("CLKMUX-LUT", "CLKMUX
                                                        "CLKMUX-CE-SELECT", "CLKMUX-STOP", "CLKMUX-CASCADE", "CLKMUX-UNTRACED")},
                "clock multiplexers (brief 208, flow/clock_mux_check.py): a LUT on a clock path, mux modes timed against each other, "
                "clock groups on the source clocks that hide real paths, and advisories (case-analysed select, CE select, stoppable "
-               "input with IGNORE tied, deep cascade)", _clock_mux, reports=("clock_mux", "clock_interaction")))
+               "input with IGNORE tied, deep cascade)", _clock_mux, reports=("clock_mux", "clock_interaction"), gate_mirror=True))
 register(Check("xpm_sim", "source", ALL, {"xpm_sim": ("XPM-SIM-01",)},
                "advisory: an xpm_cdc instance whose SIM_ASSERT_CHK is not 1, which turns off the macro's own simulation warnings "
                "(flow/constraint_gates.py, brief 105A)", _xpm_sim))

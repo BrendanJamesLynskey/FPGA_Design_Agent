@@ -1,0 +1,23 @@
+PART	xck26-sfvc784-2LV-c	zynquplus	us
+MUX	u_core/u_mux	BUFGCTRL	BUFGCTRL	2
+MUXIN	u_core/u_mux	I0	clk_c3_IBUF_inst/IBUFCTRL_INST	IBUFCTRL	sys_clk_pin
+MUXIN	u_core/u_mux	I1	u_bufg_gt	BUFG_GT	gt_refclk
+MUXOUT	u_core/u_mux	mux_clk,mux_clk_a
+MUXOCLK	u_core/u_mux	mux_clk_a	sys_clk_pin
+MUXOCLK	u_core/u_mux	mux_clk	gt_refclk
+MUXCTL	u_core/u_mux	CE0	1	u_core/VCC	VCC
+MUXCTL	u_core/u_mux	CE1	1	u_core/VCC	VCC
+MUXCTL	u_core/u_mux	IGNORE0	0	u_core/GND	GND
+MUXCTL	u_core/u_mux	IGNORE1	0	u_core/GND	GND
+MUXCTL	u_core/u_mux	S0	-	u_core/sel_app_reg	FDRE
+MUXCTL	u_core/u_mux	S1	-	u_core/u_x_selb/syncstages_ff_reg[1]	FDRE
+FANOUT	u_core/u_mux	300
+INTER	u_core/u_mux	A	3	u_core/gate_open_reg
+INTERCLK	u_core/u_mux	A	sys_clk_pin	3	u_core/gate_open_reg
+HIDDEN	u_core/u_mux	A	sys_clk_pin	mux_clk_a	False Path	3	0	u_core/gate_open_reg/C	u_core/u_x_gate/syncstages_ff_reg[0]/D
+HIDDENSCAN	u_core/u_mux	A	ok	-
+INTER	u_core/u_mux	C	98	u_core/u_x_ack/syncstages_ff_reg[0]
+INTERCLK	u_core/u_mux	C	sys_clk_pin	98	u_core/u_x_ack/syncstages_ff_reg[0]
+HIDDEN	u_core/u_mux	C	mux_clk	sys_clk_pin	False Path	34	0	u_core/u_mux_dom/cap_r_reg[7]/C	u_core/u_x_cap/syncstages_ff_reg[0][7]/D
+HIDDENSCAN	u_core/u_mux	C	ok	-
+END

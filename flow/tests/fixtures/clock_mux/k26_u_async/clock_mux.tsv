@@ -15,5 +15,11 @@ FANOUT	g_bufgmux.u_mux	33
 INTER	g_bufgmux.u_mux	A	64	r0_reg[0]
 INTERCLK	g_bufgmux.u_mux	A	clk0	32	r0_reg[0]
 INTERCLK	g_bufgmux.u_mux	A	clk1	32	r1_reg[0]
+HIDDEN	g_bufgmux.u_mux	A	clk0	clk1	Asynchronous Clock Groups	0	32	r0_reg[20]/C	g_int.rm_reg[31]/D
+HIDDEN	g_bufgmux.u_mux	A	clk1	clk0	Asynchronous Clock Groups	0	32	r1_reg[31]/C	g_int.rm_reg[31]/D
+HIDDENSCAN	g_bufgmux.u_mux	A	ok	-
 INTER	g_bufgmux.u_mux	C	32	g_int.back_reg[0]
 INTERCLK	g_bufgmux.u_mux	C	clk0	32	g_int.back_reg[0]
+HIDDEN	g_bufgmux.u_mux	C	clk1	clk0	Asynchronous Clock Groups	0	32	g_int.rm_reg[0]/C	g_int.back_reg[0]/D
+HIDDENSCAN	g_bufgmux.u_mux	C	ok	-
+END

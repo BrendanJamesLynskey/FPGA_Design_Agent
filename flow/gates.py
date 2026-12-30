@@ -22,6 +22,9 @@ that failed:
                 the exception check (brief 20, flow/exceptions_check.py) after
                 synthesis and after routing: no exception ignored or covering no
                 path, no XDC message dropping one, no TIMING-29/-46/-47
+                the clock-mux check (brief 514, flow/clock_mux_check.py) after synthesis and after routing, for a netlist
+                with a clock mux or a LUT on a clock: no LUT on a clock, no modes timed against each other, no real path
+                hidden by a clock group or false path, no chain past the cascade ring; what it cannot judge is a warning
                 the I/O check (brief 20 part B, flow/io_check.py) after synthesis and
                 after routing: no invented delay on a slow port, synchronous
                 interfaces (io_interfaces) with -min and -max from the data sheet,
@@ -608,6 +611,34 @@ def _edge(d: Path, g: dict[str, bool], warn: list[dict[str, Any]]) -> dict[str, 
     return r
 
 
+def _clock_mux(d: Path, stage: str, g: dict[str, bool], name: str, warn: list[dict[str, Any]]) -> dict[str, Any]:
+    """Brief 514: the clock-mux check (brief 208) for one stage (``synth`` or ``route``) into gate ``name``. The verdict is
+    ``flow.clock_mux_check.judge``, which the check suite calls too, on the dump and the clock-interaction report flow/build.tcl wrote. Only ``pass`` and
+    ``fail`` make a gate. A netlist with no clock mux has none. What could not be judged (no dump, as in every build made before this brief, a cut-off
+    dump, no register found on the mux output) has no gate either and is a warning with the reason: never a pass, and never a failure by itself."""
+    root = str(Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from flow import clock_mux_check as CM
+    dump, ci, bad = d / f"clock_mux_{stage}.tsv", d / f"clock_interaction_{stage}.rpt", d / f"clock_mux_{stage}.not_run.txt"
+    r = CM.judge(dump.read_text(errors="replace") if dump.is_file() else None, ci.read_text(errors="replace") if ci.is_file() else None)
+    why = list(r["not_judged"])
+    if bad.is_file():
+        why.insert(0, bad.read_text(errors="replace").strip()[:300])
+    elif not dump.is_file():
+        why = [f"the build has no {dump.name} (made before the build wrote one, or the file was removed): build again to have its clock multiplexers judged"]
+    if r["verdict"] in ("pass", "fail"):
+        g[name] = r["verdict"] == "pass"
+    st = {"synth": "post_synth", "route": "post_route"}[stage]
+    if why:
+        warn.append({"name": name, "stage": st, "meaning": "not judged", "note": "; ".join(why[:5]) + (f"; and {len(why) - 5} more" if len(why) > 5 else "")})
+    warn += [{"name": f["code"], "stage": st, "meaning": "note", "where": f["where"], "note": f["message"]} for f in r["findings"] if not f["blocking"]
+             and f["code"] != "CLKMUX-UNTRACED"]                      # an untraced mux is in the "not judged" line
+    blocking = [f for f in r["findings"] if f["blocking"]]
+    return {"verdict": r["verdict"], "muxes": r["muxes"], "not_judged": why,
+            "findings": [{"rule": CM.RULE, "code": f["code"], "where": f["where"], "message": f["message"], "fix": CM.rule_fix()} for f in blocking[:20]]}
+
+
 def _firmware(d: Path, prep: dict, bit: Path, g: dict[str, bool]) -> dict[str, Any] | None:
     """Brief 337B1: a design with build.yaml ``firmware:`` must have its program in the delivered bitstream (gate
     ``bitstream_holds_firmware``). The evidence: the compiled image (fw/firmware.json), and what flow/build.tcl recorded when
@@ -870,6 +901,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         gt_s = _gt(d, g)                   # brief 56A: the GT gates, only for a design with a GT Wizard core
         rst_s = _resets(d, g)              # brief 71: the reset check, for a build made with the reset scan
         edge_s = _edge(d, g, warn)         # brief 500: asynchronous inputs, and the resets of both sides of a crossing
+        cmx_s = _clock_mux(d, "synth", g, "post_synth_clock_mux_clean", warn)      # brief 514
         oss_s = _oss_netlist(d, g)         # brief 101: a netlist written outside Vivado's synthesis must have passed eqy
         util_s = parse_utilization(_read(d, "utilization_synth.rpt")) if (d / "utilization_synth.rpt").exists() else {}
         arch = _architecture_for(d, architecture)
@@ -885,7 +917,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
                                 "unconstrained_ports": parse_check_timing_ports(c_s_text),
                                 "methodology": _rule_summary(m_s), "drc": _rule_summary(d_s), "qor_assessment": q_s,
                                 "cdc": cdc_s, "cdc_structure": cdc_struct, "exceptions": exc_s, "io_timing": io_s,
-                                "gt": gt_s, "resets": rst_s, "edge": edge_s, "oss_netlist": oss_s, "resource_sanity": sanity,
+                                "gt": gt_s, "resets": rst_s, "edge": edge_s, "clock_mux": cmx_s, "oss_netlist": oss_s, "resource_sanity": sanity,
                                 "utilization": util_s}
     else:
         stages["post_synth"] = {"ran": False, "gates": {}}
@@ -972,13 +1004,14 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
             route_gates["post_route_bus_skew_met"] = cdcm["pass"]
         exc_r = _exceptions(d, "route", strict, route_gates, "exceptions_clean")
         cfg_warn = cfg_warn + _no_path_warnings(exc_r, "post_route")
+        cmx_r = _clock_mux(d, "route", route_gates, "clock_mux_clean", cfg_warn)      # brief 514
         io_r = _io(d, "route", strict, route_gates, "io_timing_clean")
         iob_r = _iob_packing(d, prep, strict, route_gates)
         stages["post_route"] = {"ran": True, "gates": route_gates, "qor_assessment": q_r, "exceptions": exc_r,
                                 "io_timing": io_r, "timing_margin": _margin(d), "place_directive": _place_directive(d), "ila_hub_crossing": hub_info,
                                 "config_voltage": cfg_info,
                                 **({"iob_packing": iob_r} if iob_r is not None else {}),
-                                "cdc_margin": cdcm,
+                                "cdc_margin": cdcm, "clock_mux": cmx_r,
                                 "warnings": (io_r or {}).get("warnings", []) + cfg_warn + (iob_r or {}).get("warnings", [])
                                 + [{"name": f["code"], "stage": "post_route", **f} for f in (cdcm or {}).get("findings", [])
                                    if f["level"] == "advisory"],
@@ -1104,6 +1137,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"         check_timing: {unconstrained_text(st['unconstrained_ports'])}")
             if not ok and "_gt_" in g and (st.get("gt") or {}).get("checks", {}).get(g, {}).get("why"):
                 print(f"         {st['gt']['checks'][g]['why']}")
+            if not ok and g.endswith("clock_mux_clean"):
+                for f in (st.get("clock_mux") or {}).get("findings", []):
+                    print(f"         {f['code']} {f['where']}: {f['message']}")
         for w in st.get("warnings", []):
             print(f"    warn {w['name']}: " + (f"score {w['score']} < {w['min']}" if "score" in w else w.get("note", ""))
                   + " (recorded, not a gate)")
