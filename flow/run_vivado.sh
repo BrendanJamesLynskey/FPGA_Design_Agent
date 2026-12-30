@@ -107,6 +107,13 @@ preflight() {
   echo "run_vivado: preflight ok ($((avail_kb / 1024)) MiB available, no other Vivado)"
 }
 
+# brief 500: asynchronous inputs, and the resets of both sides of a crossing, judged on the RTL this build reads (flow/edge_checks.py). The gates read the file;
+# a check that could not run says "not judged" in it.
+edge_checks() {
+  if [ -f "$1/edge_checks.json" ]; then return 0; fi
+  (cd "$ROOT" && "$PY" -m flow.edge_checks "$DESIGN" --out "$1/edge_checks.json") || step_failed "the edge checks (flow/edge_checks.py)"
+}
+
 run_variant() {
   local variant="$1"
   local out="$DESIGN/build/$variant"
@@ -140,6 +147,7 @@ run = json.loads(rj.read_text()) if rj.is_file() else {}
 run.setdefault("cache_hits", []).append({"at": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                          "requested_rank": json.loads(sys.argv[2])["requested"]})
 rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision" || step_failed "recording the cache hit in $out/run.json" "the earlier build is back in $out and its gates were not run"
+    edge_checks "$out"
     echo "run_vivado: $REL $variant: cache hit, Vivado not run (the build in $out has the same inputs)"
     "$PY" "$ROOT/flow/gates.py" "$out" --json "$out/gates.json"
     return
@@ -155,6 +163,8 @@ rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision" || step_fail
   echo "$decision" >"$out/cache.json" || step_failed "writing $out/cache.json"
   # brief 337B1: the supplied processor system, synthesised out of context once per set of parameters
   if [ -f "$out/soc.json" ]; then (cd "$ROOT" && MEM_MAX="$MEM_MAX" "$PY" -m flow.softcpu.synth "$out" --vivado "$VIVADO") || die "$REL: the processor system failed to synthesise"; fi
+
+  edge_checks "$out"
 
   local unit="fda-vivado-$$-$variant"
   local t_start t_end

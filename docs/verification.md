@@ -181,7 +181,24 @@ synchronisers whose outputs are combined, and a pulse into a level synchroniser 
 - `cdc_injection_clean`: `flow/cdc_inject_run.py` runs the design's own `tests/test_*_rtl.py` plain and with 4 seeds of
   synchroniser-delay injection; a test that passes plain and fails injected fails the gate. A missing report fails the check.
 
-The fixtures that prove both are in `flow/tests/fixtures/cdc_mutants/` (rig mutants M1-M8, M10 and correct variants C1-C12);
+Two more post-synthesis gates come from the RTL itself (brief 500, `flow/edge_checks.py`, run by `flow/run_vivado.sh` before Vivado starts and kept in
+the build as `edge_checks.json`; a build without that file has neither gate):
+
+- `post_synth_async_inputs_synchronised`: an input with no timing relation to a clock (the board's slow ports, `async: true` in `spec.yaml`, a false path
+  from it, or a "clock" that the RTL only samples) reaches one synchroniser per clock, with nothing in front of it. Vivado's `report_cdc` does not say so
+  once the flow has given such a port its 0 ns placeholder delay: the pin is then timed as if it were synchronous.
+- `post_synth_crossing_resets_paired`: where both sides of a crossing keep one state (a toggle and the receiver's copy, a request and its acknowledge, a
+  FIFO's pointers, `xpm_cdc_pulse` with its resets on), the two are reset by the same sources and to the same value. A reset of one side alone makes an
+  event that nobody sent.
+
+What either cannot judge is "not judged", with the reason, in the build's warnings, and then the gate is absent; it is never a pass. They do not see:
+whether a sender holds a bus while it is taken; a clear written as one case of the ordinary logic; a reset too short for the other clock, or a clock that has
+stopped; a crossing whose receiver compares in a form other than `^`, `!=`, `==` or pointer arithmetic; the logic around AMD's handshake macro when its two
+sides have different resets; VHDL. A finding inside an unchanged block of `ip_lib/` is a warning: the design cannot mend it. One is known: the JTAG
+register bus resets the receiver's copy of its command toggle and not the cable side's toggle, so a reset after an odd number of commands runs the last
+command again.
+
+The planted faults of these two gates, each with its clean twin, are in `flow/tests/fixtures/edge_500/`. The fixtures that prove the first two checks are in `flow/tests/fixtures/cdc_mutants/` (rig mutants M1-M8, M10 and correct variants C1-C12);
 the table is `results/16_cdc_gate_2026_1/mutant_table.md` (re-measured on Vivado 2026.1, identical).
 
 ## Independent spec-only tests (brief 08f, `eval-2`)
