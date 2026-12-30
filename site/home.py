@@ -202,15 +202,20 @@ AT_NARROW = {0: [180, 2], 1: [180, 60], 2: [82, 128], **{r: [180, 228] for r in 
 OPENING = "The interview comes first."
 
 
+BACK = "Dashed: work can go back from any step"
+BACK_TIP = '<path d="M0 0 L-4 6 L4 6 Z" transform="translate({x} {y}) rotate({r})"/>'       # the tip points up; r turns it
+
+
 def job_picture(J: dict) -> str:
     desc = ("The engineer writes the request and answers the agents' questions. The engineer agrees the specification. One agent writes the tests and another "
-            "the design, with a wall between them. Code reads the tool reports. The engineer judges the evidence and approves loading the board.")
+            "the design, with a wall between them. Code reads the tool reports. The engineer judges the evidence and approves loading the board. "
+            "Work can go back from any step: a failed check returns to the design, and what the evidence or the board shows can reopen the specification.")
     (run,) = [R for R in J["runs"] if R["id"] == "reached"]
 
     def draw(wide: bool) -> str:
         o = []
         if wide:
-            w, h = 760, 176
+            w, h = 760, 202
             o.append(_box(2, 52, 92, 60, ["Request,", "answers"], True) + _head(94, 82, 110, 82))
             o.append(_box(110, 52, 108, 60, ["Specification", "agreed"], True))
             o.append('<path class="run" d="M218 82 L227 82 L227 30 L236 30"/><path class="run" d="M227 82 L227 134 L236 134"/>')
@@ -220,9 +225,12 @@ def job_picture(J: dict) -> str:
             o.append(_box(400, 52, 108, 60, ["Code reads", "the reports"]) + _head(508, 82, 524, 82))
             o.append(_box(524, 52, 104, 60, ["Evidence", "judged"], True) + _head(628, 82, 644, 82))
             o.append(_box(644, 52, 114, 60, ["Board load", "approved"], True))
+            o.append('<path class="back" d="M454 112 L454 146 L366 146"/>' + BACK_TIP.format(x=360, y=146, r=-90))
+            o.append('<path class="back" d="M701 112 L701 176 L164 176 L164 118"/><path class="back" d="M576 112 L576 176"/>' + BACK_TIP.format(x=164, y=112, r=0))
+            o.append(f'<text x="432" y="195" text-anchor="middle">{BACK}</text>')
             top = -10
         else:
-            w, h = 360, 412
+            w, h = 360, 436
             o.append(_box(70, 2, 220, 40, ["Request and answers"], True) + _head(180, 42, 180, 60))
             o.append(_box(70, 60, 220, 40, ["Specification agreed"], True))
             o.append('<path class="run" d="M180 100 L180 110 L82 110 L82 128"/><path class="run" d="M180 110 L278 110 L278 128"/>')
@@ -232,6 +240,9 @@ def job_picture(J: dict) -> str:
             o.append(_box(70, 228, 220, 40, ["Code reads the reports"]) + _head(180, 268, 180, 296))
             o.append(_box(70, 296, 220, 40, ["Evidence judged"], True) + _head(180, 336, 180, 366))
             o.append(_box(70, 366, 220, 40, ["Board load approved"], True))
+            o.append('<path class="back" d="M290 248 L318 248 L318 182"/>' + BACK_TIP.format(x=318, y=176, r=0))
+            o.append('<path class="back" d="M290 386 L356 386 L356 80 L296 80"/><path class="back" d="M290 316 L356 316"/>' + BACK_TIP.format(x=290, y=80, r=-90))
+            o.append(f'<text x="180" y="428" text-anchor="middle">{BACK}</text>')
             top = -8
         at = AT_WIDE if wide else AT_NARROW
         x, y = at[run["steps"][0]["row"]]
@@ -261,7 +272,7 @@ def strips(J: dict) -> str:
 def team(H: dict) -> str:
     T = H["team"]
     cards = "".join(f'<div class="gain" id="team-{e(g["id"])}"><h3>{e(g["title"])}</h3><p>{e(g["text"])}</p>'
-                    f'<p><b>{e(g["state"])}:</b> {e(g["how"])}</p><p><b>The catch:</b> {e(g["catch"])}</p>'
+                    f'<p><b>{e(g["state"])}:</b> {e(g["how"])}</p><p><b>The caveat:</b> {e(g["catch"])}</p>'
                     + (f'<p class="small">{e(g["more"])}</p>' if g.get("more") else "") + "</div>" for g in T["gains"])
     records = "".join(f'<li><b>{e(g["title"])}</b> ' + " ".join(f'<a class="evsrc" href="{e(r["url"])}">{e(r["path"])}</a>' for r in g["records"]) + "</li>"
                       for g in T["gains"] if g["records"])

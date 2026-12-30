@@ -56,8 +56,8 @@ PAGES = [  # file, nav label, title, description, data keys inlined
 
 
 # the pager at the foot of each page follows the menu
-_ORDER = ["index", "why", "agent", "navigator", "story", "changes", "ideas", "how", "verification", "verified", "flow-notes", "expertise", "inspect", "results", "evaluation", "questions",
-          "traceability", "problems", "run", "worked-example", "examples", "showcase"]
+_ORDER = ["index", "why", "agent", "navigator", "how", "verification", "verified", "flow-notes", "expertise", "inspect", "results", "evaluation", "questions",
+          "traceability", "problems", "run", "worked-example", "examples", "showcase", "story", "changes", "ideas"]
 PAGES.sort(key=lambda p: _ORDER.index(p[0].removesuffix(".html")))
 
 NAV_SUB = [("agent.html", "agent.html#harness", "Harness")]     # brief 47: a section linked from the nav, after its page
@@ -456,11 +456,12 @@ def render_template(text, d):
     return re.sub(r"\{\{([\w.]+)\}\}", lambda m: html.escape(fmt(lookup(d, m.group(1)))), text)
 
 
-NAV_GROUPS = [   # brief 237: one header nav, the pages in four groups (file names; labels come from PAGES)
-    ("What it is", ["why.html", "agent.html", "navigator.html", "story.html", "changes.html", "ideas.html"]),
+NAV_GROUPS = [   # brief 237: one header nav, the pages in groups (file names; labels come from PAGES)
+    ("What it is", ["why.html", "agent.html", "navigator.html"]),
     ("How it works", ["how.html", "verification.html", "verified.html", "flow-notes.html", "expertise.html", "inspect.html"]),
     ("Evidence", ["results.html", "evaluation.html", "questions.html", "traceability.html", "problems.html"]),
     ("Examples", ["run.html", "worked-example.html", "examples.html", "showcase.html"]),
+    ("Project", ["story.html", "changes.html", "ideas.html"]),       # the history and what may come: after the evidence, not in the middle of the reading path
 ]
 
 

@@ -59,7 +59,7 @@ def body(I: dict) -> str:
                    f'<dl class="stand3"><div><dt>Why an engineer would want it</dt><dd>{e(i["why"])}</dd></div><div><dt>What exists today</dt><dd>{e(i["exists"])}</dd></div>'
                    f'<div><dt>How it would be tested</dt><dd>{e(i["test"])}</dd></div><div><dt>Worth keeping if</dt><dd>{e(i["keep"])}</dd></div>'
                    f'<div><dt>Dropped if</dt><dd>{e(i["end"])}</dd></div></dl><p class="small muted">What exists today, in the files: {files}</p></div></details>')
-    return "".join(out) + ('</div><p class="next">Next: <a href="why.html#practices">what is used, built or in progress</a>, and <a href="questions.html">which ideas about agents have been tried</a>.</p>')
+    return "".join(out) + ('</div><p class="next">That is the last page. Back to <a href="index.html">the home page</a>.</p>')
 
 
 def going(I: dict) -> str:

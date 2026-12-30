@@ -199,5 +199,5 @@ def page(R: dict) -> str:
                      + _more("A word-matching check on the request", f'<p>A later check matches words between the customer\'s statements and the requirements. Of {st["stated"]} statements it counts '
                              f'{st["carried"]} as carried, {st["changed"]} as changed and {st["lost"]} as lost. It matches words only, so this is a reason to look and not a finding.</p>')
                      + _more("Which models did the work", f'<p>The agents were <code>{e(R["models"]["agents"])}</code> through Claude Code; the model playing the customer was <code>{e(R["models"]["customer"])}</code>.</p>')))
-    out.append('<p class="next">Next: <a href="results.html">how often runs succeed</a>, or <a href="why.html">why the checks are built this way</a>.</p>')
+    out.append('<p class="next">Next: <a href="worked-example.html">Worked example</a> follows one design from its specification to the board.</p>')
     return "".join(out)

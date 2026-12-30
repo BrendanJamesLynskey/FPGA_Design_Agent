@@ -67,5 +67,5 @@ def body(S: dict) -> str:
         out.append(f'<details class="more"><summary>Products with no requirements recorded yet</summary><ul>{items}</ul></details>')
     out.append(f'<p>Definition: <a href="{REPO}/blob/main/docs/verified.md">docs/verified.md</a>. Generator: {link("flow/verified.py", "flow/verified.py")}, '
                'which reads the traceability collector; the specification-to-evidence matrices are on the <a href="traceability.html">Traceability</a> page.</p>')
-    out.append('<h2 id="next">Where to go next</h2><p><a href="traceability.html">Traceability</a> shows the requirements of each design against the checks that name them.</p>')
+    out.append('<h2 id="next">Where to go next</h2><p><a href="flow-notes.html">Beyond the flow</a> shows where Vivado run from a script does less than a careful engineer would, and what the environment adds.</p>')
     return "".join(out)

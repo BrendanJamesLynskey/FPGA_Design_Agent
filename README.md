@@ -13,7 +13,7 @@ the customer in every measured run.
 engineer (FDE) sits with the customer and turns what they want into something that can be built. FPGA Force acts as a specialist FDE for FPGA development: the aim is that the right
 thing gets built, and that the engineer using it can see that it was.
 
-- **Requirements:** FPGA knowledge, used to question the request until the specification can be read only one way.
+- **Requirements:** FPGA knowledge, used to question the request until the specification can be read unambiguously.
 - **Verification:** checks that test whether those requirements were met, kept with them throughout.
 - **Validation:** the engineer confirms that the checks test what was wanted.
 
