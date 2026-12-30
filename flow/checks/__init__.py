@@ -1196,8 +1196,7 @@ register(Check("clock_mux", "vivado", POST, {"clock_mux": ("CLKMUX-LUT", "CLKMUX
                                                        "CLKMUX-CE-SELECT", "CLKMUX-STOP", "CLKMUX-CASCADE", "CLKMUX-UNTRACED")},
                "clock multiplexers (brief 208, flow/clock_mux_check.py): a LUT on a clock path, mux modes timed against each other, "
                "clock groups on the source clocks that hide real paths, and advisories (case-analysed select, CE select, stoppable "
-               "input with IGNORE tied, deep cascade); the build's gates post_synth_clock_mux_clean and clock_mux_clean are the same verdict (brief 514)",
-               _clock_mux, reports=("clock_mux", "clock_interaction"), gate_mirror=True))
+               "input with IGNORE tied, deep cascade)", _clock_mux, reports=("clock_mux", "clock_interaction"), gate_mirror=True))
 register(Check("xpm_sim", "source", ALL, {"xpm_sim": ("XPM-SIM-01",)},
                "advisory: an xpm_cdc instance whose SIM_ASSERT_CHK is not 1, which turns off the macro's own simulation warnings "
                "(flow/constraint_gates.py, brief 105A)", _xpm_sim))
