@@ -655,10 +655,13 @@ def _exceptions(d: Path, stage: str, strict: bool, g: dict[str, bool], name: str
     return r
 
 
-def _slow_port_warnings(r: dict[str, Any] | None, stage: str) -> list[dict[str, Any]]:
-    """Brief 379: the ports the flow false-pathed that have no timing path, as recorded warnings: a port that should be live shows here."""
-    return [{"name": "slow_port_no_path", "stage": stage, "ports": i["ports"], "note": i["note"]}
-            for i in (r or {}).get("info", []) if i["rule"] == "EXC-IGNORED-FLOW-SLOW-PORT"]
+def _no_path_warnings(r: dict[str, Any] | None, stage: str) -> list[dict[str, Any]]:
+    """The flow's own lines that cover no path, as recorded warnings, where something may be missing: the ports it false-pathed (brief 379), and a
+    direction between two clocks with a declared crossing the netlist does not have (brief 504; also when the build does not record what is declared)."""
+    info = (r or {}).get("info", [])
+    return ([{"name": "slow_port_no_path", "stage": stage, "ports": i["ports"], "note": i["note"]} for i in info if i["rule"] == "EXC-IGNORED-FLOW-SLOW-PORT"]
+            + [{"name": "declared_crossing_no_path", "stage": stage, "declared": i["declared"], "note": i["note"]} for i in info
+               if i["rule"] == "EXC-IGNORED-FLOW-PAIR-NO-PATH" and i["declared"] != []])
 
 
 def _io(d: Path, stage: str, strict: bool, g: dict[str, bool], name: str) -> dict[str, Any] | None:
@@ -862,7 +865,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         elif strict:
             g["post_synth_cdc_structure_clean"] = False
         exc_s = _exceptions(d, "synth", strict, g, "post_synth_exceptions_clean")
-        warn = warn + _slow_port_warnings(exc_s, "post_synth")
+        warn = warn + _no_path_warnings(exc_s, "post_synth")
         io_s = _io(d, "synth", strict, g, "post_synth_io_constraints_clean")
         gt_s = _gt(d, g)                   # brief 56A: the GT gates, only for a design with a GT Wizard core
         rst_s = _resets(d, g)              # brief 71: the reset check, for a build made with the reset scan
@@ -968,7 +971,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         if cdcm is not None and cdcm["evaluated"]:
             route_gates["post_route_bus_skew_met"] = cdcm["pass"]
         exc_r = _exceptions(d, "route", strict, route_gates, "exceptions_clean")
-        cfg_warn = cfg_warn + _slow_port_warnings(exc_r, "post_route")
+        cfg_warn = cfg_warn + _no_path_warnings(exc_r, "post_route")
         io_r = _io(d, "route", strict, route_gates, "io_timing_clean")
         iob_r = _iob_packing(d, prep, strict, route_gates)
         stages["post_route"] = {"ran": True, "gates": route_gates, "qor_assessment": q_r, "exceptions": exc_r,

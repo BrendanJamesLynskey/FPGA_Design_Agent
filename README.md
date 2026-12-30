@@ -2,7 +2,7 @@
 
 **Models can write the RTL. The hard part is knowing what to build, and proving that it's right. FPGA Force is aimed at requirements capture and verification.**
 
-An agentic FPGA design environment: from a plain-English request to a checked bitstream. It was developed as the
+Work in progress: from a plain-English request towards a checked bitstream. It was developed as the
 FPGA Design Agent; the repository and the Python package keep that name. Site: **[fpgaforce.vercel.app](https://fpgaforce.vercel.app)** (built from [site/](site)).
 
 Describe a block in plain English. FPGA Force interviews you about what you left out, writes the spec, a model, the tests and

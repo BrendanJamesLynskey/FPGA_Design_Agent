@@ -13,12 +13,13 @@ import json
 import os
 import re
 import shutil
+import warnings
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from cocotb_tools.runner import get_results, get_runner
 
-from flow import cdc_inject, contracts, fsm_coverage, srcorder, vhdl
+from flow import bench_pins, cdc_inject, contracts, fsm_coverage, srcorder, vhdl
 from flow.quartus import held_data
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -188,6 +189,8 @@ def run(name: str, toplevel: str, sources: list[Path], test_module: str, test_di
     design = srcorder.design_of(test_dir)
     from flow.softcpu.agent import sim_sources           # brief 337B2: a soft-processor design is simulated with the behavioural model
     sources = list(sources) + [f for f in sim_sources(design) if f not in sources]
+    if not os.environ.get("FDA_LOCKSTEP"):               # brief 503: before anything is built (a lock-step run does not use the design's bench)
+        _judge_bench_pins(name, toplevel, sources, test_module, test_dir, design)
     if any(vhdl.is_vhdl(s) for s in sources):            # brief 55: VHDL sources (GHDL natively, or a GHDL netlist)
         return _run_vhdl(name, toplevel, sources, test_module, test_dir, parameters, testcase, seed, build_root,
                          extra_env, coverage, simname, design)
@@ -271,6 +274,21 @@ def run(name: str, toplevel: str, sources: list[Path], test_module: str, test_di
     assert n_tests > 0, f"{name}: no cocotb tests ran"
     assert n_fail == 0, f"{name}: {n_fail} of {n_tests} cocotb tests failed (see {build_dir / 'sim.log'})"
     assert not broke, f"{name}: every test passed but an interface contract was broken:\n" + "\n".join(broke)
+
+
+def _judge_bench_pins(name: str, toplevel: str, sources: list[Path], test_module: str | list[str], test_dir: Path, design: Path) -> None:
+    """Brief 503 (flow/bench_pins.py): a bench that writes to a two-way pin of the top fails here; what cannot be judged and a swallowed write are warnings,
+    which pytest prints for a passing run too."""
+    try:
+        res = bench_pins.check(sources, toplevel, test_module, test_dir, design)
+    except Exception as e:                               # noqa: BLE001 (a fault of the check itself is not the bench's failure)
+        res = {"writes": [], "swallowed": [], "not_judged": [f"the check itself failed: {type(e).__name__}: {e}"]}
+    for line in res["not_judged"][:5]:
+        warnings.warn(f"{name}: bench writes to two-way pins: not judged: {line}", stacklevel=3)
+    for line in res["swallowed"][:5]:
+        warnings.warn(f"{name}: {line}", stacklevel=3)
+    if res["writes"]:
+        raise AssertionError(f"{name}: " + bench_pins.refusal(toplevel, res["writes"]))
 
 
 def _contract_lines(design: Path, toplevel: str, simulator: str, expect: list[str], log: Path) -> list[str]:

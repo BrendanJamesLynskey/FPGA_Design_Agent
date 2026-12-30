@@ -49,6 +49,10 @@ EXC-IGNORED-FLOW-SLOW-PORT (information only, brief 379): the flow's own slow-po
 names is constant or unconnected, and no edit of the design's XDC removes the flow's line. The entry names the ports (flow/gates.py also records it as a
 warning). The same line in the design's XDC, and any other ignored row of known_post.xdc, still fails.
 
+EXC-IGNORED-FLOW-PAIR-NO-PATH (information only, brief 504): the flow bounds a pair of asynchronous clocks both ways (known_post.xdc), because the architecture's text cannot
+say which way has paths (a FIFO declared one way has them both ways). In a design that crosses one way the other line covers nothing, and no edit of the design removes it.
+The entry says whether architecture.yaml declares a crossing that way; flow/gates.py also records a declared one, or an unknown one, as a warning. The design's own line fails.
+
 EXC-IGNORED-XPM-SCOPED (information only, brief 140): when Vivado applies AMD's own scoped XPM constraint files (measured in dbg_xvc, a build with a Debug
 Bridge, an ILA and a PS8: "Project 1-1714: 48 XPM XDC files have been applied"), one row per XPM instance appears after our XDC files, and an instance
 whose first stage has no path, or whose paths our own XDC already covers with an exception (``set_false_path -from`` the SFP input ports), shows as
@@ -304,6 +308,41 @@ def is_flow_pair_bound(row: dict[str, Any], loc: dict[str, Any], flow_keys: set[
         key = (_norm_obj(row.get("From", "")), _norm_obj(row.get("To", "")))
         return key in flow_keys and key not in (design_keys or set()) and _norm_obj(row.get("Through", "")) in ("*", "")
     return loc.get("file") == "known_post.xdc" and (loc.get("text") or "").lstrip().startswith("set_max_delay")
+
+
+def flow_bound_directions(build_dir: Path) -> dict[tuple[str, str], dict[str, Any]]:
+    """Brief 504: ``(from, to)`` clock objects, normalised, of each clock-pair bound the flow wrote -> its entry in ``clock_groups.json`` (flow/known_constraints.py):
+    the two domains and the crossings the architecture declares that way. Empty for a build made before the record had them."""
+    try:
+        plan = json.loads((Path(build_dir) / "clock_groups.json").read_text())
+    except (OSError, ValueError):
+        return {}
+    out: dict[tuple[str, str], dict[str, Any]] = {}
+    for w in (w for row in plan.get("written") or [] for w in row.get("directions") or []):
+        for k in datapath_bound_keys(w.get("line") or ""):           # two domains can share one clock: what any of them declares counts
+            was = out.get(k)
+            out[k] = w if was is None or (w["declared"] and not was["declared"]) else {**was, "declared": was["declared"] + [x for x in w["declared"] if x not in was["declared"]]}
+    return out
+
+
+def _flow_wrote_every_bound(row: dict[str, Any], flow_xdc: str, rows: list[dict[str, Any]]) -> bool:
+    """Brief 504: Vivado's report (``rows``: used and ignored) has no more clock-pair bounds with this row's From and To than the flow wrote lines. A design can write the
+    same line through Tcl variables: its text does not show the clocks, and Vivado prints them resolved."""
+    def key(r: dict[str, Any]) -> tuple[str, str] | None:
+        bound = (r.get("Setup") or "").startswith("max_dpo=") and _norm_obj(r.get("Through", "")) in ("*", "")
+        return (_norm_obj(r.get("From", "")), _norm_obj(r.get("To", ""))) if bound else None
+
+    k = key(row)
+    wrote = sum(k in datapath_bound_keys(line) for line in flow_xdc.splitlines())
+    return k is not None and 0 < wrote and len({r["position"] for r in rows if key(r) == k}) <= wrote
+
+
+def is_flow_bound_no_path(row: dict[str, Any], flow_xdc: str, design_keys: set[tuple[str, str]], rows: list[dict[str, Any]]) -> bool:
+    """Brief 504: an ignored row that is the flow's own clock-pair bound (known_post.xdc) in a direction with no path at all: a design that crosses one way only.
+    Known by what it says, like :func:`is_flow_pair_bound`, and only when it can be nobody else's: a bound (not a false path between the same clocks), a pair the design's
+    XDC does not bound in the same words, and :func:`_flow_wrote_every_bound`."""
+    return ((row.get("Status") or "").strip() == "Non-existent path" and (_norm_obj(row.get("From", "")), _norm_obj(row.get("To", ""))) not in design_keys
+            and _flow_wrote_every_bound(row, flow_xdc, rows))
 
 
 _FLOW_SLOW_LINE = re.compile(r"^set_false_path -(from|to) (\[get_ports \{.*\}\])$")
@@ -611,7 +650,8 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
                      "vivado": {k: v for k, v in r.items() if k in ("From", "Through", "To", "Setup", "Hold")}})
     ign_gt = [r for r in ign if r not in gt_rows]
     post = d / "known_post.xdc"
-    flow_keys = datapath_bound_keys(post.read_text(errors="replace")) if post.is_file() else set()
+    post_text = post.read_text(errors="replace") if post.is_file() else ""
+    flow_keys = datapath_bound_keys(post_text)
     design_keys: set[tuple[str, str]] = set()
     for f in xdc_files:
         if Path(f).name not in ("known_pre.xdc", "known_post.xdc"):
@@ -619,12 +659,29 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
                 design_keys |= datapath_bound_keys(Path(f).read_text(errors="replace"))
             except OSError:
                 pass
-    pair_rows = [r for r in ign_gt if is_flow_pair_bound(r, at(r["position"]), flow_keys, design_keys)]
+    pair_rows = [r for r in ign_gt if is_flow_pair_bound(r, at(r["position"]), flow_keys, design_keys) and _flow_wrote_every_bound(r, post_text, exc + ign_all)]
     for r in pair_rows:
         info.append({"rule": "EXC-IGNORED-FLOW-PAIR-BOUND", "position": r["position"], "status": r.get("Status"), "file": at(r["position"])["file"], "line": at(r["position"])["line"],
                      "vivado": {k: v for k, v in r.items() if k in ("From", "Through", "To", "Setup", "Hold")}})
     ign_gt = [r for r in ign_gt if r not in pair_rows]
     debug_ip |= {r["position"] for r in pair_rows}
+    ways = flow_bound_directions(d)
+    none_rows = [r for r in ign_gt if is_flow_bound_no_path(r, post_text, design_keys, exc + ign_all)]
+    for r in none_rows:
+        w = ways.get((_norm_obj(r.get("From", "")), _norm_obj(r.get("To", ""))))
+        way = f"from {w['from']} to {w['to']}" if w else f"from {r.get('From')} to {r.get('To')}"
+        if w and not w["declared"]:
+            note = f"the netlist has no path {way}, and architecture.yaml declares no crossing that way: the flow's bound covers nothing"
+        elif w:
+            note = (f"architecture.yaml declares a crossing {way} ({'; '.join(w['declared'])}) and the netlist has no path that way: it was never connected, or it was optimised "
+                    "away because nothing uses its result. Correct the design, or the declaration")
+        else:
+            note = f"the netlist has no path {way}; this build has no record of which crossings architecture.yaml declares. If one should be there, it was optimised away"
+        info.append({"rule": "EXC-IGNORED-FLOW-PAIR-NO-PATH", "position": r["position"], "status": r.get("Status"), "file": at(r["position"])["file"], "line": at(r["position"])["line"],
+                     "declared": w["declared"] if w else None, "note": note,
+                     "vivado": {k: v for k, v in r.items() if k in ("From", "Through", "To", "Setup", "Hold")}})
+    ign_gt = [r for r in ign_gt if r not in none_rows]
+    debug_ip |= {r["position"] for r in none_rows}
     design_texts = [Path(f).read_text(errors="replace") for f in xdc_files if Path(f).name not in ("known_pre.xdc", "known_post.xdc") and Path(f).is_file()]
     slow_rows = [(r, p) for r in ign_gt if (p := flow_slow_no_path_ports(r, at(r["position"]), design_texts))]
     for r, ports in slow_rows:
