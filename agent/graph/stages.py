@@ -230,7 +230,7 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
                 if edge and b.endswith(_EDGE_GATES) else "") for b in bad]
     mux = (st.get("clock_mux") or {}).get("findings") or []       # brief 514: which mux, which clocks, what is hidden, and the constraint to write
     if mux:
-        bad = [b + (f" ({cut.listed([f"{f['code']} {f['where']}: {f['message']}" for f in mux], cut.INNER_CHARS, '; ')}; rule {mux[0]['rule']}: {mux[0]['fix']})"
+        bad = [b + (f" ({cut.listed([f['code'] + ' ' + f['where'] + ': ' + f['message'] for f in mux], cut.INNER_CHARS, '; ')}; rule {mux[0]['rule']}: {mux[0]['fix']})"
                     if b.endswith("clock_mux_clean") else "") for b in bad]
     if st.get("io_timing"):                    # brief 20 part B: which delay, where in the XDC, and why
         bad = [b + (f" ({io_text(st)})" if b.endswith(("io_timing_clean", "io_constraints_clean")) else "") for b in bad]

@@ -206,8 +206,8 @@ clock-interaction report that `flow/build.tcl` writes after synthesis and after 
   leaves a real path between an input clock's own registers and the mux output out of timing (`CLKMUX-SRC-GROUPED`); a chain of clock buffers longer than the
   cascade ring (`CLKMUX-CASCADE`). Vivado passes the third case with a positive slack, because the failing paths are no longer in the report.
 - A path that ends in a synchroniser's first stage, or reads a FIFO's distributed RAM, may be left out of timing and is no failure.
-- A design with no clock mux and no LUT on a clock has neither gate. A build without the dump, a dump cut off, or a mux whose fanout is too large to trace is
-  "not judged", with the reason, in the build's warnings: never a pass, and never a failure by itself.
+- A design with no clock mux and no LUT on a clock has neither gate. A build without the dump, a dump cut off, or a mux on whose output no register is found (it feeds an
+  MMCM or a black box) is "not judged", with the reason, in the build's warnings: never a pass, and never a failure by itself.
 - They do not see: whether the select changes at a safe time; a register marked `ASYNC_REG` that is no right synchroniser (the structural check above judges
   those, between clocks of different sources only); a mux inside a clock-modifying block (an MMCM's `CLKINSEL`).
 

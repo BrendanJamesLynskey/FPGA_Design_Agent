@@ -615,7 +615,7 @@ def _clock_mux(d: Path, stage: str, g: dict[str, bool], name: str, warn: list[di
     """Brief 514: the clock-mux check (brief 208) for one stage (``synth`` or ``route``) into gate ``name``. The verdict is
     ``flow.clock_mux_check.judge``, which the check suite calls too, on the dump and the clock-interaction report flow/build.tcl wrote. Only ``pass`` and
     ``fail`` make a gate. A netlist with no clock mux has none. What could not be judged (no dump, as in every build made before this brief, a cut-off
-    dump, a fanout too large to trace) has no gate either and is a warning with the reason: never a pass, and never a failure by itself."""
+    dump, no register found on the mux output) has no gate either and is a warning with the reason: never a pass, and never a failure by itself."""
     root = str(Path(__file__).resolve().parents[1])
     if root not in sys.path:
         sys.path.insert(0, root)
