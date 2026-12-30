@@ -2,7 +2,7 @@
 """Write the one-way-crossing cases of brief 504 as designs the flow can build: ``make_designs.py <repository> [case ...]`` makes ``designs/x504_<case>`` there.
 
 Two unrelated clocks: CLK100MHZ (domain ``sys``) and CLK_B on a connector pin (domain ``b``). Every case has a counter that crosses from b to sys through xpm_cdc_gray.
-What each case adds is in CASES; the verdicts from Vivado 2026.1 are in results/504_one_way_crossing/."""
+What each case adds is in CASES; records/ holds what Vivado 2026.1 reported after synthesis."""
 import sys
 from pathlib import Path
 

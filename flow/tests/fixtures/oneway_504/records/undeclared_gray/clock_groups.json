@@ -1,0 +1,32 @@
+{
+ "written": [
+  {
+   "between": [
+    "sys",
+    "b"
+   ],
+   "kind": "async",
+   "reason": "CLK_B comes from another board",
+   "mode": "bound",
+   "line": "set_max_delay -datapath_only -from [get_clocks -of_objects [get_ports {CLK100MHZ}]] -to [get_clocks -of_objects [get_ports {CLK_B}]] [expr {min([get_property -min PERIOD [get_clocks -of_objects [get_ports {CLK100MHZ}]]], [get_property -min PERIOD [get_clocks -of_objects [get_ports {CLK_B}]]])}]\nset_max_delay -datapath_only -from [get_clocks -of_objects [get_ports {CLK_B}]] -to [get_clocks -of_objects [get_ports {CLK100MHZ}]] [expr {min([get_property -min PERIOD [get_clocks -of_objects [get_ports {CLK100MHZ}]]], [get_property -min PERIOD [get_clocks -of_objects [get_ports {CLK_B}]]])}]",
+   "directions": [
+    {
+     "from": "sys",
+     "to": "b",
+     "declared": [],
+     "line": "set_max_delay -datapath_only -from [get_clocks -of_objects [get_ports {CLK100MHZ}]] -to [get_clocks -of_objects [get_ports {CLK_B}]] [expr {min([get_property -min PERIOD [get_clocks -of_objects [get_ports {CLK100MHZ}]]], [get_property -min PERIOD [get_clocks -of_objects [get_ports {CLK_B}]]])}]"
+    },
+    {
+     "from": "b",
+     "to": "sys",
+     "declared": [
+      "b_count through xpm_cdc_gray"
+     ],
+     "line": "set_max_delay -datapath_only -from [get_clocks -of_objects [get_ports {CLK_B}]] -to [get_clocks -of_objects [get_ports {CLK100MHZ}]] [expr {min([get_property -min PERIOD [get_clocks -of_objects [get_ports {CLK100MHZ}]]], [get_property -min PERIOD [get_clocks -of_objects [get_ports {CLK_B}]]])}]"
+    }
+   ]
+  }
+ ],
+ "refused": [],
+ "skipped": []
+}
