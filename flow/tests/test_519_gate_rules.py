@@ -187,6 +187,7 @@ def test_a_delay_from_the_old_formula_fails_where_it_is_unsafe_and_its_right_twi
     assert _run(a, 5.1, 0.1) == ([], []) and _run(b, 4.1, -0.9) == ([], [])
     fa, fb = _run(a, 4.6, 0.1)[0], _run(b, 4.1, -0.4)[0]
     assert len(fa) == len(fb) == 1 and "-max 4.6 ns" in fa[0] and "5.1 ns" in fa[0] and "-min -0.4 ns" in fb[0] and "-0.9 ns" in fb[0]
+    assert "0.5 ns is added, because the device sends the clock" in fa[0] and "0.5 ns is taken off, because this FPGA sends the clock" in fb[0]
 
 
 @pytest.mark.parametrize("kind,direction,mx,mn,unsafe", [

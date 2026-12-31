@@ -357,6 +357,8 @@ def value_verdict(i: dict[str, Any], kind: str, value: float, want: float) -> tu
         reach = float(ds.get(f"trace_{kind}_ns", tr))
         if -_TOL <= (value - want) * sign <= reach + _TOL:
             return "warn", f"right only if the clock's trace is {abs(value - want):g} ns long: declare data_sheet clock_trace_ns"
+    if sign and _single_edge_numbers(i) and _clock_trace(ds):
+        return "fail", f"the clock's trace of {_clock_trace(ds):g} ns is {'added' if sign > 0 else 'taken off'}, because {'this FPGA' if i.get('kind') == 'forwarded_clock' else 'the device'} sends the clock"
     return "fail", ""
 
 
