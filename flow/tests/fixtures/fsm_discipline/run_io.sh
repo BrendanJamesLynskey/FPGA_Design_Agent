@@ -3,11 +3,12 @@
 #   flow/tests/fixtures/fsm_discipline/run_io.sh <out dir>
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:?out dir}"; mkdir -p "$OUT"
+V="${VIVADO:-$(python3 "$HERE/../../../version_pin.py" --vivado)}"      # goldens made on 2025.2
 while IFS='|' read -r name gen iob; do
   case "$name" in \#*|"") continue;; esac
   echo "== $name $(date +%T)"
   systemd-run --user --scope -q --unit="fda-b24-$name-$$" -p MemoryMax=6G nice -n 15 \
-    /opt/Xilinx/2025.2/Vivado/bin/vivado -mode batch -log "$OUT/$name.log" -nojournal -source "$HERE/measure_io.tcl" \
+    "$V" -mode batch -log "$OUT/$name.log" -nojournal -source "$HERE/measure_io.tcl" \
     -tclargs "$name" "$gen" "$iob" "$OUT" > "$OUT/$name.stdout" 2>&1 || echo "FAILED $name"
 done <<'LIST'
 # name|generics|IOB property 0/1

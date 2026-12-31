@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from flow import call_hints  # noqa: E402  (brief 330: a hint before and the actuals after each xsim call; a failure to record never fails it)
+from flow import call_hints, version_pin  # noqa: E402  (brief 330: a hint before and the actuals after each xsim call; a failure to record never fails it)
 from tools import rp_shell  # noqa: E402
 
 VENDOR_FILES = ["interface/sys_bus_if.sv", "sys_bus_interconnect.sv", "sys_bus_cdc.sv", "sys_bus_stub.sv"]
@@ -55,7 +55,7 @@ def main(argv=None) -> int:
     sim.mkdir(exist_ok=True)
     text = slots_text(a.slot7, a.slot6, not a.no_adapter)
     (sim / "slots.svh").write_text(text)
-    xs = Path(os.environ.get("XSIM_BIN", "/opt/Xilinx/2025.2/Vivado/bin"))
+    xs = Path(os.environ.get("XSIM_BIN") or Path(version_pin.vivado_path()).parent)
     env = {**os.environ, "PATH": f"{xs}:{os.environ['PATH']}"}
     srcs = [v / "rtl" / "rtl" / f for f in VENDOR_FILES] + [rp_shell.ADAPT_DEFAULT] + sorted(p for p in Path(blocks).glob("*.sv") if p.name not in ("rp_user_block.sv",) and not p.name.startswith(("red_pitaya", "tb_")))
     top = ROOT / "hil" / "rp_bus_sim" / "tb_rp_bus_path.sv"

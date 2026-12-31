@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent check of the driver model against the waveforms inside AMD's IBIS files (brief 155).
 
-    python3 tools/ibis_fixture_check.py [--root /opt/Xilinx/2025.2/data/parts/xilinx] [--out results/155_offchip/ibis_fixture_check.json]
+    python3 tools/ibis_fixture_check.py [--root /opt/Xilinx/2026.1/data/parts/xilinx] [--out results/155_offchip/ibis_fixture_check.json]
 
 The model's switching ramp is calibrated to the IBIS 20-80 % *time* only (``flow/offchip_model.py``). The IBIS ``[Rising Waveform]`` table with the
 50 ohm (25 ohm for the 4 mA models) fixture to ground holds the whole waveform of the same model, which the calibration did not see: its final level (set by the V-I curves and the

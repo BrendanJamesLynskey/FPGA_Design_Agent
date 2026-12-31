@@ -21,6 +21,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from agent.core import permissions as P  # noqa: E402
+from flow import version_pin  # noqa: E402
 from hil import redpitaya_checks as C  # noqa: E402
 from hil import redpitaya_load as LD  # noqa: E402
 from tools import rp_shell as SH  # noqa: E402
@@ -64,7 +65,7 @@ def test_the_adapter_documents_what_a_user_could_guess_wrong():
 WORK = os.environ.get("RP_SHELL_WORK")          # a tools/rp_shell.py work directory (vendor/ at the pin, prepared with the blocks)
 
 
-@pytest.mark.skipif(not WORK or not Path(WORK, "vendor").is_dir() or not Path("/opt/Xilinx/2025.2/Vivado/bin/xsim").exists(), reason="needs RP_SHELL_WORK and xsim")
+@pytest.mark.skipif(not WORK or not Path(WORK, "vendor").is_dir() or not Path(version_pin.vivado_path()).with_name("xsim").exists(), reason="needs RP_SHELL_WORK and xsim")
 @pytest.mark.parametrize("phase", ["0.5", "4", "7.5"])
 def test_the_bus_path_of_the_patched_top_answers_in_both_slots_and_failed_without_the_adapter(phase):
     run = [sys.executable, str(ROOT / "hil" / "rp_bus_sim" / "run_xsim.py"), WORK, "--phase", phase]

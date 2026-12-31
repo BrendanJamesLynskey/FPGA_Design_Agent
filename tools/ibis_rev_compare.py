@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Brief 162 (owner decision 29c): does a newer, non-preliminary AMD IBIS file change brief 155's extraction?
 
-    python3 tools/ibis_rev_compare.py [--old /opt/Xilinx/2025.2/data/parts/xilinx] [--new /opt/Xilinx/2026.1/data/parts/xilinx] [--out results/162_kr260_si/ibis_revision_check.csv]
+    python3 tools/ibis_rev_compare.py --old <an older release's data/parts/xilinx> [--new /opt/Xilinx/2026.1/data/parts/xilinx] [--out results/162_kr260_si/ibis_revision_check.csv]
 
-Part 1 (byte comparison): the three files brief 155 uses, in the two Vivado releases installed here. Part 2 (extraction): the 2026.1 ``kintexuplus.ibs`` (File Rev 2.15,
+Part 1 (byte comparison): the three files brief 155 uses, in two Vivado releases (brief 162: 2025.2 and 2026.1). Part 2 (extraction): the 2026.1 ``kintexuplus.ibs`` (File Rev 2.15,
 25-OCT-2025, no "preliminary" note) against ``zynquplus.ibs`` (File Rev 2.11, 10-FEB-2022, "All models are preliminary"): the same HP LVCMOS18 / HD models'
 output resistance into 50 ohm at the three corners, by the same code as brief 155 (``flow/offchip_model.r_launch``). Kintex/Artix UltraScale+ is a different
 device family from the K26's Zynq UltraScale+; the comparison shows how far AMD's silicon-measured data differs, not what the K26 does.
@@ -52,12 +52,12 @@ def drv(m: dict, corner: str) -> M.Driver:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--old", default="/opt/Xilinx/2025.2/data/parts/xilinx")
+    ap.add_argument("--old", required=True, help="data/parts/xilinx of the older release (brief 162 used 2025.2)")
     ap.add_argument("--new", default="/opt/Xilinx/2026.1/data/parts/xilinx")
     ap.add_argument("--out", default=str(ROOT / "results/162_kr260_si/ibis_revision_check.csv"))
     a = ap.parse_args()
     old, new = Path(a.old), Path(a.new)
-    print("part 1: the files brief 155 uses, Vivado 2025.2 vs 2026.1")
+    print(f"part 1: the files brief 155 uses, {old} vs {new}")
     for fam in ("artix7", "zynq", "zynquplus"):
         po, pn = old / fam / "public/ibis" / f"{fam}.ibs", new / fam / "public/ibis" / f"{fam}.ibs"
         print(f"  {fam}: sha256[:12] {sha(po)} {sha(pn)} {'identical' if po.read_bytes() == pn.read_bytes() else 'DIFFERENT'}")

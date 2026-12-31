@@ -17,8 +17,8 @@ from pathlib import Path
 KB_MEASURED_VERSION = "2026.1"
 
 # The one place the Vivado install path comes from (brief 48). Order: $VIVADO (a full path to the vivado binary), else
-# $FDA_VIVADO_VERSION (a version under /opt/Xilinx), else DEFAULT_VIVADO_VERSION. Keep 2025.2 runnable with
-# FDA_VIVADO_VERSION=2025.2 to reproduce old results. flow/run_vivado.sh, hil/cdc_soak/run_build.sh and flow/hw.py all read it.
+# $FDA_VIVADO_VERSION (a version under /opt/Xilinx), else DEFAULT_VIVADO_VERSION. Old results made on
+# 2025.2 are reproduced with FDA_VIVADO_VERSION=2025.2 on a machine that has it; nothing in the repo needs it (brief 523). flow/run_vivado.sh, hil/cdc_soak/run_build.sh and flow/hw.py all read it.
 DEFAULT_VIVADO_VERSION = "2026.1"
 VIVADO_ROOT = "/opt/Xilinx"
 
