@@ -33,7 +33,7 @@ progress:                     # brief 478: the one statement of how far the proj
   figures: {label: "The measured results", href: "results.html#figures"}
 passes:                       # brief 491: what the project measured, each asserted against its record in site/home.py. No figure; no claim that the agent found these in a run
   heading: "Mistakes that the usual checks miss"
-  lead: "Each design below passes an ordinary check and is still wrong. FPGA Force has its own check for each. Rings mark the faults."
+  lead: "Each design below was made wrong on purpose. It passes an ordinary check; FPGA Force's own check flags it. Rings mark the faults."
   cases:                      # `id` is also what site/home.py draws
     - id: pin
       title: "Wrong pin"
@@ -58,6 +58,7 @@ passes:                       # brief 491: what the project measured, each asser
     text: "Every one of a set of planted faults at the edges of a design had passed the agent's checks; new checks drawn from an engineer's know-how now stop them."
     detail:
       - "{planted} faults were planted at the edges of small designs, and all {planted} passed the agent's checks as they then stood. New checks, on inputs with no timing relation to a clock and on a reset of one side of a clock domain crossing, catch all {planted} and flag none of their correct twins."
+      - "No such check has yet stopped a fault in a design the agent built."
       - "The faults were planted to test the checks. What a check cannot judge is reported as not judged, never as a pass."
 example:                      # brief 469: one gap, drawn. Our own example, from no benchmark, pool or practice task
   label: "A sketch."
@@ -66,7 +67,7 @@ example:                      # brief 469: one gap, drawn. Our own example, from
   choices:                    # `shape` is what site/home.py draws
     - {id: A, choice: "Once", see: "You hear one beep.", shape: once}
     - {id: B, choice: "While open", see: "It sounds until the door shuts.", shape: held}
-    - {id: C, choice: "Reminders", see: "It beeps until the door shuts.", shape: repeat}
+    - {id: C, choice: "Reminders", see: "It beeps now and then until the door shuts.", shape: repeat}
 shown:                        # the detail behind "Work in progress", in a drawer under it
   heading: "Shown, and not shown"
   points:
