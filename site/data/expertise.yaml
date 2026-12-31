@@ -114,7 +114,7 @@ areas:
   - {file: flow/cmt_check.tcl, enforced: false, what: "A VCO and phase-detector range checker, written and measured but not wired into a gate."}
   - {file: flow/report_gates.py, gate: RPT-CLK-01, enforced: false, what: "Advisory (Brief 204a): a global clock buffer driven by another buffer, or a clock made in fabric, read from the clock-utilisation and clock-networks reports."}
   - {file: flow/report_gates.py, gate: RPT-CLK-02, enforced: false, what: "Advisory (Brief 204a): clock uncertainty and hold skew over the guide's review thresholds, read from the timing paths."}
-  - {file: flow/clock_mux_check.py, enforced: false, what: "The clock_mux check: a LUT on a clock path, a clock mux whose modes are still timed against each other, clock groups on the source clocks that hide real paths into or out of the mux fanout, and a BUFGCTRL chain longer than the cascade ring; advice for a case-analysed select, a CE-pin select, an external clock with IGNORE tied, and a needlessly deep tree. It runs in the check suite, not as a stage gate."}
+  - {file: flow/clock_mux_check.py, gate: clock_mux_clean, gate_in: flow/gates.py, enforced: true, what: "The clock_mux check: a LUT on a clock path, a clock mux whose modes are still timed against each other, clock groups on the source clocks that hide real paths into or out of the mux fanout, and a BUFGCTRL chain longer than the cascade ring; advice for a case-analysed select, a CE-pin select, an external clock with IGNORE tied, and a needlessly deep tree. It is a build gate after synthesis and after routing; no live run has met it yet."}
   evidence:
   - kind: measured
     source: results/project_parity_2026_1/cmt_check/drc_*.rpt
@@ -139,7 +139,7 @@ areas:
   - {href: "flow-notes.html#xpm-cdc", label: "Beyond the flow: AMD's crossing macros lose their exceptions"}
   gaps:
   - "The Clocking Wizard's own settings were compared with the flow's search on only a few target frequencies."
-  - "The clock-mux check reads a netlist dump made in the check suite's Vivado session; it is not a stage gate, and the CE-select glitch it warns about was not shown in simulation (the unisim model has no timing)."
+  - "The clock-mux check has been a build gate since the end of December; no live run has met it, and the CE-select glitch it warns about was not shown in simulation (the unisim model has no timing)."
   - "The December fixed set includes a glitch-free clock multiplexer, judged by the agent's own checks only; no clocking task with hidden tests has been run."
 - id: io
   name: I/O, primitives and transceivers
@@ -152,13 +152,14 @@ areas:
        device/xck26/primitives, board/nexys_a7_100t/serial-buses]
   checks:
   - {file: agent/core/constraints.py, gate: FDA-CON-4, enforced: false, what: "Compares every pin and I/O standard in design.xdc with the board's master constraints file, and flags two ports on one pin. Run as the check_constraints tool."}
+  - {file: flow/pin_checks.py, gate: serial_reads_in_time, gate_in: flow/gates.py, enforced: true, what: "Stops a build that samples a serial input before the device can have sent the bit, and, with a second gate, one that drives a serial clock, chip select or open-drain line uncleanly."}
   - {file: tools/inventory_check.py, enforced: false, what: "Checks the board inventory against the master constraints file in CI."}
   evidence: []
   cards: []
   gaps:
   - "The I/O delay and eye-scan procedures exist as skills, and the rig that would measure them is designed on paper only."
   - "The transceiver evidence in this project is the 10G link on the KR260 (the worked example), which a general coding agent built; no development run and no run of the fixed set covers a transceiver."
-  - "The pin and standard checks are a tool the agent can run, not a stage gate, so nothing in this area is enforced."
+  - "The comparison of pins and standards with the board's file is a tool the agent can run, not a stage gate. The gates on pins that meet another chip are new since the end of December and are shown on planted faults only; no live run has met them."
 - id: memory
   name: Memory, on-chip and off-chip
   summary: Block RAM, distributed RAM and UltraRAM choice, widths, ports and ECC; FIFOs and buffering; crossing clocks through memory; DDR devices, widths and speeds, and the MIG.
