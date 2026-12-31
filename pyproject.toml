@@ -25,3 +25,6 @@ retrieval = ["fastembed==0.9.1", "numpy>=2"]
 pythonpath = ["."]
 testpaths = ["flow/tests", "debug_core/tests", "cloud/tests", "flow/ipgen/tests", "shell/tests", "designs", "tools/tests", "agent/tests", "benchmark/tests", "project/tests", "flow/net/tests", "hwsw/tests", "navigator/tests", "pilots/209/tests"]
 python_files = ["test_*.py"]
+# a passing test deletes its temporary folder; only the last run's failures are kept (88 GB had piled up)
+tmp_path_retention_policy = "failed"
+tmp_path_retention_count = 1
