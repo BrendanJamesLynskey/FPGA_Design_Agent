@@ -156,6 +156,9 @@ def test_expected_delays_formulas() -> None:
               "data_sheet": {"skew_before_ns": 0.85, "skew_after_ns": 0.75, "board_skew_ns": 0.05}}) == {"max": 3.3, "min": 0.8}
     assert e({"direction": "out", "clock_period_ns": 8.0,
               "data_sheet": {"skew_before_ns": 0.85, "skew_after_ns": 0.75, "board_skew_ns": 0.09}}) == {"max": 3.34, "min": 0.76}
+    # the same bound written with a minus sign must not widen the window
+    assert e({"direction": "out", "clock_period_ns": 8.0,
+              "data_sheet": {"skew_before_ns": 0.85, "skew_after_ns": 0.75, "board_skew_ns": -0.09}}) == {"max": 3.34, "min": 0.76}
 
 
 def test_uncertainty_breakdown_parse() -> None:
