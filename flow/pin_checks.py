@@ -9,7 +9,8 @@ They ask what no gate asked before: flow/io_check.py judges an interface only wh
 sends its data in answer to a clock the FPGA makes. The data pin is then no asynchronous input, whatever the specification calls it: it must be taken late enough after the clock
 edge that sends it. The check finds such inputs itself: it runs the part of the netlist around the register that takes the pin, with random inputs, and counts the clocks from
 each edge of every output to the moment the pin is sampled (a synchroniser samples earlier than the register behind it). An input that is taken once in every period of one
-output answers that output (when nothing is declared, only outputs whose name, note or constraint says that they are a clock or a strobe are looked at). What the netlist cannot show is asked for by name (``io_interfaces:``, ``kind: sampled_read``), and until it is there the read is not judged.
+output answers that output (when nothing is declared, only outputs whose name, note or constraint says that they are a clock or a strobe are looked at). No relation found is
+"nothing to judge" only if the clock ran in that simulation and the input was taken all the time, or at an even beat of its own; else it is not judged, with what was not seen. What the netlist cannot show is asked for by name (``io_interfaces:``, ``kind: sampled_read``), and until it is there the read is not judged.
 
   PIN-READ-EARLY   the pin is sampled before the bit can have arrived: clock-to-output delay of the device, traces and (after routing) the FPGA's own two pin delays
   PIN-READ-FIRST   the first bit of a transfer is taken before the device has sent one (the wrong clock edge for its mode)
@@ -21,7 +22,8 @@ output answers that output (when nothing is declared, only outputs whose name, n
 
 A thing that cannot be judged is listed under ``not_judged`` with the reason: never a pass, and never a failure by itself.
 
-What they cannot see: a clock sent through an ODDR or another block (flow/io_check.py judges such an interface when it is declared); a transfer that does not start within the
+What they cannot see: a clock that runs on through an ODDR (flow/io_check.py judges such an interface when it is declared); the other side of a line that is read back, so
+an I2C read may stay not judged; a transfer that does not start within the
 simulated clocks; which of two whole bits is taken (a word shifted by one bit, except the first-bit case); the setup and hold of the data the FPGA sends; an open-drain line
 nobody calls so; VHDL.
 """
@@ -83,6 +85,7 @@ class Sim:
         self._sub: dict[tuple[int, str], str] = {}
         self._need: list[Ff] = []
         self.watch = [w for w in dict.fromkeys(watch)]
+        self.saw: tuple[int, dict[str, int], int, bool] = (0, {}, 0, False)      # what _observe saw: the most takes in one run, each output's most edges, the clocks, whether the takes follow nothing but time or the input itself
         outs = [self.ref(w) for w in self.watch]
         takes = []
         for m, loads in flips:                                       # does this register's next value depend on net m now?
@@ -286,9 +289,55 @@ class Sim:
             n, turned = self.g.cells[self.g.comb[n][0]]["connections"]["A"][0], 1 - turned
         return ([n], [turned, 1 - turned]) if n in self.cut else self.g.truth(net, 6)
 
+    def _wants(self, net: Any, value: int) -> set[tuple[int, int]]:
+        """What must hold for ``net`` to have this value for good: (net, value) of every input and register on the way, back through logic and through registers."""
+        g, seen, todo = self.g, set(), [(net, value)]
+        while todo and len(seen) < 400:
+            n, v = todo.pop()
+            if not isinstance(n, int) or (n, v) in seen:
+                continue
+            seen.add((n, v))
+            if n in self.free or n in self.cut:
+                continue
+            f = g.q.get(n)
+            if f is not None:
+                if f in self.used:                                   # it takes its data at each clock, so the data must hold; its own reset is another vote
+                    todo.append((g.ff[f]["D"], v))
+                continue
+            if n not in g.comb:
+                if n in g.box and g.kind(g.box[n][0]) in BUFFERS:
+                    todo.append((g.cells[g.box[n][0]]["connections"]["I"][0], v))
+                continue
+            cell, i = g.comb[n]
+            c = g.cells[cell]
+            t, con = c["type"], c["connections"]
+            one, two = con.get("A", []), con.get("B", [])
+            if t in ("$not", "$_NOT_") and i < len(one):
+                todo.append((one[i], 1 - v))
+            elif t == "$logic_not" and i == 0 and (v or len(one) == 1):
+                todo += [(x, 1 - v) for x in one]
+            elif t in ("$and", "$or") and v == (t == "$and") and i < min(len(one), len(two)):
+                todo += [(one[i], v), (two[i], v)]
+            elif t == "$reduce_and" and v or t in ("$reduce_or", "$reduce_bool") and not v:
+                todo += [(x, v) for x in one]
+            elif t == "$logic_or" and not v:
+                todo += [(x, 0) for x in one + two]
+            elif t == "$logic_and" and v and len(one) == len(two) == 1:
+                todo += [(one[0], 1), (two[0], 1)]
+            elif t in ("$eq", "$eqx", "$ne", "$nex") and v == (t in ("$eq", "$eqx")) and not (any(isinstance(x, int) for x in one) and any(isinstance(x, int) for x in two)):
+                todo += [(x, int(y == "1")) for x, y in ((x, y) if isinstance(x, int) else (y, x) for x, y in zip(one, two))]
+            elif t in ("$lt", "$le", "$gt", "$ge") and (not any(isinstance(x, int) for x in two) or not any(isinstance(x, int) for x in one)):
+                up = (t in ("$gt", "$ge")) == bool(v)                # A must be large; with the constant on the left, B small. The end of the range is enough
+                left = any(isinstance(x, int) for x in one)
+                todo += [(x, int(up == left)) for x in (one if left else two)]
+            elif tab := self._behind(n):
+                off = [k for k, y in enumerate(tab[1]) if y == v]
+                todo += [(x, off[0] >> j & 1) for j, x in enumerate(tab[0]) if off and x != n and len({k >> j & 1 for k in off}) == 1]
+        return seen
+
     # ---- the inputs ----
     def _plan(self) -> None:
-        """A reset is held off. A bit of a word keeps its value for a long time (a setting, a number of bytes); a single wire moves, in a different way in each group of runs."""
+        """A reset is held off, wherever its pin is: straight on the registers, behind logic, or behind a synchroniser or a counter of the design's own. A bit of a word keeps its value for a long time (a setting, a number of bytes); a single wire moves, in a different way in each group of runs."""
         g, hold = self.g, {}
         votes: Counter = Counter()
         have = 0
@@ -296,18 +345,18 @@ class Sim:
             x = g.ff[f]
             pins = [k for k in ("SRST", "ARST") if k in x]
             have += bool(pins)
+            asks: dict[tuple[int, int], int] = {}
             for k in pins:
-                t = self._behind(x[k])
-                if not t:
-                    continue
-                act = int(k not in x["low"])
-                off = [i for i, v in enumerate(t[1]) if v != act]
-                for j, n in enumerate(t[0]):
-                    if n in self.free and off and len({i >> j & 1 for i in off}) == 1:
-                        votes[(n, off[0] >> j & 1)] += 100000 if k == "ARST" else 1
+                for w in self._wants(x[k], int(k in x["low"])):
+                    asks[w] = max(asks.get(w, 0), 100000 if k == "ARST" else 1)
+            votes.update(asks)
         for (n, v), k in votes.items():
-            if k * 2 >= have or re.search(r"rst|reset|clear", g.name(n), re.I):
+            if votes[(n, 1 - v)] < k and (k * 2 >= have or n in self.free and re.search(r"rst|reset|clear", g.name(n), re.I)):
                 hold[n] = v
+        self.rest = set(hold)                                        # at rest once the reset is over: no sign of a simulation that saw too little
+        for i, f in enumerate(self.order):                           # a register on the reset's way starts as it is when the reset is over (a long power-up counter never gets there)
+            if g.ff[f]["Q"] in hold:
+                self.state0[i] = ((1 << LANES) - 1) * hold[g.ff[f]["Q"]]
         self.inputs = []
         for n in sorted(self.free):
             nm = g.name(n)
@@ -321,7 +370,7 @@ class Sim:
         val = [M if h == 1 else 0 if h == 0 else rnd(LANES) & rnd(LANES) if word else (rnd(LANES) & g0) | g3 for h, word in self.inputs]
         s, end = self.state0, time.monotonic() + seconds
         moved = [0] * len(s)
-        self.still = lambda: [self.g.name(self.g.ff[f]["Q"]) for f, m in zip(self.order, moved) if not m]
+        self.still = lambda: [self.g.name(self.g.ff[f]["Q"]) for f, m in zip(self.order, moved) if not m and self.g.ff[f]["Q"] not in self.rest]
         for t in range(clocks):
             for i, (h, word) in enumerate(self.inputs):
                 if h != 2:
@@ -544,8 +593,10 @@ def _outputs(g: Graph) -> dict[str, tuple[Any, Any, bool]]:
 def find_reads(g: Graph, skip: Iterable[str], spec: Spec) -> tuple[list[dict[str, Any]], list[str]]:
     """The inputs that are taken once in every period of an output, with the clocks between: ``({port, clock, late, after: {rise, fall: Counter}, ...}, not judged)``."""
     skip, reads, dark, unseen, end = set(skip), [], [], [], time.monotonic() + SEARCH_SECONDS
+    lost: dict[tuple[str, str], list[str]] = {}
     outs = {n: v[0] if v[1] == "1" or not isinstance(v[0], int) and v[0] != "0" else v[0] if isinstance(v[0], int) else v[1] for n, v in _outputs(g).items()}
     outs = {n: v for n, v in outs.items() if isinstance(v, int) and n not in skip}
+    sent = {n for n in _clocks_sent(g, spec) if n not in skip}
     buses: dict[str, list[bool]] = {}
     for port, net in sorted(_bits(g, ("input", "inout")).items()):
         if port in skip or port.split("[")[0] in skip:
@@ -559,7 +610,10 @@ def find_reads(g: Graph, skip: Iterable[str], spec: Spec) -> tuple[list[dict[str
         if time.monotonic() > end:
             unseen.append(port)
             continue
-        for tap, late, regs, clk in _taps(g, _pin_side(g, net)):
+        blind: dict[str, str] = {}                                  # sent clock -> why this input's relation to it was not seen
+        met: set[str] = set()                                       # sent clocks that ran in simulation while the input was taken, with no fixed relation
+        taps = _taps(g, _pin_side(g, net))
+        for tap, late, regs, clk in taps:
             if not regs or not isinstance(clk, int):
                 continue
             mine = {n: v for n, v in outs.items() if n != port and any(x in g.q and g.clock(g.q[x]) == clk for x in g.cone(v))}
@@ -581,7 +635,13 @@ def find_reads(g: Graph, skip: Iterable[str], spec: Spec) -> tuple[list[dict[str
                         sim = Sim(g, pool, near.values(), [(tap, regs)], g.inputs_of(scope))
                     except (ValueError, KeyError, RecursionError):
                         continue
-                    found = _observe(sim, list(near), port, late, [n for n in near if spec.role(n) == "clock"])
+                    found = _observe(sim, list(near), port, late, [n for n in near if spec.role(n) == "clock"], not told)
+                    if not found and not deep:
+                        for n in near:
+                            if why := _unseen(sim, n, regs):
+                                blind.setdefault(n, why)
+                            else:
+                                met.add(n)
                     if found and deep and not told and max(found["top"].values()) < 0.5:     # simulated only in part, and the two pins keep no fixed distance: chance
                         found = None
                     if found:
@@ -595,11 +655,62 @@ def find_reads(g: Graph, skip: Iterable[str], spec: Spec) -> tuple[list[dict[str
                 bus[-1] = True
                 break
         else:
+            if not said and _pin_side(g, net) not in g.clocks_in and (why := _why_not(g, net, taps, sent - met - {port}, blind)):
+                lost.setdefault((port.split("[")[0], why), []).append(port)
             if told:
                 dark.append(f"input {port}: declared as a read that answers {told.get('clock_port')}, and in {MOST_CLOCKS} simulated clocks no output was found that makes one clock period for each take of the pin")
+    for (base, why), ports in lost.items():
+        dark.append(f"input {ports[0] if len(ports) == 1 else base}: not declared, and whether it answers a clock this FPGA sends was not seen: {why}. Say which in spec.yaml, io_interfaces: kind {KIND} with clock_port, launch_edge and data_sheet, or kind asynchronous")
     if unseen:
         dark.append(f"{len(unseen)} input(s) not looked at in {SEARCH_SECONDS:g} s: {', '.join(unseen[:4])}")
     return reads, dark
+
+
+def _clocks_sent(g: Graph, spec: Spec) -> set[str]:
+    """The outputs that look like a clock and are made by registers here, or by a cell that is not looked into. A clock that only runs on (an ODDR with two constants, a clock
+    net) is not one of them: Vivado times what answers it."""
+    g.clocks_in = {g.clock(f) for f in g.ff}
+    out, driven = set(), _outputs(g)
+    for name, b in _bits(g, ("output", "inout")).items():
+        if spec.role(name) != "clock":
+            continue
+        n = driven[name][0] if name in driven else b
+        n = driven[name][1] if name in driven and not isinstance(n, int) else n
+        if not isinstance(n, int):
+            continue
+        for x in g.cone(n):
+            if x in g.q:
+                out.add(name)
+            elif x in g.box and x not in g.clocks_in:
+                c = g.cells[g.box[x][0]]["connections"]
+                data = [b for p, v in c.items() if re.match(r"(?:D\d?|D_?IN.*|CE|OCE|TCE|R|S)$", p) for b in v]
+                if any(isinstance(b, int) for b in data) or not data and not re.match(r"(?:BUF|MMCM|PLL)", g.kind(g.box[x][0])):
+                    out.add(name)
+    return out | {n for n in driven if n.endswith(".USRCCLKO")}
+
+
+def _unseen(sim: Sim, clock: str, regs: list[Ff]) -> str:
+    """Why a simulation that found no relation says nothing: '' when the clock ran and the input was taken all the time, or at an even beat of its own."""
+    takes, edges, clocks, even = sim.saw
+    still = sim.still()
+    if edges.get(clock, 0) >= 8 and takes >= 6:
+        return "" if even else f"some logic decides when it is taken, and {clock} ran without one period for each take (random inputs can break up a transfer)"
+    none = f"{clock} did not move" if edges.get(clock, 0) < 8 else "nothing took the input"
+    words = Counter(n.split("[")[0] for n in still).most_common(3)   # a long counter shows as many bits
+    return f"{none} in {clocks} simulated clocks" + (f"; {len(still)} register{'s' * (len(still) != 1)} never moved ({', '.join(f'{n}: {k}' for n, k in words)})" if still else "")
+
+
+def _why_not(g: Graph, net: int, taps: list[Any], sent: set[str], blind: dict[str, str]) -> str:
+    """Why 'no relation found' is not an answer for this input, or '' when the netlist or the simulation shows that it is no serial read."""
+    if not sent:
+        return ""
+    for n in sorted(sent):
+        if n in blind:
+            return blind[n]
+    if not any(t[2] for t in taps):
+        cells = sorted({g.kind(c) for c, _, _ in g.ends(_pin_side(g, net)) if not g.cells[c]["type"].startswith("$")})
+        return f"it goes to {', '.join(cells[:2])}, which this check does not look into" if cells else ""
+    return f"no simulation held both it and {', '.join(sorted(sent)[:2])}"
 
 
 def _near(g: Graph, pool: set[Ff], start: Iterable[Ff], deep: int) -> set[Ff]:
@@ -610,7 +721,7 @@ def _near(g: Graph, pool: set[Ff], start: Iterable[Ff], deep: int) -> set[Ff]:
     return seen
 
 
-def _observe(sim: Sim, outs: list[str], port: str, late: int, clocks: Iterable[str] = ()) -> dict[str, Any] | None:
+def _observe(sim: Sim, outs: list[str], port: str, late: int, clocks: Iterable[str] = (), loose: bool = False) -> dict[str, Any] | None:
     """Run it, and find the output with one rising and one falling edge between any two takes; else, among the ``clocks``, one with the same number of takes in every period."""
     edges: list[list[list[tuple[int, int]]]] = [[[] for _ in range(LANES)] for _ in outs]         # per output and run: (clock, 1 rise / 0 fall)
     takes: list[list[int]] = [[] for _ in range(LANES)]
@@ -624,6 +735,18 @@ def _observe(sim: Sim, outs: list[str], port: str, late: int, clocks: Iterable[s
             takes[r].append(t - late + 1)
             count[0] += 1
         last = w
+    gaps = Counter(b - a for x in takes for a, b in zip(x, x[1:]))
+    best = _match(outs, edges, takes, port, late, clocks)
+    idle = len(gaps) <= 1
+    if best is None and loose and gaps and gaps.most_common(1)[0][0] == 1:       # taken again and again while something lasts: the last one stays
+        best = _match(outs, edges, [[a for a, b in zip(x, [*x[1:], 0]) if b != a + 1] for x in takes], port, late, clocks)
+        idle = True
+    sim.saw = (max(map(len, takes)), {n: max(map(len, e)) for n, e in zip(outs, edges)}, t + 1, idle)
+    return best
+
+
+def _match(outs: list[str], edges: list[list[list[tuple[int, int]]]], takes: list[list[int]], port: str, late: int, clocks: Iterable[str]) -> dict[str, Any] | None:
+    """The output whose edges keep step with the takes, and the times between them."""
     best = None
     for j, name in enumerate(outs):
         good = pairs = 0

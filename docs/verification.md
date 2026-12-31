@@ -204,7 +204,8 @@ says when a converter's bit arrives, so an interface the design does not declare
 
 - `post_synth_serial_reads_in_time` and `serial_reads_in_time`: an input that answers a clock this FPGA sends is sampled after the device can have sent the bit.
   The check runs the netlist around the capturing register, finds the output that makes one full clock period between two takes, and counts the time from each of its edges
-  to the moment the pin is sampled (a synchroniser samples earlier than the register behind it). Marking such a pin `async: true` does not excuse it. The device's numbers are asked
+  to the moment the pin is sampled (a synchroniser samples earlier than the register behind it). The design's own reset is held off first, wherever it comes from (a pin, a synchroniser or a power-up
+  counter made of registers, an MMCM's `locked`). Marking such a pin `async: true` does not excuse it. The device's numbers are asked
   for by name (below); after routing the FPGA's own delays at the two pins are added. `PIN-READ-EARLY`: too soon after the edge. `PIN-READ-FIRST`: one bit behind.
 - `post_synth_pins_driven_cleanly`: a serial clock, chip select or strobe leaves from one register, or from logic in which no two registers change together so as to give a false
   pulse (`PIN-GLITCH`); a line the specification calls open drain is never driven high (`PIN-DRIVEN-HIGH`).
@@ -223,8 +224,14 @@ io_interfaces:
     data_sheet: {tco_max_ns: 40, tco_min_ns: 5, trace_ns: 1}     # trace_ns: both traces together
 ```
 
-Without them the read is "not judged" and the warning says which are missing: never a pass, and never a failure by itself. The two checks do not see: an undeclared read whose clock has no name, note or constraint that calls it a clock or a strobe; a clock sent through an ODDR or
-made by another block; a word shifted by a whole bit, except when the takes run one bit behind the clock edges; whether the sampled clock rate changes with a setting (then "not judged");
+Without them the read is "not judged" and the warning says which are missing: never a pass, and never a failure by itself.
+
+When the design sends something that looks like a clock and an input shows no relation to it, "nothing to judge" has to be earned: the clock ran in the simulation, and the input was taken all the time or at an even beat of its own,
+at no fixed distance from it. Otherwise the read is "not judged", and the warning says what was not seen (the clock never moved, which registers never moved, the input goes into a cell the check does not look into). A
+UART or an interrupt next to a slow serial master can bring this warning; declare it `kind: asynchronous` in `io_interfaces`. An I2C data line often brings it too, because the simulation does not
+play the other side of a line that is read back.
+
+The two checks do not see: an undeclared read whose clock has no name, note or constraint that calls it a clock or a strobe; a clock made by another block, or sent through an ODDR without stopping (one that stops is "not judged"); a word shifted by a whole bit, except when the takes run one bit behind the clock edges; whether the sampled clock rate changes with a setting (then "not judged");
 the setup and hold of data the FPGA sends; the bits of an output bus that leave at different times; an open-drain line that nothing in the specification calls so (a pin named like an I2C line
 is asked about); VHDL. The planted faults with their clean twins are in `flow/tests/fixtures/pins_515/`.
 

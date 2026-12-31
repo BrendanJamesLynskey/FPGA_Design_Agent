@@ -1,0 +1,10 @@
+schema: fpga-design-agent/spec/v0
+name: c_f_i2c_push
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: sda, dir: inout, width: 1, note: "I2C data, open drain"}
+  - {name: scl, dir: out, width: 1, note: "I2C clock"}
+  - {name: seen, dir: out, width: 1, note: "last level"}

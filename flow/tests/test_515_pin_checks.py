@@ -90,7 +90,10 @@ REVIEW = {"r_f1_vote": (PC.READS, "fail"), "r_f2_lastbit": (PC.READS, "fail"), "
           # a second reviewer, on the mended version: seven of eight faults stopped, none of the four right designs; b_f4 passed because its note also says "push-pull" of another line
           "a_f1_sync_margin": (PC.READS, "fail"), "a_f2_par_strobe": (PC.READS, "fail"), "a_f3_i2s_decode": (PC.READS, "fail"), "a_f4_wrong_mode": (PC.READS, "fail"),
           "a_r1_delayed_take": (PC.READS, "after routing"), "a_r2_mode3_tight": (PC.READS, "after routing"), "b_f1_cnt_strobe": (PC.PINS, "fail"), "b_f2_cs_decode": (PC.PINS, "fail"),
-          "b_f3_onewire_boost": (PC.PINS, "fail"), "b_f4_sda_push": (PC.PINS, "not judged"), "b_r1_cs_decode_ok": (PC.PINS, "pass"), "b_r2_iobuf_gray": (PC.PINS, "pass")}
+          "b_f3_onewire_boost": (PC.PINS, "fail"), "b_f4_sda_push": (PC.PINS, "not judged"), "b_r1_cs_decode_ok": (PC.PINS, "pass"), "b_r2_iobuf_gray": (PC.PINS, "pass"),
+          # a third, on ordinary designs with a two-register reset of their own: four of the eight were "not judged" or "nothing to judge" before the reset was followed back
+          "c_f_spi_fast": (PC.READS, "fail"), "c_k_spi_slow": (PC.READS, "after routing"), "c_n_spi_nodecl": (PC.READS, "not judged"), "c_f_i2c_push": (PC.PINS, "fail"),
+          "c_k_i2c_od": (PC.PINS, "pass"), "c_f_strobe_dec": (PC.PINS, "fail"), "c_k_strobe_reg": (PC.PINS, "pass"), "c_k_strobe_onebit": (PC.PINS, "pass")}
 
 
 @pytest.fixture(scope="module")
@@ -250,3 +253,109 @@ def test_the_new_kind_is_read_by_the_interface_check_and_asks_for_no_delay(tmp_p
     ifs, _, errs = io_check.load_interfaces(tmp_path / "spec.yaml")
     assert len(ifs) == 1 and errs == []
     assert io_check.evaluate(None, "synth", [], ifs, [], [])["failures"] == []
+
+
+# ---- a reset made inside the design: the simulation must hold it off through its registers, or it resets the design at random and sees no transfer --------------------------------
+_CLK = "always_ff @(posedge CLK100MHZ) "
+#: style -> (what makes `rst` from CPU_RESETN, whether the registers take it asynchronously)
+RESETS = {
+    "two registers": ("logic r1, rst; " + _CLK + "begin r1 <= ~CPU_RESETN; rst <= r1; end", False),
+    "asynchronous on, synchronous off": ("logic r1, r2; always_ff @(posedge CLK100MHZ or negedge CPU_RESETN) if (!CPU_RESETN) {r2, r1} <= 2'b00; else {r2, r1} <= {r1, 1'b1}; wire rst = !r2;", False),
+    "the same, on asynchronous pins": ("logic r1, rst; always_ff @(posedge CLK100MHZ or negedge CPU_RESETN) if (!CPU_RESETN) {rst, r1} <= 2'b11; else {rst, r1} <= {r1, 1'b0};", True),
+    "active-high button": ("logic b1, b2, b3; " + _CLK + "begin b1 <= CPU_RESETN; b2 <= b1; b3 <= b2; end wire rst = b3;", False),
+    "power-up counter, no pin": ("logic [19:0] up = '0; logic rst = 1'b1; " + _CLK + "begin if (up != 20'd900000) up <= up + 20'd1; rst <= up != 20'd900000; end", False),
+    "power-up shift register, no pin": ("logic [15:0] up = '0; " + _CLK + "up <= {up[14:0], 1'b1}; wire rst = ~&up;", False),
+    "gated by the MMCM's locked": ("wire locked, fb, c0; MMCME2_BASE #(.CLKIN1_PERIOD(10.0), .CLKFBOUT_MULT_F(10.0), .CLKOUT0_DIVIDE_F(10.0)) u_mmcm (.CLKIN1(CLK100MHZ), .CLKFBIN(fb), .CLKFBOUT(fb), "
+                                   ".CLKOUT0(c0), .LOCKED(locked), .PWRDWN(1'b0), .RST(1'b0)); logic r1, r2; " + _CLK + "begin r1 <= locked & CPU_RESETN; r2 <= r1; end wire rst = ~r2;", False),
+    "a button with a debouncer": ("logic b1, b2, rst; logic [17:0] n; " + _CLK + "begin b1 <= ~CPU_RESETN; b2 <= b1; if (b2 == rst) n <= '0; else begin n <= n + 18'd1; if (&n) rst <= b2; end end", False),
+}
+#: design -> (gate, verdict)
+BEHIND = {"c_f_spi_fast": (PC.READS, "fail"), "c_k_spi_slow": (PC.READS, "after routing"), "c_n_spi_nodecl": (PC.READS, "not judged"), "c_f_i2c_push": (PC.PINS, "fail"), "c_k_i2c_od": (PC.PINS, "pass")}
+
+
+def _with_reset(review, tmp_path, name, style):
+    text, hard = RESETS[style]
+    d = review / "designs" / f"{name}_{list(RESETS).index(style)}"
+    shutil.rmtree(d, ignore_errors=True)
+    shutil.copytree(review / "designs" / name, d)
+    for f in (d / "build.yaml", d / "spec.yaml"):
+        f.write_text(re.sub(rf"\b{name}\b", d.name, f.read_text()))
+    top = d / "rtl" / "top.sv"
+    s = top.read_text()
+    s = re.sub(r",\s*rst1\s*,\s*rst\s*;", ";", re.sub(r"rst1\s*<=\s*~CPU_RESETN;\s*rst\s*<=\s*rst1;", "", s))
+    s = re.sub(r"\br\b(?!\w)", "rst", re.sub(r"\br\s*<=\s*~CPU_RESETN;", "", re.sub(r"(logic[^;]*),\s*r\s*;", r"\1;", s)))
+    assert "CPU_RESETN;" not in s
+    s = re.sub(r"\);", ");\n " + text.replace("\\", r"\\"), s, count=1)
+    if hard:
+        head, _, rest = s.partition(text)
+        s = head + text + re.sub(r"@\(posedge CLK100MHZ\)(\s*(?:begin\s*)?if\s*\(rst\))", r"@(posedge CLK100MHZ or posedge rst)\1", rest)
+    top.write_text(s)
+    return d
+
+
+@needs_elab
+@pytest.mark.parametrize("name", BEHIND)
+@pytest.mark.parametrize("style", RESETS)
+def test_a_reset_made_in_the_design_does_not_blind_the_check(review, tmp_path, name, style):
+    gate, want = BEHIND[name]
+    r = PC.evaluate(_with_reset(review, tmp_path, name, style), review)
+    assert r["checks"][gate]["verdict"] == want, r["checks"][gate]
+    if gate == PC.READS:
+        assert len(r["reads"]) == 1 and r["reads"][0]["port"] == "miso" and r["reads"][0]["clock"] == "sck"
+    assert all(v for k, v in r["gates"].items() if k != gate)
+
+
+def _judge(review, tmp_path, rtl, notes=("serial data from the device",)):
+    d = review / "designs" / f"z_{tmp_path.name}"
+    shutil.copytree(review / "designs" / "c_n_spi_nodecl", d)
+    for f in (d / "build.yaml", d / "spec.yaml"):
+        f.write_text(f.read_text().replace("c_n_spi_nodecl", d.name).replace("data from the flash, changes on the falling edge", notes[0]))
+    (d / "rtl" / "top.sv").write_text(rtl)
+    return PC.evaluate(d, review)["checks"][PC.READS]
+
+
+_HEAD = "module top(input logic CLK100MHZ, input logic CPU_RESETN, input logic miso, output logic sck, output logic csn, output logic [7:0] word);\n"
+
+
+@needs_elab
+def test_no_relation_found_is_no_answer_when_the_clock_never_ran(review, tmp_path):
+    """The read starts after ten seconds: the simulation never gets there, and says so."""
+    s = (review / "designs" / "c_n_spi_nodecl" / "rtl" / "top.sv").read_text().replace("if(&gap) nx=LOW", "if(&gap && (&late)) nx=LOW").replace("wire tick", "logic [29:0] late='0; always_ff @(posedge CLK100MHZ) if(!(&late)) late<=late+1'b1;\n wire tick")
+    r = _judge(review, tmp_path, s)
+    assert r["verdict"] == "not judged" and "sck did not move" in r["not_judged"][0] and "(late: " in r["not_judged"][0] and "kind sampled_read" in r["not_judged"][0]
+
+
+@needs_elab
+@pytest.mark.parametrize("cell", ["IDDR #(.DDR_CLK_EDGE(\"SAME_EDGE\")) u_i (.Q1(q), .Q2(), .C(CLK100MHZ), .CE(1'b1), .D(miso), .R(1'b0), .S(1'b0));"])
+def test_an_input_that_goes_into_a_cell_not_looked_into_is_not_judged(review, tmp_path, cell):
+    r = _judge(review, tmp_path, _HEAD + "logic q; " + cell + "\n logic [7:0] n; always_ff @(posedge CLK100MHZ) begin n<=n+1'b1; sck<=n[4]; csn<=1'b0; if(&n[4:0]) word<={word[6:0],q}; end\nendmodule\n")
+    assert r["verdict"] == "not judged" and "IDDR" in r["not_judged"][0]
+
+
+@needs_elab
+def test_nothing_to_judge_is_earned(review, tmp_path):
+    """The clock runs and the input is taken, each in its own time: a button that counts, next to a serial output."""
+    r = _judge(review, tmp_path, _HEAD + "logic [4:0] n; logic m1,m2,m3; always_ff @(posedge CLK100MHZ) begin n<=n+1'b1; sck<=n[4]; csn<=1'b0; m1<=miso; m2<=m1; m3<=m2; if(m2&&!m3) word<=word+1'b1; end\nendmodule\n", ("a button",))
+    assert r["verdict"] == "nothing to judge", r
+
+
+@needs_elab
+def test_a_clock_that_only_runs_on_asks_nothing(review, tmp_path):
+    """sck is the board's clock sent on by an ODDR with two constants: Vivado times what answers it."""
+    r = _judge(review, tmp_path, _HEAD + "ODDR u_o (.Q(sck), .C(CLK100MHZ), .CE(1'b1), .D1(1'b1), .D2(1'b0), .R(1'b0), .S(1'b0)); always_ff @(posedge CLK100MHZ) begin csn<=1'b0; word<={word[6:0],miso}; end\nendmodule\n")
+    assert r["verdict"] == "nothing to judge", r
+
+
+@needs_elab
+def test_a_clock_gated_in_an_oddr_is_not_passed_over(review, tmp_path):
+    r = _judge(review, tmp_path, _HEAD + "logic [7:0] n; logic on; ODDR u_o (.Q(sck), .C(CLK100MHZ), .CE(1'b1), .D1(on), .D2(1'b0), .R(1'b0), .S(1'b0)); always_ff @(posedge CLK100MHZ) begin n<=n+1'b1; "
+               "on<=n[7:3]==5'd3; csn<=1'b0; if(on) word<={word[6:0],miso}; end\nendmodule\n")
+    assert r["verdict"] == "not judged", r
+
+
+@needs_elab
+def test_a_bit_taken_again_and_again_while_the_clock_is_low_is_seen(review, tmp_path):
+    """No strobe: the register follows the pin while sck is low, and the last value stays."""
+    r = _judge(review, tmp_path, _HEAD + "logic [7:0] n; logic m1,m2,bit_q; always_ff @(posedge CLK100MHZ) begin n<=n+1'b1; csn<=n[7]; sck<=n[3]&!n[7]; m1<=miso; m2<=m1; if(!n[3]&&!n[7]) bit_q<=m2; "
+               "if(&n[3:0]) word<={word[6:0],bit_q}; end\nendmodule\n")
+    assert r["verdict"] == "not judged" and "answers the clock this FPGA sends on sck" in r["not_judged"][0], r
