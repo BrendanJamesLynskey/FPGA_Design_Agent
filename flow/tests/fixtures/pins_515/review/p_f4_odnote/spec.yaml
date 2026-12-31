@@ -1,0 +1,10 @@
+schema: fpga-design-agent/spec/v0
+name: p_f4_odnote
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: pins_top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: btn, dir: in, width: 1, note: "start", async: true}
+  - {name: i2c_scl, dir: out, width: 1, note: "I2C clock, open drain bus with a stretching target: never drive it push-pull"}
+  - {name: i2c_sda, dir: inout, width: 1, note: "I2C data, open drain"}

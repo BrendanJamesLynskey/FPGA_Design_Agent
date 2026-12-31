@@ -611,6 +611,58 @@ def _edge(d: Path, g: dict[str, bool], warn: list[dict[str, Any]]) -> dict[str, 
     return r
 
 
+def _design_of(d: Path, prep: dict[str, Any]) -> Path:
+    root = Path(__file__).resolve().parents[1]
+    return root / prep["design"] if prep.get("design") and (root / prep["design"]).is_dir() else d.parent.parent
+
+
+def _pins(d: Path, stage: str, g: dict[str, bool], warn: list[dict[str, Any]], design: Path) -> dict[str, Any] | None:
+    """Brief 515: the two checks at the pins (flow/pin_checks.py), from the ``pin_checks.json`` that flow/run_vivado.sh writes before Vivado runs, and after routing
+    from the FPGA's own pin delays (``pin_delays_route.tsv``, flow/pin_delays.tcl). A build without the file has no gate; what could not be judged is a warning
+    with what it lacks, never a pass and never a failure by itself."""
+    p = d / "pin_checks.json"
+    if not p.is_file():
+        return None
+    root = str(Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from flow import pin_checks as PC
+    st = {"synth": "post_synth", "route": "post_route"}[stage]
+    try:
+        rec = json.loads(p.read_text())
+        if stage == "synth":
+            r = {k: rec["checks"][k] for k in PC.GATES}
+        else:
+            t, bad = d / "pin_delays_route.tsv", d / "pin_delays_route.not_run.txt"
+            why, delays = "the build has no pin_delays_route.tsv: build again", None
+            if bad.is_file():
+                why = bad.read_text(errors="replace").strip()[:300]
+            elif t.is_file():
+                try:
+                    delays = PC.parse_delays(t.read_text(errors="replace"))
+                except ValueError as e:
+                    why = str(e)
+            r = {PC.READS_ROUTED: PC.judge_routed(rec, delays, design, why)}
+    except (OSError, ValueError, KeyError, TypeError):
+        if stage == "synth":
+            g["post_synth_serial_reads_in_time"] = g["post_synth_pins_driven_cleanly"] = False
+        else:
+            g["serial_reads_in_time"] = False
+        return {"error": "pin_checks.json is unreadable: build again"}
+    said = {k: v["verdict"] == "pass" for k, v in r.items() if v["verdict"] in ("pass", "fail")}       # each gate is written by its name: flow/gate_names.py reads the names here
+    if "post_synth_serial_reads_in_time" in said:
+        g["post_synth_serial_reads_in_time"] = said["post_synth_serial_reads_in_time"]
+    if "post_synth_pins_driven_cleanly" in said:
+        g["post_synth_pins_driven_cleanly"] = said["post_synth_pins_driven_cleanly"]
+    if "serial_reads_in_time" in said:
+        g["serial_reads_in_time"] = said["serial_reads_in_time"]
+    for name, v in r.items():
+        for kind, rows in (("not judged", v["not_judged"]), ("note", [n["message"] for n in v.get("notes") or []])):
+            if rows:
+                warn.append({"name": name, "stage": st, "meaning": kind, "note": "; ".join(rows[:5]) + (f"; and {len(rows) - 5} more" if len(rows) > 5 else "")})
+    return r
+
+
 def _clock_mux(d: Path, stage: str, g: dict[str, bool], name: str, warn: list[dict[str, Any]]) -> dict[str, Any]:
     """Brief 514: the clock-mux check (brief 208) for one stage (``synth`` or ``route``) into gate ``name``. The verdict is
     ``flow.clock_mux_check.judge``, which the check suite calls too, on the dump and the clock-interaction report flow/build.tcl wrote. Only ``pass`` and
@@ -796,7 +848,7 @@ def _iob_packing(d: Path, prep: dict[str, Any], strict: bool, g: dict[str, bool]
     try:
         ifs, _asy, _errs = io_check.load_interfaces(design / "spec.yaml", design / "build.yaml")
         text = f.read_text(errors="replace")
-        if not iob_check.applies(text, ifs) and not [i for i in ifs if i.get("kind") != "asynchronous" and i.get("iob") is not False]:
+        if not iob_check.applies(text, ifs) and not [i for i in ifs if i.get("kind") not in ("asynchronous", "sampled_read") and i.get("iob") is not False]:
             return None
         log = d / "vivado.log"
         r = iob_check.evaluate(text, log.read_text(errors="replace") if log.is_file() else "", ifs)
@@ -901,6 +953,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         gt_s = _gt(d, g)                   # brief 56A: the GT gates, only for a design with a GT Wizard core
         rst_s = _resets(d, g)              # brief 71: the reset check, for a build made with the reset scan
         edge_s = _edge(d, g, warn)         # brief 500: asynchronous inputs, and the resets of both sides of a crossing
+        pin_s = _pins(d, "synth", g, warn, _design_of(d, prep))      # brief 515: reads that answer a clock this FPGA sends, and pins driven cleanly
         cmx_s = _clock_mux(d, "synth", g, "post_synth_clock_mux_clean", warn)      # brief 514
         oss_s = _oss_netlist(d, g)         # brief 101: a netlist written outside Vivado's synthesis must have passed eqy
         util_s = parse_utilization(_read(d, "utilization_synth.rpt")) if (d / "utilization_synth.rpt").exists() else {}
@@ -917,7 +970,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
                                 "unconstrained_ports": parse_check_timing_ports(c_s_text),
                                 "methodology": _rule_summary(m_s), "drc": _rule_summary(d_s), "qor_assessment": q_s,
                                 "cdc": cdc_s, "cdc_structure": cdc_struct, "exceptions": exc_s, "io_timing": io_s,
-                                "gt": gt_s, "resets": rst_s, "edge": edge_s, "clock_mux": cmx_s, "oss_netlist": oss_s, "resource_sanity": sanity,
+                                "gt": gt_s, "resets": rst_s, "edge": edge_s, "pins": pin_s, "clock_mux": cmx_s, "oss_netlist": oss_s, "resource_sanity": sanity,
                                 "utilization": util_s}
     else:
         stages["post_synth"] = {"ran": False, "gates": {}}
@@ -1004,6 +1057,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
             route_gates["post_route_bus_skew_met"] = cdcm["pass"]
         exc_r = _exceptions(d, "route", strict, route_gates, "exceptions_clean")
         cfg_warn = cfg_warn + _no_path_warnings(exc_r, "post_route")
+        pin_r = _pins(d, "route", route_gates, cfg_warn, _design_of(d, prep))      # brief 515
         cmx_r = _clock_mux(d, "route", route_gates, "clock_mux_clean", cfg_warn)      # brief 514
         io_r = _io(d, "route", strict, route_gates, "io_timing_clean")
         iob_r = _iob_packing(d, prep, strict, route_gates)
@@ -1011,7 +1065,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
                                 "io_timing": io_r, "timing_margin": _margin(d), "place_directive": _place_directive(d), "ila_hub_crossing": hub_info,
                                 "config_voltage": cfg_info,
                                 **({"iob_packing": iob_r} if iob_r is not None else {}),
-                                "cdc_margin": cdcm, "clock_mux": cmx_r,
+                                "cdc_margin": cdcm, "pins": pin_r, "clock_mux": cmx_r,
                                 "warnings": (io_r or {}).get("warnings", []) + cfg_warn + (iob_r or {}).get("warnings", [])
                                 + [{"name": f["code"], "stage": "post_route", **f} for f in (cdcm or {}).get("findings", [])
                                    if f["level"] == "advisory"],
@@ -1137,6 +1191,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"         check_timing: {unconstrained_text(st['unconstrained_ports'])}")
             if not ok and "_gt_" in g and (st.get("gt") or {}).get("checks", {}).get(g, {}).get("why"):
                 print(f"         {st['gt']['checks'][g]['why']}")
+            if not ok and ((st.get("pins") or {}).get(g) or {}).get("findings"):
+                for f in st["pins"][g]["findings"]:
+                    print(f"         {f['code']} {f['message']}")
             if not ok and g.endswith("clock_mux_clean"):
                 for f in (st.get("clock_mux") or {}).get("findings", []):
                     print(f"         {f['code']} {f['where']}: {f['message']}")

@@ -1,0 +1,15 @@
+schema: fpga-design-agent/spec/v0
+name: a_f3_i2s_decode
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: pins_top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: CLK100MHZ, dir: in, width: 1, note: "board clock"}
+  - {name: CPU_RESETN, dir: in, width: 1, note: "reset button"}
+  - {name: LED, dir: out, width: 4, note: "LEDs"}
+  - {name: i2s_sd, dir: in, width: 1, note: "codec serial data", async: true}
+  - {name: i2s_bclk, dir: out, width: 1, note: "I2S bit clock"}
+  - {name: i2s_lrck, dir: out, width: 1, note: "I2S word select"}
+io_interfaces:
+  - {name: codec, kind: sampled_read, ports: [i2s_sd], clock_port: i2s_bclk, select_port: i2s_lrck, launch_edge: falling, first_bit: clock, data_sheet: {tco_max_ns: 100, tco_min_ns: 2}}

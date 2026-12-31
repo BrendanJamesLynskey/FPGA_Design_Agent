@@ -1,0 +1,11 @@
+schema: fpga-design-agent/spec/v0
+name: p_ok1_trig
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: pins_top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: btn, dir: in, width: 1, note: "start", async: true}
+  - {name: scope_trig, dir: out, width: 1, note: "scope trigger, high while the I2C transfer runs"}
+  - {name: i2c_scl, dir: inout, width: 1, note: "I2C clock, open drain"}
+  - {name: i2c_sda, dir: inout, width: 1, note: "I2C data, open drain"}

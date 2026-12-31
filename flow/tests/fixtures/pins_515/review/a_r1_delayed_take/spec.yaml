@@ -1,0 +1,15 @@
+schema: fpga-design-agent/spec/v0
+name: a_r1_delayed_take
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: pins_top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: CLK100MHZ, dir: in, width: 1, note: "board clock"}
+  - {name: CPU_RESETN, dir: in, width: 1, note: "reset button"}
+  - {name: LED, dir: out, width: 4, note: "LEDs"}
+  - {name: adc_sdata, dir: in, width: 1, note: "ADC serial data out", async: true}
+  - {name: adc_sclk, dir: out, width: 1, note: "ADC serial clock"}
+  - {name: adc_cs_n, dir: out, width: 1, note: "ADC chip select"}
+io_interfaces:
+  - {name: adc, kind: sampled_read, ports: [adc_sdata], clock_port: adc_sclk, select_port: adc_cs_n, launch_edge: falling, first_bit: select, data_sheet: {tco_max_ns: 45, tco_min_ns: 2}}

@@ -81,8 +81,8 @@ UNISIM = re.compile(r"^(BUFG\w*|BUFH\w*|BUFR|BUFIO\w*|BUFMR\w*|IBUF\w*|OBUF\w*|I
 #: AMD's crossing and FIFO macros with their real port directions and widths (UG974; flow/cdc_models), for a ``flat`` elaboration: a stub whose outputs are declared as
 #: inputs leaves everything behind the macro undriven. Parameters that a width uses carry AMD's default; the rest come from the instance.
 _XPM_PORTS: dict[str, tuple[dict[str, int], str]] = {
-    "xpm_cdc_single": ({}, "input src_clk, input src_in, input dest_clk, output dest_out"),
-    "xpm_cdc_array_single": ({"WIDTH": 2}, "input src_clk, input [WIDTH-1:0] src_in, input dest_clk, output [WIDTH-1:0] dest_out"),
+    "xpm_cdc_single": ({"DEST_SYNC_FF": 4, "SRC_INPUT_REG": 1}, "input src_clk, input src_in, input dest_clk, output dest_out"),
+    "xpm_cdc_array_single": ({"WIDTH": 2, "DEST_SYNC_FF": 4, "SRC_INPUT_REG": 1}, "input src_clk, input [WIDTH-1:0] src_in, input dest_clk, output [WIDTH-1:0] dest_out"),
     "xpm_cdc_sync_rst": ({}, "input src_rst, input dest_clk, output dest_rst"),
     "xpm_cdc_async_rst": ({}, "input src_arst, input dest_clk, output dest_arst"),
     "xpm_cdc_pulse": ({"RST_USED": 1}, "input src_clk, input src_pulse, input dest_clk, input src_rst, input dest_rst, output dest_pulse"),
@@ -129,8 +129,8 @@ def _flat_stub(name: str, texts: list[str]) -> str | None:
     m = re.match(r"module \w+(?: #\((.*?)\))?\((?:input|\))", site, re.S)
     have = {re.split(r"\s*=", x)[0].split()[-1]: x for x in (m.group(1) or "").split(", ") if x.strip()} if m else {}
     pl = ", ".join([*(f"parameter {k} = {v}" for k, v in need.items()), *(x for k, x in have.items() if k not in need)])
-    # an instance's parameters are not in the JSON: the one that the reset check needs is kept as a wire
-    body = "wire [31:0] fda_rst_used = RST_USED;\n" if "RST_USED" in need else ""
+    # an instance's parameters are not in the JSON: the ones that the reset check and the pin checks (brief 515) need are kept as wires
+    body = "".join(f"wire [31:0] fda_{k.lower()} = {k};\n" for k in ("RST_USED", "DEST_SYNC_FF", "SRC_INPUT_REG") if k in need)
     return f"module {name}" + (f" #({pl})" if pl else "") + f"({ports});\n{body}wire fda_stub_unused = 1'b0;\nendmodule\n"
 
 

@@ -70,6 +70,8 @@ and the gate counts it (measured: 224 arm p5 run 1, `led[0]`, `led[1]`). So a sl
 
 ## What a user could get wrong
 
+- **A serial input called `async: true`.** A converter's or a memory's data pin answers a clock the FPGA sends, so it is not asynchronous, and the false path hides when it is sampled. Declare it in
+  `io_interfaces` as `kind: sampled_read` with the device's clock-to-output delay; `flow/pin_checks.py` then judges the moment the pin is sampled ([verification.md](verification.md)).
 - **A port the spec calls slow that is actually timed.** `slow_ports` (board file) and `async: true` (spec) cut the port from timing with a false path, which hides a real failure if the port is in fact synchronous to a clock. The board file's list is a fact about the board (LEDs, an SFP+ cage's status pins);
   for a spec's `async: true` give a `reason:` on the port. The false path's comment carries it; with no reason the comment says "no reason given: add one to the spec" and the constraint is still written, so the missing reason is visible in the XDC and in `known_post.xdc` in the build directory.
 - **The model's own clock on the same pin replaces the flow's.** Vivado keeps one clock per source without `-add`; the flow skips a pin the design's XDC already clocks, so the design's clock (name, period) wins.

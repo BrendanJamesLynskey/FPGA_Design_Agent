@@ -1,0 +1,15 @@
+schema: fpga-design-agent/spec/v0
+name: a_r2_mode3_tight
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: pins_top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: CLK100MHZ, dir: in, width: 1, note: "board clock"}
+  - {name: CPU_RESETN, dir: in, width: 1, note: "reset button"}
+  - {name: LED, dir: out, width: 4, note: "LEDs"}
+  - {name: flash_so, dir: in, width: 1, note: "memory serial data out", async: true}
+  - {name: flash_sck, dir: out, width: 1, note: "memory serial clock"}
+  - {name: flash_cs_n, dir: out, width: 1, note: "memory chip select"}
+io_interfaces:
+  - {name: flash, kind: sampled_read, ports: [flash_so], clock_port: flash_sck, select_port: flash_cs_n, launch_edge: falling, first_bit: clock, data_sheet: {tco_max_ns: 75, tco_min_ns: 2}}

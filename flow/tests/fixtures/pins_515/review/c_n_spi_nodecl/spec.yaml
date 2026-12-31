@@ -1,0 +1,11 @@
+schema: fpga-design-agent/spec/v0
+name: c_n_spi_nodecl
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: sck, dir: out, width: 1, note: "SPI serial clock to the flash, mode 0"}
+  - {name: csn, dir: out, width: 1, note: "chip select, active low"}
+  - {name: miso, dir: in, width: 1, note: "data from the flash, changes on the falling edge", async: true}
+  - {name: word, dir: out, width: 8, note: "last byte read"}

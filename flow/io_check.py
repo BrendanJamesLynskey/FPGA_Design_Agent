@@ -61,8 +61,9 @@ from typing import Any
 import yaml
 
 INTERFACE_KEYS = ("name", "kind", "direction", "ports", "clock", "clock_period_ns", "ddr", "iob", "data_sheet",
-                  "forwarded_phase_deg", "forwarded_clock_source", "forwarded_clock_port")
-KINDS = ("system_synchronous", "source_synchronous", "forwarded_clock", "asynchronous")
+                  "forwarded_phase_deg", "forwarded_clock_source", "forwarded_clock_port",
+                  "clock_port", "select_port", "launch_edge", "first_bit", "sample_period_ns")      # the last five: kind sampled_read (brief 515, flow/pin_checks.py)
+KINDS = ("system_synchronous", "source_synchronous", "forwarded_clock", "asynchronous", "sampled_read")
 # board slow_ports default (when board.yaml has none): the Nexys A7 user I/O that has no timing relationship
 DEFAULT_SLOW = (r"BTN[CUDLR]", r"CPU_RESETN", r"SW\[\d+\]", r"LED\[\d+\]", r"LED1[67]_[RGB]", r"AN\[\d+\]",
                 r"C[A-G]", r"DP", r"UART_\w+")
@@ -508,6 +509,9 @@ def evaluate(build_dir: Path | None, stage: str = "route", xdc_files: list[Path]
         mine = [x for x in xdc["delays"] if set(ports_of(x)) & set(ps) and not x.get("replaced_by")]
         fp = [f for f in xdc["false_paths"] if any(port_match(p, n) for p in f["ports"] for n in ps)]
         entry: dict[str, Any] = {"name": name, "kind": kind, "ports": ps, "clock": i.get("clock")}
+        if kind == "sampled_read":          # brief 515: the device answers a clock the FPGA sends, and the FPGA's own clock takes the pin: no delay constraint says
+            report.append(entry)            # when, so none is asked for here; flow/pin_checks.py judges it from the netlist and the data sheet
+            continue
         if kind == "asynchronous":
             nz = [x for x in mine if x["value"] and abs(x["value"]) > 1e-9]
             no_sync = [p for p in ps if not (io and io["ports"].get(p, {}).get("sync"))]

@@ -1,0 +1,13 @@
+schema: fpga-design-agent/spec/v0
+name: r_ok1_hold
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: pins_top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: btn, dir: in, width: 1, note: "start button", async: true}
+  - {name: adc_cs_n, dir: out, width: 1, note: "chip select of the converter"}
+  - {name: adc_sclk, dir: out, width: 1, note: "serial clock to the converter"}
+  - {name: adc_sdata, dir: in, width: 1, note: "converter data, first bit on select, then one after each falling edge, held 25 ns at least", async: true}
+io_interfaces:
+  - {name: adc_sdata_read, kind: sampled_read, ports: [adc_sdata], clock_port: adc_sclk, select_port: adc_cs_n, launch_edge: falling, first_bit: select, data_sheet: {tco_max_ns: 45, tco_min_ns: 25}}

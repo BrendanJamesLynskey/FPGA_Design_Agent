@@ -493,6 +493,21 @@
    },
    {
     "by": "own",
+    "kind": "source",
+    "name": "pins",
+    "rules": [
+     "HDL-IO-02",
+     "HDL-IO-03"
+    ],
+    "scopes": [
+     "rtl",
+     "synth",
+     "route"
+    ],
+    "what": "pins outside the chip (flow/pin_checks.py, brief 515): a serial input sampled before the device can have sent the bit, a serial clock, select or strobe that can glitch, an open-drain line driven high; what the data sheet must give is asked for by name"
+   },
+   {
+    "by": "own",
     "kind": "records",
     "name": "stale",
     "rules": [
@@ -551,7 +566,7 @@
     "what": "the DOC gate (brief 68: flow/handover.py problems, required gaps, over-claims)"
    }
   ],
-  "standard": "FDA-HDL v1.19"
+  "standard": "FDA-HDL v1.20"
  },
  "closure": {
   "by_goal": {

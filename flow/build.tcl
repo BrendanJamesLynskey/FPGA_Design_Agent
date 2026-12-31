@@ -63,6 +63,7 @@ if {[file exists $fda_ce_sync_tcl]} { source $fda_ce_sync_tcl }
 set ::fda_checks_lib 1
 source $flow_dir/checks/vivado_checks.tcl
 source $flow_dir/cdc_paths.tcl
+source $flow_dir/pin_delays.tcl        ;# brief 515: the FPGA's own delay at each pin, read by flow/pin_checks.py
 source $flow_dir/clock_mux_dump.tcl    ;# briefs 208 and 514: clock multiplexers, read with report_clock_interaction by flow/clock_mux_check.py
 source $flow_dir/mcp_paths.tcl
 source $flow_dir/io_paths.tcl
@@ -364,6 +365,11 @@ if {$resume_from ne "route"} {
     stage clock_pairs_route
     fda_clock_mux $out route
     stage clock_mux_route
+    # brief 515: for the gate serial_reads_in_time; an error is recorded, never fatal: the gate then reads "not judged"
+    if {[catch {pin_delays_dump $out/pin_delays_route.tsv} err]} {
+        set f [open $out/pin_delays_route.not_run.txt w]; puts $f "the pin-delay dump failed: $err"; close $f
+    }
+    stage pin_delays_route
     check_timing -verbose -file $out/check_timing.rpt
     report_utilization    -file $out/utilization.rpt
     report_utilization    -hierarchical -file $out/utilization_hier.rpt

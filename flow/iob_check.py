@@ -184,7 +184,7 @@ def evaluate(dump_text: str, log_text: str = "", interfaces: list[dict[str, Any]
         iface = decl.get(name)
         marked = "TRUE" in (rec["port_iob"].upper(), rec["reg_iob"].upper()) and rec["reg_iob"].upper() != "FALSE"
         required_by_iface = bool(iface and iface.get("iob") is True)
-        if not (marked or required_by_iface or (iface and iface.get("kind") != "asynchronous" and iface.get("iob") is not False)):
+        if not (marked or required_by_iface or (iface and iface.get("kind") not in ("asynchronous", "sampled_read") and iface.get("iob") is not False)):
             continue
         packed = is_packed(rec)
         item = {"port": name, "dir": rec["dir"], "cell": rec["reg"] or None, "ref": rec["reg_ref"] or None, "bel": rec["bel"] or None,

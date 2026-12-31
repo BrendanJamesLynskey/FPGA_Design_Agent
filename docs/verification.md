@@ -199,6 +199,42 @@ resets, so a simulation here does not show a one-sided reset of that macro; AMD'
 register bus resets the receiver's copy of its command toggle and not the cable side's toggle, so a reset after an odd number of commands runs the last
 command again.
 
+Three gates judge the pins that meet another chip (brief 515, `flow/pin_checks.py`, run beside the edge checks and kept as `pin_checks.json`). Nothing in the netlist
+says when a converter's bit arrives, so an interface the design does not declare used to pass every gate on the design's own word.
+
+- `post_synth_serial_reads_in_time` and `serial_reads_in_time`: an input that answers a clock this FPGA sends is sampled after the device can have sent the bit.
+  The check runs the netlist around the capturing register, finds the output that makes one full clock period between two takes, and counts the time from each of its edges
+  to the moment the pin is sampled (a synchroniser samples earlier than the register behind it). The design's own reset is held off first, wherever it comes from (a pin, a synchroniser or a power-up
+  counter made of registers, an MMCM's `locked`). Marking such a pin `async: true` does not excuse it. The device's numbers are asked
+  for by name (below); after routing the FPGA's own delays at the two pins are added. `PIN-READ-EARLY`: too soon after the edge. `PIN-READ-FIRST`: one bit behind.
+- `post_synth_pins_driven_cleanly`: a serial clock, chip select or strobe leaves from one register, or from logic in which no two registers change together so as to give a false
+  pulse (`PIN-GLITCH`); a line the specification calls open drain is never driven high (`PIN-DRIVEN-HIGH`).
+
+The numbers go in `spec.yaml` (or `build.yaml`):
+
+```yaml
+io_interfaces:
+  - name: adc_read
+    kind: sampled_read          # the device answers a clock this FPGA sends, and the FPGA's own clock samples the pin
+    ports: [adc_sdata]
+    clock_port: adc_sclk        # the clock this FPGA sends
+    select_port: adc_cs_n       # optional
+    launch_edge: falling        # the edge of clock_port on which the device sends a bit (both: a bit on each edge)
+    first_bit: select           # select or clock: what sends the first bit of a transfer
+    data_sheet: {tco_max_ns: 40, tco_min_ns: 5, trace_ns: 1}     # trace_ns: both traces together
+```
+
+Without them the read is "not judged" and the warning says which are missing: never a pass, and never a failure by itself.
+
+When the design sends something that looks like a clock and an input shows no relation to it, "nothing to judge" has to be earned: the clock ran in the simulation, and the input was taken all the time or at an even beat of its own,
+at no fixed distance from it. Otherwise the read is "not judged", and the warning says what was not seen (the clock never moved, which registers never moved, the input goes into a cell the check does not look into). A
+UART or an interrupt next to a slow serial master can bring this warning; declare it `kind: asynchronous` in `io_interfaces`. An I2C data line often brings it too, because the simulation does not
+play the other side of a line that is read back.
+
+The two checks do not see: an undeclared read whose clock has no name, note or constraint that calls it a clock or a strobe; a clock made by another block, or sent through an ODDR without stopping (one that stops is "not judged"); a word shifted by a whole bit, except when the takes run one bit behind the clock edges; whether the sampled clock rate changes with a setting (then "not judged");
+the setup and hold of data the FPGA sends; the bits of an output bus that leave at different times; an open-drain line that nothing in the specification calls so (a pin named like an I2C line
+is asked about); VHDL. The planted faults with their clean twins are in `flow/tests/fixtures/pins_515/`.
+
 Two gates judge clock multiplexers (brief 514, `flow/clock_mux_check.py`): `post_synth_clock_mux_clean` and `clock_mux_clean`, on the dump and the
 clock-interaction report that `flow/build.tcl` writes after synthesis and after routing.
 
@@ -211,7 +247,7 @@ clock-interaction report that `flow/build.tcl` writes after synthesis and after 
 - They do not see: whether the select changes at a safe time; a register marked `ASYNC_REG` that is no right synchroniser (the structural check above judges
   those, between clocks of different sources only); a mux inside a clock-modifying block (an MMCM's `CLKINSEL`).
 
-The planted faults of these two gates, each with its clean twin, are in `flow/tests/fixtures/edge_500/`. The fixtures that prove the first two checks are in `flow/tests/fixtures/cdc_mutants/` (rig mutants M1-M8, M10 and correct variants C1-C12);
+The planted faults of the two gates of brief 500, each with its clean twin, are in `flow/tests/fixtures/edge_500/`. The fixtures that prove the first two checks are in `flow/tests/fixtures/cdc_mutants/` (rig mutants M1-M8, M10 and correct variants C1-C12);
 the table is `results/16_cdc_gate_2026_1/mutant_table.md` (re-measured on Vivado 2026.1, identical).
 
 ## Independent spec-only tests (brief 08f, `eval-2`)

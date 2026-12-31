@@ -43,6 +43,10 @@ LOOKS_AT = {
 LOOKS_AT["cdc_structure_clean"] = LOOKS_AT["cdc_no_critical"]
 LOOKS_AT["async_inputs_synchronised"] = ("whether each input with no timing relation to a clock ends in one synchroniser", r"\basynchronous\b|\bsynchronis|\bsynchroniz|\bmetastab")
 LOOKS_AT["crossing_resets_paired"] = ("the resets of the two sides of a clock domain crossing", r"\breset\w*\b")
+LOOKS_AT["serial_reads_in_time"] = ("whether a serial input is sampled after the device has sent the bit",
+                                    r"\bserial\b|\bspi\b|\bsampl\w*|\bclock-to-output\b|\bdata sheet\b|\b(miso|sdo|sdata)\b|\barriv\w*")
+LOOKS_AT["pins_driven_cleanly"] = ("whether serial clocks, selects and strobes leave from a register, and an open-drain line is never driven high",
+                                   r"\bglitch\w*|\bopen[ -]drain\b|\bstrobe\b|\b(serial|bit|shift|spi) clock\b|\bchip select\b|\bi2c\b|\bdriven high\b|\bfalse pulse\b")
 LOOKS_AT["clock_mux_clean"] = ("whether each clock multiplexer is built from a clock buffer and constrained without hiding a path",
                                r"\bclock (mux\w*|multiplex\w*|select\w*|switch\w*)|\bglitch")
 LOOKS_AT["io_constraints_clean"] = LOOKS_AT["io_timing_clean"]

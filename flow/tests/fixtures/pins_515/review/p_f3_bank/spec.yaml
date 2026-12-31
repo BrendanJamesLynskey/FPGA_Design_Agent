@@ -1,0 +1,11 @@
+schema: fpga-design-agent/spec/v0
+name: p_f3_bank
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: pins_top
+clocks: [{name: sys_clk, port: CLK100MHZ, freq_mhz: 100}]
+ports:
+  - {name: btn, dir: in, width: 1, note: "repeat the last channel", async: true}
+  - {name: cs0_n, dir: out, width: 1, note: "chip select of DAC 0"}
+  - {name: cs1_n, dir: out, width: 1, note: "chip select of DAC 1"}
+  - {name: spi_sclk, dir: out, width: 1, note: "serial clock of both DACs"}
