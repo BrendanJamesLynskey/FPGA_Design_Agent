@@ -37,6 +37,9 @@ asynchronous control, a constant into the first that is the opposite of what the
 second stage reading the first. Only those stages are exempt, from RST-ASYNC-01 and RST-CDC-01; a register they reset is judged as ever, and so is
 logic in front of the control (RST-LUT-01, LUTAR-1).
 
+One signal used at both levels (RST-POL-01, RST-POL-02) is a warning when the elaborated source shows that it is no reset (brief 519, :func:`measured_level`): the
+level of a pin that starts one stopwatch when it rises and another when it falls. What cannot be shown counts against it.
+
 Inside a recognised synchroniser only the marked registers are exempt: ``ASYNC_REG``, and on a board that Quartus builds also Altera's
 ``SYNCHRONIZER_IDENTIFICATION`` attribute (brief 471).
 """
@@ -65,7 +68,8 @@ FIX = {
     "RST-ASYNC-01": "make the register's reset synchronous (if (rst) inside always_ff @(posedge clk)); keep asynchronous "
                     "resets only inside a reset synchroniser, or declare the external input in architecture.yaml reset.async_inputs",
     "RST-POL-01": "use one polarity for each reset inside the design (active high, inverted once at the port or synchroniser)",
-    "RST-POL-02": "test the reset in one polarity only; invert it once where it enters the module",
+    "RST-POL-02": "test the reset in one polarity only; invert it once where it enters the module. If it is no reset but a level the design measures, make "
+                  "a second register that holds its inverse (level_n <= !level) and clear one of the two groups from that, one clock later",
     "RST-DSPRAM-01": "give the DSP or block-RAM registers a synchronous reset (or none), so they pack into the primitive",
     "RST-CDC-01": "synchronise the reset into each clock domain (xpm_cdc_async_rst or reset_sync per domain)",
     "RST-LUT-01": "drive asynchronous resets only from a register (a synchroniser output) or a pin, never from logic",
@@ -131,12 +135,17 @@ def reset_config(design: Path) -> dict[str, Any]:
         arch = {}
     r = arch.get("reset") or {}
     try:
+        spec_reset = (yaml.safe_load((design / "spec.yaml").read_text()) or {}).get("reset") or {}
+    except (OSError, yaml.YAMLError, AttributeError):
+        spec_reset = {}
+    resets = {str(x["port"]) for x in (spec_reset if isinstance(spec_reset, list) else [spec_reset]) if isinstance(x, dict) and x.get("port")}
+    try:
         from flow import vendor
         altera = vendor.vendor_for_design(design) == "quartus"
     except (OSError, ValueError, KeyError, TypeError, AttributeError, yaml.YAMLError):
         altera = False                    # no readable build.yaml: AMD's mark only, as before brief 471
     return {"altera": altera, "synchronisers": set(RECOGNISED) | set(r.get("synchronisers") or []),
-            "declared": set(r.get("synchronisers") or []), "async_inputs": set(r.get("async_inputs") or [])}
+            "declared": set(r.get("synchronisers") or []), "async_inputs": set(r.get("async_inputs") or []), "reset_ports": resets}
 
 
 def _f(file: str, line: int, code: str, msg: str, where: str | None = None, count: int = 1) -> dict[str, Any]:
@@ -372,6 +381,205 @@ def reset_chain_bits(mod: dict[str, Any], altera: bool = False) -> set[Any]:
     return out
 
 
+# ---- a level that is no reset (brief 519) --------------------------------------------------------------------------
+_BIT0, _BIT1, _ANY = 0, 1, None
+
+
+def _evaluate(mod: dict[str, Any], drv: dict[Any, tuple[str, str, int]], bit: Any, known: dict[Any, int], seen: frozenset = frozenset(), memo: dict[Any, int | None] | None = None) -> int | None:
+    """:func:`_value` of a bit, each bit worked out once."""
+    memo = {} if memo is None else memo
+    if bit not in memo:
+        memo[bit] = _value(mod, drv, bit, known, seen, memo)
+    return memo[bit]
+
+
+def _value(mod: dict[str, Any], drv: dict[Any, tuple[str, str, int]], bit: Any, known: dict[Any, int], seen: frozenset, memo: dict[Any, int | None]) -> int | None:
+    """The value of a bit when only ``known`` bits are given: 0, 1, or None (it depends on something else). Raises KeyError on a cell it cannot read."""
+    if bit in ("0", "1"):
+        return int(bit)
+    if bit in known:
+        return known[bit]
+    if not isinstance(bit, int) or bit not in drv or bit in seen:
+        return _ANY
+    cn, port, idx = drv[bit]
+    c = mod["cells"][cn]
+    t, cc = c["type"], c["connections"]
+    if "dff" in t or "latch" in t or port != "Y":
+        return _ANY
+    seen = seen | {bit}
+
+    def v(p: str, i: int | None = None) -> Any:
+        return [_evaluate(mod, drv, b, known, seen, memo) for b in cc[p]] if i is None else _evaluate(mod, drv, cc[p][i], known, seen, memo) if i < len(cc[p]) else _BIT0
+
+    def any_(xs: list[int | None]) -> int | None:
+        return _BIT1 if 1 in xs else _ANY if None in xs else _BIT0
+
+    def all_(xs: list[int | None]) -> int | None:
+        return _BIT0 if 0 in xs else _ANY if None in xs else _BIT1
+
+    def no(x: int | None) -> int | None:
+        return None if x is None else 1 - x
+    if t in ("$buf", "$pos"):
+        return v("A", idx)
+    if t == "$not":
+        return no(v("A", idx))
+    if t in ("$and", "$or"):
+        return (all_ if t == "$and" else any_)([v("A", idx), v("B", idx)])
+    if t in ("$xor", "$xnor"):
+        a, b = v("A", idx), v("B", idx)
+        return None if a is None or b is None else a ^ b ^ int(t == "$xnor")
+    if t == "$mux":
+        s, a, b = v("S", 0), v("A", idx), v("B", idx)
+        return a if s == 0 else b if s == 1 else a if a == b else None
+    if t in ("$add", "$sub", "$lt", "$le", "$gt", "$ge", "$neg", "$mul", "$shl", "$shr", "$sshl", "$sshr", "$shiftx", "$shift", "$pmux", "$reduce_xor", "$reduce_xnor"):
+        xs = [x for p in cc if p != "Y" for x in v(p)]
+        if None not in xs:
+            raise KeyError(t)                                     # every input is fixed by the level, and this reader does not do the sum
+        return _ANY
+    if idx:                                                       # the rest have one meaningful output bit
+        return _BIT0
+    if t == "$logic_not":
+        return no(any_(v("A")))
+    if t in ("$logic_and", "$logic_or"):
+        return (all_ if t == "$logic_and" else any_)([any_(v("A")), any_(v("B"))])
+    if t in ("$reduce_or", "$reduce_bool", "$reduce_and"):
+        return (all_ if t == "$reduce_and" else any_)(v("A"))
+    if t in ("$eq", "$ne", "$eqx", "$nex"):
+        pairs = [(v("A", i), v("B", i)) for i in range(max(len(cc["A"]), len(cc["B"])))]
+        same = _BIT0 if any(None not in p and p[0] != p[1] for p in pairs) else _ANY if any(None in p for p in pairs) else _BIT1
+        return same if t in ("$eq", "$eqx") else no(same)
+    raise KeyError(t)
+
+
+def _reads(mod: dict[str, Any], drv: dict[Any, tuple[str, str, int]], bits: list[Any]) -> set[Any]:
+    """The register outputs, ports and instance outputs that a set of bits depends on through logic."""
+    out: set[Any] = set()
+    todo, seen = [b for b in bits if isinstance(b, int)], set()
+    while todo:
+        b = todo.pop()
+        if b in seen:
+            continue
+        seen.add(b)
+        d = drv.get(b)
+        c = mod["cells"][d[0]] if d else None
+        if c is None or not c["type"].startswith("$") or "dff" in c["type"] or "latch" in c["type"] or c["type"].startswith("$mem"):
+            out.add(b)
+            continue
+        todo += [x for p, bs in c["connections"].items() if c["port_directions"].get(p) != "output" for x in bs if isinstance(x, int)]
+    return out
+
+
+def measured_level(net: _Net, frames: list[tuple[str, str]], uses: list[tuple[str, int]], cfg: dict[str, Any]) -> set[str] | None:
+    """The names of the registers a signal clears, when the source shows that the signal is no reset; else None. ``net`` is the design after ``opt_dff``, ``frames``
+    the module instance, ``uses`` its (cell, level) pairs. ALL of this must be seen:
+
+    1. behind the signal there is nothing but registers in a row back to one top-level pin, which is no declared reset, and nothing on the way is named like a reset
+       (a name may keep the gate, never open it);
+    2. it stays in the module that holds its register;
+    3. at each level it clears exactly one register word, and each word is a stopwatch: what it takes next depends on itself and the signal alone, and it stops by
+       itself (its enable depends on its own bits). A reset puts the state of a design in order; it does not merely start two stopwatches;
+    4. another register of the module reads it as plain data, and no register that it reaches is forced to a constant by either level."""
+    mname = frames[-1][0]
+    mod, drv = net.m[mname], net.drivers(mname)
+    cells = mod["cells"]
+    if len(uses) != 2 or {lv for _, lv in uses} != {0, 1} or uses[0][0] == uses[1][0]:
+        return None
+    # the register that makes the signal, in this module
+    roots = set()
+    for cn, _ in uses:
+        b = cells[cn]["connections"]["SRST"][0]
+        for _ in range(50):
+            d = drv.get(b)
+            if d is None:
+                return None
+            c = cells[d[0]]
+            if c["type"] in _NOT + _PASS and len(c["connections"]["A"]) == 1:
+                b = c["connections"]["A"][0]
+                continue
+            break
+        roots.add(b)
+    if len(roots) != 1:
+        return None
+    sig = roots.pop()
+    # 1. back to a pin, through plain registers only
+    at, b = list(frames), sig
+    for _ in range(16):
+        m = at[-1][0]
+        d = net.drivers(m).get(b)
+        if _RSTNAME.search(net.name(m, b)) or net.name(m, b) == "<unnamed net>":
+            return None
+        if d is None:
+            p = next(((p, i) for p, pv in net.m[m]["ports"].items() if pv["direction"] == "input" for i, x in enumerate(pv["bits"]) if x == b), None)
+            if p is None or _RSTNAME.search(p[0]):
+                return None
+            if len(at) == 1:
+                if p[0] in cfg.get("reset_ports", set()) | cfg["async_inputs"]:
+                    return None
+                break
+            inst = net.m[at[-2][0]]["cells"][at[-1][1]]
+            at.pop()
+            b = inst["connections"].get(p[0], [None] * (p[1] + 1))[p[1]]
+            continue
+        c = net.m[m]["cells"][d[0]]
+        if c["type"] in _PASS:
+            b = c["connections"]["A"][d[2]]
+            continue
+        if c["type"] != "$dff":                       # logic, a reset of its own, an enable, an instance: not a level taken as it is
+            return None
+        b = c["connections"]["D"][d[2]]
+    else:
+        return None
+    # 2. it stays in the module
+    if any(sig in pv["bits"] for pv in mod["ports"].values()) or any(sig in bs for c in cells.values() if not c["type"].startswith("$") for bs in c["connections"].values()):
+        return None
+    # 3. one stopwatch at each level
+    words = {cn for cn, _ in uses}
+    for cn in words:
+        c = cells[cn]
+        own = {q for q in c["connections"]["Q"] if isinstance(q, int)}
+        if c["type"] not in ("$sdffe", "$sdffce") or not own:
+            return None
+        en = _reads(mod, drv, c["connections"]["EN"])
+        if not en & own or (en | _reads(mod, drv, c["connections"]["D"])) - own - {sig}:
+            return None
+    # 4. read as data, and never a reset written as logic
+    data = False
+    for cn, c in cells.items():
+        if not c["type"].startswith("$") or cn in words:
+            continue
+        cc = c["connections"]
+        ins = [p for p in cc if c["port_directions"].get(p) != "output"]
+        if "dff" not in c["type"] and "latch" not in c["type"]:
+            if c["type"].startswith(("$mem", "$print", "$check", "$assert", "$assume", "$cover")) and sig in _reads(mod, drv, [x for p in ins for x in cc[p]]):
+                return None
+            continue
+        if not any(sig in _reads(mod, drv, cc[p]) for p in ins):
+            continue
+        if c["type"] not in ("$dff", "$dffe", "$sdff", "$sdffe") or sig in _reads(mod, drv, cc["CLK"]):
+            return None
+        pol = c["parameters"]
+        for level in (0, 1):
+            try:
+                en = _evaluate(mod, drv, cc["EN"][0], {sig: level}) if "EN" in cc else _bit(pol.get("EN_POLARITY", "1"))
+                clear = _evaluate(mod, drv, cc["SRST"][0], {sig: level}) if "SRST" in cc else None
+                if clear is not None and "SRST" in cc and clear == _bit(pol.get("SRST_POLARITY", "1")):
+                    return None
+                if en == ("EN" not in cc or _bit(pol.get("EN_POLARITY", "1"))) and any(_evaluate(mod, drv, x, {sig: level}) is not None for x in cc["D"]):
+                    if set(cc["D"]) != {sig}:         # a plain copy of the level is data, not a reset
+                        return None
+            except (KeyError, RecursionError):
+                return None
+        data = True
+    for v in mod["ports"].values():                   # what leaves the module through logic is not followed
+        if v["direction"] != "input" and sig in _reads(mod, drv, v["bits"]):
+            return None
+    for c in cells.values():
+        if not c["type"].startswith("$") and sig in _reads(mod, drv, [x for p, bs in c["connections"].items() if c.get("port_directions", {}).get(p) != "output" for x in bs]):
+            return None
+    path = ".".join(f[1] for f in frames[1:])
+    return {(path + "." if path else "") + net.name(mname, q) for cn in words for q in cells[cn]["connections"]["Q"]} if data else None
+
+
 def _comb_loops(mod: dict[str, Any]) -> list[dict[str, Any]]:
     """Cells of a module that drive a bit on a combinational feedback loop (a cycle through $-cells that are not storage cells and
     not module instances). Such a loop is stored state with no storage cell (``assign q = rst ? 0 : (en ? d : q)``), an
@@ -463,6 +671,7 @@ def elab_findings(el: Any, design: Path, cfg: dict[str, Any], root: Path, parts:
             out[k] = _f(rel, ln, code, msg)
 
     pol: dict[tuple[str, str], dict[int, tuple[str, int]]] = {}
+    uses: dict[tuple[str, str], list[tuple[Any, str, int, str]]] = {}      # brief 519: every register a signal clears: (instance, cell, level, kind of control)
     for mname, mod in net.m.items():
         if "blackbox" in mod.get("attributes", {}):
             continue
@@ -568,15 +777,25 @@ def elab_findings(el: Any, design: Path, cfg: dict[str, Any], root: Path, parts:
                     # 70: b59a's data mux `sel < N ? x : 0` became a synchronous-reset flop that shared the unnamed key
                     # with the real reset)
                     pol.setdefault((kd, nm), {}).setdefault(eff, (rel, ln))
+                    uses.setdefault((kd, nm), []).append((tuple(frames), cn, eff, kind if t in SYNC_CELLS else "async"))
     for nt, post in ((net, False), (_Net(el.sync_modules, el.top), True)):
         inst = {c["type"] for mod in nt.m.values() for c in mod["cells"].values() if nt.is_inst(c)}
         roots = el.tops or sorted(m for m, v in nt.m.items() if "blackbox" not in v.get("attributes", {}) and m not in inst)
         for r_ in roots:
             if r_ in nt.m:
                 walk(nt, r_, [(r_, "")], False, post)
+    post_net = _Net(el.sync_modules, el.top)
     for (kd, nm), p in sorted(pol.items()):
         if len(p) == 2:
             (r1, l1), (r0, l0) = p[1], p[0]
+            u = uses[(kd, nm)]
+            words = measured_level(post_net, list(u[0][0]), [(c, e) for _, c, e, _ in u], cfg) if kd == "reg" and len({x[0] for x in u}) == 1 and all(x[3] == "sync" for x in u) else None
+            if words:
+                cfg.setdefault("levels", {})[nm] = words
+                out[(r0, l0, "pol" + nm)] = {**_f(r0, l0, "RST-POL-02", f"{nm} clears a register at each of its two levels ({r1}:{l1} high, {r0}:{l0} low). The source shows a measured "
+                                                  "level, not a reset (it starts one stopwatch per level and is read as data), so this is no failure. It costs a second control set"),
+                                             "severity": "warning", "blocking": False}
+                continue
             out[(r0, l0, "pol" + nm)] = _f(r0, l0, "RST-POL-02", f"{nm} is used as an active-high reset ({r1}:{l1}) and as an "
                                                                f"active-low reset ({r0}:{l0})")
     return list(out.values())
@@ -622,6 +841,7 @@ def source_findings(design: Path, files: list[Path], cfg: dict[str, Any], root: 
     for f in vh:
         for e in elab._vhdl_entities([f]):
             cfg["vhdl_files"][e.lower()] = str(f)
+    _YOSYS_CWD[0] = root.resolve()       # brief 519: the front end runs there (cwd=root), so its relative paths mean the same from whatever folder this check is started
     work = elab.workdir()
     out: list[dict[str, Any]] = []
     try:
@@ -681,6 +901,11 @@ def _vendor(hier: str, ip_names: set[str]) -> bool:
     return any((XPM.match(p) and p not in RECOGNISED) or p in ip_names or DEBUG_IP.match(p) for p in parts)   # exact names (review round 2)
 
 
+def _source_name(cell: str) -> str:
+    """The source's name of a register cell of the netlist: ``u_a/x_reg[3]`` is ``u_a.x[3]``."""
+    return re.sub(r"_reg(?=(\[\d+\])?$)", "", cell).replace("/", ".")
+
+
 def _clocks(s: str) -> set[str]:
     return {c for c in (s or "").split(",") if c}
 
@@ -732,15 +957,23 @@ def netlist_findings(rows: list[dict[str, str]], cfg: dict[str, Any], ip_names: 
         if kind in ("cell", "port"):
             eff = int(r.get("root_inverted", "0") in ("1", "true")) ^ int(r.get("pin_inverted", "0") in ("1", "true"))
             pol.setdefault(f"{kind}:{root}", {}).setdefault(eff, []).append(cell)
+    levels = {k: v for k, v in (cfg.get("levels") or {}).items()}
+    advice: set[str] = set()
     for rid, p in pol.items():
         if len(p) == 2:
+            words = levels.get(_source_name(rid.split(":", 1)[1])) if rid.startswith("cell:") else None
+            if words and all(_source_name(c) in words for cs in p.values() for c in cs):
+                advice.add(rid)           # brief 519: the source shows it is no reset, and the netlist shows it clearing nothing else
             add("RST-POL-01", rid, rid.split(":", 1)[1],
                 f"reset {rid.split(':', 1)[1]} is used active high on {len(p[0])} and active low on {len(p[1])} registers "
                 f"(two nets, two control sets)", p[1][0])
     out = []
-    for (code, _), g in sorted(groups.items()):
+    for (code, key), g in sorted(groups.items()):
         n = len(g["cells"])
-        out.append({"tool": "resets", "code": code, "rule": CODE_RULE[code], "severity": "error", "where": g["where"],
+        soft = code == "RST-POL-01" and key in advice
+        if soft:
+            g["msg"] = g["msg"].replace("reset ", "signal ", 1) + "; the source shows a measured level, not a reset, so this is no failure"
+        out.append({"tool": "resets", "code": code, "rule": CODE_RULE[code], "severity": "warning" if soft else "error", "where": g["where"], **({"blocking": False} if soft else {}),
                     "message": g["msg"] + f" ({n} register{'s' if n != 1 else ''}, e.g. {g['cells'][0]})", "count": n,
                     "fix": FIX[code], "file": None, "line": None})
     if unknown:              # not a finding, but the clock-domain rule could not be judged for these registers

@@ -262,9 +262,21 @@ Finished designs by a builder who did not know the house style were stopped by f
 - **A register marked `IOB`** that sits in the I/O logic is where the mark asks for it, also behind the pin's own delay element.
 - **An I/O delay stricter than the data sheet** is a warning; one that hides a violation, or has the wrong sign, fails.
 - **A Gray bus bounded by its two clocks** is bounded; without `set_bus_skew` it is still named.
+- **A pin with a false path and no input delay** passes, with a warning (`inputs_false_path_not_timed`), when the design declares it asynchronous (`async: true`, or an
+  `io_interfaces` entry of kind `asynchronous`) and the netlist shows every path from it ending at the first stage of a synchroniser (brief 519). An undeclared pin, a
+  second register that reads it, or one such bit of a bus still fails, and the build says which of the two is missing. For a pin declared `async: true` the flow writes a 0 ns
+  placeholder itself, and this gate then has nothing to ask: the check of asynchronous inputs (brief 500) is the one that stops a missing synchroniser there.
+- **One signal used at both levels** is a warning when the source shows that it is no reset but a measured level (brief 519): it comes from a pin through plain registers, stays
+  in its module, starts one stopwatch when it rises and another when it falls, and is read as data. The full list is in `measured_level` (`flow/checks/resets.py`). Whatever
+  cannot be shown counts against it, a name like a reset keeps the gate, and the netlist rule follows the source only for the registers the source named.
 
-Each of these has a planted fault beside it in `flow/tests/test_518_false_stops.py`. Still a failure on purpose, although the hardware can be sound: asynchronous resets
-on ordinary registers, one control signal used at both levels, and pins with a false path and no delay. AMD's guides ask for the other form.
+Each of these has a planted fault beside it in `flow/tests/test_518_false_stops.py` or `flow/tests/test_519_gate_rules.py`. Still a failure on purpose, although the hardware
+can be sound: asynchronous resets on ordinary registers, and a real reset used at both levels. AMD's guides ask for the other form.
+
+The delays of a synchronous interface are judged with the clock's way over the board (brief 519; the table is in [debug_playbook.md](debug_playbook.md), IO-CLOCK-TRACE). Before,
+an output's -max for a device that sends the clock, and its -min for a clock the FPGA sends, could be too weak by that trace and pass. The declaration has one figure for the
+clock (`clock_trace_ns`), so it cannot give a clock's shortest and longest way, or the two ways of a common board clock; and a `set_clock_latency` that already holds the
+trace is not seen. Edge-aligned DDR data has its own terms (`skew_before_ns`, `skew_after_ns`, `board_skew_ns`) and is not changed.
 
 ## Independent spec-only tests (brief 08f, `eval-2`)
 
