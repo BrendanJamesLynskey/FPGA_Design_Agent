@@ -122,7 +122,7 @@ def test_only_a_delay_on_the_unsafe_side_stops(i: dict, mx: float, mn: float, fa
 
 def test_a_delay_without_its_derivation_is_a_warning_and_the_author_is_still_told() -> None:
     fails, warns = _io(IN, 7.85, 1.7, "# 1 to 7.15 after the edge")
-    assert not fails and warns == {"IO-NO-FORMULA"}
+    assert not fails and warns == {"IO-NO-FORMULA", "IO-CLOCK-TRACE"}         # the second since brief 519: the clock's trace is not declared
     x = "create_clock -name c -period 10 [get_ports CK]\nset_input_delay -clock c -max 3 [get_ports D]\n"
     assert "IO-NO-FORMULA" in {f["rule"] for f in io_check.static_findings([("a.xdc", x)])}
 

@@ -530,16 +530,19 @@ def _fix_for(row: dict[str, Any], ctx: Ctx) -> str:
         return (f"# {reason}: no timing relation to any clock\n{dl} -clock <board clock> 0.000 {gp}\nset_false_path {side} {gp}"
                 f"   (the flow writes both itself: known_post.xdc)")
     if row.get("false_path_only"):
-        dl = "set_input_delay" if d == "input" else "set_output_delay"
+        if d != "output":           # brief 519: a placeholder would hide a pin that is read without a synchroniser
+            return (f"nothing to the XDC while {port} has no timing relation to any clock: declare it in spec.yaml (async: true, with the reason) and let one synchroniser alone read it; "
+                    f"if it answers a clock, replace the false path by set_input_delay -max and -min on {gp}, with the data-sheet terms in a comment above them")
+        dl = "set_output_delay"
         return (f"{dl} -clock <clk> 0.000 {gp} next to the existing false path, as a placeholder (check_timing still lists a port "
                 f"that has a false path and no delay); a real delay only with the data-sheet terms in a comment above it")
     if cls == "reset":
         return (f"# asynchronous reset into a synchroniser (state which): set_false_path -from {gp}\n"
-                f"   or, if the reset is synchronous and timed: set_input_delay -clock <clk> -max <tSU+trace> {gp} and -min <tH+trace>")
+                f"   or, if the reset is synchronous and timed: set_input_delay -clock <clk> -max <tCO_max+trace> {gp} and -min <tCO_min+trace>, with the clock's own way over the board (docs/debug_playbook.md, IO-VALUE)")
     if d == "input":
-        return f"set_input_delay -clock <clk> -max <tCO_max+trace_max> {gp}; set_input_delay -clock <clk> -min <tCO_min+trace_min> {gp}   (numbers from the interface's data sheet)"
+        return f"set_input_delay -clock <clk> -max <tCO_max+trace_max> {gp}; set_input_delay -clock <clk> -min <tCO_min+trace_min> {gp}   (numbers from the interface's data sheet; take the clock's trace off both if the device sends the clock, add it to both if this FPGA does)"
     if d == "output":
-        return f"set_output_delay -clock <clk> -max <tSU+trace_max> {gp}; set_output_delay -clock <clk> -min <-tH+trace_min> {gp}   (numbers from the interface's data sheet), or set_false_path -to {gp} with the reason if the output is quasi-static"
+        return f"set_output_delay -clock <clk> -max <tSU+trace_max> {gp}; set_output_delay -clock <clk> -min <-tH+trace_min> {gp}   (numbers from the interface's data sheet; add the clock's trace to both if the device sends the clock, take it off both if this FPGA does), or set_false_path -to {gp} with the reason if the output is quasi-static"
     return f"set_input_delay and set_output_delay on {gp}, or a commented set_false_path"
 
 

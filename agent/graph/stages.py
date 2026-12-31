@@ -219,12 +219,13 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
         bad = [b + _quartus_why(gates, st, b.split(":", 1)[1]) for b in bad]
     if st.get("unconstrained_ports"):          # 05g follow-up: the repair visit sees WHICH ports, not only the gate's name
         from flow.gates import unconstrained_text
-        bad = [b + (f" ({unconstrained_text(st['unconstrained_ports'])})" if "unconstrained" in b else "") for b in bad]
+        why = "".join(f"; {p} has a false path and no input delay: {w}" for p, w in (st.get("false_path_inputs") or {}).items())      # brief 519: what each lacks
+        bad = [b + (f" ({unconstrained_text(st['unconstrained_ports'])}{cut.clip(why, cut.INNER_CHARS)})" if "unconstrained" in b else "") for b in bad]
     if st.get("exceptions"):                   # brief 20: which exception, where in the XDC, and Vivado's words
         bad = [b + (f" ({exceptions_text(st)})" if b.endswith("exceptions_clean") else "") for b in bad]
     if st.get("resets"):                       # brief 71: which reset rule, where, and the one-line fix
         rs_ = st["resets"]
-        txt = cut.listed([f"{f['rule']} {f['code']} {f['where']}: {f['message']}" for f in rs_.get("findings") or []], cut.INNER_CHARS, "; ") \
+        txt = cut.listed([f"{f['rule']} {f['code']} {f['where']}: {f['message']}" + (f"; fix: {f['fix']}" if f.get("fix") else "") for f in rs_.get("findings") or []], cut.INNER_CHARS, "; ") \
             or str(rs_.get("why", ""))[:200]
         bad = [b + (f" ({txt})" if b.endswith("resets_clean") else "") for b in bad]
     edge = st.get("edge") or {}                # brief 500: which input or crossing, and what is wrong with it

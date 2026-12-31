@@ -183,7 +183,7 @@ python3 -m flow.checks designs/<d> [--names all|resets,cdc,...] [--scope auto|rt
 | Rule | Ours | AMD (Vivado 2026.1, verified) |
 |---|---|---|
 | HDL-RST-01 asynchronous reset only in a synchroniser or from a declared external input | RST-ASYNC-01 (netlist FDCE/FDPE; source sensitivity list) | ROAS-1 (both asynchronous set and reset) |
-| HDL-RST-02 one polarity per reset | RST-POL-01 (netlist: one root, both polarities, FD and DSP/RAM reset pins), RST-POL-02 (source) | none |
+| HDL-RST-02 one polarity per reset | RST-POL-01 (netlist: one root, both polarities, FD and DSP/RAM reset pins), RST-POL-02 (source); a measured level that the source shows to be no reset is a warning (brief 519) | none |
 | HDL-RST-03 no asynchronous reset on DSP or block-RAM registers, none driving a block-RAM control pin | RST-DSPRAM-01 | DPIR-1, DPIR-2 (methodology), DPIR-3, DPOR-1..3, REQP-1840 (DRC), RMIR-1, RMOR-1, RROR-1 (Advisory) |
 | HDL-RST-04 a reset enters each clock domain through a synchroniser | RST-CDC-01 (a reset register on one clock resets registers on another; a device pin reaches registers directly) | CDC-7, CDC-8 (report_cdc) |
 | HDL-RST-05 no logic drives an asynchronous reset | RST-LUT-01 | LUTAR-1 |

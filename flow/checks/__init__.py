@@ -396,7 +396,7 @@ def _resets(ctx: Ctx) -> dict[str, Any]:
         if scan:
             ips = {p.stem for p in (ctx.build / "ip").glob("*") if p.is_dir()} if (ctx.build / "ip").is_dir() else set()
             nf = R.netlist_findings(R.read_scan(scan), cfg, ips)
-            fs += [{**f, "key": f"resets:{f['code']} {f['where']}", "blocking": True} for f in nf if not f.get("incomplete")]
+            fs += [{**f, "key": f"resets:{f['code']} {f['where']}", "blocking": f.get("blocking", True)} for f in nf if not f.get("incomplete")]
             parts["netlist"] = "ran"
             unk = [f for f in nf if f.get("incomplete")]
             parts["netlist_clocks"] = ("not run: " + unk[0]["message"]) if unk else "ran"

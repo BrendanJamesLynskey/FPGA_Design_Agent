@@ -23,9 +23,11 @@ are asynchronous or slow. Fails on:
                       -max only Vivado has no hold path from the port, and check_timing reports partial_input_delay)
     IO-PLACEHOLDER    a 0 ns placeholder, or a false path, on a port of a synchronous interface (I8)
     IO-VALUE          a delay that asks for less than the interface's data-sheet formula (I3b, I4b: a wrong sign on -min). One
-                      that asks for more (a larger -max, a smaller -min, of the same sign) is safe and only a warning, and so is an input -max
-                      between the formula with and without the data's trace when the device sends the clock with the data
-                      (source_synchronous) and the declaration says nothing of the clock's trace (brief 518)
+                      that asks for more (a larger -max, a smaller -min, of the same sign) is safe and only a warning, and so is one that
+                      a clock trace no longer than the data's would make right, when the interface's clock runs between the two
+                      devices and the declaration says nothing of its trace (briefs 518, 519)
+    IO-CLOCK-TRACE    (a warning, brief 519) a clock travels over the board and its way is in no figure of the declaration: the
+                      delays were judged without it, and the side on which that is unsafe is named
     IO-CLOCK          a delay relative to a clock other than the interface's, or a clock whose period differs from the
                       interface's (I7b, V2a, V5)
     IO-ASYNC-CLOCK    a delay on a port of an asynchronous interface (its device has its own oscillator) that has no
@@ -268,8 +270,8 @@ _DDR_PRIM = re.compile(r"^(IDDR|ODDR|IDDR_2CLK|IDDRE1|ODDRE1|ISERDESE[1-3]|OSERD
 
 def expected_delays(i: dict[str, Any]) -> dict[str, float] | None:
     """The -max and -min the interface's data sheet gives (None when it gives no numbers):
-    input, SDR: max = tCO_max + trace_max, min = tCO_min + trace_min, each less clock_trace_ns, the way of a clock that the device
-      sends to the FPGA (UG949, input delay; brief 518); output: max = tSU + trace_max, min = -tH + trace_min;
+    input, SDR: max = tCO_max + trace_max, min = tCO_min + trace_min; output: max = tSU + trace_max, min = -tH + trace_min; each with
+      the clock's way over the board, clock_trace_ns, added or taken off by :func:`clock_trace_sign`;
     input, DDR centre-aligned (data valid before/after each edge): max = T/2 - dv_before, min = dv_after;
     input, DDR edge-aligned (skew before/after each edge): max = skew_after, min = -skew_before;
     output, DDR edge-aligned with a forwarded clock: max = T/2 - skew_after, min = +skew_before (an output's hold
@@ -287,31 +289,76 @@ def expected_delays(i: dict[str, Any]) -> dict[str, float] | None:
             b = float(ds.get("board_skew_ns", 0.0))
             return {"max": round(half - (float(ds["skew_after_ns"]) - b), 6),
                     "min": round(float(ds["skew_before_ns"]) - b, 6)}
+        ck = clock_trace_sign(i) * (_clock_trace(ds) or 0.0)
         if i.get("direction") == "out":
-            return {"max": float(ds["tsu_ns"]) + tmax, "min": -float(ds["th_ns"]) + tmin}
+            return {"max": round(float(ds["tsu_ns"]) + tmax + ck, 6), "min": round(-float(ds["th_ns"]) + tmin + ck, 6)}
         if "dv_before_ns" in ds:
             half = float(i["clock_period_ns"]) / 2
             return {"max": half - float(ds["dv_before_ns"]), "min": float(ds["dv_after_ns"])}
         if "skew_before_ns" in ds:
             return {"max": float(ds["skew_after_ns"]), "min": -float(ds["skew_before_ns"])}
-        ck = float(ds.get("clock_trace_ns", 0.0))
-        return {"max": round(float(ds["tco_max_ns"]) + tmax - ck, 6), "min": round(float(ds["tco_min_ns"]) + tmin - ck, 6)}
+        return {"max": round(float(ds["tco_max_ns"]) + tmax + ck, 6), "min": round(float(ds["tco_min_ns"]) + tmin + ck, 6)}
     except (KeyError, TypeError, ValueError):
         return None
+
+
+def _clock_trace(ds: dict[str, Any]) -> float | None:
+    """data_sheet ``clock_trace_ns``, or None when it is not given as a number."""
+    try:
+        return float(ds["clock_trace_ns"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def clock_trace_sign(i: dict[str, Any]) -> int:
+    """+1, -1 or 0: how the clock's way over the board (data_sheet ``clock_trace_ns``) enters a delay. The delays are relative to the clock at the FPGA's own pin;
+    UG949 (v2025.2, pp. 163-164) has both arrivals in both formulas:
+    input = tCO + data trace + clock to device - clock to FPGA; output = tSU (or -tH) + data trace + clock to FPGA - clock to device.
+    source_synchronous, the device sends the clock: only the way to the FPGA counts, so input -1, output +1;
+    forwarded_clock, the FPGA sends it (the clock is defined at the FPGA's output pin): only the way to the device counts, so input +1, output -1;
+    any other kind, a common board clock: the DIFFERENCE of two ways counts, which one number cannot say, so 0 and a warning."""
+    return {"source_synchronous": -1, "forwarded_clock": 1}.get(str(i.get("kind")), 0) * (-1 if i.get("direction") == "out" else 1)
+
+
+def _single_edge_numbers(i: dict[str, Any]) -> bool:
+    ds = i.get("data_sheet") or {}
+    return ("tsu_ns" in ds and "skew_after_ns" not in ds) if i.get("direction") == "out" else ("tco_max_ns" in ds and not {"dv_before_ns", "skew_before_ns"} & set(ds))
+
+
+def clock_trace_note(i: dict[str, Any]) -> str:
+    """What the declaration leaves open about the clock's way over the board ("" when nothing): named to the builder, never a failure (brief 519)."""
+    if not _single_edge_numbers(i):
+        return ""
+    ds, sign = i.get("data_sheet") or {}, clock_trace_sign(i)
+    if not sign:
+        said = "data_sheet clock_trace_ns is not used, because one number cannot say it. " if "clock_trace_ns" in ds else ""
+        way = "to the FPGA minus to the device" if i.get("direction") == "out" else "to the device minus to the FPGA"
+        return (f"{said}The clock is judged as one board clock that reaches the FPGA and the device at the same moment. If it does not, add the difference of its two ways ({way}) to "
+                "data_sheet trace_min_ns and trace_max_ns; if one of the two devices sends the clock, declare kind: source_synchronous (the device sends it) or forwarded_clock (the FPGA does)")
+    if _clock_trace(ds) is not None:
+        return ""
+    who = "the device sends" if str(i.get("kind")) == "source_synchronous" else "the FPGA sends"
+    return (f"data_sheet clock_trace_ns is {'not a number' if 'clock_trace_ns' in ds else 'not declared'}: {who} the clock, and its way over the board belongs {'on top of' if sign > 0 else 'off'} both delays. Without it "
+            f"{'-max is too small and can hide a setup' if sign > 0 else '-min is too large and can hide a hold'} violation. Declare it and compute both delays again")
 
 
 def value_verdict(i: dict[str, Any], kind: str, value: float, want: float) -> tuple[str, str]:
     """``("ok" | "warn" | "fail", why)`` for one SDR or DDR delay against the data-sheet formula (brief 518). A larger -max and a smaller -min ask more of the
     design than the sheet does, for inputs and outputs alike: safe. The other side hides a violation: a failure, but for the one case where the formula itself
-    lacks a term: an input clocked by the device's own clock, whose way over the board cancels the data's (UG949) and was not declared."""
+    lacks a term: a clock sent by one of the two devices, whose way over the board was not declared (brief 519). A value that a clock trace between nothing and
+    the data's own trace would make right is then a warning, whatever its sign: nobody gave the figure that would convict it."""
     if abs(value - want) <= _TOL:
         return "ok", ""
     if (value > want) == (kind == "max") and value * want >= 0:       # the other sign is a slip (fixture I3b), not a margin
         return "warn", "stricter than the data sheet asks: safe, and it costs margin"
-    ds = i.get("data_sheet") or {}
-    if (kind == "max" and i.get("kind") == "source_synchronous" and i.get("direction") != "out" and "tco_max_ns" in ds and "clock_trace_ns" not in ds
-            and value >= float(ds["tco_max_ns"]) - _TOL):
-        return "warn", "right only if the clock's trace is as long as the data's: declare data_sheet clock_trace_ns"
+    ds, sign = i.get("data_sheet") or {}, clock_trace_sign(i)
+    if sign and _single_edge_numbers(i) and _clock_trace(ds) is None:
+        tr = float(ds.get("trace_ns", 0.0))
+        reach = float(ds.get(f"trace_{kind}_ns", tr))
+        if -_TOL <= (value - want) * sign <= reach + _TOL:
+            return "warn", f"right only if the clock's trace is {abs(value - want):g} ns long: declare data_sheet clock_trace_ns"
+    if sign and _single_edge_numbers(i) and _clock_trace(ds):
+        return "fail", f"the clock's trace of {_clock_trace(ds):g} ns is {'added' if sign > 0 else 'taken off'}, because {'this FPGA' if i.get('kind') == 'forwarded_clock' else 'the device'} sends the clock"
     return "fail", ""
 
 
@@ -529,6 +576,9 @@ def evaluate(build_dir: Path | None, stage: str = "route", xdc_files: list[Path]
                 fail("IO-VCLK-UNRELATED", {"file": c["file"], "line": c["line"], "text": f"create_clock -name {c['name']}"},
                      f"virtual clock {c['name']} ({c['period']:g} ns) has no design clock at the same or an integer-ratio "
                      f"period, and no comment above it")
+    # the clocks this FPGA sends: defined on one of its own output ports
+    sent = {c for c, v in (io["clocks"] if io else {}).items() if set(str(v["source"]).split()) & {n for n, p in io["ports"].items() if p["dir"] == "out"}}
+    sent |= {c for c, rows in gens.items() for _, w in rows if (w.get("target") or ("",))[0] == "get_ports"}
     # per synchronous interface
     report: list[dict[str, Any]] = []
     for i in interfaces:
@@ -560,11 +610,14 @@ def evaluate(build_dir: Path | None, stage: str = "route", xdc_files: list[Path]
             elif have != {"max", "min"}:
                 fail("IO-MISSING-MINMAX", vals[0], f"interface {name}: {'falling' if fall else 'rising'}-edge delay has "
                      f"{'/'.join('-' + k for k in sorted(have))} only; both -max and -min are needed (the hold check uses -min)")
-            exp = expected_delays(i)
+            j = {**i, "kind": "forwarded_clock"} if i.get("clock") in sent and i.get("kind") != "forwarded_clock" else i       # the netlist says who sends the clock
+            exp = expected_delays(j)
+            if exp and fall == edges[0] and vals and (note := clock_trace_note(j)):
+                warn("IO-CLOCK-TRACE", vals[0], f"interface {name}: {note}")
             if exp and have == {"max", "min"}:
                 for x in vals:
                     for k in x["kinds"]:
-                        v, why = value_verdict(i, k, x["value"], exp[k]) if x["value"] is not None else ("ok", "")
+                        v, why = value_verdict(j, k, x["value"], exp[k]) if x["value"] is not None else ("ok", "")
                         if v != "ok":
                             (fail if v == "fail" else warn)("IO-VALUE", x, f"interface {name}: -{k} {x['value']:g} ns, the data sheet and the declared "
                                                             f"traces give {exp[k]:g} ns" + (f"; {why}" if why else ""))
