@@ -51,7 +51,7 @@ logic. Ross resolves its "group 1" checks first for the same reason: clock fixes
 | `no_clock` | register clock pins reached by no clock | add the primary `create_clock`; avoid clocks made in logic (TIMING-17) |
 | `unconstrained_internal_endpoints` | endpoints with no requirement | same causes as `no_clock` |
 | `no_input_delay` / `no_output_delay` | ports with no I/O delay | add `set_input_delay`/`set_output_delay`; for asynchronous pins add a zero delay **and** a false path: in this flow a false path alone still counts (see `designs/t1_dimmer_counter/design.xdc`) |
-| `partial_input_delay` / `partial_output_delay` | min or max (or one edge) missing | give both |
+| `partial_input_delay` / `partial_output_delay` | min or max (or one edge) missing | give both. Vivado also lists an input that has only a `set_max_delay -datapath_only`; the gate lets it pass when nothing but synchronisers take the pin, and names it in a warning |
 | `multiple_clock` | more than one clock reaches a register | usually a clock mux; constrain with `set_clock_groups -physically_exclusive` or case analysis |
 | `loops`, `latch_loops` | combinational loops | remove in RTL (TIMING-23) |
 
@@ -75,11 +75,11 @@ Each failure names the XDC file and line. Measured on Vivado 2026.1 (`results/20
 | Finding | What it usually means | What to try |
 |---|---|---|
 | IO-INVENTED (FDA-CON-11) | a non-zero delay on a button, switch, LED or UART pin: there is no data sheet for these, and a negative output delay only hides the path | a 0 ns placeholder plus a commented false path (`set_false_path -from`/`-to` the port); a placeholder alone failed timing on the UART pin (-3.977 ns) |
-| IO-NO-FORMULA (FDA-CON-11) | a non-zero delay with no comment saying where it comes from | write the formula above it: input -max = tCO_max + trace, -min = tCO_min + trace; output -max = tSU + trace, -min = trace - tH |
+| IO-NO-FORMULA (FDA-CON-11; in a build a warning only, brief 518) | a non-zero delay with no comment saying where it comes from | write the formula above it: input -max = tCO_max + trace, -min = tCO_min + trace; output -max = tSU + trace, -min = trace - tH |
 | IO-MIN-GT-MAX (FDA-CON-12) | -min and -max swapped: Vivado says nothing and the setup slack looked 4 ns better than it is | swap them back |
 | IO-MISSING-MINMAX, IO-NO-PATH | only -max given (check_timing partial_input_delay): no hold path is analysed at all; or a DDR edge missing | give both -max and -min for each clock edge used (`-clock_fall -add_delay` for the second edge) |
 | IO-PLACEHOLDER | 0 ns or a false path on a synchronous interface port: it passes timing and hides the device's tCO | derive the delays from the data sheet |
-| IO-VALUE | a value differs from the interface's data-sheet formula (often the sign of tH or of tCO_min) | recompute; a wrong sign on -min made hold 1 ns optimistic on an output |
+| IO-VALUE | a value asks for less than the interface's data-sheet formula (often the sign of tH or of tCO_min); a stricter value is a warning only | recompute; if the device sends the clock with its data, declare the clock's way too (`data_sheet: clock_trace_ns`); a wrong sign on -min made hold 1 ns optimistic on an output |
 | IO-CLOCK | the delay is relative to the wrong clock, or the clock's period is not the interface's (a 12 ns virtual clock for a 10 ns device gave a 2 ns requirement) | reference the clock the external device uses: the board clock, a virtual clock at the capturing clock's period (non-integer ratio), or the generated clock on a forwarded-clock port |
 | IO-ASYNC-CLOCK | the device has its own oscillator; a virtual clock "times" it but there is no fixed phase | a synchroniser or FIFO, and a clock-group or false-path decision instead of a delay |
 | IO-IOB | an interface register was not packed into the I/O block | `(* IOB = "TRUE" *)` (or `set_property IOB TRUE`) on a register that the pad alone drives (input) or that drives only the pad (output) |

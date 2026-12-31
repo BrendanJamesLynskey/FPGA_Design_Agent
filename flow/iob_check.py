@@ -16,8 +16,9 @@ the design, the pin has no register next to it).
 
     IOB-NOT-PACKED   a register marked IOB TRUE (on the register or its port) or in an interface declared ``iob: true`` that is
                      not in the I/O block                                                                     (blocking)
-    IOB-MARK-ORPHAN  a register marked IOB TRUE that no port reaches through its buffer alone: the mark can never be honoured
-                     (blocking)
+    IOB-MARK-ORPHAN  a register marked IOB TRUE that no port reaches through its buffer alone and that was not placed in the I/O
+                     logic: the mark was not honoured (blocking). ZHOLD_DELAY, the zero-hold delay inside a 7-series ILOGIC (UG471),
+                     counts as part of the buffer, and a marked register placed in the I/O logic is no finding (brief 518)
     IOB-UNMARKED     a register next to a pin of a synchronous interface that is neither marked nor in the I/O block: its
                      input or output timing depends on placement. Advice, not a failure, unless the interface says
                      ``iob: true`` (then it is IOB-NOT-PACKED)                                                   (advisory)
@@ -69,9 +70,14 @@ def family_class(arch: str, part: str = "") -> str:
     return "other"
 
 
+def in_io_logic(bel: str, site: str) -> bool:
+    """The BEL names the I/O logic (ILOGIC/OLOGIC on 7 series, an I/O-bank register site), not a slice."""
+    return bool(re.match(r"(I|O)LOGIC|IOB|IDDR|ODDR|BITSLICE|RIU", bel + " " + site.split("_")[0]))
+
+
 def is_packed(rec: dict[str, str]) -> bool:
-    """The register sits in an ILOGIC/OLOGIC (7-series) or I/O-bank register site: its BEL names the I/O logic, not a slice."""
-    return bool(rec["reg"]) and bool(re.match(r"(I|O)LOGIC|IOB|IDDR|ODDR|BITSLICE|RIU", rec["bel"] + " " + rec["site"].split("_")[0]))
+    """The register next to the port sits in the I/O logic."""
+    return bool(rec["reg"]) and in_io_logic(rec["bel"], rec["site"])
 
 
 # --- Vivado's own messages ----------------------------------------------------------------------------------------------------
@@ -209,6 +215,9 @@ def evaluate(dump_text: str, log_text: str = "", interfaces: list[dict[str, Any]
                              f"its {'setup/hold' if rec['dir'] == 'in' else 'clock-to-out'} depends on placement; "
                              f"{netlist_reason(rec)}; mark the register or the port IOB TRUE if the interface needs it"})
     for c in d["marked"]:
+        if in_io_logic(c["bel"], c["site"]):      # brief 518: it is where the mark asks for it, whatever stands between the pad and it (an IDELAY, the ZHOLD_DELAY of an older dump)
+            regs.append({"port": None, "dir": None, "cell": c["cell"], "ref": c["ref"], "bel": c["bel"], "site": c["site"], "marked": True, "interface": None, "packed": True})
+            continue
         m = message_for(c["cell"], "", msgs)
         findings.append({"code": "IOB-MARK-ORPHAN", "blocking": True, "port": None, "cell": c["cell"], "where": c["cell"],
                          "message": f"register {c['cell']} ({c['ref']}) is marked IOB TRUE but no port reaches it through its I/O buffer alone; "

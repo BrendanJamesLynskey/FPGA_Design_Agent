@@ -32,6 +32,11 @@ Recognised synchronisers: ``xpm_cdc_async_rst``, ``xpm_cdc_sync_rst``, the shell
 ``xpm_`` macro other than the reset synchronisers) are not ours to change and are left out, except for RST-LUT-01 when
 the LUT itself is outside the IP.
 
+A reset synchroniser is also recognised by its shape, wherever it is written (brief 518): two or more ``ASYNC_REG`` stages on one clock with one
+asynchronous control, a constant into the first that is the opposite of what the control sets, each stage's D the Q of the one before, and nothing but the
+second stage reading the first. Only those stages are exempt, from RST-ASYNC-01 and RST-CDC-01; a register they reset is judged as ever, and so is
+logic in front of the control (RST-LUT-01, LUTAR-1).
+
 Inside a recognised synchroniser only the marked registers are exempt: ``ASYNC_REG``, and on a board that Quartus builds also Altera's
 ``SYNCHRONIZER_IDENTIFICATION`` attribute (brief 471).
 """
@@ -328,6 +333,45 @@ def _async_reg_marked(mod: dict[str, Any], c: dict[str, Any], altera: bool = Fal
                for v in mod["netnames"].values())
 
 
+#: the front end writes a constant asynchronous value as $adff or, before optimisation, as $aldff with a constant AD
+_CHAIN_CELLS = ("$adff", "$aldff")
+
+
+def reset_chain_bits(mod: dict[str, Any], altera: bool = False) -> set[Any]:
+    """The Q bits of a module that are stages of a reset synchroniser by shape (brief 518, module docstring)."""
+    ff: dict[Any, tuple[Any, tuple[Any, ...]]] = {}                      # Q bit -> (D bit, what all stages must share)
+    used: dict[Any, int] = {}
+    for c in mod["cells"].values():
+        pd, cc, pars = c.get("port_directions", {}), c["connections"], c.get("parameters", {})
+        for p, bits in cc.items():
+            if pd.get(p) != "output":
+                for b in bits:
+                    used[b] = used.get(b, 0) + 1
+        if c["type"] not in _CHAIN_CELLS or not _async_reg_marked(mod, c, altera):
+            continue
+        ctl, pol = ("ALOAD", "ALOAD_POLARITY") if c["type"] == "$aldff" else ("ARST", "ARST_POLARITY")
+        if c["type"] == "$aldff":
+            val = cc["AD"]
+        else:
+            val = str(pars["ARST_VALUE"]) if not isinstance(pars.get("ARST_VALUE"), int) else format(pars["ARST_VALUE"], "b")
+            val = val.rjust(len(cc["Q"]), "0")[::-1]
+        for i, (d, q) in enumerate(zip(cc["D"], cc["Q"])):
+            ff[q] = (d, (cc["CLK"][0], _bit(pars.get("CLK_POLARITY", "1")), cc[ctl][0], _bit(pars.get(pol, "1")), val[i]))
+    for v in mod["ports"].values():
+        if v["direction"] != "input":
+            for b in v["bits"]:
+                used[b] = used.get(b, 0) + 1
+    after = {d: q for q, (d, k) in ff.items() if d in ff and ff[d][1] == k}
+    out: set[Any] = set()
+    for q, (d, k) in ff.items():
+        if d not in ("0", "1") or k[4] not in ("0", "1") or d == k[4] or q not in after or used.get(q, 0) != 1:
+            continue
+        while q is not None and q not in out:
+            out.add(q)
+            q = after.get(q)
+    return out
+
+
 def _comb_loops(mod: dict[str, Any]) -> list[dict[str, Any]]:
     """Cells of a module that drive a bit on a combinational feedback loop (a cycle through $-cells that are not storage cells and
     not module instances). Such a loop is stored state with no storage cell (``assign q = rst ? 0 : (en ? d : q)``), an
@@ -458,6 +502,7 @@ def elab_findings(el: Any, design: Path, cfg: dict[str, Any], root: Path, parts:
                 add(_rel(Path(rel_f), design) if rel_f else mname, ln, "RST-ASYNC-01",
                     f"module {base}: a combinational feedback loop ({len(_comb_loops(mod))} cell(s)) holds state with no storage "
                     "cell: an asynchronous latch whatever its signals are called")
+        chain = reset_chain_bits(mod, altera) if not post else set()
         for cn, c in mod["cells"].items():
             t = c["type"]
             if net.is_inst(c):
@@ -511,7 +556,7 @@ def elab_findings(el: Any, design: Path, cfg: dict[str, Any], root: Path, parts:
                     kd, nm = "undriven", "(an undriven signal)"
                 eff = hi ^ inv
                 decoy = here and kind == "async" and not _async_reg_marked(mod, c, altera)   # inside a synchroniser, only its marked stages are exempt
-                if kind == "async" and (not here or decoy):
+                if kind == "async" and (not here or decoy) and not (t in _CHAIN_CELLS and set(cc["Q"]) <= chain):
                     if kd == "port" and re.sub(r"\[\d+\]$", "", nm) in cfg["async_inputs"] and len(frames) >= 1:
                         pass                                  # a declared external asynchronous input (top-level port)
                     else:
@@ -665,7 +710,8 @@ def netlist_findings(rows: list[dict[str, str]], cfg: dict[str, Any], ip_names: 
         if vendor:
             continue
         port_base = re.sub(r"\[\d+\]$", "", root)
-        if is_async and not in_sync and not (kind == "port" and port_base in cfg["async_inputs"]):
+        chain = r.get("sync_chain") == "1"           # brief 518: a stage of a reset synchroniser by its shape
+        if is_async and not in_sync and not chain and not (kind == "port" and port_base in cfg["async_inputs"]):
             add("RST-ASYNC-01", f"{mod}|{root}", cell, f"asynchronous {r['pin']} from {kind} {root or '?'} on registers in "
                                                          f"{mod if mod != '<top>' else 'the top module'}", cell)
         if is_async and not in_sync and (re.match(r"^(DSP48|RAMB)", r.get("d_ref", "")) or
@@ -676,7 +722,7 @@ def netlist_findings(rows: list[dict[str, str]], cfg: dict[str, Any], ip_names: 
             rclk, clk = _clocks(r.get("root_clock", "")), _clocks(r.get("clock", ""))
             if kind == "cell" and rref.startswith("FD") and (not rclk or not clk):
                 unknown.add(cell)
-            if kind == "cell" and rref.startswith("FD") and rclk and clk and not (rclk & clk):
+            if kind == "cell" and rref.startswith("FD") and rclk and clk and not (rclk & clk) and not chain:
                 add("RST-CDC-01", f"{root}|{','.join(sorted(clk))}", root,
                     f"reset made by {root} on {','.join(sorted(rclk))} resets registers on {','.join(sorted(clk))} "
                     f"without a synchroniser", cell)

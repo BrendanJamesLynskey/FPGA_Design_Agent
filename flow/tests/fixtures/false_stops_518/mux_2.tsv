@@ -1,0 +1,22 @@
+PART	xc7a100tcsg324-1	artix7	7
+MUX	g.u	BUFGCTRL	BUFGCTRL	2
+MUXIN	g.u	I0	ca_IBUF_inst	IBUF	ca
+MUXIN	g.u	I1	cb_IBUF_inst	IBUF	cb
+MUXOUT	g.u	ca,cb
+MUXOCLK	g.u	ca	-
+MUXOCLK	g.u	cb	-
+MUXCTL	g.u	CE0	1	VCC	VCC
+MUXCTL	g.u	CE1	1	VCC	VCC
+MUXCTL	g.u	IGNORE0	0	GND	GND
+MUXCTL	g.u	IGNORE1	0	GND	GND
+MUXCTL	g.u	S0	-	g.u_i_1	LUT1
+MUXCTL	g.u	S1	-	t_reg	FDRE
+FANOUT	g.u	3
+INTER	g.u	A	0	-
+HIDDENSCAN	g.u	A	ok	-
+INTER	g.u	C	1	g.u
+INTERCLK	g.u	C	ca,cb	1	g.u
+HIDDEN	g.u	C	cb	ca	Logically Exclusive Clock Groups	0	1	s_reg/C	g.u/S0
+HIDDEN	g.u	C	ca	cb	Logically Exclusive Clock Groups	0	1	t_reg/C	g.u/S1
+HIDDENSCAN	g.u	C	ok	-
+END

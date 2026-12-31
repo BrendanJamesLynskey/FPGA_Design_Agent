@@ -164,6 +164,27 @@ def parse_exceptions_dpo(text: str) -> list[dict[str, Any]]:
     return rows
 
 
+def _names_clock(side: str, clock: str, clocks: dict[str, dict[str, Any]]) -> bool:
+    """One From or To column of report_exceptions covers ``clock``: it names the clock, or with -include_generated_clocks the clock it is derived from."""
+    m = re.fullmatch(r"\[get_clocks (-include_generated_clocks )?\{?([^\[\]{}]+)\}?\]", side.strip())
+    if not m:
+        return False
+    names = m.group(2).split()
+    return clock in names or bool(m.group(1)) and (clocks.get(clock) or {}).get("root") in names
+
+
+def covering_dpo(rows: list[dict[str, Any]], src: str, dst: str, clocks: dict[str, dict[str, Any]]) -> float | None:
+    """The max_dpo (ns) that bounds a crossing whose every bit report_cdc shows with a "Max Delay Datapath Only" exception, when no line names its register (brief
+    518). The lines from its launch clock to its capture clock; where the text does not say which line it is, every line. The largest value of them, so a wrong
+    guess can only be the stricter answer. None when there is no max_dpo line at all."""
+    hit = []
+    for r in rows:
+        c = re.split(r"\s{2,}", r["text"])
+        if len(c) >= 4 and c[2] == "*" and _names_clock(c[1], src, clocks) and _names_clock(c[3], dst, clocks):
+            hit.append(r["value"])
+    return max(hit or [r["value"] for r in rows], default=None)
+
+
 _MTBF_RE = r"\s*([<>]=?)?\s*([\d.eE+-]+)\s*(year|day|hour|min|sec|s\b)"
 
 
@@ -343,8 +364,9 @@ def evaluate(build_dir: Path, crossings: list[dict[str, Any]] | None = None, mtb
         for x in struct["crossings"]:
             if x["class"] in ("gray", "handshake") and not (x.get("why", "").startswith("xpm") or "xpm_" in x.get("why", "")):
                 b = _base(x["cell"])
-                e = buses.setdefault(b, {"cell": b, "first": x["cell"], "src_clock": x["src_clock"], "dst_clock": x["dst_clock"], "n": 0, "class": x["class"]})
+                e = buses.setdefault(b, {"cell": b, "first": x["cell"], "src_clock": x["src_clock"], "dst_clock": x["dst_clock"], "n": 0, "class": x["class"], "dpo": True})
                 e["n"] += 1
+                e["dpo"] &= "Max Delay Datapath Only" in x.get("exception", "")
         dpo_rows = parse_exceptions_dpo((d / "exceptions_route.rpt").read_text(errors="replace")) if (d / "exceptions_route.rpt").exists() else []
         for b, e in sorted(buses.items()):
             if e["n"] < 2:
@@ -358,6 +380,9 @@ def evaluate(build_dir: Path, crossings: list[dict[str, Any]] | None = None, mtb
                 if ps is not None and pd is not None:
                     sb = bounds(dc, ps, pd)["S"] if dc and dc.get("type") in BOUNDS else (min(ps, pd) if cls == "gray" else 4 * pd)
                 dpo = min((r["value"] for r in dpo_rows if short and short in r["text"]), default=None)
+                by_clock = dpo is None and e["dpo"]         # brief 518: report_cdc shows the exception on every bit, its line names clocks, not this register
+                if by_clock:
+                    dpo = covering_dpo(dpo_rows, e["src_clock"], e["dst_clock"], struct["clocks"])
                 level, why = "advisory", ""
                 if sb:
                     if dpo is None:
@@ -365,7 +390,7 @@ def evaluate(build_dir: Path, crossings: list[dict[str, Any]] | None = None, mtb
                     elif dpo > SKEW_GATE_FACTOR * sb:
                         level, why = "gate", f"its max_dpo {dpo} ns is above {SKEW_GATE_FACTOR:g} x the skew bound {sb:.3f} ns"
                     else:
-                        why = f"its max_dpo {dpo} ns bounds the skew within {SKEW_GATE_FACTOR:g} x the skew bound {sb:.3f} ns"
+                        why = f"its max_dpo {dpo} ns{' (given for its clocks)' if by_clock else ''} bounds the skew within {SKEW_GATE_FACTOR:g} x the skew bound {sb:.3f} ns"
                 findings.append({"code": "CDCM-SKEW-MISSING", "level": level, "cell": b, "bits": e["n"],
                                  "clocks": f"{e['src_clock']} -> {e['dst_clock']}",
                                  "text": "hand-built multi-bit crossing with no set_bus_skew on its capture registers" + (f"; {why}" if why else "")})
