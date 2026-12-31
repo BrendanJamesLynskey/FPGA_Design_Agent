@@ -469,6 +469,12 @@ def _reads(mod: dict[str, Any], drv: dict[Any, tuple[str, str, int]], bits: list
     return out
 
 
+def _called_reset(mod: dict[str, Any], bit: Any) -> bool:
+    """True when any name the source gives this bit is a reset's, or when it has no name at all."""
+    names = [n for n, v in mod["netnames"].items() if not n.startswith("$") and bit in v["bits"]]
+    return not names or any(_RSTNAME.search(n) for n in names)
+
+
 def measured_level(net: _Net, frames: list[tuple[str, str]], uses: list[tuple[str, int]], cfg: dict[str, Any]) -> set[str] | None:
     """The names of the registers a signal clears, when the source shows that the signal is no reset; else None. ``net`` is the design after ``opt_dff``, ``frames``
     the module instance, ``uses`` its (cell, level) pairs. ALL of this must be seen:
@@ -478,7 +484,9 @@ def measured_level(net: _Net, frames: list[tuple[str, str]], uses: list[tuple[st
     2. it stays in the module that holds its register;
     3. at each level it clears exactly one register word, and each word is a stopwatch: what it takes next depends on itself and the signal alone, and it stops by
        itself (its enable depends on its own bits). A reset puts the state of a design in order; it does not merely start two stopwatches;
-    4. another register of the module reads it as plain data, and no register that it reaches is forced to a constant by either level."""
+    4. another register of the module reads it as plain data, always together with one of the stopwatches, and no register that it reaches is forced to a constant by
+       either level;
+    5. what the stopwatches alone decide clears nothing and does not leave the module: a counter that holds a design in reset for a while is a reset too."""
     mname = frames[-1][0]
     mod, drv = net.m[mname], net.drivers(mname)
     cells = mod["cells"]
@@ -506,7 +514,7 @@ def measured_level(net: _Net, frames: list[tuple[str, str]], uses: list[tuple[st
     for _ in range(16):
         m = at[-1][0]
         d = net.drivers(m).get(b)
-        if _RSTNAME.search(net.name(m, b)) or net.name(m, b) == "<unnamed net>":
+        if _called_reset(net.m[m], b):
             return None
         if d is None:
             p = next(((p, i) for p, pv in net.m[m]["ports"].items() if pv["direction"] == "input" for i, x in enumerate(pv["bits"]) if x == b), None)
@@ -534,6 +542,7 @@ def measured_level(net: _Net, frames: list[tuple[str, str]], uses: list[tuple[st
         return None
     # 3. one stopwatch at each level
     words = {cn for cn, _ in uses}
+    counts = {q for cn in words for q in cells[cn]["connections"]["Q"] if isinstance(q, int)}
     for cn in words:
         c = cells[cn]
         own = {q for q in c["connections"]["Q"] if isinstance(q, int)}
@@ -555,7 +564,7 @@ def measured_level(net: _Net, frames: list[tuple[str, str]], uses: list[tuple[st
             continue
         if not any(sig in _reads(mod, drv, cc[p]) for p in ins):
             continue
-        if c["type"] not in ("$dff", "$dffe", "$sdff", "$sdffe") or sig in _reads(mod, drv, cc["CLK"]):
+        if c["type"] not in ("$dff", "$dffe", "$sdff", "$sdffe") or sig in _reads(mod, drv, cc["CLK"]) or not counts & _reads(mod, drv, [x for p in ins for x in cc[p]]):
             return None
         pol = c["parameters"]
         for level in (0, 1):
@@ -564,17 +573,29 @@ def measured_level(net: _Net, frames: list[tuple[str, str]], uses: list[tuple[st
                 clear = _evaluate(mod, drv, cc["SRST"][0], {sig: level}) if "SRST" in cc else None
                 if clear is not None and "SRST" in cc and clear == _bit(pol.get("SRST_POLARITY", "1")):
                     return None
-                if en == ("EN" not in cc or _bit(pol.get("EN_POLARITY", "1"))) and any(_evaluate(mod, drv, x, {sig: level}) is not None for x in cc["D"]):
-                    if set(cc["D"]) != {sig}:         # a plain copy of the level is data, not a reset
-                        return None
+                on = _bit(pol.get("EN_POLARITY", "1"))
+                fixed = [x for x in cc["D"] if _evaluate(mod, drv, x, {sig: level}) is not None]
+                # it loads a constant for certain, or it may load one that only this level makes constant
+                if en == on and fixed or en is None and any(_evaluate(mod, drv, x, {}) is None for x in fixed):
+                    return None
             except (KeyError, RecursionError):
                 return None
         data = True
-    for v in mod["ports"].values():                   # what leaves the module through logic is not followed
-        if v["direction"] != "input" and sig in _reads(mod, drv, v["bits"]):
-            return None
-    for c in cells.values():
-        if not c["type"].startswith("$") and sig in _reads(mod, drv, [x for p, bs in c["connections"].items() if c.get("port_directions", {}).get(p) != "output" for x in bs]):
+    # 5. what the stopwatches alone decide: their bits, and the registers that take nothing else and keep nothing of their own
+    decided = counts | {sig}
+    regs = [(cn, c) for cn, c in cells.items() if c["type"].startswith("$") and ("dff" in c["type"] or "latch" in c["type"]) and cn not in words]
+    took = {cn: _reads(mod, drv, [x for p, bs in c["connections"].items() if c["port_directions"].get(p) != "output" and p != "CLK" for x in bs]) for cn, c in regs}
+    grew = True
+    while grew:
+        more = {q for cn, c in regs if took[cn] and took[cn] <= decided for q in c["connections"]["Q"] if isinstance(q, int)} - decided
+        decided |= more
+        grew = bool(more)
+    controls = [c["connections"][p] for _, c in regs for p in ("SRST", "ARST", "ALOAD", "SET", "CLR") if p in c["connections"]]
+    leaving = [[x] for v in mod["ports"].values() if v["direction"] != "input" for x in v["bits"]]
+    leaving += [[x] for c in cells.values() if not c["type"].startswith("$") for p, bs in c["connections"].items() if c.get("port_directions", {}).get(p) != "output" for x in bs]
+    for bits in controls + leaving:
+        r = _reads(mod, drv, bits)
+        if r and r <= decided or bits in leaving and sig in r:
             return None
     path = ".".join(f[1] for f in frames[1:])
     return {(path + "." if path else "") + net.name(mname, q) for cn in words for q in cells[cn]["connections"]["Q"]} if data else None

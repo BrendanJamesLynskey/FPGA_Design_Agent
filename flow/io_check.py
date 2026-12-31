@@ -289,7 +289,7 @@ def expected_delays(i: dict[str, Any]) -> dict[str, float] | None:
             b = float(ds.get("board_skew_ns", 0.0))
             return {"max": round(half - (float(ds["skew_after_ns"]) - b), 6),
                     "min": round(float(ds["skew_before_ns"]) - b, 6)}
-        ck = clock_trace_sign(i) * float(ds.get("clock_trace_ns", 0.0))
+        ck = clock_trace_sign(i) * (_clock_trace(ds) or 0.0)
         if i.get("direction") == "out":
             return {"max": round(float(ds["tsu_ns"]) + tmax + ck, 6), "min": round(-float(ds["th_ns"]) + tmin + ck, 6)}
         if "dv_before_ns" in ds:
@@ -298,6 +298,14 @@ def expected_delays(i: dict[str, Any]) -> dict[str, float] | None:
         if "skew_before_ns" in ds:
             return {"max": float(ds["skew_after_ns"]), "min": -float(ds["skew_before_ns"])}
         return {"max": round(float(ds["tco_max_ns"]) + tmax + ck, 6), "min": round(float(ds["tco_min_ns"]) + tmin + ck, 6)}
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _clock_trace(ds: dict[str, Any]) -> float | None:
+    """data_sheet ``clock_trace_ns``, or None when it is not given as a number."""
+    try:
+        return float(ds["clock_trace_ns"])
     except (KeyError, TypeError, ValueError):
         return None
 
@@ -327,10 +335,10 @@ def clock_trace_note(i: dict[str, Any]) -> str:
         way = "to the FPGA minus to the device" if i.get("direction") == "out" else "to the device minus to the FPGA"
         return (f"{said}The clock is judged as one board clock that reaches the FPGA and the device at the same moment. If it does not, add the difference of its two ways ({way}) to "
                 "data_sheet trace_min_ns and trace_max_ns; if one of the two devices sends the clock, declare kind: source_synchronous (the device sends it) or forwarded_clock (the FPGA does)")
-    if "clock_trace_ns" in ds:
+    if _clock_trace(ds) is not None:
         return ""
     who = "the device sends" if str(i.get("kind")) == "source_synchronous" else "the FPGA sends"
-    return (f"data_sheet clock_trace_ns is not declared: {who} the clock, and its way over the board belongs {'on top of' if sign > 0 else 'off'} both delays. Without it "
+    return (f"data_sheet clock_trace_ns is {'not a number' if 'clock_trace_ns' in ds else 'not declared'}: {who} the clock, and its way over the board belongs {'on top of' if sign > 0 else 'off'} both delays. Without it "
             f"{'-max is too small and can hide a setup' if sign > 0 else '-min is too large and can hide a hold'} violation. Declare it and compute both delays again")
 
 
@@ -344,7 +352,7 @@ def value_verdict(i: dict[str, Any], kind: str, value: float, want: float) -> tu
     if (value > want) == (kind == "max") and value * want >= 0:       # the other sign is a slip (fixture I3b), not a margin
         return "warn", "stricter than the data sheet asks: safe, and it costs margin"
     ds, sign = i.get("data_sheet") or {}, clock_trace_sign(i)
-    if sign and _single_edge_numbers(i) and "clock_trace_ns" not in ds:
+    if sign and _single_edge_numbers(i) and _clock_trace(ds) is None:
         tr = float(ds.get("trace_ns", 0.0))
         reach = float(ds.get(f"trace_{kind}_ns", tr))
         if -_TOL <= (value - want) * sign <= reach + _TOL:

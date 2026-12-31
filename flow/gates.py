@@ -454,7 +454,8 @@ def false_path_inputs(d: Path, stage: str, text: str, design: Path) -> tuple[set
             shown = "nothing reads it"
         elif n != first:
             shown = (f"of the {n} register or block pins it reaches, {first} are the first stage of a synchroniser: take it into one synchroniser (two or more ASYNC_REG registers in a "
-                     "row, only the next stage reading the first) and let the rest of the design read the synchroniser's output")
+                     "row, only the next stage reading the first) and let the rest of the design read the synchroniser's output. A reset that a reset synchroniser takes on its asynchronous controls is right as it is: "
+                     "mark that port async: true in spec.yaml, and the flow writes its constraint")
         else:
             shown = ""
         if named and not shown:

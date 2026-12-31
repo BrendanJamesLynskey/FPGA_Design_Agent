@@ -202,6 +202,13 @@ def test_a_clock_trace_nobody_gave_is_a_warning_that_names_it_and_convicts_nobod
     assert _run({**i, "data_sheet": {**i["data_sheet"], "clock_trace_ns": 0.0}}, mx, mn) == ([], [])
 
 
+@pytest.mark.parametrize("bad", [None, "0.5ns"])
+def test_a_clock_trace_that_is_no_number_is_said_and_the_delays_are_still_judged(bad: object) -> None:
+    i = _i("forwarded_clock", "out", clock_trace_ns=bad)
+    fails, warns = _run(i, 3.0, 0.5)
+    assert len(fails) == 2 and any("is not a number" in w for w in warns)
+
+
 def test_a_common_board_clock_is_said_to_be_judged_without_skew() -> None:
     fails, warns = _run(_i("system_synchronous", "out"), 4.6, -0.4)
     assert not fails and len(warns) == 1 and "same moment" in warns[0] and "trace_min_ns" in warns[0] and "is not used" not in warns[0]
