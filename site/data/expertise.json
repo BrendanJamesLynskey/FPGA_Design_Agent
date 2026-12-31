@@ -749,16 +749,16 @@
      "what": "Advisory (Brief 204a): clock uncertainty and hold skew over the guide's review thresholds, read from the timing paths."
     },
     {
-     "enforced": false,
+     "enforced": true,
      "file": "flow/clock_mux_check.py",
-     "gate": null,
+     "gate": "clock_mux_clean",
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/clock_mux_check.py",
-     "what": "The clock_mux check: a LUT on a clock path, a clock mux whose modes are still timed against each other, clock groups on the source clocks that hide real paths into or out of the mux fanout, and a BUFGCTRL chain longer than the cascade ring; advice for a case-analysed select, a CE-pin select, an external clock with IGNORE tied, and a needlessly deep tree. It runs in the check suite, not as a stage gate."
+     "what": "The clock_mux check: a LUT on a clock path, a clock mux whose modes are still timed against each other, clock groups on the source clocks that hide real paths into or out of the mux fanout, and a BUFGCTRL chain longer than the cascade ring; advice for a case-analysed select, a CE-pin select, an external clock with IGNORE tied, and a needlessly deep tree. It is a build gate after synthesis and after routing; no live run has met it yet."
     }
    ],
    "counts": {
     "checks": 6,
-    "enforced": 1,
+    "enforced": 2,
     "evidence": 4,
     "sections": 7,
     "skills": 12
@@ -912,7 +912,7 @@
    "figures": [],
    "gaps": [
     "The Clocking Wizard's own settings were compared with the flow's search on only a few target frequencies.",
-    "The clock-mux check reads a netlist dump made in the check suite's Vivado session; it is not a stage gate, and the CE-select glitch it warns about was not shown in simulation (the unisim model has no timing).",
+    "The clock-mux check has been a build gate since the end of December; no live run has met it, and the CE-select glitch it warns about was not shown in simulation (the unisim model has no timing).",
     "The December fixed set includes a glitch-free clock multiplexer, judged by the agent's own checks only; no clocking task with hidden tests has been run."
    ],
    "id": "clocking",
@@ -1027,6 +1027,13 @@
      "what": "Compares every pin and I/O standard in design.xdc with the board's master constraints file, and flags two ports on one pin. Run as the check_constraints tool."
     },
     {
+     "enforced": true,
+     "file": "flow/pin_checks.py",
+     "gate": "serial_reads_in_time",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/pin_checks.py",
+     "what": "Stops a build that samples a serial input before the device can have sent the bit, and, with a second gate, one that drives a serial clock, chip select or open-drain line uncleanly."
+    },
+    {
      "enforced": false,
      "file": "tools/inventory_check.py",
      "gate": null,
@@ -1035,8 +1042,8 @@
     }
    ],
    "counts": {
-    "checks": 2,
-    "enforced": 0,
+    "checks": 3,
+    "enforced": 1,
     "evidence": 0,
     "sections": 15,
     "skills": 40
@@ -1192,12 +1199,12 @@
    "gaps": [
     "The I/O delay and eye-scan procedures exist as skills, and the rig that would measure them is designed on paper only.",
     "The transceiver evidence in this project is the 10G link on the KR260 (the worked example), which a general coding agent built; no development run and no run of the fixed set covers a transceiver.",
-    "The pin and standard checks are a tool the agent can run, not a stage gate, so nothing in this area is enforced."
+    "The comparison of pins and standards with the board's file is a tool the agent can run, not a stage gate. The gates on pins that meet another chip are new since the end of December and are shown on planted faults only; no live run has met them."
    ],
    "id": "io",
-   "level": "knowledge",
-   "level_label": "Knowledge only",
-   "level_n": 1,
+   "level": "checked",
+   "level_label": "Checked by the flow",
+   "level_n": 3,
    "name": "I/O, primitives and transceivers",
    "skills": [
     {
@@ -26381,7 +26388,7 @@
  },
  "levels": [
   {
-   "areas": 3,
+   "areas": 2,
    "id": "knowledge",
    "label": "Knowledge only",
    "means": "Skills in the knowledge bank and nothing measured or enforced for this area yet."
@@ -26393,7 +26400,7 @@
    "means": "Committed results from Vivado runs (or the board) that the skills and checks rest on."
   },
   {
-   "areas": 6,
+   "areas": 7,
    "id": "checked",
    "label": "Checked by the flow",
    "means": "A stage gate of the flow enforces part of the area on every run that reaches it."
