@@ -276,7 +276,7 @@ can be sound: asynchronous resets on ordinary registers, and a real reset used a
 The delays of a synchronous interface are judged with the clock's way over the board (brief 519; the table is in [debug_playbook.md](debug_playbook.md), IO-CLOCK-TRACE). Before,
 an output's -max for a device that sends the clock, and its -min for a clock the FPGA sends, could be too weak by that trace and pass. The declaration has one figure for the
 clock (`clock_trace_ns`), so it cannot give a clock's shortest and longest way, or the two ways of a common board clock; and a `set_clock_latency` that already holds the
-trace is not seen. Edge-aligned DDR data has its own terms (`skew_before_ns`, `skew_after_ns`, `board_skew_ns`) and is not changed.
+trace is not seen. Edge-aligned DDR data has its own terms (`skew_before_ns`, `skew_after_ns`, `board_skew_ns`) and is not changed; `board_skew_ns` is a bound in either direction and takes its size off both sides, whatever its sign.
 
 ## Independent spec-only tests (brief 08f, `eval-2`)
 
