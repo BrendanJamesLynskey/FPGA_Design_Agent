@@ -59,6 +59,11 @@ proc iob_dump {out} {
                     set bref [get_property REF_NAME $buf]
                     set onet [get_nets -quiet -of_objects [get_pins -quiet -of_objects $buf -filter {DIRECTION == OUT && IS_CONNECTED}]]
                     set lp [iob__leaf_loads $onet]
+                    # brief 518: 7 series puts ZHOLD_DELAY (the ILOGIC's own zero-hold delay, UG471) between the buffer and an input register: part of the I/O block
+                    set zh [get_cells -quiet -of_objects $lp]
+                    if {[llength $lp] == 1 && [get_property REF_NAME $zh] eq "ZHOLD_DELAY"} {
+                        set lp [iob__leaf_loads [get_nets -quiet -of_objects [get_pins -quiet -of_objects $zh -filter {DIRECTION == OUT && IS_CONNECTED}]]]
+                    }
                     set refs {}
                     foreach c [get_cells -quiet -of_objects $lp] { lappend refs [get_property REF_NAME $c] }
                     if {[llength $refs]} { set loads [join $refs ","] }

@@ -9,6 +9,9 @@
 # IO|<port>|<in/out>|<max/min>|<slack>|<requirement>|<io delay>|<startpoint clock>|<endpoint clock>|<corner>|<uncertainty>
 #      the worst path from (input) or to (output) the port for that delay type; NOIO|<port>|<in/out>|<max/min> when
 #      Vivado has no such path (no delay of that type, a false path, a clock group)
+# INPUT|<port>|<endpoints>|<first stages>|<max delay datapath only>    (brief 518) for every input and inout port: how many pins its data reaches, how many of
+#      them are the D of a synchroniser's first stage (ASYNC_REG, and everything its Q reaches is an ASYNC_REG register), and how many Vivado bounds with
+#      set_max_delay -datapath_only. A port that reaches more than 64 pins is written with -1 for the last two (not looked at).
 # WORST|<setup/hold>|<slack>|<requirement>|<startpoint clock>|<endpoint clock>|<corner>|<uncertainty>|<pessimism>|<from>|<to>
 # ERROR|<what>|<message>
 # The file ends with "# end". Properties are the timing-path object's own (INPUT_DELAY, OUTPUT_DELAY, CORNER,
@@ -28,6 +31,36 @@ proc io__path {f kind port dir dt} {
     puts $f [join [list IO $port $dir $dt [get_property SLACK $p] [get_property REQUIREMENT $p] [io__v $iod] \
         [get_property -quiet STARTPOINT_CLOCK $p] [get_property -quiet ENDPOINT_CLOCK $p] [get_property -quiet CORNER $p] \
         [get_property -quiet UNCERTAINTY $p]] |]
+}
+
+proc io__first_stage {pin} {
+    set c [get_cells -quiet -of_objects $pin]
+    if {$c eq "" || [get_property REF_PIN_NAME $pin] ne "D" || ![string is true -strict [get_property -quiet ASYNC_REG $c]]} { return 0 }
+    set next [all_fanout -quiet -flat -endpoints_only [get_pins -quiet -of_objects $c -filter {REF_PIN_NAME == Q}]]
+    if {[llength $next] == 0} { return 0 }
+    foreach n $next {
+        if {[get_property -quiet CLASS $n] ne "pin" || [get_property REF_PIN_NAME $n] ne "D"} { return 0 }
+        if {![string is true -strict [get_property -quiet ASYNC_REG [get_cells -quiet -of_objects $n]]]} { return 0 }
+    }
+    return 1
+}
+
+proc io__input {f port} {
+    set own [get_property NAME $port]
+    set ends {}
+    foreach e [all_fanout -quiet -flat -endpoints_only $port] {
+        if {[get_property -quiet CLASS $e] eq "port" && [get_property NAME $e] eq $own} { continue }       ;# an inout pad is its own end
+        lappend ends $e
+    }
+    if {[llength $ends] > 64} { puts $f "INPUT|$port|[llength $ends]|-1|-1"; return }
+    set first 0; set dpo 0
+    foreach e $ends {
+        if {[get_property -quiet CLASS $e] ne "pin"} { continue }
+        incr first [io__first_stage $e]
+        set p [lindex [get_timing_paths -quiet -from $port -to $e -max_paths 1 -nworst 1] 0]
+        if {$p ne "" && [string match "*-datapath_only*" [get_property -quiet EXCEPTION $p]]} { incr dpo }
+    }
+    puts $f "INPUT|$port|[llength $ends]|$first|$dpo"
 }
 
 proc io_dump_paths {out} {
@@ -67,6 +100,9 @@ proc io_dump_paths {out} {
             }
             puts $f [join [list PORT $port $dir $iob $first $sync $prim] |]
             foreach dt {max min} { io__path $f IO $port $dir $dt }
+        }
+        foreach port [lsort [get_ports -quiet -filter {DIRECTION != OUT}]] {
+            if {[get_clocks -quiet -of_objects $port] eq ""} { io__input $f $port }
         }
         foreach {kind dt} {setup max hold min} {
             set p [lindex [get_timing_paths -quiet -delay_type $dt -max_paths 1 -nworst 1] 0]

@@ -86,6 +86,44 @@ proc fda_walk {net} {
     return [list deep "" "" $inv $path]
 }
 
+proc fda_chain_key {c} {
+    # what every stage of one reset synchroniser shares: the primitive, the clock net and the asynchronous control net, with their inversions; "" when the cell cannot be a stage
+    set ref [get_property REF_NAME $c]
+    if {$ref ni {FDCE FDPE} || [get_property -quiet ASYNC_REG $c] ni {1 TRUE}} { return "" }
+    set k $ref
+    foreach p [list C [expr {$ref eq "FDCE" ? "CLR" : "PRE"}]] {
+        lappend k [lsort [get_pins -quiet -leaf -of_objects [get_nets -quiet -of_objects [get_pins -quiet $c/$p]] -filter {DIRECTION == OUT}]] \
+            [get_nets -quiet -segments -top_net_of_hierarchical_group -of_objects [get_pins -quiet $c/$p]] [get_property -quiet IS_${p}_INVERTED $c]
+    }
+    if {[get_property -quiet IS_D_INVERTED $c] in {1 1'b1}} { return "" }
+    # always enabled
+    set ce [get_cells -quiet -of_objects [get_pins -quiet -leaf -of_objects [get_nets -quiet -of_objects [get_pins -quiet $c/CE]] -filter {DIRECTION == OUT}]]
+    if {[llength $ce] != 1 || [get_property REF_NAME $ce] ne "VCC"} { return "" }
+    return $k
+}
+
+proc fda_sync_chain {c} {
+    # brief 518: 1 when the register is a stage of a reset synchroniser by its shape, whatever module it is written in: two or more ASYNC_REG stages of one key,
+    # a constant into the first that is the opposite of what the control sets, D from the stage before, and only the second stage reading the first
+    set key [fda_chain_key $c]
+    if {$key eq ""} { return "" }
+    set at $c; set n 1
+    for {set i 0} {$i < 16} {incr i} {
+        set d [get_cells -quiet -of_objects [get_pins -quiet -leaf -of_objects [get_nets -quiet -of_objects [get_pins -quiet $at/D]] -filter {DIRECTION == OUT}]]
+        if {[llength $d] != 1} { return "" }
+        set dref [get_property REF_NAME $d]
+        if {$dref in {VCC GND}} {
+            if {$dref ne [expr {[get_property REF_NAME $c] eq "FDCE" ? "VCC" : "GND"}]} { return "" }
+            set loads [get_pins -quiet -leaf -of_objects [get_nets -quiet -of_objects [get_pins -quiet $at/Q]] -filter {DIRECTION == IN}]
+            if {[llength $loads] != 1 || [get_property REF_PIN_NAME $loads] ne "D" || [fda_chain_key [get_cells -quiet -of_objects $loads]] ne $key} { return "" }
+            return 1
+        }
+        if {[fda_chain_key $d] ne $key} { return "" }
+        set at $d
+    }
+    return ""
+}
+
 proc fda_reset_scan {fname} {
     # one TSV row per register with a reset pin that is not tied to a constant; DSP and block-RAM reset pins too (rows
     # with their primitive's name as ref), for the polarity and clock-domain rules. Written to a temporary file and
@@ -95,7 +133,7 @@ proc fda_reset_scan {fname} {
     global fda_scache
     array unset fda_scache
     set f [open $fname.part w]
-    puts $f [join {cell ref pin pin_inverted clock hier root_kind root root_ref root_inverted path root_clock root_async_reg root_hier d_ref q_refs sync_struct} "\t"]
+    puts $f [join {cell ref pin pin_inverted clock hier root_kind root root_ref root_inverted path root_clock root_async_reg root_hier d_ref q_refs sync_struct sync_chain} "\t"]
     array set walk {}
     array set clk {}
     set pinof [dict create FDRE R FDSE S FDCE CLR FDPE PRE LDCE CLR LDPE PRE]
@@ -139,7 +177,7 @@ proc fda_reset_scan {fname} {
             set qn [get_nets -quiet -of_objects [get_pins -quiet $c/Q]]
             if {$qn ne ""} { set qrefs [join [lsort -unique [get_property -quiet REF_NAME [get_cells -quiet -of_objects [get_pins -quiet -leaf -of_objects $qn -filter {DIRECTION == IN && REF_PIN_NAME !~ RST* && REF_PIN_NAME !~ *RST*}]]]] ","] }
         }
-        puts $f [join [list $c $ref $pn $pinv $clk($cnet) [fda_hier_refs $c] $kind $root $rref $rinv [join $path ">"] $rclk $rasync $rhier $dref $qrefs [fda_sync_struct $c]] "\t"]
+        puts $f [join [list $c $ref $pn $pinv $clk($cnet) [fda_hier_refs $c] $kind $root $rref $rinv [join $path ">"] $rclk $rasync $rhier $dref $qrefs [fda_sync_struct $c] [fda_sync_chain $c]] "\t"]
     }
     foreach c [get_cells -quiet -hierarchical -filter {IS_PRIMITIVE && (REF_NAME =~ DSP48* || REF_NAME =~ RAMB*)}] {
         set ref [get_property REF_NAME $c]
@@ -162,7 +200,7 @@ proc fda_reset_scan {fname} {
                 }
                 set rhier [fda_hier_refs $root]
             }
-            puts $f [join [list $c $ref $pn $pinv $cks [fda_hier_refs $c] $kind $root $rref $rinv [join $path ">"] $rclk $rasync $rhier "" "" [fda_sync_struct $c]] "\t"]
+            puts $f [join [list $c $ref $pn $pinv $cks [fda_hier_refs $c] $kind $root $rref $rinv [join $path ">"] $rclk $rasync $rhier "" "" [fda_sync_struct $c] ""] "\t"]
         }
     }
     close $f

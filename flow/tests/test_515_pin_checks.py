@@ -168,6 +168,18 @@ def test_no_pin_delays_is_never_a_pass(repo, judged):
         PC.parse_delays(DELAYS.replace("END\n", ""))
 
 
+@needs_elab
+def test_a_delay_file_that_lacks_one_pin_names_the_pin(repo, judged, tmp_path):
+    """Brief 518: the gate said "build again" of a build whose file was there and had no line for the sent clock."""
+    d = repo / "designs" / "x515_rd_async_t"
+    (tmp_path / "pin_checks.json").write_text(json.dumps(judged["rd_async_t"]))
+    clock = judged["rd_async_t"]["reads"][0]["clock"]
+    (tmp_path / "pin_delays_route.tsv").write_text("".join(ln for ln in DELAYS.splitlines(True) if clock not in ln))
+    g, warn = {}, []
+    gates._pins(tmp_path, "route", g, warn, d)
+    assert g == {} and f"the delay of {clock} inside the FPGA was not found" in warn[0]["note"] and "build again" not in warn[0]["note"]
+
+
 # ---- the faults are faults: the word is wrong with the device of the data sheet, and right in the twin ----------------------------------------------------------------------
 #: ports, launch edge, delay, the bits of the pattern that the LEDs must show
 DEVICE = {"rd_async": (".adc_cs_n(sel), .adc_sclk(sck), .adc_sdata(d)", "negedge", 41, 5), "rd_deep_sync": (".dev_cs_n(sel), .dev_clk(sck), .dev_di(), .dev_do(d)", "negedge", 16, 12),

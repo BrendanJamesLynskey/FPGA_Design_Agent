@@ -14,15 +14,18 @@ are asynchronous or slow. Fails on:
     IO-INVENTED       a non-zero delay on an asynchronous or slow port (button, switch, LED, UART...): these have no
                       timing relationship; the right constraint is a 0 ns placeholder and a commented false path
                       (brief 20 part A: the agent gave such ports made-up and negative delays)
-    IO-NO-FORMULA     a non-zero delay with no comment above it naming the data-sheet terms it comes from (tCO, tSU,
-                      tH, trace, skew, data valid)
+    IO-NO-FORMULA     (a warning since brief 518: no AMD guide asks for the comment) a non-zero delay with no comment above it
+                      naming the data-sheet terms it comes from (tCO, tSU, tH, trace, skew, data valid)
     IO-MIN-GT-MAX     -min larger than -max on the same port, clock and edge (fixture I3: Vivado says nothing)
     IO-REPLACED       a delay that a later line on the same ports and clock replaces because that line has no -add_delay
                       (I5b: the falling-edge lines of a DDR input written without -add_delay dropped the rising-edge ones)
     IO-MISSING-MINMAX a port of a synchronous interface without both -max and -min for each edge it uses (I2: with
                       -max only Vivado has no hold path from the port, and check_timing reports partial_input_delay)
     IO-PLACEHOLDER    a 0 ns placeholder, or a false path, on a port of a synchronous interface (I8)
-    IO-VALUE          a delay that differs from the interface's data-sheet formula (I3b, I4b: a wrong sign on -min)
+    IO-VALUE          a delay that asks for less than the interface's data-sheet formula (I3b, I4b: a wrong sign on -min). One
+                      that asks for more (a larger -max, a smaller -min, of the same sign) is safe and only a warning, and so is an input -max
+                      between the formula with and without the data's trace when the device sends the clock with the data
+                      (source_synchronous) and the declaration says nothing of the clock's trace (brief 518)
     IO-CLOCK          a delay relative to a clock other than the interface's, or a clock whose period differs from the
                       interface's (I7b, V2a, V5)
     IO-ASYNC-CLOCK    a delay on a port of an asynchronous interface (its device has its own oscillator) that has no
@@ -265,7 +268,8 @@ _DDR_PRIM = re.compile(r"^(IDDR|ODDR|IDDR_2CLK|IDDRE1|ODDRE1|ISERDESE[1-3]|OSERD
 
 def expected_delays(i: dict[str, Any]) -> dict[str, float] | None:
     """The -max and -min the interface's data sheet gives (None when it gives no numbers):
-    input, SDR: max = tCO_max + trace_max, min = tCO_min + trace_min; output: max = tSU + trace_max, min = -tH + trace_min;
+    input, SDR: max = tCO_max + trace_max, min = tCO_min + trace_min, each less clock_trace_ns, the way of a clock that the device
+      sends to the FPGA (UG949, input delay; brief 518); output: max = tSU + trace_max, min = -tH + trace_min;
     input, DDR centre-aligned (data valid before/after each edge): max = T/2 - dv_before, min = dv_after;
     input, DDR edge-aligned (skew before/after each edge): max = skew_after, min = -skew_before;
     output, DDR edge-aligned with a forwarded clock: max = T/2 - skew_after, min = +skew_before (an output's hold
@@ -290,9 +294,25 @@ def expected_delays(i: dict[str, Any]) -> dict[str, float] | None:
             return {"max": half - float(ds["dv_before_ns"]), "min": float(ds["dv_after_ns"])}
         if "skew_before_ns" in ds:
             return {"max": float(ds["skew_after_ns"]), "min": -float(ds["skew_before_ns"])}
-        return {"max": float(ds["tco_max_ns"]) + tmax, "min": float(ds["tco_min_ns"]) + tmin}
+        ck = float(ds.get("clock_trace_ns", 0.0))
+        return {"max": round(float(ds["tco_max_ns"]) + tmax - ck, 6), "min": round(float(ds["tco_min_ns"]) + tmin - ck, 6)}
     except (KeyError, TypeError, ValueError):
         return None
+
+
+def value_verdict(i: dict[str, Any], kind: str, value: float, want: float) -> tuple[str, str]:
+    """``("ok" | "warn" | "fail", why)`` for one SDR or DDR delay against the data-sheet formula (brief 518). A larger -max and a smaller -min ask more of the
+    design than the sheet does, for inputs and outputs alike: safe. The other side hides a violation: a failure, but for the one case where the formula itself
+    lacks a term: an input clocked by the device's own clock, whose way over the board cancels the data's (UG949) and was not declared."""
+    if abs(value - want) <= _TOL:
+        return "ok", ""
+    if (value > want) == (kind == "max") and value * want >= 0:       # the other sign is a slip (fixture I3b), not a margin
+        return "warn", "stricter than the data sheet asks: safe, and it costs margin"
+    ds = i.get("data_sheet") or {}
+    if (kind == "max" and i.get("kind") == "source_synchronous" and i.get("direction") != "out" and "tco_max_ns" in ds and "clock_trace_ns" not in ds
+            and value >= float(ds["tco_max_ns"]) - _TOL):
+        return "warn", "right only if the clock's trace is as long as the data's: declare data_sheet clock_trace_ns"
+    return "fail", ""
 
 
 def ddr_requirements(i: dict[str, Any]) -> dict[str, float] | None:
@@ -331,6 +351,9 @@ def static_findings(xdc: list[tuple[str, str]], slow_ports: list[str] | None = N
     """The rules that need only the XDC text (no Vivado): IO-INVENTED, IO-NO-FORMULA, IO-MIN-GT-MAX, IO-REPLACED, and a clock used
     by a delay before its create_clock (IO-CLOCK-ORDER: Vivado drops the delay with CRITICAL WARNING 12-4739)."""
     r = evaluate(None, "synth", xdc, [], async_ports, slow_ports)       # type: ignore[arg-type]
+    # the author of a constraint file is still told of a missing comment (the agent's rule FDA-CON-11); only the build's gate no longer stops on it
+    r["failures"] += [{"rule": w["code"], "file": x["file"], "line": x["line"], "text": x["text"], "message": w["note"]} for w in r["warnings"]
+                      for x in parse_xdc_delays(xdc)["delays"] if w["code"] == "IO-NO-FORMULA" and w["where"] == f"{x['file']}:{x['line']}"]
     out = [f for f in r["failures"] if f["rule"] in ("IO-INVENTED", "IO-NO-FORMULA", "IO-MIN-GT-MAX", "IO-REPLACED",
                                                      "IO-VCLK-UNRELATED")]
     parsed = parse_xdc_delays(xdc)
@@ -359,10 +382,15 @@ def evaluate(build_dir: Path | None, stage: str = "route", xdc_files: list[Path]
     slow_rx = [re.compile(p) for p in (slow_ports if slow_ports is not None else DEFAULT_SLOW)]
     async_set = {re.sub(r"\[.*$", "", a) for a in (async_ports or [])}
     fails: list[dict[str, Any]] = []
+    warns: list[dict[str, Any]] = []
 
     def fail(rule: str, where: dict[str, Any] | None, msg: str) -> None:
         w = where or {}
         fails.append({"rule": rule, "file": w.get("file"), "line": w.get("line"), "text": w.get("text"), "message": msg})
+
+    def warn(rule: str, where: dict[str, Any], msg: str) -> None:
+        warns.append({"name": "io_delay_advice", "stage": "post_route" if stage == "route" else "post_synth", "code": rule,
+                      "where": f"{where.get('file')}:{where.get('line')}", "note": msg})
 
     dump_p = dump or (d / f"io_paths_{stage}.txt" if d else None)
     io: dict[str, Any] | None = None
@@ -473,8 +501,8 @@ def evaluate(build_dir: Path | None, stage: str = "route", xdc_files: list[Path]
             fail("IO-INVENTED", x, f"{'input' if x['dir'] == 'in' else 'output'} delay {x['value']:g} ns on "
                  f"{', '.join(ps[:6])}, asynchronous or slow port(s) with no timing relationship")
         elif nonzero and not any(_FORMULA.search(c) for c in x["comments"]):
-            fail("IO-NO-FORMULA", x, f"delay {x['value']:g} ns with no comment above naming the data-sheet terms "
-                                     f"(tCO, tSU, tH, trace, skew, data valid) it is derived from")
+            warn("IO-NO-FORMULA", x, f"delay {x['value']:g} ns with no comment above naming the data-sheet terms "
+                                     f"(tCO, tSU, tH, trace, skew, data valid) it is derived from: write them there")
     for x in xdc["delays"]:
         if x.get("replaced_by"):
             fail("IO-REPLACED", x, f"replaced by line {x['replaced_by']}, which has no -add_delay: Vivado keeps only the later "
@@ -536,9 +564,10 @@ def evaluate(build_dir: Path | None, stage: str = "route", xdc_files: list[Path]
             if exp and have == {"max", "min"}:
                 for x in vals:
                     for k in x["kinds"]:
-                        if x["value"] is not None and abs(x["value"] - exp[k]) > _TOL:
-                            fail("IO-VALUE", x, f"interface {name}: -{k} {x['value']:g} ns, the data sheet gives "
-                                 f"{exp[k]:g} ns")
+                        v, why = value_verdict(i, k, x["value"], exp[k]) if x["value"] is not None else ("ok", "")
+                        if v != "ok":
+                            (fail if v == "fail" else warn)("IO-VALUE", x, f"interface {name}: -{k} {x['value']:g} ns, the data sheet and the declared "
+                                                            f"traces give {exp[k]:g} ns" + (f"; {why}" if why else ""))
         if i.get("ddr") and len(edges) < 2:
             fail("IO-MISSING-MINMAX", mine[0] if mine else None, f"interface {name} is DDR: delays are needed for both edges "
                  f"(-clock_fall -add_delay)")
@@ -587,7 +616,7 @@ def evaluate(build_dir: Path | None, stage: str = "route", xdc_files: list[Path]
                 if bad:
                     fail("IO-IOB", None, f"interface {name}: the register of {', '.join(bad[:4])} is not in the IOB")
         report.append(entry)
-    out: dict[str, Any] = {"stage": stage, "pass": not fails, "interfaces": report, "failures": fails,
+    out: dict[str, Any] = {"stage": stage, "pass": not fails, "interfaces": report, "failures": fails, "warnings": warns,
                            "delays": len(xdc["delays"])}
     if io:
         out["clocks"] = io["clocks"]

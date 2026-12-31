@@ -241,7 +241,8 @@ clock-interaction report that `flow/build.tcl` writes after synthesis and after 
 - They fail on: a LUT on a clock path (`CLKMUX-LUT`); the modes of a mux timed against each other (`CLKMUX-NO-GROUPS`); a clock group or false path that
   leaves a real path between an input clock's own registers and the mux output out of timing (`CLKMUX-SRC-GROUPED`); a chain of clock buffers longer than the
   cascade ring (`CLKMUX-CASCADE`). Vivado passes the third case with a positive slack, because the failing paths are no longer in the report.
-- A path that ends in a synchroniser's first stage, or reads a FIFO's distributed RAM, may be left out of timing and is no failure.
+- A path that ends in a synchroniser's first stage, or reads a FIFO's distributed RAM, may be left out of timing and is no failure. Nor is one that ends at the
+  select of a `BUFGMUX_CTRL` (a `BUFGCTRL` switched on S alone), which may change at any time (UG472); a select on the CE pins still is.
 - A design with no clock mux and no LUT on a clock has neither gate. A build without the dump, a dump cut off, or a mux on whose output no register is found (it feeds an
   MMCM or a black box) is "not judged", with the reason, in the build's warnings: never a pass, and never a failure by itself.
 - They do not see: whether the select changes at a safe time; a register marked `ASYNC_REG` that is no right synchroniser (the structural check above judges
@@ -249,6 +250,21 @@ clock-interaction report that `flow/build.tcl` writes after synthesis and after 
 
 The planted faults of the two gates of brief 500, each with its clean twin, are in `flow/tests/fixtures/edge_500/`. The fixtures that prove the first two checks are in `flow/tests/fixtures/cdc_mutants/` (rig mutants M1-M8, M10 and correct variants C1-C12);
 the table is `results/16_cdc_gate_2026_1/mutant_table.md` (re-measured on Vivado 2026.1, identical).
+
+### What the gates do not stop (brief 518)
+
+Finished designs by a builder who did not know the house style were stopped by findings that were untrue of them. The checks now say no more than they know:
+
+- **Reset synchronisers are known by their shape**, not only by their module's name: marked stages on one clock with one asynchronous control, a constant into the
+  first, and only the second stage reading the first. Everything they reset is judged as before.
+- **An input bounded by `set_max_delay -datapath_only`** and taken by synchronisers alone is not "partly constrained". The build names it in a warning
+  (`inputs_bounded_not_timed`), because nobody has then checked that it really has no timing relation.
+- **A register marked `IOB`** that sits in the I/O logic is where the mark asks for it, also behind the pin's own delay element.
+- **An I/O delay stricter than the data sheet** is a warning; one that hides a violation, or has the wrong sign, fails.
+- **A Gray bus bounded by its two clocks** is bounded; without `set_bus_skew` it is still named.
+
+Each of these has a planted fault beside it in `flow/tests/test_518_false_stops.py`. Still a failure on purpose, although the hardware can be sound: asynchronous resets
+on ordinary registers, one control signal used at both levels, and pins with a false path and no delay. AMD's guides ask for the other form.
 
 ## Independent spec-only tests (brief 08f, `eval-2`)
 

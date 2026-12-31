@@ -375,6 +375,27 @@ def forwarded_clock_ports_text(dump: str) -> set[str]:
     return out & {x.split("|")[1] for x in dump.splitlines() if x.startswith("PORT|")}
 
 
+def bounded_async_inputs(d: Path, stage: str) -> set[str]:
+    """Brief 518: the input ports that a ``set_max_delay -datapath_only`` bounds and that reach nothing but first stages of synchronisers, from flow/io_paths.tcl's
+    INPUT lines. check_timing puts such a port under partial_input_delay, though it has no input delay at all: UG903 gives this command for a path with no timing
+    relation, it checks no hold on purpose, and a synchroniser needs none."""
+    f = d / f"io_paths_{stage}.txt"
+    out = set()
+    for line in f.read_text(errors="replace").splitlines() if f.exists() else []:
+        x = line.split("|")
+        if x[0] == "INPUT" and len(x) == 5 and x[2] != "0" and x[2] == x[3] == x[4]:
+            out.add(x[1])
+    return out
+
+
+def _bounded_input_warning(ports: dict[str, list[str]], bounded: set[str], stage: str) -> list[dict[str, Any]]:
+    """The inputs the gate lets pass on that ground, named, with what nobody has checked."""
+    names = [p for p in ports.get("partial_input_delay", []) if p in bounded]
+    return [{"name": "inputs_bounded_not_timed", "stage": stage, "ports": names,
+             "note": "taken by a synchroniser and bounded by set_max_delay -datapath_only, so not timed against a clock: right for a signal with no fixed phase. If "
+                     "it answers a clock (its own or one this FPGA sends), declare it in io_interfaces so that its timing is judged"}] if names else []
+
+
 def unloaded_noclock_pins(d: Path) -> set[str]:
     """Brief 140: the output pins in check_timing's post-synthesis no_clock list that drive nothing (flow/build.tcl
     ``fda_unloaded_noclock``: pin direction out, net with no load pin). Nothing can be timed from them, so they are no endpoint."""
@@ -382,15 +403,19 @@ def unloaded_noclock_pins(d: Path) -> set[str]:
     return {ln.strip() for ln in f.read_text(errors="replace").splitlines() if ln.strip()} if f.is_file() else set()
 
 
-def unconstrained_ok(counts: dict[str, int], ports: dict[str, list[str]], fwd: set[str], unloaded: set[str] | frozenset = frozenset()) -> bool:
-    """Every check_timing unconstrained count is zero, except no_output_delay entries that are forwarded-clock ports and
-    no_clock entries that are output pins with no load (``unloaded``, post-synthesis only)."""
+def unconstrained_ok(counts: dict[str, int], ports: dict[str, list[str]], fwd: set[str], unloaded: set[str] | frozenset = frozenset(),
+                     bounded: set[str] | frozenset = frozenset()) -> bool:
+    """Every check_timing unconstrained count is zero, except no_output_delay entries that are forwarded-clock ports,
+    no_clock entries that are output pins with no load (``unloaded``, post-synthesis only) and partial_input_delay entries that are
+    :func:`bounded_async_inputs`."""
     for k in UNCONSTRAINED_CHECKS:
         n = counts.get(k, 0)
         if k == "no_output_delay" and n and fwd:
             n = len([p for p in ports.get(k, []) if p not in fwd]) if ports.get(k) else n
         if k == "no_clock" and n and unloaded:
             n = max(0, n - len([p for p in ports.get(k, []) if p in unloaded]))
+        if k == "partial_input_delay" and n and bounded:
+            n = max(0, n - len({p for p in ports.get(k, []) if p in bounded}))
         if n:
             return False
     return True
@@ -639,7 +664,7 @@ def _pins(d: Path, stage: str, g: dict[str, bool], warn: list[dict[str, Any]], d
                 why = bad.read_text(errors="replace").strip()[:300]
             elif t.is_file():
                 try:
-                    delays = PC.parse_delays(t.read_text(errors="replace"))
+                    delays, why = PC.parse_delays(t.read_text(errors="replace")), ""       # the file is there: judge_routed names the pin it lacks
                 except ValueError as e:
                     why = str(e)
             r = {PC.READS_ROUTED: PC.judge_routed(rec, delays, design, why)}
@@ -923,10 +948,11 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         d_s_gated = [r for r in d_s if not (routed_import_waived(d) and r["rule"] in ROUTED_IMPORT_DRC_WAIVED)]
         q_s = parse_qor_assessment(_read(d, "qor_assessment_synth.rpt")) if (d / "qor_assessment_synth.rpt").exists() else None
         g = {"post_synth_no_unconstrained_endpoints": unconstrained_ok(c_s, parse_check_timing_ports(c_s_text),
-                                                                       forwarded_clock_ports(d, "synth"), unloaded_noclock_pins(d)),
+                                                                       forwarded_clock_ports(d, "synth"), unloaded_noclock_pins(d),
+                                                                       bounded_async_inputs(d, "synth")),
              "post_synth_methodology_no_critical": _n_sev(m_s, "Critical Warning") == 0,
              "post_synth_drc_clean": _n_sev(d_s_gated, "Error") == 0 and _n_sev(d_s_gated, "Critical Warning") == 0}
-        warn: list[dict[str, Any]] = []
+        warn: list[dict[str, Any]] = _bounded_input_warning(parse_check_timing_ports(c_s_text), bounded_async_inputs(d, "synth"), "post_synth")
         if q_s is not None and q_s["score"] < QOR_SCORE_MIN:      # a warning, not a gate (docstring: QoR gate)
             warn.append({"name": "post_synth_qor_assessment", "stage": "post_synth", "score": q_s["score"], "min": QOR_SCORE_MIN,
                          "meaning": q_s["meaning"],
@@ -950,6 +976,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         exc_s = _exceptions(d, "synth", strict, g, "post_synth_exceptions_clean")
         warn = warn + _no_path_warnings(exc_s, "post_synth")
         io_s = _io(d, "synth", strict, g, "post_synth_io_constraints_clean")
+        warn += (io_s or {}).get("warnings", [])
         gt_s = _gt(d, g)                   # brief 56A: the GT gates, only for a design with a GT Wizard core
         rst_s = _resets(d, g)              # brief 71: the reset check, for a build made with the reset scan
         edge_s = _edge(d, g, warn)         # brief 500: asynchronous inputs, and the resets of both sides of a crossing
@@ -1020,7 +1047,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
             "hold": _slack_ok(timing["whs_ns"], timing["ths_ns"]),
             "pulse_width": _slack_ok(timing["wpws_ns"], timing["tpws_ns"]),
             "no_unconstrained_endpoints": unconstrained_ok(checks, parse_check_timing_ports(checks_text),
-                                                           forwarded_clock_ports(d, "route")),
+                                                           forwarded_clock_ports(d, "route"), bounded=bounded_async_inputs(d, "route")),
             # NSTD-1/UCIO-1 are critical warnings in report_drc but errors at write_bitstream
             "drc_clean": _n_sev(drc, "Error") == 0 and _n_sev(drc, "Critical Warning") == 0,
             "methodology_no_critical": _n_sev(meth, "Critical Warning") == 0,
@@ -1066,7 +1093,8 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
                                 "config_voltage": cfg_info,
                                 **({"iob_packing": iob_r} if iob_r is not None else {}),
                                 "cdc_margin": cdcm, "pins": pin_r, "clock_mux": cmx_r,
-                                "warnings": (io_r or {}).get("warnings", []) + cfg_warn + (iob_r or {}).get("warnings", [])
+                                "warnings": _bounded_input_warning(parse_check_timing_ports(checks_text), bounded_async_inputs(d, "route"), "post_route")
+                                + (io_r or {}).get("warnings", []) + cfg_warn + (iob_r or {}).get("warnings", [])
                                 + [{"name": f["code"], "stage": "post_route", **f} for f in (cdcm or {}).get("findings", [])
                                    if f["level"] == "advisory"],
                                 "unconstrained_ports": parse_check_timing_ports(checks_text)}

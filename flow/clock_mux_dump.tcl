@@ -46,6 +46,24 @@ proc _cm_const {pin} {
   if {$t eq "POWER"} { return 1 }
   return "-"
 }
+proc _cm_free_select {c ep} {
+  # brief 518: 1 when the path ends at the select of a BUFGCTRL wired as a BUFGMUX_CTRL: S0 and S1 from one driver, both CE at 1, both IGNORE at 0. UG472: its S can
+  # switch anytime without causing a glitch, so there is nothing to time there. A select on CE, two separate selects or an IGNORE in use stays a real end.
+  if {$c eq "" || [get_property REF_NAME $c] ne "BUFGCTRL" || ![regexp {/S[01]$} $ep]} { return 0 }
+  foreach {pin want} {CE0 1 CE1 1 IGNORE0 0 IGNORE1 0} {
+    set p [get_pins -quiet $c/$pin]
+    set k [get_cells -quiet -of_objects [get_pins -quiet -leaf -of_objects [get_nets -quiet -of_objects $p] -filter {DIRECTION == OUT}]]
+    if {[llength $k] != 1} { return 0 }
+    set v [string map {VCC 1 GND 0} [get_property REF_NAME $k]]
+    if {[get_property -quiet IS_${pin}_INVERTED $c] in {1 1'b1} && $v in {0 1}} { set v [expr {!$v}] }
+    if {$v ne $want} { return 0 }
+  }
+  set d {}
+  foreach pin {S0 S1} { lappend d [get_pins -quiet -leaf -of_objects [get_nets -quiet -of_objects [get_pins -quiet $c/$pin]] -filter {DIRECTION == OUT}] }
+  if {[lindex $d 0] eq "" || [lindex $d 0] ne [lindex $d 1]} { return 0 }
+  return [expr {[get_property -quiet IS_S0_INVERTED $c] ne [get_property -quiet IS_S1_INVERTED $c]}]
+}
+
 proc _cm_hidden {fh name dir from to nmodes} {
   # the ignored paths from the cells <from> to the cells <to>; returns "" or why the list is not complete
   set limit 20000
@@ -61,6 +79,7 @@ proc _cm_hidden {fh name dir from to nmodes} {
     set s [get_cells -quiet -of_objects [get_pins -quiet $sp]]
     set safe 0
     if {$c ne "" && [get_property -quiet ASYNC_REG $c] in {1 TRUE} && ![string match *dest_graysync_ff* $ep]} { set safe 1 }
+    if {[_cm_free_select $c $ep]} { set safe 1 }
     if {$s ne "" && [regexp {^RAM(D|S|32|64|128|256|512)} [get_property REF_NAME $s]]} { set safe 1 }
     set k [list $cs $ce [get_property EXCEPTION $p]]
     if {![dict exists $rows $k]} { dict set rows $k [list 0 0 $sp $ep] }
