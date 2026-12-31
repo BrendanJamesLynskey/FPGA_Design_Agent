@@ -8,12 +8,17 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Protocol
 
 REPO = Path(__file__).resolve().parents[3]
-VIVADO = os.environ.get("FDA_VIVADO", "/opt/Xilinx/2025.2/Vivado/bin/vivado")
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+from flow.version_pin import vivado_path  # noqa: E402
+
+VIVADO = os.environ.get("FDA_VIVADO") or vivado_path()
 
 
 class Bus(Protocol):

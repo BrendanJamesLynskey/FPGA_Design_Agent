@@ -49,3 +49,15 @@ def test_vivado_path_has_one_source():
         if "tests" in f.parts or f.name == "version_pin.py":
             continue
         assert "Xilinx/20" not in f.read_text(errors="replace"), f
+
+
+def test_no_program_names_an_old_vivado_install():
+    """Brief 523: programs take the install path from flow/version_pin.py; an older release named in one breaks when that release is removed."""
+    import re
+    import subprocess
+    root = Path(__file__).resolve().parents[2]
+    files = subprocess.run(["git", "ls-files", "*.py", "*.sh", "*.tcl", "*.yml", "*Makefile"], cwd=root, capture_output=True, text=True, check=True).stdout.split("\n")
+    allowed = {"flow/tests/test_21_version_record.py", "flow/tests/test_33_build_cache.py"}      # strings only: no file is opened
+    old = re.compile(r"/opt/Xilinx/(?!" + re.escape(version_pin.DEFAULT_VIVADO_VERSION) + r")\d{4}\.\d")
+    bad = [f for f in files if f and not f.startswith("results/") and f not in allowed and old.search((root / f).read_text(errors="replace"))]
+    assert not bad, bad

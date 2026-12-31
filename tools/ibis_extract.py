@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Derive a compact output-driver data set from the IBIS files AMD ships with Vivado (brief 155).
 
-    python3 tools/ibis_extract.py [--root /opt/Xilinx/2025.2/data/parts/xilinx] [--out flow/offchip_data/driver_models.json]
+    python3 tools/ibis_extract.py [--root /opt/Xilinx/2026.1/data/parts/xilinx] [--out flow/offchip_data/driver_models.json]
 
 The IBIS files (``artix7.ibs``, ``zynq.ibs``, ``zynquplus.ibs``, under ``<root>/<family>/public/ibis/``) are AMD's own
 data and carry AMD's copyright and disclaimer, so the files themselves are never committed. This script reads them from
@@ -24,7 +24,7 @@ import re
 import sys
 from pathlib import Path
 
-DEFAULT_ROOT = Path("/opt/Xilinx/2025.2/data/parts/xilinx")
+DEFAULT_ROOT = Path("/opt/Xilinx/2026.1/data/parts/xilinx")
 FILES = {"artix7": "artix7/public/ibis/artix7.ibs", "zynq": "zynq/public/ibis/zynq.ibs",
          "zynquplus": "zynquplus/public/ibis/zynquplus.ibs"}
 #: (file key, model-name regex) selecting the models kept; group 1 = standard, 2 = slew letter, 3 = drive or impedance

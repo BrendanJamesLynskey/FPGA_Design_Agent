@@ -280,7 +280,7 @@ def test_committed_fixture_check_bounds():
             assert r["rms_error_pct_of_final"] < 20.0, (key, c, r)
 
 
-IBIS_A7 = Path("/opt/Xilinx/2025.2/data/parts/xilinx/artix7/public/ibis/artix7.ibs")
+IBIS_A7 = Path("/opt/Xilinx/2026.1/data/parts/xilinx/artix7/public/ibis/artix7.ibs")
 
 
 @pytest.mark.skipif(not IBIS_A7.is_file(), reason="Vivado's IBIS files are not on this machine")

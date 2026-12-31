@@ -282,7 +282,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("build")
     p.add_argument("workdir", type=Path)
     p.add_argument("--mem", default="8G")
-    p.add_argument("--vivado", default=None, help="the vivado executable (default: the repo's pinned Vivado); e.g. /opt/Xilinx/2025.2/Vivado/bin/vivado")
+    p.add_argument("--vivado", default=None, help="the vivado executable (default: the repo's pinned Vivado); e.g. /opt/Xilinx/2026.1/Vivado/bin/vivado")
     p = sub.add_parser("package")
     p.add_argument("workdir", type=Path)
     p.add_argument("outdir", type=Path)
