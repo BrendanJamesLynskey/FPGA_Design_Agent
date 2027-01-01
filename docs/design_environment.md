@@ -175,6 +175,8 @@ evidence (section 6). Rewind stays as it is: check out the stage's commit and ve
 
 ## 3. Phase 0: the grill-me session
 
+The name comes from Matt Pocock's "grill me" skill ([mattpocock/skills](https://github.com/mattpocock/skills), MIT licence).
+
 The interview (`agent/graph/interview.py`) becomes a structured spec session in four passes. Each pass ends with a
 review the user approves (the existing `node_review` interrupt).
 
