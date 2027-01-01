@@ -150,7 +150,7 @@ def test_the_child_is_told_the_board_lock_is_held(tmp_path, monkeypatch):
 #: run a vendor tool or design code go through ``flow.seal``. A new file that starts a program fails this test until it is classed here
 SPAWNS = {
     "sealed": ("flow/seal.py", "agent/core/runner.py", "agent/graph/closure_task.py", "agent/graph/ip_closure_task.py", "agent/repro/tools.py",
-               "flow/checks/__init__.py", "flow/checks/elab.py", "flow/checks/portable.py", "flow/eqy_gate.py", "flow/hw.py", "flow/latency/model.py",
+               "flow/checks/__init__.py", "flow/checks/elab.py", "flow/checks/portable.py", "flow/declared_first.py", "flow/eqy_gate.py", "flow/hw.py", "flow/latency/model.py",
                "flow/latency/netlist.py", "flow/lint_ruleset.py", "flow/oss_synth.py", "flow/standards_check.py", "flow/sva_req.py", "flow/vhdl.py"),
     # git, a version or a fixed viewer/query: no design code, no vendor run
     "fixed": ("agent/core/skill_admission.py", "agent/core/tools.py", "agent/graph/latency_loop.py", "agent/graph/review.py", "agent/graph/run.py", "agent/graph/snapshot.py",
