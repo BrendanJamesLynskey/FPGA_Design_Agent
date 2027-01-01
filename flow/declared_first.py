@@ -15,6 +15,7 @@ Exit 1 with one line a finding (file, line, the mend); exit 0 otherwise, also wh
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -24,6 +25,9 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:                           # run as a script
+    sys.path.insert(0, str(ROOT))
+from flow import seal  # noqa: E402
 
 _MSG = re.compile(r"^ERROR: \[VRFC (10-\d+)\] (.*) \[(.+):(\d+)\]\s*$", re.M)
 _USED_ABOVE = re.compile(r"^(?:identifier|type) '(.+?)' is used before its declaration")        # 10-3380, 10-3762: at the use
@@ -96,8 +100,10 @@ def run(files: list[Path], xvlog: str, timeout: int = 300) -> str:
         incs = "".join(f' --include "{d}"' for d in sorted({str(f.parent) for f in files}))
         prj = "".join(f'{"sv" if f.suffix == ".sv" else "verilog"} work "{f}"{incs}\n' for f in files)
         (Path(work) / "sources.prj").write_text(prj)
-        r = subprocess.run([xvlog, "--nolog", "-prj", "sources.prj"], cwd=work, capture_output=True, text=True, errors="replace",
-                           timeout=timeout)
+        # brief 395: xvlog reads design files, so it runs sealed: it may write its work folder and read the sources and Vivado
+        r = seal.run([xvlog, "--nolog", "-prj", "sources.prj"], write=[work], read=sorted({f.parent for f in files}), cwd=work,
+                     env={**os.environ, "VIVADO": str(Path(xvlog).with_name("vivado"))}, capture_output=True, text=True,
+                     errors="replace", timeout=timeout)
     return r.stdout + r.stderr
 
 
