@@ -126,6 +126,10 @@ run_variant() {
   local prep
   prep="$("$PY" "$ROOT/flow/prepare.py" "$DESIGN" --variant "$variant" --out "$out")" || step_failed "preparing the build (flow/prepare.py)"
   echo "$prep" >"$out/prepare.json" || step_failed "writing $out/prepare.json"
+  # brief 530: a name used above its declaration passes synthesis with a warning and fails the first simulation in Vivado, so xvlog
+  # reads the sources before anything is built (flow/declared_first.py, docs/declared_first.md). Here, after the earlier build was
+  # moved aside, so that a refusal is never read as that build's result.
+  "$PY" "$ROOT/flow/declared_first.py" "$DESIGN" --vivado "$VIVADO" || die "$REL: a name is used above its declaration, so Vivado was not run. See the message above."
   # brief 337B1: build.yaml firmware: is compiled and checked before anything else, so a bad image costs no Vivado run
   if [ -f "$out/soc.json" ]; then (cd "$ROOT" && "$PY" -m flow.softcpu.firmware "$out" --vivado "$VIVADO") || die "$REL: the firmware was refused"; fi
   # the build manifest (flow/manifest.py) and the build ID, appended to inputs.tcl before the cache decision so that the
