@@ -9,12 +9,15 @@ warning, and Verilator, Icarus and this repository's other checks pass it. The r
 and a name used inside a generate block above its declaration at module level are both accepted (measured on 2026.1,
 ``docs/declared_first.md``). Only xvlog's messages about declaration order count; its other messages are left to the build.
 
+Files built before this check are listed by hash in ``declared_first_known.yaml`` and get a warning while they are unchanged.
+
 Exit 1 with one line a finding (file, line, the mend); exit 0 otherwise, also when xvlog could not be run (said in the output).
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import re
 import subprocess
@@ -83,6 +86,14 @@ def message(f: dict, root: Path = ROOT) -> str:
             f"({f['id']}): declare it above line {f['line']}")
 
 
+def known(path: str, root: Path = ROOT, table: Path = Path(__file__).with_name("declared_first_known.yaml")) -> bool:
+    """Whether ``path`` is listed as built before this check, and is still the listed file."""
+    f = Path(path).resolve()
+    if not f.is_relative_to(root) or not f.is_file():
+        return False
+    return (yaml.safe_load(table.read_text()) or {}).get(f.relative_to(root).as_posix()) == hashlib.sha256(f.read_bytes()).hexdigest()
+
+
 def sources(design: Path, root: Path = ROOT) -> list[Path]:
     """The Verilog and SystemVerilog files build.yaml names, packages and interfaces first."""
     try:
@@ -124,9 +135,10 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, subprocess.TimeoutExpired) as e:
         print(f"declared_first: not judged: xvlog did not run ({type(e).__name__})")
         return 0
+    stops = [f for f in found if not known(f["file"])]
     for f in found:
-        print("declared_first: " + message(f), file=sys.stderr)
-    return 1 if found else 0
+        print("declared_first: " + ("" if f in stops else "warning (built before this check, file unchanged): ") + message(f), file=sys.stderr)
+    return 1 if stops else 0
 
 
 if __name__ == "__main__":

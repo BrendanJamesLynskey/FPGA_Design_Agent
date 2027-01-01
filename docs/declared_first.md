@@ -33,3 +33,7 @@ put in a continuous assignment, a port connection, a clocked always block and an
 - The slang front end of `flow/checks/elab.py` keeps `--allow-use-before-declare`. Without it slang also refuses the generate-block form,
   which `xvlog` accepts, and the reset and pin checks would stop reading sources that synthesis takes.
 - The Quartus flow is not checked.
+- Six files in this repository had the fault before the check existed. They are listed by hash in `flow/declared_first_known.yaml` and get a
+  warning, because moving the line changes no hardware but would make their recorded evidence stale. An entry holds only while its file is
+  unchanged: after any edit the build stops until the declaration is moved up. A second fault in such a file, or in one read after it, can
+  stay hidden until then.

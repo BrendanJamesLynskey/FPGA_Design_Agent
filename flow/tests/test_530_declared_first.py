@@ -113,6 +113,21 @@ def test_xvlogs_other_refusals_are_left_to_the_build(tmp_path, recorded):
     assert D.findings(recorded.replace("{f}", str(f))) == []
 
 
+def test_a_known_file_is_excused_only_while_unchanged(tmp_path):
+    """Every listed file is still the listed one; a changed copy, and a file not listed, are not excused."""
+    import yaml
+    table = yaml.safe_load((ROOT / "flow" / "declared_first_known.yaml").read_text())
+    for rel in table:
+        assert D.known(str(ROOT / rel)), f"{rel} was edited: move the declaration up and delete its entry"
+        copy = tmp_path / rel
+        copy.parent.mkdir(parents=True)
+        shutil.copy(ROOT / rel, copy)
+        assert D.known(str(copy), tmp_path)
+        copy.write_text(copy.read_text() + "\n")
+        assert not D.known(str(copy), tmp_path)
+    assert not D.known(str(ROOT / "flow" / "declared_first.py"))
+
+
 @needs_xvlog
 @pytest.mark.parametrize("name", PLANTED)
 def test_xvlog_refuses_the_planted_form(tmp_path, name):
