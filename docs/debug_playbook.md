@@ -50,8 +50,8 @@ logic. Ross resolves its "group 1" checks first for the same reason: clock fixes
 |---|---|---|
 | `no_clock` | register clock pins reached by no clock | add the primary `create_clock`; avoid clocks made in logic (TIMING-17) |
 | `unconstrained_internal_endpoints` | endpoints with no requirement | same causes as `no_clock` |
-| `no_input_delay` / `no_output_delay` | ports with no I/O delay | add `set_input_delay`/`set_output_delay`; for asynchronous pins add a zero delay **and** a false path: in this flow a false path alone still counts (see `designs/t1_dimmer_counter/design.xdc`) |
-| `partial_input_delay` / `partial_output_delay` | min or max (or one edge) missing | give both. Vivado also lists an input that has only a `set_max_delay -datapath_only`; the gate lets it pass when nothing but synchronisers take the pin, and names it in a warning |
+| `no_input_delay` / `no_output_delay` | ports with no I/O delay | add `set_input_delay`/`set_output_delay`; for asynchronous pins (an output too: a relay, a lamp) mark the port `async: true` in spec.yaml and the flow writes both lines, or add a zero delay **and** a false path: in this flow a false path alone still counts (see `designs/t1_dimmer_counter/design.xdc`) |
+| `partial_input_delay` / `partial_output_delay` | min or max (or one edge) missing | give both. Vivado also lists an input that has only a `set_max_delay -datapath_only`; the gate lets it pass when nothing but synchronisers take the pin, or when both delays are given beside the bound (`inputs_hold_not_checked`: then the hold of that pin is not checked), and names it in a warning |
 | `multiple_clock` | more than one clock reaches a register | usually a clock mux; constrain with `set_clock_groups -physically_exclusive` or case analysis |
 | `loops`, `latch_loops` | combinational loops | remove in RTL (TIMING-23) |
 
@@ -61,7 +61,8 @@ Each failure names the XDC file and line. Measured on Vivado 2026.1 (`results/20
 
 | Finding | What it usually means | What to try |
 |---|---|---|
-| EXC-XDC-MSG (Vivado 12-4739) | a `get_cells`/`get_pins` in the exception matched nothing (a typo, or a name synthesis changed), so Vivado dropped the exception | read the post-synthesis cell names (`report name=utilization_synth.rpt`, the timing report's path) and fix the pattern |
+| EXC-XDC-MSG (Vivado 12-4739) | a `get_cells`/`get_pins` in the exception matched nothing (a typo, or a name synthesis changed), so Vivado dropped the exception. Only the last read of the file counts: a line that an earlier read could not resolve and the last one could is information (EXC-XDC-EARLY-READ) | read the post-synthesis cell names (`report name=utilization_synth.rpt`, the timing report's path) and fix the pattern |
+| XDC-LINE-MSG | the same for a line that is no exception: a delay, a clock or a property whose object was not found at the last read. A property that synthesis uses (`DONT_TOUCH`, `MAX_FANOUT`) fails too when only the last read found its object: that is after synthesis | name an object that exists at that stage, or put the attribute in the RTL |
 | EXC-IGNORED "Non-existent path" / EXC-NO-PATH | the objects exist but no timing path joins them | the exception is aimed at the wrong registers; find the real start and end points |
 | EXC-IGNORED "Totally overridden ... by CG", TIMING-24 | a clock group (or a false path) beats the max delay or multicycle | a clock group overrides every exception between its clocks: drop the group and keep the max delay, or the reverse |
 | TIMING-47 | false path, clock group or datapath-only max delay between clocks from one MMCM | the clocks are synchronous: let the tool time the path, or use a real CDC circuit and constrain it as one |
@@ -85,7 +86,7 @@ Each failure names the XDC file and line. Measured on Vivado 2026.1 (`results/20
 | IO-ASYNC-CLOCK | the device has its own oscillator; a virtual clock "times" it but there is no fixed phase | a synchroniser or FIFO, and a clock-group or false-path decision instead of a delay |
 | IO-IOB | an interface register was not packed into the I/O block | `(* IOB = "TRUE" *)` (or `set_property IOB TRUE`) on a register that the pad alone drives (input) or that drives only the pad (output) |
 | IOB-NOT-PACKED (HDL-IO-01) | a register marked `IOB TRUE`, or in an interface declared `iob: true`, is not in the I/O block; the finding names the cell and Vivado's reason (its critical warning, else what the netlist shows) | remove the gate between the pad and the input register, or between the output register and the pad (register the pad value first and apply the gate after it), then re-run; unmarked registers beside a synchronous interface are advice (IOB-UNMARKED) |
-| EXC-XDC-MSG (12-4739) on a delay | a virtual clock used before its `create_clock` (FDA-CON-13): the delay was dropped | define every virtual clock before the delays that use it |
+| XDC-LINE-MSG (12-4739) on a delay | a virtual clock used before its `create_clock` (FDA-CON-13): the delay was dropped | define every virtual clock before the delays that use it |
 
 ## Methodology checks (`methodology.rpt`)
 

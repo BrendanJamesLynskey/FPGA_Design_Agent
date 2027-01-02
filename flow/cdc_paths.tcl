@@ -12,6 +12,41 @@
 # differ (a generated clock follows its master). Costs one all_fanin per capture pin: a design with one clock writes only
 # its header.
 
+# brief 531: for a D pin that two or more registers ``name[word][bit]`` of another clock reach (a FIFO store made of registers), one more line:
+# STORE|<capture cell>|D|<store>|<registers of the store>|<other crossing registers>|<crossing paths with set_max_delay -datapath_only>|<own-clock registers that
+#       choose or enable it>        (-1 for the bounded paths: more than 256 registers, not looked at)
+# and the header line "# stores v1" in every file that looked for them.
+
+proc cdc_store_of {name} {
+    if {[regexp {^(.*?[^\]])((?:\[[^\[\]]+\])+)$} $name -> st idx] && [regexp -all {\[} $idx] >= 2} { return $st }
+    return ""
+}
+
+proc cdc_store_line {f c p cross own} {
+    set n [dict create]
+    foreach x $cross {
+        set st [cdc_store_of [get_property NAME [lindex $x 0]]]
+        if {$st ne ""} { dict incr n $st }
+    }
+    set store [cdc_store_of [get_property NAME [lindex [lindex $cross 0] 0]]]
+    if {$store eq "" || [dict get $n $store] < 2} { return }
+    set bounded 0
+    if {[llength $cross] > 256} { set bounded -1 } else {
+        foreach x $cross {
+            set tp [lindex [get_timing_paths -quiet -from [lindex $x 0] -to $p -max_paths 1 -nworst 1] 0]
+            if {$tp ne "" && [string match "*-datapath_only*" [get_property -quiet EXCEPTION $tp]]} { incr bounded }
+        }
+    }
+    set ce [get_pins -quiet -of_objects $c -filter {REF_PIN_NAME == CE}]
+    if {$ce ne ""} {
+        foreach s [get_cells -quiet -of_objects [all_fanin -quiet -startpoints_only -flat $ce]] {
+            if {[cdc_cell_clock $s] ne "" && [cdc_root_clock [cdc_cell_clock $s]] eq [cdc_root_clock [cdc_cell_clock $c]]} { lappend own [get_property NAME $s] }
+        }
+    }
+    set k [dict get $n $store]
+    puts $f "STORE|[get_property NAME $c]|D|$store|$k|[expr {[llength $cross] - $k}]|$bounded|[join [lsort -unique $own] ,]"
+}
+
 proc cdc_root_clock {c} {
     set c [get_clocks -quiet $c]
     set n 0
@@ -44,6 +79,7 @@ proc cdc_q_loads {cell} {
 proc cdc_dump_paths {file} {
     set f [open $file w]
     puts $f "# cdc_paths v1"
+    puts $f "# stores v1"
     set clocks [get_clocks -quiet]
     foreach c $clocks {
         puts $f "CLOCK|[get_property NAME $c]|[get_property PERIOD $c]|[cdc_root_clock $c]"
@@ -64,10 +100,11 @@ proc cdc_dump_paths {file} {
             if {$sps eq ""} { continue }
             set scells [get_cells -quiet -of_objects $sps]
             set cross {}
+            set own {}
             foreach sc $scells {
                 set sclk [cdc_cell_clock $sc]
                 if {$sclk eq ""} { continue }
-                if {[cdc_root_clock $sclk] ne $droot} { lappend cross [list $sc $sclk] }
+                if {[cdc_root_clock $sclk] ne $droot} { lappend cross [list $sc $sclk] } else { lappend own [get_property NAME $sc] }
             }
             if {$cross eq ""} { continue }
             # the synchroniser chain behind this capture cell
@@ -96,6 +133,7 @@ proc cdc_dump_paths {file} {
             }
             lassign [lindex $cross 0] sc sclk
             puts $f "PATH|[get_property NAME $c]|[get_property REF_NAME $c]|$pn|$dclk|$ar|[get_property NAME $sc]|[get_property REF_NAME $sc]|$sclk|[llength $scells]|$chain|$nloads|[join $sinks ,]"
+            if {$pn eq "D" && [llength $cross] > 1} { cdc_store_line $f $c $p $cross $own }
             } err]
             if {$rc == 1} { puts $f "ERROR|[get_property NAME $c]|$pn|[string map {\n { }} $err]" }
         }

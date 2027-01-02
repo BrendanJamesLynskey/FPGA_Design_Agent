@@ -17,8 +17,11 @@ log (``vivado.log``) for constraint messages raised while reading the XDC. It fa
     EXC-IGNORED     an exception in report_exceptions -ignored (overridden by a higher-priority one, or no path)
     EXC-NO-PATH     an exception that covers no endpoint (report_exceptions -coverage: Endpoints 0)
     (exceptions of AMD's debug cores are not failures: EXC-IGNORED-DEBUG-IP below, brief 45)
-    EXC-XDC-MSG     a CRITICAL WARNING or ERROR from reading an XDC exception line (an empty object list drops the
-                    exception: brief 20 E6, Vivado 12-4739)
+    EXC-XDC-MSG     a CRITICAL WARNING or ERROR from the LAST read of an XDC exception line (an empty object list drops the
+                    exception: brief 20 E6, Vivado 12-4739). Vivado reads an XDC file more than once; an earlier read that found nothing
+                    is information only when the last one is clean (EXC-XDC-EARLY-READ, brief 531: see ``split_by_last_read``)
+    XDC-LINE-MSG    the same for a line that is no timing exception (a delay, a clock, a property): no exception was dropped, the line
+                    itself did nothing, or came too late for synthesis (brief 531)
     TIMING-29/46/47 the methodology rules for an inconsistent multicycle pair, a multicycle with tied CE pins, and a
                     false path / clock group / datapath-only max delay between synchronous clocks (Warnings in
                     Vivado 2026.1; gate failures here)
@@ -412,6 +415,81 @@ def xdc_messages(log_text: str) -> list[dict[str, Any]]:
     return out
 
 
+#: brief 531. The commands that are timing exceptions (only of these may it be said that "the exception was dropped"), the other timing commands (applied as
+#: the last read finds their objects), and the properties that only placement and routing use. Any other property that synthesis could not set came too late.
+EXCEPTION_COMMANDS = ("set_false_path", "set_max_delay", "set_min_delay", "set_multicycle_path", "set_clock_groups", "set_bus_skew", "set_disable_timing")
+TIMING_COMMANDS = EXCEPTION_COMMANDS + ("create_clock", "create_generated_clock", "set_input_delay", "set_output_delay", "set_clock_latency", "set_clock_uncertainty",
+                                        "set_input_jitter", "set_system_jitter", "set_case_analysis", "set_clock_sense", "set_data_check", "set_max_time_borrow")
+PLACE_AND_ROUTE_PROPERTIES = frozenset({"CLOCK_DEDICATED_ROUTE", "LOC", "BEL", "PACKAGE_PIN", "IOSTANDARD"})
+_READ = re.compile(r"^(Finished )?Parsing XDC File \[([^\]]+)\]([^\n]*)$", re.M)
+_ANY_LINE_MSG = re.compile(r"^(?:WARNING|CRITICAL WARNING|ERROR): \[[^\]]+\] .*?\[([^\[\]]+\.xdc):(\d+)\]\s*$", re.M)
+
+
+def xdc_line_commands(text: str | None) -> list[str]:
+    """The commands on one XDC line, comments dropped."""
+    return [c.strip() for c in re.split(r"(?:^|\s)#", text or "", maxsplit=1)[0].split(";") if c.strip()]
+
+
+def is_exception_line(text: str | None) -> bool:
+    """True when the line has a timing exception, and when its text is not known."""
+    cmds = xdc_line_commands(text)
+    return not cmds or any(c.split()[0] in EXCEPTION_COMMANDS for c in cmds)
+
+
+def settled_by_last_read(text: str | None) -> bool:
+    """True when nothing was lost if only the last read of this line found its objects: every command on it is a timing command, or sets nothing but properties
+    that placement and routing alone use. A command this cannot read is not settled."""
+    cmds = xdc_line_commands(text)
+    for c in cmds:
+        w = c.split()
+        if w[0] in TIMING_COMMANDS:
+            continue
+        if w[0] != "set_property" or len(w) < 3:
+            return False
+        if w[1] == "-dict":
+            m = re.match(r"set_property\s+-dict\s+\{([^{}]*)\}", c)
+            names = m.group(1).split()[::2] if m else []
+        else:
+            names = [] if w[1].startswith(("-", "{", "[", "$")) else [w[1]]
+        if not names or not {n.upper() for n in names} <= PLACE_AND_ROUTE_PROPERTIES:
+            return False
+    return bool(cmds)
+
+
+def last_reads(log_text: str) -> dict[str, int]:
+    """XDC file (full path) -> where its last read starts in the log, for the files of which that can be told: read more than once, the last time to the end and
+    after the real synthesis started. A file read for several cells counts from the earliest of their last reads. Empty when Vivado says that it stops printing
+    a message (Common 17-14), since a silent read then shows nothing."""
+    cut = re.search(r"^Command: synth_design (?!-rtl)", log_text, re.M)
+    if cut is None or "[Common 17-14]" in log_text:
+        return {}
+    starts: dict[tuple[str, str], list[int]] = {}
+    ends: dict[tuple[str, str], int] = {}
+    for m in _READ.finditer(log_text):
+        key = (m.group(2), m.group(3).strip())
+        if m.group(1):
+            ends[key] = m.start()
+        else:
+            starts.setdefault(key, []).append(m.start())
+    out: dict[str, int] = {}
+    bad: set[str] = set()
+    for key, at in starts.items():
+        if len(at) < 2 or at[-1] < cut.start() or ends.get(key, -1) < at[-1]:
+            bad.add(key[0])
+        out[key[0]] = min(out.get(key[0], at[-1]), at[-1])
+    return {f: n for f, n in out.items() if f not in bad}
+
+
+def split_by_last_read(msgs: list[dict[str, Any]], log_text: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Brief 531: (the messages whose line still has one at the last read of its file, those whose line only an earlier read complained of). Vivado reads an XDC file
+    for elaboration, before synthesis and on the synthesised netlist; a net that an input buffer makes exists only at the last. Any warning on the line in the
+    last read, a plain one too, keeps the message, and so does a log that does not show the reads."""
+    last = last_reads(log_text)
+    late = {(f, int(n)) for m in _ANY_LINE_MSG.finditer(log_text) for f, n in [m.groups()] if f not in last or m.start() >= last[f]}
+    standing = [m for m in msgs if m["path"] not in last or (m["path"], m["line"]) in late]
+    return standing, [m for m in msgs if m not in standing]
+
+
 def _rule_rows(methodology_text: str) -> list[dict[str, Any]]:
     """TIMING-29/46/47 detail entries of a report_methodology report (rule, severity, the detail text)."""
     out = []
@@ -724,10 +802,19 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
         info.append({"rule": "EXC-XDC-RTL-DIFFINBUF", "count": len(rtl_loc),
                      "vivado": {"lines": sorted({f"{m['file']}:{m['line']}" for m in rtl_loc}), "ids": ["Vivado 12-1411"]}})
     msgs = [m for m in msgs if m not in rtl_loc]
+    standing, early = split_by_last_read(msgs, log.read_text(errors="replace")) if msgs else ([], [])
     for m in msgs:
-        fails.append({"rule": "EXC-XDC-MSG", "position": None, "file": m["file"], "line": m["line"],
-                      "text": line_text(m["file"], m["line"]),
-                      "vivado": {"severity": m["severity"], "id": m["id"], "message": m["message"]}})
+        text = line_text(m["file"], m["line"])
+        said = m["message"]
+        if m in early:
+            if settled_by_last_read(text):
+                info.append({"rule": "EXC-XDC-EARLY-READ", "file": m["file"], "line": m["line"], "text": text,
+                             "note": "an earlier read of this line found no object; the last read, on the synthesised netlist, did, so the line is applied",
+                             "vivado": {"id": m["id"], "message": m["message"]}})
+                continue
+            said += " (at the reads before and during synthesis; the last read found the object, too late for a property that synthesis uses)"
+        fails.append({"rule": "EXC-XDC-MSG" if is_exception_line(text) else "XDC-LINE-MSG", "position": None, "file": m["file"], "line": m["line"],
+                      "text": text, "vivado": {"severity": m["severity"], "id": m["id"], "message": said}})
     dump_p = mcp_dump or d / f"mcp_paths_{stage}.txt"
     if dump_p.exists():
         try:

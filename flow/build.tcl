@@ -67,6 +67,7 @@ source $flow_dir/pin_delays.tcl        ;# brief 515: the FPGA's own delay at eac
 source $flow_dir/clock_mux_dump.tcl    ;# briefs 208 and 514: clock multiplexers, read with report_clock_interaction by flow/clock_mux_check.py
 source $flow_dir/mcp_paths.tcl
 source $flow_dir/io_paths.tcl
+source $flow_dir/hold_paths.tcl        ;# brief 531: every path that fails hold after placement, read by flow/gates.py
 source $flow_dir/iob_paths.tcl
 source $flow_dir/result_hash.tcl
 source $flow_dir/placement_id.tcl   ;# brief 284: placement fingerprint (placement_fingerprint), read by flow/placement_id.py
@@ -337,6 +338,7 @@ if {$resume_from ne "route"} {
     # stage post_place: UG949 ch. 6 "Pre- and Post-Placement" (large hold violations
     # must be fixed before routing) and figure 113 "Baselining the Design"
     report_timing_summary -max_paths 10 -file $out/timing_summary_place.rpt
+    hold_dump_paths $out/hold_paths_place.txt
     if {[llength $margin_clocks]} {
         set_clock_uncertainty -setup 0 $margin_clocks
         report_timing_summary -max_paths 3 -file $out/timing_summary_place_nomargin.rpt
@@ -423,7 +425,7 @@ if {$resume_from ne "route"} {
 } else {
     # an earlier build of the same inputs reached the post_route reports: only the bitstream is left
     open_checkpoint $resume_dir/post_route.dcp
-    set n [copy_reports $resume_dir $out [list {*}$synth_files *_place*.rpt timing_margin.txt post_route.dcp \
+    set n [copy_reports $resume_dir $out [list {*}$synth_files *_place*.rpt hold_paths_place.txt timing_margin.txt post_route.dcp \
         timing_summary.rpt check_timing.rpt utilization.rpt utilization_hier.rpt methodology.rpt cdc.rpt drc.rpt \
         qor_assessment_route.rpt *_route.rpt *_route.txt *_route.tsv *_route.not_run.txt timing_worst_*.rpt power.rpt io.rpt xprobe.json \
         result_dump.txt placement_id.json incremental_reuse.rpt]]

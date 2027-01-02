@@ -220,6 +220,7 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
     if st.get("unconstrained_ports"):          # 05g follow-up: the repair visit sees WHICH ports, not only the gate's name
         from flow.gates import unconstrained_text
         why = "".join(f"; {p} has a false path and no input delay: {w}" for p, w in (st.get("false_path_inputs") or {}).items())      # brief 519: what each lacks
+        why += "".join(f"; {p} has a false path and no output delay: {w}" for p, w in (st.get("false_path_outputs") or {}).items())      # brief 531: the declaration that answers it
         bad = [b + (f" ({unconstrained_text(st['unconstrained_ports'])}{cut.clip(why, cut.INNER_CHARS)})" if "unconstrained" in b else "") for b in bad]
     if st.get("exceptions"):                   # brief 20: which exception, where in the XDC, and Vivado's words
         bad = [b + (f" ({exceptions_text(st)})" if b.endswith("exceptions_clean") else "") for b in bad]

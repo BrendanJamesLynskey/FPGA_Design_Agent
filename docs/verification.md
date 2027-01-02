@@ -269,8 +269,15 @@ Finished designs by a builder who did not know the house style were stopped by f
 - **One signal used at both levels** is a warning when the source shows that it is no reset but a measured level (brief 519): it comes from a pin through plain registers, stays
   in its module, starts one stopwatch when it rises and another when it falls, and is read as data. The full list is in `measured_level` (`flow/checks/resets.py`). Whatever
   cannot be shown counts against it, a name like a reset keeps the gate, and the netlist rule follows the source only for the registers the source named.
+- **An input with both its delays** beside a `set_max_delay -datapath_only` is not "partly constrained" (brief 531). Its hold is not checked, and a warning says so
+  (`inputs_hold_not_checked`). A pin with only a maximum or only a minimum still fails.
+- **A constraint line is judged at its last read** (brief 531). Vivado reads the file before synthesis, when the net behind an input buffer has no name yet, and again on the
+  netlist. "The exception was dropped" is said only of a timing exception that the last read could not resolve; any other line has its own finding (`XDC-LINE-MSG`).
+- **A FIFO store made of registers** is looked up as a whole, not by the one word a report names (brief 531): every path from it must have the datapath-only bound, and a
+  synchronised pointer wide enough to choose the word must reach the register that takes the data. A store under other names, or read by a toggle alone, still fails.
+- **Hold after placement at a pin** is a warning with both figures when routing closed it (brief 531). One failing path inside the device, or no routed result, keeps the gate.
 
-Each of these has a planted fault beside it in `flow/tests/test_518_false_stops.py` or `flow/tests/test_519_gate_rules.py`. Still a failure on purpose, although the hardware
+Each of these has a planted fault beside it in `flow/tests/test_518_false_stops.py`, `flow/tests/test_519_gate_rules.py` or `flow/tests/test_531_untrue_findings.py`. Still a failure on purpose, although the hardware
 can be sound: asynchronous resets on ordinary registers, and a real reset used at both levels. AMD's guides ask for the other form.
 
 The delays of a synchronous interface are judged with the clock's way over the board (brief 519; the table is in [debug_playbook.md](debug_playbook.md), IO-CLOCK-TRACE). Before,
