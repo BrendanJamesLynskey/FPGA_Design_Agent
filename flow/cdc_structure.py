@@ -52,6 +52,9 @@ def parse_paths(text: str) -> dict[str, Any]:
     if "# end" not in text:
         raise ValueError("cdc_paths report is incomplete (no '# end' line: flow/cdc_paths.tcl stopped before the end)")
     clocks, paths, errors, xexc = {}, [], [], {}
+    stores: dict[str, dict[str, Any]] = {}
+    writes: dict[str, set[str]] = {}
+    launch: dict[str, set[str]] = {}
     for line in text.splitlines():
         if line.startswith("ERROR|"):
             errors.append(line[6:])
@@ -61,13 +64,21 @@ def parse_paths(text: str) -> dict[str, Any]:
         elif line.startswith("CLOCK|"):
             _, n, per, root = line.split("|")[:4]
             clocks[n] = {"period": float(per or 0), "root": root}
+        elif line.startswith("STORE|"):
+            f = line.split("|")
+            stores[f[1]] = {"store": f[3], "words": int(f[4]), "others": int(f[5]), "bounded": int(f[6]), "own": [x for x in f[7].split(",") if x]}
+        elif line.startswith("WRITE|"):
+            writes[line.split("|")[1]] = set(line.split("|")[2].split(",")) - {""}
+        elif line.startswith("LAUNCH|"):
+            launch[line.split("|")[1]] = set(line.split("|")[2].split(",")) - {""}
         elif line.startswith("PATH|"):
             f = line.split("|")
             f += [""] * (13 - len(f))
             paths.append({"cell": f[1], "ref": f[2], "pin": f[3], "clk": f[4], "async_reg": f[5] in ("1", "TRUE"),
                           "src": f[6], "src_ref": f[7], "src_clk": f[8], "nstart": int(f[9] or 0), "chain": int(f[10] or 0),
                           "nloads": int(f[11] or 0), "sinks": [s for s in f[12].split(",") if s]})
-    return {"clocks": clocks, "paths": paths, "errors": errors, "xexc": xexc}
+    return {"clocks": clocks, "paths": paths, "errors": errors, "xexc": xexc,
+            "stores": stores if "# stores v1" in text else None, "writes": writes, "launch": launch}
 
 
 def parse_cdc_rows(text: str) -> list[dict[str, Any]]:
@@ -96,6 +107,12 @@ def base(name: str) -> str:
     return re.sub(r"\[[\d:]+\]$", "", name)
 
 
+def store_name(reg: str) -> str | None:
+    """A register of a store (``name[word][bit]``, two indices or more, or its range ``name[word][7:0]``) without its indices; None for any other register."""
+    m = re.fullmatch(r"(.*?[^\]])((?:\[[^\[\]]+\]){2,})", re.sub(r"/(?:D|C|CE|R|S|CLR|PRE|Q)$", "", reg))
+    return m.group(1) if m else None
+
+
 #: AMD's debug cores by the cell names the tool gives them: the debug hub is the top-level cell ``dbg_hub`` (``dbg_hub/inst/BSCANID.u_xsdbm_id/...``) and
 #: the ILA's logic sits under ``.../inst/ila_core_inst/``. Brief 140: with the hub implemented at the synthesis stage (flow/build.tcl) the netlist holds
 #: the hub's own TCK-to-clock crossings (143 in dbg_xvc, all under ``dbg_hub/inst/``); AMD's cores carry their own CDC waivers and exceptions, and a crossing
@@ -116,6 +133,50 @@ def xpm_kind(cell: str) -> str | None:
         if pat in cell:
             return kind
     return None
+
+
+def _judge_stores(P: list[dict[str, Any]], paths: dict[str, Any], verdict: dict[int, tuple[str, str, str]]) -> None:
+    """Brief 531: a FIFO store made of registers. report_cdc names one word of it and the netlist dump another, so an exception looked up by the word is missed.
+    Here it is looked up by the store: every path from it into the capture bit must carry the datapath-only bound, and a synchroniser that this check
+    calls safe, wide enough to tell the words apart, must reach the capture flop or a register that selects or enables it. It must carry the store's own
+    write pointer: each bit is made from the counting registers that choose the word to write, and no more than one bit counts by itself (two or more
+    are a binary counter, whose bits may be seen from different counts). A report without the store lines (made before brief 531) is judged as before."""
+    stores, writes, launch = paths.get("stores"), paths.get("writes") or {}, paths.get("launch") or {}
+    if stores is None:
+        return
+    safe = ("synchroniser", "gray", "xpm", "fifo", "handshake")
+    sync: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for p in P:
+        if p["async_reg"] and p["pin"] == "D" and verdict[id(p)][0] in safe:
+            sync.setdefault((p["src_clk"], p["clk"], p["base"]), []).append(p)
+    for p in P:
+        store, old, s = store_name(p["src"]), verdict[id(p)], stores.get(p["cell"])
+        if p["pin"] != "D" or p["async_reg"] or p["xpm"] or p["ref"] not in ("FDRE", "FDSE", "FDCE", "FDPE") or old[0] == "debug ip" \
+                or store is None or s is None or s["store"] != store or s["words"] < 2:
+            continue
+        words, total = s["words"], s["words"] + s["others"]
+        lacks = f"only {max(s['bounded'], 0)} of the {total} crossing paths into this bit have the bound" if s["bounded"] != total else \
+            f"{s['others']} other register(s) of another clock reach this bit beside the store" if s["others"] else ""
+        if old[0] != "unsafe":
+            if s["bounded"] != total and not s["others"]:
+                verdict[id(p)] = ("unsafe", "U5", f"the store {store} has its Max Delay Datapath Only exception on a part only: {lacks}")
+            continue
+        if old[1] != "U2":
+            continue
+        need, address = max(1, (words - 1).bit_length()), writes.get(store, set())
+        reach = {base(x) for x in s["own"]} | set(s["own"]) | {p["base"]}
+
+        def carries(v: list[dict[str, Any]]) -> bool:
+            made = [launch.get(q["src"], set()) for q in v]
+            return sum(bool(m & address) for m in made) >= need and sum(q["src"] in m for q, m in zip(v, made)) <= 1
+        pointer = any(k[:2] == (p["src_clk"], p["clk"]) and carries(v) and any(base(x) in reach or x in reach for q in v for x in q["sinks"]) for k, v in sync.items())
+        if not lacks and pointer:
+            p["exception"] = p["exception"] or "Max Delay Datapath Only"
+            verdict[id(p)] = ("fifo", "", f"read from the store {store} ({words} words), every path bounded by Max Delay Datapath Only, its pointer crosses through a synchroniser")
+        else:
+            why = lacks or f"no synchroniser is seen to bring the store's own write pointer ({need} bit(s) or more, Gray coded) to what selects or enables it"
+            verdict[id(p)] = ("unsafe", "U2", f"read from the store {store} in another clock domain without a safe crossing: {why} (bound the whole store with "
+                              "set_max_delay -datapath_only and let a synchronised pointer choose the word, or use xpm_fifo_async)")
 
 
 def classify(paths: dict[str, Any], rows: list[dict[str, Any]], waivers: list[dict[str, str]] | None = None) -> dict[str, Any]:
@@ -221,6 +282,7 @@ def classify(paths: dict[str, Any], rows: list[dict[str, Any]], waivers: list[di
                 verdict[id(a)] = ("unsafe", "U6", f"reconvergence: the outputs of {a['base']} and {b['base']} both reach "
                                   f"{', '.join(common[:3])} (separate synchronisers whose outputs are combined can disagree "
                                   "for a cycle; send one word through a handshake or FIFO)")
+    _judge_stores(P, paths, verdict)
     out, unsafe = [], []
     for p in P:
         cls, rule, why = verdict[id(p)]

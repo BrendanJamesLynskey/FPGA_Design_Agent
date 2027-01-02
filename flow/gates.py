@@ -161,6 +161,36 @@ def place_hold_split(text: str) -> dict[str, Any] | None:
             "debug_ip_clocks": sorted({x for c, _ in dbg for x in c if DEBUG_CLOCK.search(x)})}
 
 
+_HOLD_PATH = re.compile(r"^Slack \(VIOLATED\) :\s+(-[\d.]+)ns  \(arrival time - required time\)\n  Source:\s+(\S+)\n\s+\((.*?)\)?\n(?:.*\n)*?  Destination:\s+(\S+)\n\s+\((.*?)\)?\n"
+                        r"(?:.*\n)*?  Logic Levels:\s+\d+\s*(?:\((.*?)\))?", re.M)
+
+
+def place_hold_at_pins(d: Path, place_text: str) -> tuple[bool, str]:
+    """Brief 531: (whether every path below the gate's limit after placement starts or ends at a pin of the device, what stands against it). From flow/hold_paths.tcl's list. A build
+    made before that list: from the placement timing summary, when it lists every failing endpoint and each listed path has only the pin's own buffer between
+    pin and register, so that no second path can end there unseen."""
+    f = d / "hold_paths_place.txt"
+    if f.is_file():
+        lines = f.read_text(errors="replace").splitlines()
+        if "# hold_paths v1" not in lines or "# end" not in lines or any(x.startswith(("ERROR|", "CAP|")) for x in lines):
+            return False, "the list of failing hold paths is not complete"
+        rows = [x.split("|") for x in lines if x.startswith("PATH|")]
+        inside = [r for r in rows if r[1] != "pin" and not float(r[2]) > PLACE_WHS_MIN_NS]      # the gate's own limit, as when no pin path fails
+        if inside:
+            w = min(inside, key=lambda r: float(r[2]))
+            return False, f"{w[3]} to {w[4]} runs inside the device and fails hold by {w[2]} ns"
+        return bool(rows), "" if rows else "no failing path is listed"
+    total = re.search(r"Design Timing Summary.*?\n\s+-+[ -]*\n\s*(\S[^\n]*)", place_text, re.S)
+    rows_ = _HOLD_PATH.findall(place_text)
+    n = total.group(1).split()[6] if total and len(total.group(1).split()) > 6 else ""
+    if not rows_ or str(len(rows_)) != n or len({r[3] for r in rows_}) != len(rows_):
+        return False, f"{len(rows_)} of {n or '?'} failing endpoints are listed"
+    for slack, src, src_is, dst, dst_is, logic in rows_:
+        if not (src_is.startswith("input port") and logic == "IBUF=1" or dst_is.startswith("output port") and logic == "OBUF=1"):
+            return False, f"{src} to {dst} ({slack} ns) is not shown to be a pin's only path"
+    return True, ""
+
+
 def parse_wns(text: str) -> float:
     """WNS (ns) from the Design Timing Summary (the DSE agent's original interface)."""
     wns = parse_timing_summary(text)["wns_ns"]
@@ -396,6 +426,70 @@ def _bounded_input_warning(ports: dict[str, list[str]], bounded: set[str], stage
                      "it answers a clock (its own or one this FPGA sends), declare it in io_interfaces so that its timing is judged"}] if names else []
 
 
+_PLAIN_PORTS = r"\[\s*get_ports\s+(?:\{[^{}$]*\}|[^\s{}$\"-][^\s{}$\"]*)\s*\]"
+_DELAY_OPTIONS = re.compile(r"-clock\s+(?:\[\s*get_clocks\s+(?:\{[^{}]*\}|[^\s{}\[\]]+)\s*\]|\{[^{}]*\}|[^\s\[\]{}]+)|-(?:max|min|add_delay|clock_fall)\b")
+
+
+def _plain_delay(text: str, variables: set[str]) -> bool:
+    """True when a ``set_input_delay`` has only the options this reader knows, one value and one object argument whose every name it has read."""
+    rest = _DELAY_OPTIONS.sub(" ", re.sub(r"^\s*set_input_delay\b", "", text)).strip()
+    m = re.fullmatch(rf"(?:-?[\d.]+|\$\w+|\[\s*expr\s[^\[\]]*\])\s+({_PLAIN_PORTS}|\[\s*all_inputs\s*\]|\$(\w+))", rest)
+    return m is not None and (m.group(2) is None or m.group(2) in variables)
+
+
+def both_delays_given(d: Path, stage: str) -> set[str]:
+    """Brief 531: the input ports that have their -max and their -min delay (``set_input_delay`` with neither option gives both) and that check_timing still lists under
+    partial_input_delay, because a ``set_max_delay -datapath_only`` takes their hold check away. "Partial" is not true of them. Shown twice: by the XDC's own lines, read
+    in order, and by the input delay that Vivado's worst max path and worst min path from the port both carry (flow/io_paths.tcl). A port whose
+    delays the reader cannot follow is not in the set."""
+    try:
+        from flow import io_check
+    except ImportError:      # run as a script: flow/ is on sys.path, not the repo
+        import io_check
+    f = d / f"io_paths_{stage}.txt"
+    if not f.exists():
+        return set()
+    lines = [ln.split("|") for ln in f.read_text(errors="replace").splitlines()]
+    bounded = {x[1] for x in lines if x[0] == "INPUT" and len(x) == 5 and x[4] not in ("0", "-1")}
+    carried = {k: {x[1] for x in lines if x[0] == "IO" and len(x) >= 7 and x[2] == "in" and x[3] == k and x[6] != ""} for k in ("max", "min")}
+    ports = bounded & carried["max"] & carried["min"]
+    if not ports:
+        return set()
+    prep = json.loads((d / "prepare.json").read_text()) if (d / "prepare.json").exists() else {}
+    root = Path(__file__).resolve().parents[1]
+    files = [f for f in [d / "known_pre.xdc", *(root / x for x in prep.get("files") or [] if str(x).endswith(".xdc")), d / "known_post.xdc"] if f.is_file()]
+    texts = [(f.name, re.sub(r"\\[ \t]*\n[ \t]*", " ", f.read_text(errors="replace"))) for f in files]      # a command over several lines is one line
+    text = "\n".join(t for _, t in texts)
+    if re.search(r"^[ \t]*(?:[^#\n]*[;\[{][ \t]*)?(reset_input_delay|reset_timing|remove_input_delay|source|read_xdc)\b", text, re.M):
+        return set()
+    delays = [x for x in io_check.parse_xdc_delays(texts)["delays"] if x["dir"] == "in"]
+    if len(delays) != len(re.findall(r"^(?![ \t]*#).*?\bset_input_delay\b", text, re.M)):
+        return set()              # a delay line this reader did not take as one command
+    variables = set(re.findall(rf"^[ \t]*set\s+(\w+)\s+{_PLAIN_PORTS}[ \t]*;?[ \t]*(?:#.*)?$", text, re.M))
+    statements = [c.strip() for ln in text.splitlines() if not ln.lstrip().startswith("#") for c in ln.split("#", 1)[0].split(";") if c.strip().startswith("set_input_delay")]
+    if not all(x["ports"] and x["clock"] and not re.search(r"[$*?\s]", x["clock"]) for x in delays) or not all(_plain_delay(c, variables) for c in statements):
+        return set()              # it may be about any port
+    out = set()
+    for p in ports:
+        mine = [x for x in delays if any(n == "<all_inputs>" or io_check.port_match(n, p) for n in x["ports"])]
+        groups: dict[tuple[Any, bool], set[str]] = {}
+        clear = bool(mine)
+        for x in mine:
+            key = (x["clock"], x["fall"])
+            clear = clear and (x["add"] or set(groups) <= {key})      # without -add_delay it takes the delays of other clocks and edges away
+            groups.setdefault(key, set()).update(x["kinds"])
+        if clear and all(k == {"max", "min"} for k in groups.values()):
+            out.add(p)
+    return out
+
+
+def _both_delays_warning(ports: dict[str, list[str]], both: set[str], stage: str) -> list[dict[str, Any]]:
+    names = [p for p in ports.get("partial_input_delay", []) if p in both]
+    return [{"name": "inputs_hold_not_checked", "stage": stage, "ports": names,
+             "note": f"{', '.join(names)}: both input delays are given, and set_max_delay -datapath_only on the same pins takes their hold check away. Right for a signal with no fixed phase to "
+                     "the clock that samples it. If it answers that clock, remove the bound, so that hold is checked too"}] if names else []
+
+
 _FALSE_PATH_LIST = re.compile(r"^ There (?:is|are) \d+ (?:input )?ports? with no (?:input|output) delay but user has a false path constraint\b.*$", re.M)
 
 
@@ -467,6 +561,15 @@ def false_path_inputs(d: Path, stage: str, text: str, design: Path) -> tuple[set
     return ok, why
 
 
+def false_path_outputs(text: str, design: Path) -> dict[str, str]:
+    """Brief 531: what would answer the finding, for each output that has a false path and no output delay. The rule stays: a false path can hide what a chip with a
+    clock needs. The one line that says there is no such chip is named."""
+    decl = declared_async_ports(design)
+    return {p: ("if a chip with a clock takes this signal, give it its output delays instead of the false path. If nothing at the other end samples it with a clock (a relay, a lamp, "
+                f"a serial line), declare that: mark port {p.split('[')[0]} `async: true` in spec.yaml, with the reason, and the flow writes its constraint")
+            for p in sorted(false_path_ports(text, "no_output_delay") - false_path_ports(text, "no_input_delay")) if not any(_names_port(n, p) for n in decl)}
+
+
 def _false_path_warning(ports: set[str], stage: str) -> list[dict[str, Any]]:
     return [{"name": "inputs_false_path_not_timed", "stage": stage, "ports": sorted(ports),
              "note": f"{', '.join(sorted(ports))}: a false path and no input delay, let pass because the design declares the pin asynchronous and only synchronisers read it. Nobody has "
@@ -484,7 +587,7 @@ def unconstrained_ok(counts: dict[str, int], ports: dict[str, list[str]], fwd: s
                      bounded: set[str] | frozenset = frozenset(), false_in: set[str] | frozenset = frozenset(), false_out: set[str] | frozenset = frozenset()) -> bool:
     """Every check_timing unconstrained count is zero, except no_output_delay entries that are forwarded-clock ports,
     no_clock entries that are output pins with no load (``unloaded``, post-synthesis only), partial_input_delay entries that are
-    :func:`bounded_async_inputs`, and the no_input_delay entries of :func:`false_path_inputs` (``false_in``; ``false_out`` is the output side of those of
+    :func:`bounded_async_inputs` or :func:`both_delays_given`, and the no_input_delay entries of :func:`false_path_inputs` (``false_in``; ``false_out`` is the output side of those of
     them that are two-way pins and have a false path there too)."""
     for k in UNCONSTRAINED_CHECKS:
         n = counts.get(k, 0)
@@ -1029,12 +1132,14 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         d_s_gated = [r for r in d_s if not (routed_import_waived(d) and r["rule"] in ROUTED_IMPORT_DRC_WAIVED)]
         q_s = parse_qor_assessment(_read(d, "qor_assessment_synth.rpt")) if (d / "qor_assessment_synth.rpt").exists() else None
         fp_in, fp_why = false_path_inputs(d, "synth", c_s_text, _design_of(d, prep))      # brief 519
+        both = both_delays_given(d, "synth")      # brief 531
         g = {"post_synth_no_unconstrained_endpoints": unconstrained_ok(c_s, parse_check_timing_ports(c_s_text),
                                                                        forwarded_clock_ports(d, "synth"), unloaded_noclock_pins(d),
-                                                                       bounded_async_inputs(d, "synth"), fp_in, fp_in & false_path_ports(c_s_text, "no_output_delay")),
+                                                                       bounded_async_inputs(d, "synth") | both, fp_in, fp_in & false_path_ports(c_s_text, "no_output_delay")),
              "post_synth_methodology_no_critical": _n_sev(m_s, "Critical Warning") == 0,
              "post_synth_drc_clean": _n_sev(d_s_gated, "Error") == 0 and _n_sev(d_s_gated, "Critical Warning") == 0}
         warn: list[dict[str, Any]] = _bounded_input_warning(parse_check_timing_ports(c_s_text), bounded_async_inputs(d, "synth"), "post_synth") \
+            + _both_delays_warning(parse_check_timing_ports(c_s_text), both - bounded_async_inputs(d, "synth"), "post_synth") \
             + _false_path_warning(fp_in, "post_synth")
         if q_s is not None and q_s["score"] < QOR_SCORE_MIN:      # a warning, not a gate (docstring: QoR gate)
             warn.append({"name": "post_synth_qor_assessment", "stage": "post_synth", "score": q_s["score"], "min": QOR_SCORE_MIN,
@@ -1078,7 +1183,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
             sanity = resource_check(util_s, arch)
             g["post_synth_resources_in_range"] = sanity["pass"]
         stages["post_synth"] = {"ran": True, "gates": g, "warnings": warn, "timing": t_s, "check_timing": c_s,
-                                "unconstrained_ports": parse_check_timing_ports(c_s_text), "false_path_inputs": fp_why,
+                                "unconstrained_ports": parse_check_timing_ports(c_s_text), "false_path_inputs": fp_why, "false_path_outputs": false_path_outputs(c_s_text, _design_of(d, prep)),
                                 "methodology": _rule_summary(m_s), "drc": _rule_summary(d_s), "qor_assessment": q_s,
                                 "cdc": cdc_s, "cdc_structure": cdc_struct, "exceptions": exc_s, "io_timing": io_s,
                                 "gt": gt_s, "resets": rst_s, "edge": edge_s, "pins": pin_s, "clock_mux": cmx_s, "oss_netlist": oss_s, "resource_sanity": sanity,
@@ -1098,8 +1203,19 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         gated = whs
         if split is not None and split["worst_debug_ip_ns"] is not None:
             gated = split["worst_outside_debug_ip_ns"]
-        stages["post_place"] = {"ran": True, "gates": {"post_place_hold": gated is None or gated > PLACE_WHS_MIN_NS},
-                                "timing": t_p}
+        stages["post_place"] = {"ran": True, "gates": {"post_place_hold": gated is None or gated > PLACE_WHS_MIN_NS}, "timing": t_p}
+        if gated is whs and not stages["post_place"]["gates"]["post_place_hold"] and (d / "timing_summary.rpt").exists():
+            # brief 531: at a pin the clock's own way in is an estimate until it is routed, and the router adds the delay that hold needs. When routing has closed it, and nothing
+            # inside the device is below the limit, the placement figure is a warning. Not routed yet: a stop, as before
+            final = parse_timing_summary(_read(d, "timing_summary.rpt"))
+            at_pins, against = place_hold_at_pins(d, place_text)
+            if final["whs_ns"] is not None and _slack_ok(final["whs_ns"], final["ths_ns"]) and at_pins:
+                stages["post_place"]["gates"]["post_place_hold"] = True
+                stages["post_place"]["warnings"] = [{"name": "post_place_hold_closed_by_routing", "stage": "post_place", "place_whs_ns": whs, "route_whs_ns": final["whs_ns"],
+                                   "note": f"hold slack {whs} ns after placement, {final['whs_ns']} ns after routing. Every path below the limit starts or ends at a pin; the router added the "
+                                           "delay. A large figure can mean that the clock comes in at a pin without a dedicated clock route"}]
+            elif against:
+                stages["post_place"]["hold_at_pins"] = against
         if split is not None and split["worst_debug_ip_ns"] is not None:
             stages["post_place"]["hold_debug_ip"] = {**split, "judged_after_routing": "post_route_hold"}
     else:
@@ -1127,12 +1243,13 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         env = parse_power_environment(power_text)
         q_r = parse_qor_assessment(_read(d, "qor_assessment_route.rpt")) if (d / "qor_assessment_route.rpt").exists() else None
         fp_in, fp_why = false_path_inputs(d, "route", checks_text, _design_of(d, prep))      # brief 519
+        both = both_delays_given(d, "route")      # brief 531
         route_gates = {
             "setup": _slack_ok(timing["wns_ns"], timing["tns_ns"]),
             "hold": _slack_ok(timing["whs_ns"], timing["ths_ns"]),
             "pulse_width": _slack_ok(timing["wpws_ns"], timing["tpws_ns"]),
             "no_unconstrained_endpoints": unconstrained_ok(checks, parse_check_timing_ports(checks_text),
-                                                           forwarded_clock_ports(d, "route"), bounded=bounded_async_inputs(d, "route"),
+                                                           forwarded_clock_ports(d, "route"), bounded=bounded_async_inputs(d, "route") | both,
                                                            false_in=fp_in, false_out=fp_in & false_path_ports(checks_text, "no_output_delay")),
             # NSTD-1/UCIO-1 are critical warnings in report_drc but errors at write_bitstream
             "drc_clean": _n_sev(drc, "Error") == 0 and _n_sev(drc, "Critical Warning") == 0,
@@ -1180,10 +1297,12 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
                                 **({"iob_packing": iob_r} if iob_r is not None else {}),
                                 "cdc_margin": cdcm, "pins": pin_r, "clock_mux": cmx_r,
                                 "warnings": _bounded_input_warning(parse_check_timing_ports(checks_text), bounded_async_inputs(d, "route"), "post_route")
+                                + _both_delays_warning(parse_check_timing_ports(checks_text), both - bounded_async_inputs(d, "route"), "post_route")
                                 + _false_path_warning(fp_in, "post_route") + (io_r or {}).get("warnings", []) + cfg_warn + (iob_r or {}).get("warnings", [])
                                 + [{"name": f["code"], "stage": "post_route", **f} for f in (cdcm or {}).get("findings", [])
                                    if f["level"] == "advisory"],
-                                "unconstrained_ports": parse_check_timing_ports(checks_text), "false_path_inputs": fp_why}
+                                "unconstrained_ports": parse_check_timing_ports(checks_text), "false_path_inputs": fp_why,
+                                "false_path_outputs": false_path_outputs(checks_text, _design_of(d, prep))}
 
         # --- bitstream ---
         bit = d / f"{top}.bit"
@@ -1305,6 +1424,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"         check_timing: {unconstrained_text(st['unconstrained_ports'])}")
                 for p, why in (st.get("false_path_inputs") or {}).items():
                     print(f"         {p} has a false path and no input delay: {why}")
+                for p, why in (st.get("false_path_outputs") or {}).items():
+                    print(f"         {p} has a false path and no output delay: {why}")
             if not ok and "_gt_" in g and (st.get("gt") or {}).get("checks", {}).get(g, {}).get("why"):
                 print(f"         {st['gt']['checks'][g]['why']}")
             if not ok and ((st.get("pins") or {}).get(g) or {}).get("findings"):

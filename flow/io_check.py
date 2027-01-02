@@ -50,7 +50,7 @@ are asynchronous or slow. Fails on:
     IO-DUMP           flow/io_paths.tcl could not run, or its dump is truncated
 
 A virtual clock used before it is defined is a CRITICAL WARNING (Vivado 12-4739) that drops the delay: the exception
-check (flow/exceptions_check.py, EXC-XDC-MSG) already fails it (fixture V4). Raw findings only, no fix hints.
+check (flow/exceptions_check.py, EXC-XDC-LINE) already fails it (fixture V4). Raw findings only, no fix hints.
 """
 
 from __future__ import annotations
