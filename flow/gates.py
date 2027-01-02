@@ -426,6 +426,17 @@ def _bounded_input_warning(ports: dict[str, list[str]], bounded: set[str], stage
                      "it answers a clock (its own or one this FPGA sends), declare it in io_interfaces so that its timing is judged"}] if names else []
 
 
+_PLAIN_PORTS = r"\[\s*get_ports\s+(?:\{[^{}$]*\}|[^\s{}$\"-][^\s{}$\"]*)\s*\]"
+_DELAY_OPTIONS = re.compile(r"-clock\s+(?:\[\s*get_clocks\s+(?:\{[^{}]*\}|[^\s{}\[\]]+)\s*\]|\{[^{}]*\}|[^\s\[\]{}]+)|-(?:max|min|add_delay|clock_fall)\b")
+
+
+def _plain_delay(text: str, variables: set[str]) -> bool:
+    """True when a ``set_input_delay`` has only the options this reader knows, one value and one object argument whose every name it has read."""
+    rest = _DELAY_OPTIONS.sub(" ", re.sub(r"^\s*set_input_delay\b", "", text)).strip()
+    m = re.fullmatch(rf"(?:-?[\d.]+|\$\w+|\[\s*expr\s[^\[\]]*\])\s+({_PLAIN_PORTS}|\[\s*all_inputs\s*\]|\$(\w+))", rest)
+    return m is not None and (m.group(2) is None or m.group(2) in variables)
+
+
 def both_delays_given(d: Path, stage: str) -> set[str]:
     """Brief 531: the input ports that have their -max and their -min delay (``set_input_delay`` with neither option gives both) and that check_timing still lists under
     partial_input_delay, because a ``set_max_delay -datapath_only`` takes their hold check away. "Partial" is not true of them. Shown twice: by the XDC's own lines, read
@@ -447,12 +458,17 @@ def both_delays_given(d: Path, stage: str) -> set[str]:
     prep = json.loads((d / "prepare.json").read_text()) if (d / "prepare.json").exists() else {}
     root = Path(__file__).resolve().parents[1]
     files = [f for f in [d / "known_pre.xdc", *(root / x for x in prep.get("files") or [] if str(x).endswith(".xdc")), d / "known_post.xdc"] if f.is_file()]
-    text = "\n".join(f.read_text(errors="replace") for f in files)
+    texts = [(f.name, re.sub(r"\\[ \t]*\n[ \t]*", " ", f.read_text(errors="replace"))) for f in files]      # a command over several lines is one line
+    text = "\n".join(t for _, t in texts)
     if re.search(r"^[ \t]*(?:[^#\n]*[;\[{][ \t]*)?(reset_input_delay|reset_timing|remove_input_delay|source|read_xdc)\b", text, re.M):
         return set()
-    delays = [x for x in io_check.parse_xdc_delays(files)["delays"] if x["dir"] == "in"]
+    delays = [x for x in io_check.parse_xdc_delays(texts)["delays"] if x["dir"] == "in"]
     if len(delays) != len(re.findall(r"^(?![ \t]*#).*?\bset_input_delay\b", text, re.M)):
         return set()              # a delay line this reader did not take as one command
+    variables = set(re.findall(rf"^[ \t]*set\s+(\w+)\s+{_PLAIN_PORTS}[ \t]*;?[ \t]*(?:#.*)?$", text, re.M))
+    statements = [c.strip() for ln in text.splitlines() if not ln.lstrip().startswith("#") for c in ln.split("#", 1)[0].split(";") if c.strip().startswith("set_input_delay")]
+    if not all(x["ports"] and x["clock"] and not re.search(r"[$*?\s]", x["clock"]) for x in delays) or not all(_plain_delay(c, variables) for c in statements):
+        return set()              # it may be about any port
     out = set()
     for p in ports:
         mine = [x for x in delays if any(n == "<all_inputs>" or io_check.port_match(n, p) for n in x["ports"])]
@@ -460,7 +476,7 @@ def both_delays_given(d: Path, stage: str) -> set[str]:
         clear = bool(mine)
         for x in mine:
             key = (x["clock"], x["fall"])
-            clear = clear and x["clock"] is not None and not re.search(r"-(rise|fall)\b", x["text"]) and (not groups or key in groups or x["add"])
+            clear = clear and (x["add"] or set(groups) <= {key})      # without -add_delay it takes the delays of other clocks and edges away
             groups.setdefault(key, set()).update(x["kinds"])
         if clear and all(k == {"max", "min"} for k in groups.values()):
             out.add(p)

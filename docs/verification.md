@@ -274,7 +274,8 @@ Finished designs by a builder who did not know the house style were stopped by f
 - **A constraint line is judged at its last read** (brief 531). Vivado reads the file before synthesis, when the net behind an input buffer has no name yet, and again on the
   netlist. "The exception was dropped" is said only of a timing exception that the last read could not resolve; any other line has its own finding (`XDC-LINE-MSG`).
 - **A FIFO store made of registers** is looked up as a whole, not by the one word a report names (brief 531): every path from it must have the datapath-only bound, and a
-  synchronised pointer wide enough to choose the word must reach the register that takes the data. A store under other names, or read by a toggle alone, still fails.
+  synchronised pointer made from the store's own write address (Gray coded, wide enough to choose the word) must reach the register that takes the data. Another
+  signal that is well synchronised is not a pointer. A store under other names, or read by a toggle alone, still fails; so does one whose report was made before this rule.
 - **Hold after placement at a pin** is a warning with both figures when routing closed it (brief 531). One failing path inside the device, or no routed result, keeps the gate.
 
 Each of these has a planted fault beside it in `flow/tests/test_518_false_stops.py`, `flow/tests/test_519_gate_rules.py` or `flow/tests/test_531_untrue_findings.py`. Still a failure on purpose, although the hardware

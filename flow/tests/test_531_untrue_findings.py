@@ -61,6 +61,9 @@ LINE = r"^set_input_delay -clock line_clk 0\.000 \[get_ports JB2\]$"
     "set_input_delay -clock line_clk 0.000 [get_ports JB2]\nset_input_delay -clock board_clk -max 1.000 [get_ports JB2]",                    # the second line takes the first away
     "set_input_delay -clock line_clk 0.000 [get_ports JB2]\nset_input_delay -clock line_clk -clock_fall -max 0.000 -add_delay [get_ports JB2]",      # one side for the falling edge
     "foreach p {JB2} { set_input_delay -clock line_clk 0.000 [get_ports $p] }",                                                             # not followed by the reader
+    "set_input_delay -clock line_clk 0.000 [get_ports JB2]\nset_input_delay -clock line_clk -clock_fall -add_delay -max 8.000 \\\n    [get_ports JB2]",      # over two lines
+    "set_input_delay -clock line_clk 0.000 [get_ports JB2]\nset_input_delay -clock line_clk -clock_fall -add_delay -max 8.000 [get_ports -quiet JB2]",
+    "set_input_delay -clock line_clk 0.000 [get_ports JB2]\nset_input_delay -clock v -add_delay 1.000 [get_ports JB2]\nset_input_delay -clock line_clk -max 0.000 [get_ports JB2]",      # takes the delays on v away
     "set_input_delay -clock line_clk 0.000 [get_ports JB2]\nreset_input_delay [get_ports JB2]",
     "",
 ])
@@ -151,10 +154,10 @@ def test_a_log_that_does_not_show_a_clean_last_read_keeps_the_stop(tmp_path: Pat
 
 def test_which_lines_may_wait_for_the_last_read() -> None:
     ok = X.settled_by_last_read
-    assert ok("set_false_path -from [get_cells a_reg]") and ok("set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets a_IBUF]  # n side") and ok("create_clock -period 8 [get_nets c]")
+    assert ok("set_false_path -from [get_cells a_reg]") and ok("set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets a_IBUF]  # n side")
     assert ok("set_property -dict { PACKAGE_PIN E3 IOSTANDARD LVCMOS33 } [get_ports c]")
     for late in ("set_property DONT_TOUCH TRUE [get_cells a_reg]", "set_property -dict { LOC A1 MAX_FANOUT 8 } [get_cells a]", "set regs [get_cells a_reg*]",
-                 "set_false_path -to [get_cells a]; set_property KEEP TRUE [get_nets b]", "set_property $p TRUE [get_nets a]", "", None):
+                 "set_false_path -to [get_cells a]; set_property KEEP TRUE [get_nets b]", "create_clock -period 8 [get_nets c]", "set_input_delay -clock c 1 [get_ports a]", "set_property $p TRUE [get_nets a]", "", None):
         assert not ok(late), late
     assert X.is_exception_line("set_max_delay 3 -from [get_cells a]") and X.is_exception_line(None) and not X.is_exception_line("set_input_delay -clock c 1 [get_ports a]")
 
@@ -169,6 +172,20 @@ def test_a_file_read_for_several_cells_counts_from_the_earliest_last_read() -> N
     assert X.split_by_last_read(X.xdc_messages(one_dead), one_dead)[1] == [] and len(X.split_by_last_read(X.xdc_messages(alive), alive)[1]) == 1
 
 
+def test_two_files_of_one_name_are_two_files(tmp_path: Path) -> None:
+    """Found in review: the last read settles a line of one design.xdc; the same line of the other is still empty."""
+    d = _build(tmp_path, "g531_twin")
+    other = tmp_path / "ip" / "design.xdc"
+    other.parent.mkdir()
+    n = _no(d, "CLOCK_DEDICATED_ROUTE")
+    other.write_text("\n" * (n - 1) + "set_false_path -from [get_cells gone_reg]\n")
+    (d / "prepare.json").write_text(json.dumps({"files": [str(d / "design.xdc"), str(other)]}))
+    line = f"CRITICAL WARNING: [Common 17-55] 'set_property' expects at least one object. [{other}:{n}]\n"
+    log = (d / "vivado.log").read_text()
+    (d / "vivado.log").write_text(log + f"Parsing XDC File [{other}]\n{line}Finished Parsing XDC File [{other}]\n")
+    assert ("EXC-XDC-MSG", n) in _exc(d)[0]
+
+
 # ---- a FIFO store made of registers ----------------------------------------------------------------------------------------------------
 def _cdc(d: Path) -> tuple[bool, dict[str, int], str]:
     r = CS.evaluate(d / "cdc_paths_synth.rpt", d / "cdc_synth.rpt")
@@ -179,21 +196,16 @@ def _as_old(d: Path) -> None:
     _edit(d / "cdc_paths_synth.rpt", r"^(STORE\|.*|# stores v1)\n", "")
 
 
-@pytest.mark.parametrize("old", [False, True])
-def test_a_whole_store_with_its_pointer_is_a_fifo(tmp_path: Path, old: bool) -> None:
+def test_a_whole_store_with_its_pointer_is_a_fifo(tmp_path: Path) -> None:
     d = _build(tmp_path, "g531_twin")
-    if old:
-        _as_old(d)
     assert _cdc(d) == (True, {"fifo": 8, "gray": 4}, "")
+    _as_old(d)                                                                      # a report without the store lines cannot show it: judged as before
+    assert not _cdc(d)[0]
 
 
-@pytest.mark.parametrize("old", [False, True])
-def test_a_store_bounded_in_part_is_a_stop(tmp_path: Path, old: bool) -> None:
-    d = _build(tmp_path, "g531_few")
-    if old:
-        _as_old(d)
-    ok, _, why = _cdc(d)
-    assert not ok and (old or "only 4 of the 8 crossing paths" in why)
+def test_a_store_bounded_in_part_is_a_stop(tmp_path: Path) -> None:
+    ok, _, why = _cdc(_build(tmp_path, "g531_few"))
+    assert not ok and "only 4 of the 8 crossing paths" in why
 
 
 def test_a_part_bound_is_a_stop_also_when_the_reported_word_has_it(tmp_path: Path) -> None:
@@ -221,35 +233,41 @@ def test_a_store_that_is_not_shown_whole_is_a_stop(tmp_path: Path, edit: tuple[s
 def test_a_synchroniser_that_does_not_choose_the_word_is_no_pointer(tmp_path: Path) -> None:
     d = _build(tmp_path, "g531_twin")
     _edit(d / "cdc_paths_synth.rpt", r"^(PATH\|u_lane/g1_reg.*\|)[^|]*$", r"\1led_reg[0]")      # four safe bits, and they end elsewhere
-    assert "no synchroniser of 3 bit(s)" in _cdc(d)[2]
+    assert "own write pointer (3 bit(s) or more" in _cdc(d)[2]
     d = _build(tmp_path / "b", "g531_twin")
     _edit(d / "cdc_paths_synth.rpt", r"^PATH\|u_lane/g1_reg\[[123]\]\|.*\n", "")             # one bit cannot choose among eight words
-    assert "no synchroniser of 3 bit(s)" in _cdc(d)[2]
+    assert "own write pointer (3 bit(s) or more" in _cdc(d)[2]
 
 
-@pytest.mark.parametrize("file,old,new", [
-    ("exceptions_synth.rpt", r"^(\d+ +\[get_clocks line_clk\] .*max_dpo=\S+.*)$", r"\1\n99        [get_cells {u_lane/slot_reg[2][*]}]  *         *                       false           false"),
-    ("exceptions_synth.rpt", r"\[get_clocks line_clk\]", "[get_cells u_lane/slot_reg[7][*]]"),
-    ("clock_interaction_synth.rpt", r"Max Delay Datapath Only", "Partial False Path"),
-    ("cdc_synth.rpt", r"^(.*)Max Delay Datapath Only(.*u_lane/q_reg\[2\]/D.*)$", r"\1None                   \2"),
-])
-def test_older_reports_must_show_the_bound_on_the_whole_pair(tmp_path: Path, file: str, old: str, new: str) -> None:
+def test_an_unrelated_synchroniser_is_no_pointer(tmp_path: Path) -> None:
+    """Found in review: a mode bus, safely synchronised, enables the read, and nothing says that a word was written."""
     d = _build(tmp_path, "g531_twin")
-    _as_old(d)
-    _edit(d / file, old, new)
+    _edit(d / "cdc_paths_synth.rpt", r"^(LAUNCH\|u_lane/wgray_reg\[(\d)\]\|).*$", r"\1u_lane/mode_q_reg[\2]")
+    assert "own write pointer" in _cdc(d)[2]
+    d = _build(tmp_path / "b", "g531_twin")
+    _edit(d / "cdc_paths_synth.rpt", r"^LAUNCH\|(u_lane/wgray_reg\[2\])\|", r"LAUNCH|\1|\1,")      # two bits that count by themselves: a binary counter
+    assert "Gray coded" in _cdc(d)[2]
+    d = _build(tmp_path / "c", "g531_twin")
+    _edit(d / "cdc_paths_synth.rpt", r"^(WRITE\|u_lane/slot_reg\|).*$", r"\1")                      # the write address is not seen
     assert not _cdc(d)[0]
+
+
+def test_the_blind_read_and_the_binary_pointer_are_stops(tmp_path: Path) -> None:
+    """Real build of the two stores the review asked about, beside the first store, which is right; its serial input has one delay only on the falling edge."""
+    d = _build(tmp_path, "g531_leak")
+    r = CS.evaluate(d / "cdc_paths_synth.rpt", d / "cdc_synth.rpt")
+    bad = {u["src"].split("[")[0] for u in r["unsafe"]}
+    assert not r["pass"] and {"u_blind/bay_reg", "u_bin/rack_reg"} <= bad and "u_lane/slot_reg" not in bad
+    assert _partial(d) == (False, set())
 
 
 def test_store_names() -> None:
     assert CS.store_name("u/slot_reg[7][0]/C") == "u/slot_reg" == CS.store_name("u/slot_reg[7][7:0]") and CS.store_name("g[1].m_reg[3][data][2]") == "g[1].m_reg"
     assert CS.store_name("u/r_reg[3]") is None and CS.store_name("g[1].u/r_reg") is None
-    assert CS._row_names("a_reg[7:0]/D", "a_reg[3]") and not CS._row_names("a_reg[7:4]/D", "a_reg[3]") and CS._row_names("a_reg/D", "a_reg")
 
 
 # ---- hold at a pin after placement -------------------------------------------------------------------------------------------------------
 def _hold(d: Path) -> tuple[bool, list[str]]:
-
-
     st = gates.judge_place(d)
     return st["gates"]["post_place_hold"], [w["name"] for w in st.get("warnings", [])]
 
@@ -306,5 +324,3 @@ def test_the_late_clock_inside_and_the_loose_store_are_stops(tmp_path: Path) -> 
     assert _hold(d) == (False, [])
     ok, summary, why = _cdc(d)
     assert not ok and summary["fifo"] == 8 and summary["unsafe"] == 8 and "u_loose/bin_reg" in why and _partial(d)[0]
-    _as_old(d)
-    assert _cdc(d)[1]["unsafe"] == 8

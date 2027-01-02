@@ -15,11 +15,38 @@
 # brief 531: for a D pin that two or more registers ``name[word][bit]`` of another clock reach (a FIFO store made of registers), one more line:
 # STORE|<capture cell>|D|<store>|<registers of the store>|<other crossing registers>|<crossing paths with set_max_delay -datapath_only>|<own-clock registers that
 #       choose or enable it>        (-1 for the bounded paths: more than 256 registers, not looked at)
+# WRITE|<store>|<registers>     the counting registers (their own output is in their D's logic) that reach the clock enables of the store: its write address
+# LAUNCH|<register>|<registers>  for each register that launches into a first ASYNC_REG stage, when the design has a store: the registers its D is made from
 # and the header line "# stores v1" in every file that looked for them.
 
 proc cdc_store_of {name} {
     if {[regexp {^(.*?[^\]])((?:\[[^\[\]]+\])+)$} $name -> st idx] && [regexp -all {\[} $idx] >= 2} { return $st }
     return ""
+}
+
+proc cdc_made_from {cell pn} {
+    set p [get_pins -quiet -of_objects $cell -filter "REF_PIN_NAME == $pn"]
+    if {$p eq ""} { return {} }
+    set out {}
+    foreach s [get_cells -quiet -of_objects [all_fanin -quiet -startpoints_only -flat $p]] { lappend out [get_property NAME $s] }
+    return $out
+}
+
+proc cdc_store_writers {f stores launchers} {
+    dict for {store cells} $stores {
+        set addr {}
+        foreach c [lsort -unique $cells] {
+            foreach s [cdc_made_from [get_cells -quiet $c] CE] { dict set seen $s 1 }
+        }
+        if {[info exists seen]} {
+            foreach s [dict keys $seen] { if {$s in [cdc_made_from [get_cells -quiet $s] D]} { lappend addr $s } }
+            unset seen
+        }
+        puts $f "WRITE|$store|[join $addr ,]"
+    }
+    if {[dict size $stores]} {
+        foreach s [lsort -unique $launchers] { puts $f "LAUNCH|$s|[join [cdc_made_from [get_cells -quiet $s] D] ,]" }
+    }
 }
 
 proc cdc_store_line {f c p cross own} {
@@ -44,6 +71,11 @@ proc cdc_store_line {f c p cross own} {
         }
     }
     set k [dict get $n $store]
+    upvar 1 cdc_stores stores
+    foreach x $cross {
+        set nm [get_property NAME [lindex $x 0]]
+        if {[cdc_store_of $nm] eq $store} { dict lappend stores $store $nm }
+    }
     puts $f "STORE|[get_property NAME $c]|D|$store|$k|[expr {[llength $cross] - $k}]|$bounded|[join [lsort -unique $own] ,]"
 }
 
@@ -86,6 +118,8 @@ proc cdc_dump_paths {file} {
     }
     set roots [lsort -unique [lmap c $clocks { cdc_root_clock $c }]]
     if {[llength $roots] < 2} { puts $f "# one primary clock: no asynchronous crossing"; puts $f "# end"; close $f; return }
+    set cdc_stores [dict create]
+    set launchers {}
     set flops [get_cells -quiet -hierarchical -filter {IS_PRIMITIVE && IS_SEQUENTIAL && REF_NAME =~ FD*}]
     foreach c $flops {
         set dclk [cdc_cell_clock $c]
@@ -133,11 +167,13 @@ proc cdc_dump_paths {file} {
             }
             lassign [lindex $cross 0] sc sclk
             puts $f "PATH|[get_property NAME $c]|[get_property REF_NAME $c]|$pn|$dclk|$ar|[get_property NAME $sc]|[get_property REF_NAME $sc]|$sclk|[llength $scells]|$chain|$nloads|[join $sinks ,]"
+            if {$pn eq "D" && $chain >= 1} { lappend launchers [get_property NAME $sc] }
             if {$pn eq "D" && [llength $cross] > 1} { cdc_store_line $f $c $p $cross $own }
             } err]
             if {$rc == 1} { puts $f "ERROR|[get_property NAME $c]|$pn|[string map {\n { }} $err]" }
         }
     }
+    if {[catch { cdc_store_writers $f $cdc_stores $launchers } err]} { puts $f "ERROR|store writers||[string map {\n { } | /} $err]" }
     # brief 140: the exception each XPM handshake and Gray instance really has, read from the timing exceptions (report_exceptions -from its
     # first launch cell), one line per instance: XEXC|<instance>|<exception as report_cdc names it>. When AMD's own scoped XPM constraint
     # files are applied (dbg_xvc) AMD's CDC-15 waiver for the macro removes its rows from report_cdc, so the exception cannot be read there;

@@ -408,18 +408,16 @@ def xdc_messages(log_text: str) -> list[dict[str, Any]]:
     """CRITICAL WARNING / ERROR messages the log ties to an XDC line (file and line as Vivado prints them)."""
     out, seen = [], set()
     for sev, mid, msg, f, n in _LOG_MSG.findall(log_text):
-        key = (mid, Path(f).name, int(n))
+        key = (mid, f, int(n))
         if key not in seen:                     # Vivado repeats a message (the log and the end-of-command summary)
             seen.add(key)
             out.append({"severity": sev, "id": mid, "message": msg, "file": Path(f).name, "line": int(n), "path": f})
     return out
 
 
-#: brief 531. The commands that are timing exceptions (only of these may it be said that "the exception was dropped"), the other timing commands (applied as
-#: the last read finds their objects), and the properties that only placement and routing use. Any other property that synthesis could not set came too late.
+#: brief 531. The commands that are timing exceptions (only of these may it be said that "the exception was dropped"), and the properties that only placement and
+#: routing use. Anything else that synthesis could not find (a clock, a delay, a DONT_TOUCH) came too late: synthesis ran without it.
 EXCEPTION_COMMANDS = ("set_false_path", "set_max_delay", "set_min_delay", "set_multicycle_path", "set_clock_groups", "set_bus_skew", "set_disable_timing")
-TIMING_COMMANDS = EXCEPTION_COMMANDS + ("create_clock", "create_generated_clock", "set_input_delay", "set_output_delay", "set_clock_latency", "set_clock_uncertainty",
-                                        "set_input_jitter", "set_system_jitter", "set_case_analysis", "set_clock_sense", "set_data_check", "set_max_time_borrow")
 PLACE_AND_ROUTE_PROPERTIES = frozenset({"CLOCK_DEDICATED_ROUTE", "LOC", "BEL", "PACKAGE_PIN", "IOSTANDARD"})
 _READ = re.compile(r"^(Finished )?Parsing XDC File \[([^\]]+)\]([^\n]*)$", re.M)
 _ANY_LINE_MSG = re.compile(r"^(?:WARNING|CRITICAL WARNING|ERROR): \[[^\]]+\] .*?\[([^\[\]]+\.xdc):(\d+)\]\s*$", re.M)
@@ -437,12 +435,12 @@ def is_exception_line(text: str | None) -> bool:
 
 
 def settled_by_last_read(text: str | None) -> bool:
-    """True when nothing was lost if only the last read of this line found its objects: every command on it is a timing command, or sets nothing but properties
+    """True when nothing was lost if only the last read of this line found its objects: every command on it is a timing exception, or sets nothing but properties
     that placement and routing alone use. A command this cannot read is not settled."""
     cmds = xdc_line_commands(text)
     for c in cmds:
         w = c.split()
-        if w[0] in TIMING_COMMANDS:
+        if w[0] in EXCEPTION_COMMANDS:
             continue
         if w[0] != "set_property" or len(w) < 3:
             return False
@@ -788,6 +786,23 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
         except (OSError, IndexError):
             return None
 
+    def message_text(m: dict[str, Any]) -> str | None:
+        """The whole command (over its continued lines) at a message's line; None when two files of that name were read and the path does not say which is meant."""
+        same = [Path(f) for f in xdc_files if Path(f).name == m["file"]]
+        exact = [f for f in same if str(f.resolve()) == m["path"]]
+        if not exact and (len(same) != 1 or len({x["path"] for x in msgs if x["file"] == m["file"]}) != 1):
+            return None
+        try:
+            lines = (exact or same)[0].read_text(errors="replace").splitlines()
+            a = b = m["line"] - 1
+            while a > 0 and lines[a - 1].rstrip().endswith("\\"):
+                a -= 1
+            while lines[b].rstrip().endswith("\\") and b + 1 < len(lines):
+                b += 1
+            return " ".join(ln.strip().rstrip("\\").strip() for ln in lines[a:b + 1])
+        except (OSError, IndexError):
+            return None
+
     # brief 48: on Vivado 2026.1 an ILA put in as IP makes the debug hub's own constraint script (xsdbm_cc_late_late.xdc, in the
     # hub IP's generated directory under .Xil/.../dbg_hub...) print CRITICAL WARNINGs (Common 17-55, 17-1548: a clock lookup
     # comes back empty). They are not ours: ILA builds only (probe_map.txt is written only by them), and only a message whose
@@ -804,7 +819,7 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
     msgs = [m for m in msgs if m not in rtl_loc]
     standing, early = split_by_last_read(msgs, log.read_text(errors="replace")) if msgs else ([], [])
     for m in msgs:
-        text = line_text(m["file"], m["line"])
+        text = message_text(m)
         said = m["message"]
         if m in early:
             if settled_by_last_read(text):
@@ -812,7 +827,7 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
                              "note": "an earlier read of this line found no object; the last read, on the synthesised netlist, did, so the line is applied",
                              "vivado": {"id": m["id"], "message": m["message"]}})
                 continue
-            said += " (at the reads before and during synthesis; the last read found the object, too late for a property that synthesis uses)"
+            said += " (at the reads before and during synthesis; the last read found the object, after synthesis had run without this line)"
         fails.append({"rule": "EXC-XDC-MSG" if is_exception_line(text) else "XDC-LINE-MSG", "position": None, "file": m["file"], "line": m["line"],
                       "text": text, "vivado": {"severity": m["severity"], "id": m["id"], "message": said}})
     dump_p = mcp_dump or d / f"mcp_paths_{stage}.txt"
