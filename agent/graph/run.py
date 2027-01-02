@@ -4796,6 +4796,8 @@ def summary(rt: Runtime, state: dict) -> dict:
             "turns": rt.meter.run["turns"], "wall_s": rt.meter.run["seconds"],
             "questions": (state.get("interview") or {}), "stop": state.get("stop"), "stop_detail": state.get("stop_detail"),
             "open_assumptions": requirement_record.assumption_count((state.get("interview") or {}).get("questions")),     # brief 407: counted, stops nothing
+            "unconfirmed": requirement_record.unconfirmed((state.get("interview") or {}).get("questions"), requirement_record.spec_rows(rt.design),
+                                                          resumed=bool(state.get("resumed_from"))),      # brief 532: every choice nobody confirmed
             "vivado_busy": __import__("agent.core.vivado_busy", fromlist=["x"]).summarise(rt.run_dir),      # brief 314: refusals for the Vivado limit, apart from agent failures
             "harness_fault": state["stop_detail"] if (state.get("stop_detail") or {}).get("kind") == "harness_fault" else None,      # brief 280: a fault of the harness, not a design failure
             "last_rtl_message": (getattr(rt, "last_role_message", None) or {}).get("rtl"),

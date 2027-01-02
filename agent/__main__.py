@@ -239,7 +239,21 @@ def _write_summary(rt, s: dict) -> dict:
     s = with_scope(s, Path(rt.design))
     (rt.run_dir / "summary.json").write_text(json.dumps(s, indent=1))
     print(json.dumps(s, indent=1))
+    say_unconfirmed(s, rt.run_dir)
     return s
+
+
+def say_unconfirmed(s: dict, run_dir: Path) -> None:
+    """Brief 532: the last thing an ended run prints, in plain words on stderr (stdout stays the JSON record): how many choices nobody confirmed, and each one."""
+    from agent.graph import requirement_record as RR
+    u = RR.of_run(s)
+    if not (line := RR.first_line(u, s.get("stop") == "done")):
+        return
+    print(line, file=sys.stderr)
+    for p in u["points"]:
+        print(f"  [{p['risk']}] {p['question']} -> {p['used']}", file=sys.stderr)
+    if u["known"]:
+        print(f"{RR.ONLY_ASKED} The record: {run_dir / 'summary.json'} (unconfirmed).", file=sys.stderr)
 
 
 def exit_status(summary: dict | None) -> int:

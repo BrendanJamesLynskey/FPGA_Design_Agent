@@ -521,8 +521,26 @@ stop, which is the honest result for a vague request.
   the user's word: it is recorded and shown, and it does not make the value right.
 - A waiver that only says "accepted" is recorded as such. The record shows who and when, not whether they understood the choice.
 
-**Assumptions you did not confirm.** In every level the handover (README.md, AGENT.md, `handover.yaml` `assumptions`) lists each question settled by
-a default or a waiver, with its class and how it was settled, highest class first. A handover from before brief 210 has none.
+**Assumptions you did not confirm.** In every level the handover (README.md, AGENT.md, `handover.yaml` `assumptions`) lists each point whose value
+nobody confirmed (below), with its class and how it was settled, highest class first. A default that a named person accepted by a waiver is listed apart
+(`accepted_defaults`). A handover from before brief 532 lists defaults and waivers together; one from before brief 210 has no list.
+
+### Choices nobody confirmed (brief 532)
+
+One count, made by code in `agent/graph/requirement_record.py` (`unconfirmed`). It is shown first by the Result page's headline (a run that ended `done`),
+by the handover (`handover.yaml` `unconfirmed`, README.md, AGENT.md) and by the command line at the end of a run (on stderr; stdout stays the JSON
+record), and it is the `unconfirmed` field of `summary.json`. It shows what you are told. It does not make a design more likely to be right, and it stops nothing.
+
+| Question | Answer |
+|---|---|
+| What is counted | A point whose value is the agent's and that nobody accepted: taken as the default (this includes what the short form chose itself), or answered only in part |
+| What is not counted | An answer, "don't care" included, and a default accepted by a waiver with a name. An answer may come from a simulated customer, so the words never say that you confirmed anything |
+| A count of 0 | It does not say that nothing is missing: only points that were asked are counted. When no point was asked, nothing is said |
+| No record, or one that cannot be read | "Not known", never 0 |
+| Which record is read | The interview's rows in `summary.json`. `resolved_questions` of spec.yaml is added for a resumed run, and stands in when the interview holds no row. Otherwise it is not added: a role writes that file and may reword a point or mark it answered |
+| A run from before this field | Counted from its questions in the same way |
+| What is not in the count | Assumptions a role wrote into spec.yaml without asking, tolerances in the bench and readings a role chose (the requirements record, below, lists those). `REQUIREMENTS_REPORT.md` still lists waived defaults under its own "Assumptions you did not confirm" |
+| A limit | A point that the short form lists as its own although the request's words settle it is counted, because it is recorded as a default |
 
 **The requirements report (`flow/requirements_report.py`).** `REQUIREMENTS_REPORT.md` at the design root, linked from the README, has one row per
 requirement: id, text, **where it came from** (a line of the request, an answered question, a default with its class, a waiver, or "unrecorded": the request or

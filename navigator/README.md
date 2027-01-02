@@ -70,7 +70,8 @@ is (one implementation); this brief added the difference map to its Compare tab 
 6. After a run that ends cleanly with DRC closure passed, the Navigator writes the **bitstream** with the flow (`python -m navigator.bitstream`, which runs
    `flow/run_vivado.sh <design> base`) in the same slot and records its SHA-256. It never programs a board.
 7. **Result** page: a check with no record says "not run". The agent's tests are its own, so the page says that too and never says "verified" without
-   naming what did the checking.
+   naming what did the checking. A finished run's first words say [how many choices nobody confirmed](../docs/agent.md#choices-nobody-confirmed-brief-532),
+   and the page lists them, high risk first.
 
 What a user could guess wrong:
 

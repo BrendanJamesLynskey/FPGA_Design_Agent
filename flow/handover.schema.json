@@ -106,6 +106,8 @@
                                                                 "decisions": {"type": "array", "items": {"type": "string"}}}}}},
     "requirements_say": {"type": "string", "description": "brief 467: the first line of the requirements report: how many requirements a test was shown to check, and how many only passed"},
     "requirements_report": {"type": "string", "pattern": "^[A-Za-z0-9_./-]+$", "description": "brief 210: the requirements verification report of the design (REQUIREMENTS_REPORT.md), a file in the design directory"},
+    "unconfirmed": {"type": "object", "description": "brief 532: how many choices nobody confirmed; the line is shown first", "additionalProperties": false, "required": ["known", "count", "high_risk", "line"], "properties": {"known": {"type": "boolean"}, "count": {"type": ["integer", "null"]}, "high_risk": {"type": ["integer", "null"]}, "line": {"type": "string"}}},
+    "accepted_defaults": {"type": "array", "description": "brief 532: defaults that a named person accepted by a waiver", "items": {"type": "object", "additionalProperties": false, "required": ["question", "risk", "used", "how"], "properties": {"question": {"type": "string"}, "risk": {"enum": ["low", "medium", "high"]}, "used": {"type": "string"}, "how": {"type": "string"}, "reason": {"type": "string"}}}},
     "assumptions": {"type": "array", "description": "brief 210: the questions the agent settled with its own default, with their risk class (Assumptions you did not confirm)", "items": {
       "type": "object", "additionalProperties": false, "required": ["question", "risk", "used", "how"],
       "properties": {"question": {"type": "string"}, "risk": {"enum": ["low", "medium", "high"]}, "used": {"type": "string"},

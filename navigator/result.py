@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from agent.graph import requirement_record as RQ
 from navigator import bitstream as BS
 from navigator import change as CH
 from navigator import progress as PG
@@ -134,9 +135,23 @@ def _asked(summary: dict[str, Any] | None, design: Path | None) -> list[dict[str
     for q in rows or []:
         if not isinstance(q, dict):
             continue
-        out.append({"asked": redact.text(str(q.get("text") or q.get("question") or ""))[:500], "used": redact.text(str(q.get("answer") or q.get("default") or ""))[:400],
-                    "by_you": q.get("by") == "human" and q.get("status") == "answered"})
-    return out[:60]
+        out.append({"asked": _short(q.get("text") or q.get("question"), 500), "used": _short(q.get("answer") or q.get("default"), 400),
+                    "by_you": q.get("by") == "human" and q.get("status") == "answered" and not q.get("unsettled"), **({"unconfirmed": True} if RQ.unconfirmed_point(q) else {}),
+                    **({"open": True} if q.get("status") in ("open", "unresolved") else {})})
+    return out
+
+
+def _short(x: Any, n: int) -> str:
+    """Brief 532: a text cut for the page says that it was cut."""
+    t = redact.text(str(x or ""))
+    return t if len(t) <= n else t[:n] + " [cut]"
+
+
+def _unconfirmed(summary: dict[str, Any], rd: Path, design: Path | None) -> dict[str, Any]:
+    """Brief 532: the count and its list, the summary's own field where there is one. A change run that asked nothing is read from the run that asked."""
+    u = RQ.of_run(summary if "unconfirmed" in summary else CH.first_interview(rd, summary), design)
+    return {**u, "note": RQ.ONLY_ASKED, "points": [{**p, "question": redact.text(p["question"]), "used": redact.text(p["used"]), "how": redact.text(p["how"])}
+                                                  for p in u["points"]]}
 
 
 def _why(detail: Any) -> str:
@@ -182,6 +197,9 @@ def view(runs_dir: Path, run_id: str) -> dict[str, Any] | None:
     note = str((summary or {}).get("outcome_note") or "")          # brief 396: never shown as a plain pass
     if note:
         headline = f"{note[0].upper()}{note[1:]} (see the second read's page). {headline}"
+    unsaid = _unconfirmed(summary, rd, design) if summary and not pend else None
+    if unsaid and stop == "done" and (first := RQ.first_line(unsaid)):     # brief 532: a finished run says first how much of it nobody confirmed
+        headline = f"{first} {headline}"
     detail = _why((summary or {}).get("stop_detail")) if summary and stop != "done" else ""
     files: list[dict[str, str]] = []
     if design is not None:
@@ -196,4 +214,4 @@ def view(runs_dir: Path, run_id: str) -> dict[str, Any] | None:
             "failed_stages": [s["stage"] for s in failed], "stages": stages, "verification": _verif(design, cfg.get("verif_level")) if design else None, "vivado": _vivado(design) if design else None,
             "bitstream": {"ok": bool(bit and bit.get("ok")), "sha256": (bit or {}).get("sha256"), "file": (bit or {}).get("file")} if bit else None,
             "changed": CH.changed(rd, design),
-            "assumed": _asked(CH.first_interview(rd, summary), design), "not_checked": NEVER_CHECKED, "files": files}
+            "unconfirmed": unsaid, "assumed": _asked(CH.first_interview(rd, summary), design), "not_checked": NEVER_CHECKED, "files": files}
