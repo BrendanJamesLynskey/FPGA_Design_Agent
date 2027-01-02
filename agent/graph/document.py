@@ -842,7 +842,7 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
          "parameters": [{"name": str(k), "value": v, "legal": "WRITE", "note": "WRITE",
                          **({"_spec_timing": t} if (t := _spec_timing(spec, str(k))) else {})}
                         for k, v in (spec.get("parameters") or {}).items()] if isinstance(spec.get("parameters"), dict) else [],
-         **requirements_fields(design, spec),
+         **requirements_fields(design, spec, _json(summ) if summ.is_file() else None),
          "files": _files(design) + _failed_review_pages(design, res),
          "commands": [
              {"what": "what changed since this handover (stale records, changed files, tool and knowledge-bank pins)",
@@ -875,7 +875,7 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
     return h, required
 
 
-def requirements_fields(design: Path, spec: dict) -> dict:
+def requirements_fields(design: Path, spec: dict, summary: dict | None = None) -> dict:
     """Brief 210: the code-owned handover fields of the requirements work: the report's name (when the run wrote one) and, when the spec
     records interview answers, the assumptions the agent made (every defaulted or waived question with its risk class)."""
     from agent.graph import requirements as RQ
@@ -886,8 +886,16 @@ def requirements_fields(design: Path, spec: dict) -> dict:
         rep = _json(design.joinpath(*RR.JSON_REL)) or {}
         if "words" in rep:                                       # brief 467: the README says it, not only the report
             out["requirements_say"] = rep["headline"]
-    if any(isinstance(q, dict) for q in spec.get("resolved_questions") or []):
-        out["assumptions"] = RQ.assumptions_of(spec)
+    rows = spec.get("resolved_questions")
+    if summary is not None or any(isinstance(q, dict) for q in rows or []):       # brief 532: the list and the count are the run summary's
+        from agent.graph import requirement_record as REC
+        u = REC.of_run(summary) if isinstance((summary or {}).get("unconfirmed"), dict) else \
+            REC.unconfirmed(((summary or {}).get("questions") or {}).get("questions"), rows, resumed=bool((summary or {}).get("resumed_from")))
+        out["unconfirmed"] = {"known": u["known"], "count": u["count"], "high_risk": u["high_risk"], "line": REC.first_line(u, (summary or {}).get("stop") in (None, "done"))}
+        if u["known"]:
+            out["assumptions"] = u["points"]
+        if accepted := [a for a in RQ.assumptions_of(spec) if a["how"].startswith("waived by ")]:
+            out["accepted_defaults"] = accepted
     return out
 
 
@@ -1018,8 +1026,15 @@ def recheck(ddir: Path) -> list[str]:
         if (h.get("agent_run") or {}).get(k) != d["agent_run"].get(k):
             errs.append(f"agent_run.{k}: {(h.get('agent_run') or {}).get(k)!r} is not the run record's {d['agent_run'].get(k)!r}")
     new_run = str((h.get("agent_run") or {}).get("run_id", ""))[:8] >= "20261125"        # brief 210: handovers of runs from before it have neither field
-    for k in ("requirements_report", "requirements_say", "assumptions"):          # code-owned; a hand edit that drops an assumption fails here
-        if k in d and (k in h or new_run) and h.get(k) != d[k]:
+    old = "unconfirmed" not in h                        # brief 532: an earlier handover lists its assumptions the earlier way
+    for k in ("requirements_report", "requirements_say", "assumptions", "unconfirmed", "accepted_defaults"):   # code-owned; a hand edit that drops an assumption fails here
+        want = d.get(k)
+        if old and k == "assumptions" and k in d:
+            from agent.graph import requirements as RQ
+            want = RQ.assumptions_of(yaml.safe_load((ddir / "spec.yaml").read_text()) or {})
+        if old and k in ("unconfirmed", "accepted_defaults"):
+            continue
+        if k in d and (k in h or new_run) and h.get(k) != want:
             errs.append(f"{k}: not what the run's records give now (re-run the DOC step: python -m agent document <run-dir>)")
     errs += [f"state.gate_notes: {(h.get('state') or {}).get('gate_notes')!r} is not the run's {d['state'].get('gate_notes')!r}"] \
         if (h.get('state') or {}).get('gate_notes') != d['state'].get('gate_notes') else []

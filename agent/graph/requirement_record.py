@@ -71,6 +71,102 @@ def assumption_count(questions: Any) -> dict[str, Any]:
     return {"high_risk": len(rows), "questions": rows}
 
 
+# ---- brief 532: the points whose value nobody confirmed, counted in one place -----------------------------------------------------------------
+_STATUSES = ("open", "answered", "defaulted", "waived", "unresolved")
+_RANK = {"high": 2, "medium": 1, "low": 0}
+#: said once, beside the list: the count never claims that nothing is missing
+ONLY_ASKED = "Only points that were asked are counted: a point that nobody thought of is in no record."
+NOT_KNOWN = "How many choices nobody confirmed is not known."
+_TAKEN = {"limit": "defaulted: the question limit was reached", "oracle": "defaulted: the oracle did not know"}
+
+
+def unconfirmed_point(q: dict) -> bool:
+    """Is the value used the agent's, with nobody having accepted it: taken as the default (this includes what the short form of brief 501 chose itself), or
+    answered only in part. A waiver with a name accepts it; so does any answer, "don't care" included."""
+    if q.get("status") == "waived":
+        return not (q.get("waiver") or {}).get("who")
+    return q.get("status") == "defaulted" or bool(q.get("unsettled"))
+
+
+def _how(q: dict) -> str:
+    if q.get("unsettled"):
+        return "answered in part; not settled: " + " ".join(str(q["unsettled"]).split())
+    if q.get("quote_refused"):
+        return "defaulted: the customer answered, the quote was refused"
+    return _TAKEN.get(str(q.get("by")), "defaulted: nobody answered")
+
+
+def _point(q: dict, text: str) -> dict:
+    risk = q.get("risk")
+    if risk not in _RANK:                    # a record from before brief 210: classified now by the same rules
+        from agent.graph.requirements import classify
+        risk = classify(text, "", str(q.get("default_reason") or q.get("reason") or "")).cls
+    used = q.get("default") if q.get("unsettled") else q.get("answer")
+    return {"question": text, "risk": risk, "used": str(used if used is not None else ""), "how": _how(q), "reason": str(q.get("default_reason") or q.get("reason") or "")}
+
+
+def unconfirmed(questions: Any, spec_rows: Any = None, *, resumed: bool = False) -> dict[str, Any]:
+    """``{known, count, high_risk, asked, points}``: the one count of brief 532, read by the run summary, the result page, the command line and the handover.
+
+    ``questions`` are the interview's rows (the run summary); ``spec_rows`` are ``resolved_questions`` of spec.yaml, read only when the interview holds no row
+    (an older or a change run) or the run was resumed (its interview holds this run's rows alone): a role rewrites spec.yaml and may reword a question, so
+    the two lists are not added up otherwise. A point in both is counted once, the interview's row last; a default never replaces an answer.
+    With no list at all, or a row that cannot be read, nothing is counted and ``known`` is false: never 0."""
+    unknown = {"known": False, "count": None, "high_risk": None, "asked": None, "points": []}
+    mine = questions if isinstance(questions, list) else None
+    theirs = spec_rows if isinstance(spec_rows, list) else None
+    if (questions is not None and mine is None) or (mine is None and theirs is None):
+        return unknown
+    rows = [*(theirs or [] if resumed or not mine else []), *(mine or [])]
+    kept: dict[str, tuple[str, dict]] = {}
+    for q in rows:
+        if not isinstance(q, dict) or q.get("status") not in _STATUSES:
+            return unknown
+        text = " ".join(str(q.get("text") or q.get("question") or "").split())
+        if not text:
+            return unknown
+        if q["status"] in ("open", "unresolved"):                  # no value was taken
+            continue
+        was = kept.get(text.lower())
+        if was is None or not (was[1]["status"] in ("answered", "waived") and q["status"] == "defaulted"):
+            kept[text.lower()] = (text, q)
+    points = sorted((_point(q, t) for t, q in kept.values() if unconfirmed_point(q)), key=lambda p: -_RANK[p["risk"]])
+    return {"known": True, "count": len(points), "high_risk": sum(p["risk"] == "high" for p in points), "asked": len(kept), "points": points}
+
+
+def spec_rows(design: Path) -> list | None:
+    """``resolved_questions`` of a design's spec.yaml; None when there is no such list to read."""
+    import yaml
+    try:
+        got = yaml.safe_load((Path(design) / "spec.yaml").read_text())["resolved_questions"]
+    except Exception:                                  # noqa: BLE001 (no file, not YAML, no such key: no record)
+        return None
+    return got if isinstance(got, list) else None
+
+
+def of_run(summary: Any, design: Path | None = None) -> dict[str, Any]:
+    """The count of an ended run: the summary's own ``unconfirmed`` field, else (an older summary) counted from its questions."""
+    s = summary if isinstance(summary, dict) else {}
+    got = s.get("unconfirmed")
+    if isinstance(got, dict) and isinstance(got.get("points"), list) and (got.get("known") is False or isinstance(got.get("count"), int)):
+        return got
+    iv = s.get("questions")
+    if iv is not None and not isinstance(iv, dict):
+        return unconfirmed("unreadable")
+    return unconfirmed((iv or {}).get("questions"), spec_rows(design) if design else None, resumed=bool(s.get("resumed_from")))
+
+
+def first_line(u: dict[str, Any], done: bool = True) -> str:
+    """The words a finished run is shown with first. "" when no point was asked: nothing is claimed."""
+    if not u.get("known"):
+        return NOT_KNOWN
+    n = u["count"]
+    if n:
+        high = f"{u['high_risk']} of them high risk" if u["high_risk"] else "none of them high risk"
+        return f"{'Built on' if done else 'Rests on'} {n} choice{'s' if n != 1 else ''} that nobody confirmed ({high}): see the list."
+    return "Every point that was asked was answered or accepted." if u["asked"] else ""
+
+
 def mark_invented(spec: dict) -> dict:
     """``invented: true`` on each such question, removed once it is answered or waived."""
     qs = spec.get("resolved_questions")

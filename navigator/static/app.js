@@ -1286,7 +1286,8 @@
   /* ---------- result (brief 388) ---------- */
   function mark(x) { return stat(x === "passed" || x === "pass" ? "ok" : x === "kept" ? "kept" : x === "not recorded" ? "not-recorded" : /^(not[ _]run|not_in_run|pending|skipped|awaiting)$/.test(x) ? "not-run" : "fail"); }
   function resultView(v) {
-    var ver = v.verification, viv = v.vivado, you = v.assumed.filter(function (q) { return q.by_you; }), agent = v.assumed.filter(function (q) { return !q.by_you; });
+    var ver = v.verification, viv = v.vivado, u = v.unconfirmed, listed = u && u.known,
+      others = v.assumed.filter(function (q) { return listed ? !q.unconfirmed && !q.open : q.by_you; });
     function points(list) { return list.length ? table(["asked", "used"], list.map(function (q) { return [q.asked, q.used]; })) : h("p", { class: "mute" }, "none recorded"); }
     return [h("h2", null, v.design || v.id), h("div", { class: "banner", id: "headline" }, h("strong", null, v.headline)),
       v.why_stopped ? h("pre", { class: "cmd" }, v.why_stopped) : null,
@@ -1300,8 +1301,13 @@
       viv ? [h("h3", null, "Vivado"), v.stages.some(function (x) { return x.stage === "synthesis" && x.state === "not run"; }) ? h("p", null, "From an early build made while the design was being tested. The run did not reach its own Vivado stages.") : null, viv.timing ? h("p", null, "Timing (" + viv.timing.at + "): " + (viv.timing.met ? "met" : "NOT met") + ", worst setup slack " + num(viv.timing.wns_ns) + " ns, hold " + num(viv.timing.whs_ns) + " ns.") : null,
         Object.keys(viv.not_timed).length ? h("p", null, "Not timed: " + Object.keys(viv.not_timed).map(function (k) { return viv.not_timed[k] + " ports with " + k.replace(/_/g, " "); }).join(", ") + ".") : null,
         table(["check", "result"], viv.gates.map(function (g) { return [g.check, mark(g.state)]; }))] : h("p", null, "Vivado did not run."),
-      h("h3", null, "What the agent assumed"), h("p", { class: "mute" }, "Points it settled with its own proposal without your answer."), points(agent),
-      h("h3", null, "What you told it or agreed to"), points(you),
+      u ? [h("h3", { id: "unconfirmed" }, "Choices nobody confirmed"),
+        !u.known ? h("p", null, "Not known: the record of this run's questions is missing or cannot be read.") : h("div", null, h("p", { class: "mute" }, "High risk first. " + u.note),
+          u.points.length ? table(["risk", "asked", "used", "how"], u.points.map(function (p) { return [p.risk, p.question, p.used, p.how]; })) : h("p", { class: "mute" }, "none among the points asked"))] : null,
+      listed ? null : [h("h3", null, "What the agent assumed"), h("p", { class: "mute" }, "Points it settled with its own proposal without your answer."),
+        points(v.assumed.filter(function (q) { return !q.by_you; }))],
+      h("h3", null, listed ? "Points answered or accepted" : "What you told it or agreed to"), points(others),
+      v.assumed.some(function (q) { return listed && q.open; }) ? [h("h3", null, "Points still open"), points(v.assumed.filter(function (q) { return q.open; }))] : null,
       h("h3", null, "Where the files are"), v.files.length ? table(["what", "where"], v.files.map(function (x) { return [x.what, h("span", { class: "mono" }, x.where)]; })) : h("p", { class: "mute" }, "none")];
   }
   function changedView(c) {                 /* brief 477 */

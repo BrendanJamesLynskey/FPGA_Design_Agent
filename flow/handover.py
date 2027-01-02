@@ -691,6 +691,8 @@ def render_readme(h: dict, ddir: Path, prose: dict, svgs: dict) -> str:
     if vl:
         L += [f"**Verification: {vl}.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; "
               f"[what the label means](../../docs/verified.md).", ""]
+    if (h.get("unconfirmed") or {}).get("line"):          # brief 532: first of all, how much of it nobody confirmed
+        L += [f"**{h['unconfirmed']['line']}**" + (" [The list](#assumptions-you-did-not-confirm)." if h.get("assumptions") else ""), ""]
     L += [h["summary"].strip(), "", "Not in scope:", ""]
     L += [f"- {s}" for s in h["scope_not"]]
     who = {"human": "written by hand", "agent": "produced by the agent", "human+agent": "written by hand with agent runs",
@@ -804,10 +806,16 @@ def render_readme(h: dict, ddir: Path, prose: dict, svgs: dict) -> str:
     L += _block("gaps", prose)
     if h.get("assumptions"):                      # brief 210: the guesses the run made, in every requirements level
         L += ["", "## Assumptions you did not confirm", "",
-              "The agent settled these questions with its own default (nobody answered, or the answer was waived). A passing test shows the design "
-              "matches the assumption, not that the assumption is what you want. Check the high-risk rows first.", "",
+              ("These points rest on the agent's own value: nobody answered, or the answer covered only part. A passing test shows the design matches "
+               "the assumption, not that it is what you want. Check the high-risk rows first. Only points that were asked are counted: a point that nobody "
+               "thought of is in no record." if h.get("unconfirmed") else
+               "The agent settled these questions with its own default (nobody answered, or the answer was waived). A passing test shows the design "
+               "matches the assumption, not that the assumption is what you want. Check the high-risk rows first."), "",
               "| Risk | Question | Taken by the specification | How it was settled |", "|---|---|---|---|"]
         L += [f"| {a['risk']} | {_cell(a['question'])} | {_cell(a['used'])} | {_cell(a['how'])} |" for a in h["assumptions"]]
+    if h.get("accepted_defaults"):
+        L += ["", "## Defaults a named person accepted", "", "| Risk | Question | Taken by the specification | Who accepted it, and why |", "|---|---|---|---|"]
+        L += [f"| {a['risk']} | {_cell(a['question'])} | {_cell(a['used'])} | {_cell(a['how'])} |" for a in h["accepted_defaults"]]
     L += ["", "## Next steps", ""]
     L += [f"{i}. {s}" for i, s in enumerate(h["next_steps"], 1)]
     if h["open_questions"]:
@@ -835,7 +843,8 @@ def render_agent(h: dict, ddir: Path) -> str:
         L.append(f"agent_run={h['agent_run']['run_id']} record={h['agent_run']['record']}")
         if run_line(h["agent_run"]):
             L.append("run: " + run_line(h["agent_run"]))
-    L += ["", "## summary", " ".join(h["summary"].split()), "not: " + "; ".join(h["scope_not"]),
+    first = (h.get("unconfirmed") or {}).get("line")
+    L += ["", "## summary", *([first] if first else []), " ".join(h["summary"].split()), "not: " + "; ".join(h["scope_not"]),
           "", "## state", f"stage={st['stage']} vivado={st['vivado']} kb_pin={st.get('kb_pin')} build_id={st.get('build_id')}"]
     if st.get("gates"):
         L.append("gates: " + " ".join(f"{k}={v}" + (f" ({(st.get('gate_notes') or {})[k]})" if k in (st.get("gate_notes") or {}) else "")
@@ -879,6 +888,8 @@ def render_agent(h: dict, ddir: Path) -> str:
         L += ["", "## requirements_report", h["requirements_report"]]
     if h.get("assumptions"):
         L += ["", "## assumptions_not_confirmed"] + [f"[{x['risk']}] {x['question']} -> {x['used']} ({x['how']})" for x in h["assumptions"]]
+    if h.get("accepted_defaults"):
+        L += ["", "## defaults_accepted_by_name"] + [f"[{x['risk']}] {x['question']} -> {x['used']} ({x['how']})" for x in h["accepted_defaults"]]
     L += ["", "## gaps"]
     groups: dict[str, list[dict]] = {}
     pointer = {e["id"]: f"{e['activity']} evidence is {e['result']}: " for e in h["evidence"]} if compact else {}
