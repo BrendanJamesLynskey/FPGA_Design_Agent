@@ -127,7 +127,7 @@ def test_a_line_the_last_read_applied_is_no_stop(tmp_path: Path) -> None:
 def test_lines_still_empty_or_too_late_are_stops_in_their_own_words(tmp_path: Path) -> None:
     d = _build(tmp_path, "g531_few")
     fails, info = _exc(d)
-    assert fails == {("EXC-XDC-MSG", _no(d, "wbinn_reg")), ("XDC-LINE-MSG", _no(d, "nobody_reg")), ("XDC-LINE-MSG", _no(d, "DONT_TOUCH"))}
+    assert fails == {("EXC-XDC-MSG", _no(d, "wbinn_reg")), ("EXC-XDC-LINE", _no(d, "nobody_reg")), ("EXC-XDC-LINE", _no(d, "DONT_TOUCH"))}
     assert info == {_no(d, "CLOCK_DEDICATED_ROUTE")}
 
 
@@ -149,7 +149,7 @@ def test_a_log_that_does_not_show_a_clean_last_read_keeps_the_stop(tmp_path: Pat
         out = re.sub(old, new, text, flags=re.M if old.startswith("^") else 0)
         assert out != text
         (d / "vivado.log").write_text(out)
-    assert _exc(d)[0] == {("XDC-LINE-MSG", _no(d, "CLOCK_DEDICATED_ROUTE"))}
+    assert _exc(d)[0] == {("EXC-XDC-LINE", _no(d, "CLOCK_DEDICATED_ROUTE"))}
 
 
 def test_which_lines_may_wait_for_the_last_read() -> None:
@@ -268,7 +268,7 @@ def test_store_names() -> None:
 
 # ---- hold at a pin after placement -------------------------------------------------------------------------------------------------------
 def _hold(d: Path) -> tuple[bool, list[str]]:
-    st = gates.judge_place(d)
+    st = gates.evaluate(d)["stages"]["post_place"]
     return st["gates"]["post_place_hold"], [w["name"] for w in st.get("warnings", [])]
 
 
@@ -278,7 +278,7 @@ def test_a_pin_that_routing_closed_is_a_warning_with_both_figures(tmp_path: Path
     if old:
         (d / "hold_paths_place.txt").unlink()
     assert _hold(d) == (True, ["post_place_hold_closed_by_routing"])
-    w = gates.judge_place(d)["warnings"][0]
+    w = gates.evaluate(d)["stages"]["post_place"]["warnings"][0]
     assert w["place_whs_ns"] < -0.5 and w["route_whs_ns"] >= 0 and str(w["place_whs_ns"]) in w["note"] and str(w["route_whs_ns"]) in w["note"]
 
 
@@ -319,8 +319,22 @@ def test_the_late_clock_inside_and_the_loose_store_are_stops(tmp_path: Path) -> 
     """Real build: nine pins and eight registers fail hold after placement and routing closes all of it; a second store is read by a counter of its own, its clock pair
     wholly bounded and a synchroniser of another signal beside it. The pin with both delays and the first store are right."""
     d = _build(tmp_path, "g531_two")
-    assert _hold(d) == (False, []) and "near_q_reg" in gates.judge_place(d)["hold_at_pins"]
+    assert _hold(d) == (False, []) and "near_q_reg" in gates.evaluate(d)["stages"]["post_place"]["hold_at_pins"]
     (d / "hold_paths_place.txt").unlink()
     assert _hold(d) == (False, [])
     ok, summary, why = _cdc(d)
     assert not ok and summary["fifo"] == 8 and summary["unsafe"] == 8 and "u_loose/bin_reg" in why and _partial(d)[0]
+
+
+def test_the_new_code_keeps_its_owner_and_its_kind() -> None:
+    from agent.core import know_how_maps
+    from flow import failure_kind
+    assert know_how_maps.expand_codes("EXC-XDC-LINE design.xdc:4") == ["EXC-XDC-LINE"]
+    rule = next(r for r in failure_kind._LINE_RULES if r[0] == "flow_xdc_command")[2]
+    for code, hit in (("EXC-XDC-MSG", True), ("EXC-XDC-LINE", True), ("EXC-IGNORED", False)):
+        assert bool(rule.search(f"{code} known_post.xdc:14 set_input_delay -clock c [expr 1/0] [get_ports a]")) is hit
+
+
+def test_the_gate_names_can_still_be_read_from_the_source() -> None:
+    from flow import gate_names
+    assert "post_place:post_place_hold" in gate_names.vivado_gates()

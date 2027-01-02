@@ -1098,40 +1098,6 @@ def _place_directive(d: Path) -> str | None:
     return parts[1] if len(parts) > 1 else None
 
 
-def judge_place(d: Path) -> dict[str, Any]:
-    """The post_place stage: hold after placement, UG949 ch. 6 "Pre- and Post-Placement"."""
-    st: dict[str, Any]
-    if (d / "timing_summary_place.rpt").exists():
-        place_text = _read(d, "timing_summary_place.rpt")
-        t_p = parse_timing_summary(place_text)
-        whs = t_p["whs_ns"]
-        # brief 140: a build with the Debug Bridge's soft BSCAN has debug-IP clocks whose placement-stage hold slack is a clock-tree estimate (the TCK reaches
-        # the debug hub through a second BUFGCE the hub puts in series: 3 ns of clock skew before routing, closed by the router). Those clock rows are
-        # judged after routing (post_route_hold); the rest of the design keeps the -0.5 ns limit here. The split is recorded; any other clock row counts.
-        split = place_hold_split(place_text)
-        gated = whs
-        if split is not None and split["worst_debug_ip_ns"] is not None:
-            gated = split["worst_outside_debug_ip_ns"]
-        st = {"ran": True, "gates": {"post_place_hold": gated is None or gated > PLACE_WHS_MIN_NS}, "timing": t_p}
-        if gated is whs and not st["gates"]["post_place_hold"] and (d / "timing_summary.rpt").exists():
-            # brief 531: at a pin the clock's own way in is an estimate until it is routed, and the router adds the delay that hold needs. When routing has closed it, and nothing
-            # inside the device failed, the placement figure is a warning. Not routed yet: a stop, as before
-            final = parse_timing_summary(_read(d, "timing_summary.rpt"))
-            at_pins, against = place_hold_at_pins(d, place_text)
-            if final["whs_ns"] is not None and _slack_ok(final["whs_ns"], final["ths_ns"]) and at_pins:
-                st["gates"]["post_place_hold"] = True
-                st["warnings"] = [{"name": "post_place_hold_closed_by_routing", "stage": "post_place", "place_whs_ns": whs, "route_whs_ns": final["whs_ns"],
-                                   "note": f"hold slack {whs} ns after placement, {final['whs_ns']} ns after routing. Every path that failed starts or ends at a pin; the router added the "
-                                           "delay. A large figure can mean that the clock comes in at a pin without a dedicated clock route"}]
-            elif against:
-                st["hold_at_pins"] = against
-        if split is not None and split["worst_debug_ip_ns"] is not None:
-            st["hold_debug_ip"] = {**split, "judged_after_routing": "post_route_hold"}
-    else:
-        st = {"ran": False, "gates": {}}
-    return st
-
-
 def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any]:
     d = build_dir
     prep = json.loads((d / "prepare.json").read_text()) if (d / "prepare.json").exists() else {}
@@ -1226,7 +1192,34 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         stages["post_synth"] = {"ran": False, "gates": {}}
 
     # --- post_place: UG949 ch. 6 "Pre- and Post-Placement" ---
-    stages["post_place"] = judge_place(d)
+    if (d / "timing_summary_place.rpt").exists():
+        place_text = _read(d, "timing_summary_place.rpt")
+        t_p = parse_timing_summary(place_text)
+        whs = t_p["whs_ns"]
+        # brief 140: a build with the Debug Bridge's soft BSCAN has debug-IP clocks whose placement-stage hold slack is a clock-tree estimate (the TCK reaches
+        # the debug hub through a second BUFGCE the hub puts in series: 3 ns of clock skew before routing, closed by the router). Those clock rows are
+        # judged after routing (post_route_hold); the rest of the design keeps the -0.5 ns limit here. The split is recorded; any other clock row counts.
+        split = place_hold_split(place_text)
+        gated = whs
+        if split is not None and split["worst_debug_ip_ns"] is not None:
+            gated = split["worst_outside_debug_ip_ns"]
+        stages["post_place"] = {"ran": True, "gates": {"post_place_hold": gated is None or gated > PLACE_WHS_MIN_NS}, "timing": t_p}
+        if gated is whs and not stages["post_place"]["gates"]["post_place_hold"] and (d / "timing_summary.rpt").exists():
+            # brief 531: at a pin the clock's own way in is an estimate until it is routed, and the router adds the delay that hold needs. When routing has closed it, and nothing
+            # inside the device failed, the placement figure is a warning. Not routed yet: a stop, as before
+            final = parse_timing_summary(_read(d, "timing_summary.rpt"))
+            at_pins, against = place_hold_at_pins(d, place_text)
+            if final["whs_ns"] is not None and _slack_ok(final["whs_ns"], final["ths_ns"]) and at_pins:
+                stages["post_place"]["gates"]["post_place_hold"] = True
+                stages["post_place"]["warnings"] = [{"name": "post_place_hold_closed_by_routing", "stage": "post_place", "place_whs_ns": whs, "route_whs_ns": final["whs_ns"],
+                                   "note": f"hold slack {whs} ns after placement, {final['whs_ns']} ns after routing. Every path that failed starts or ends at a pin; the router added the "
+                                           "delay. A large figure can mean that the clock comes in at a pin without a dedicated clock route"}]
+            elif against:
+                stages["post_place"]["hold_at_pins"] = against
+        if split is not None and split["worst_debug_ip_ns"] is not None:
+            stages["post_place"]["hold_debug_ip"] = {**split, "judged_after_routing": "post_route_hold"}
+    else:
+        stages["post_place"] = {"ran": False, "gates": {}}
 
     # --- post_route and bitstream: only if the flow got that far (a stage-limited build, brief 05a, stops earlier) ---
     routed = (d / "timing_summary.rpt").exists()

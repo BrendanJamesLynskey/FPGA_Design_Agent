@@ -20,7 +20,7 @@ log (``vivado.log``) for constraint messages raised while reading the XDC. It fa
     EXC-XDC-MSG     a CRITICAL WARNING or ERROR from the LAST read of an XDC exception line (an empty object list drops the
                     exception: brief 20 E6, Vivado 12-4739). Vivado reads an XDC file more than once; an earlier read that found nothing
                     is information only when the last one is clean (EXC-XDC-EARLY-READ, brief 531: see ``split_by_last_read``)
-    XDC-LINE-MSG    the same for a line that is no timing exception (a delay, a clock, a property): no exception was dropped, the line
+    EXC-XDC-LINE    the same for a line that is no timing exception (a delay, a clock, a property): no exception was dropped, the line
                     itself did nothing, or came too late for synthesis (brief 531)
     TIMING-29/46/47 the methodology rules for an inconsistent multicycle pair, a multicycle with tied CE pins, and a
                     false path / clock group / datapath-only max delay between synchronous clocks (Warnings in
@@ -828,7 +828,7 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
                              "vivado": {"id": m["id"], "message": m["message"]}})
                 continue
             said += " (at the reads before and during synthesis; the last read found the object, after synthesis had run without this line)"
-        fails.append({"rule": "EXC-XDC-MSG" if is_exception_line(text) else "XDC-LINE-MSG", "position": None, "file": m["file"], "line": m["line"],
+        fails.append({"rule": "EXC-XDC-MSG" if is_exception_line(text) else "EXC-XDC-LINE", "position": None, "file": m["file"], "line": m["line"],
                       "text": text, "vivado": {"severity": m["severity"], "id": m["id"], "message": said}})
     dump_p = mcp_dump or d / f"mcp_paths_{stage}.txt"
     if dump_p.exists():

@@ -272,7 +272,7 @@ Finished designs by a builder who did not know the house style were stopped by f
 - **An input with both its delays** beside a `set_max_delay -datapath_only` is not "partly constrained" (brief 531). Its hold is not checked, and a warning says so
   (`inputs_hold_not_checked`). A pin with only a maximum or only a minimum still fails.
 - **A constraint line is judged at its last read** (brief 531). Vivado reads the file before synthesis, when the net behind an input buffer has no name yet, and again on the
-  netlist. "The exception was dropped" is said only of a timing exception that the last read could not resolve; any other line has its own finding (`XDC-LINE-MSG`).
+  netlist. "The exception was dropped" is said only of a timing exception that the last read could not resolve; any other line has its own finding (`EXC-XDC-LINE`).
 - **A FIFO store made of registers** is looked up as a whole, not by the one word a report names (brief 531): every path from it must have the datapath-only bound, and a
   synchronised pointer made from the store's own write address (Gray coded, wide enough to choose the word) must reach the register that takes the data. Another
   signal that is well synchronised is not a pointer. A store under other names, or read by a toggle alone, still fails; so does one whose report was made before this rule.

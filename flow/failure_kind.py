@@ -27,7 +27,7 @@ UNKNOWN = "unknown"
 #: line rules, first match wins: (rule id, kind, pattern). Each has a planted case and a clean twin in agent/tests/test_394_failure_kind.py
 _LINE_RULES: tuple[tuple[str, str, re.Pattern], ...] = tuple((r, k, re.compile(p)) for r, k, p in (
     # the flow's own constraint file: a command whose computed expression the tool rejected
-    ("flow_xdc_command", "our_flow", r"EXC-XDC-MSG known_post\.xdc:\d+ .*\[expr "),
+    ("flow_xdc_command", "our_flow", r"EXC-XDC-(?:MSG|LINE) known_post\.xdc:\d+ .*\[expr "),
     # ... and its false path on ports that have no timing path (brief 379 E)
     ("flow_xdc_no_path", "our_flow", r"EXC-IGNORED known_post\.xdc:\d+ set_false_path -(?:from|to) \[get_ports .*Status=Non-exist"),
     ("tool_crash", "tool_infrastructure", r"Abnormal program termination|Segmentation fault|\bout of memory\b|\[Common 17-345\]"),

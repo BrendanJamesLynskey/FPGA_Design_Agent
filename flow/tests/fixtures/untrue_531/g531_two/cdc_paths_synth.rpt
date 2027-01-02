@@ -40,4 +40,11 @@ PATH|u_loose/q_reg[6]|FDRE|D|board_clk||u_loose/bin_reg[4][6]|FDRE|line_clk|11|0
 STORE|u_loose/q_reg[6]|D|u_loose/bin_reg|8|0|8|u_loose/r_reg[0],u_loose/r_reg[1],u_loose/r_reg[2]
 PATH|u_loose/q_reg[7]|FDRE|D|board_clk||u_loose/bin_reg[4][7]|FDRE|line_clk|11|0|1|ninth_reg
 STORE|u_loose/q_reg[7]|D|u_loose/bin_reg|8|0|8|u_loose/r_reg[0],u_loose/r_reg[1],u_loose/r_reg[2]
+WRITE|u_lane/slot_reg|u_lane/wbin_reg[2],u_lane/wbin_reg[0],u_lane/wbin_reg[1]
+WRITE|u_loose/bin_reg|u_loose/w_reg[2],u_loose/w_reg[0],u_loose/w_reg[1]
+LAUNCH|u_lane/wgray_reg[0]|u_lane/wbin_reg[1]
+LAUNCH|u_lane/wgray_reg[1]|u_lane/wbin_reg[0],u_lane/wbin_reg[1],u_lane/wbin_reg[2]
+LAUNCH|u_lane/wgray_reg[2]|u_lane/wbin_reg[1],u_lane/wbin_reg[0],u_lane/wbin_reg[2],u_lane/wgray_reg[3]
+LAUNCH|u_lane/wgray_reg[3]|u_lane/wgray_reg[3],u_lane/wbin_reg[2],u_lane/wbin_reg[1],u_lane/wbin_reg[0]
+LAUNCH|u_loose/flag_reg|in_q_reg[1],in_q_reg[0],in_q_reg[3],in_q_reg[2],in_q_reg[6],in_q_reg[7],in_q_reg[4],in_q_reg[5]
 # end
