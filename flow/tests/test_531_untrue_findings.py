@@ -291,7 +291,7 @@ def test_not_routed_or_not_closed_is_a_stop(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("old,new", [
-    (r"^# end$", "PATH|inside|-0.010|a_reg/C|b_reg/D\n# end"),
+    (r"^# end$", "PATH|inside|-0.500|a_reg/C|b_reg/D\n# end"),
     (r"^# end$", "CAP|20000\n# end"),
     (r"^# end$", "ERROR|no such thing\n# end"),
     (r"^# end\n", ""),
@@ -301,6 +301,13 @@ def test_one_path_inside_the_device_or_a_cut_list_is_a_stop(tmp_path: Path, old:
     d = _build(tmp_path, "g531_twin")
     _edit(d / "hold_paths_place.txt", old, new)
     assert _hold(d) == (False, [])
+
+
+def test_a_small_miss_inside_has_the_limit_it_has_without_a_pin(tmp_path: Path) -> None:
+    """The gate passes a miss inside the device down to its limit when no pin fails. A failing pin beside it does not make it stricter."""
+    d = _build(tmp_path, "g531_twin")
+    _edit(d / "hold_paths_place.txt", r"^# end$", "PATH|inside|-0.499|a_reg/C|b_reg/D\n# end")
+    assert _hold(d) == (True, ["post_place_hold_closed_by_routing"])
 
 
 @pytest.mark.parametrize("old,new", [

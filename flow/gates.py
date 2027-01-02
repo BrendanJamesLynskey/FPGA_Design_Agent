@@ -166,7 +166,7 @@ _HOLD_PATH = re.compile(r"^Slack \(VIOLATED\) :\s+(-[\d.]+)ns  \(arrival time - 
 
 
 def place_hold_at_pins(d: Path, place_text: str) -> tuple[bool, str]:
-    """Brief 531: (whether every path that fails hold after placement starts or ends at a pin of the device, what stands against it). From flow/hold_paths.tcl's list. A build
+    """Brief 531: (whether every path below the gate's limit after placement starts or ends at a pin of the device, what stands against it). From flow/hold_paths.tcl's list. A build
     made before that list: from the placement timing summary, when it lists every failing endpoint and each listed path has only the pin's own buffer between
     pin and register, so that no second path can end there unseen."""
     f = d / "hold_paths_place.txt"
@@ -175,7 +175,7 @@ def place_hold_at_pins(d: Path, place_text: str) -> tuple[bool, str]:
         if "# hold_paths v1" not in lines or "# end" not in lines or any(x.startswith(("ERROR|", "CAP|")) for x in lines):
             return False, "the list of failing hold paths is not complete"
         rows = [x.split("|") for x in lines if x.startswith("PATH|")]
-        inside = [r for r in rows if r[1] != "pin"]
+        inside = [r for r in rows if r[1] != "pin" and not float(r[2]) > PLACE_WHS_MIN_NS]      # the gate's own limit, as when no pin path fails
         if inside:
             w = min(inside, key=lambda r: float(r[2]))
             return False, f"{w[3]} to {w[4]} runs inside the device and fails hold by {w[2]} ns"
@@ -1206,13 +1206,13 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         stages["post_place"] = {"ran": True, "gates": {"post_place_hold": gated is None or gated > PLACE_WHS_MIN_NS}, "timing": t_p}
         if gated is whs and not stages["post_place"]["gates"]["post_place_hold"] and (d / "timing_summary.rpt").exists():
             # brief 531: at a pin the clock's own way in is an estimate until it is routed, and the router adds the delay that hold needs. When routing has closed it, and nothing
-            # inside the device failed, the placement figure is a warning. Not routed yet: a stop, as before
+            # inside the device is below the limit, the placement figure is a warning. Not routed yet: a stop, as before
             final = parse_timing_summary(_read(d, "timing_summary.rpt"))
             at_pins, against = place_hold_at_pins(d, place_text)
             if final["whs_ns"] is not None and _slack_ok(final["whs_ns"], final["ths_ns"]) and at_pins:
                 stages["post_place"]["gates"]["post_place_hold"] = True
                 stages["post_place"]["warnings"] = [{"name": "post_place_hold_closed_by_routing", "stage": "post_place", "place_whs_ns": whs, "route_whs_ns": final["whs_ns"],
-                                   "note": f"hold slack {whs} ns after placement, {final['whs_ns']} ns after routing. Every path that failed starts or ends at a pin; the router added the "
+                                   "note": f"hold slack {whs} ns after placement, {final['whs_ns']} ns after routing. Every path below the limit starts or ends at a pin; the router added the "
                                            "delay. A large figure can mean that the clock comes in at a pin without a dedicated clock route"}]
             elif against:
                 stages["post_place"]["hold_at_pins"] = against

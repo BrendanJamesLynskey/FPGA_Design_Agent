@@ -136,7 +136,7 @@ is `ran: false` and skipped.
 | `post_synth` | `post_synth_drc_clean` | 0 errors, 0 critical warnings | `drc_synth.rpt` |
 | `post_synth` | `post_synth_qor_assessment` | `report_qor_assessment` score >= 4 (of 5; UG949 ch. 5: 1-2 have no chance of closing timing, 3 is unlikely to) | `qor_assessment_synth.rpt` |
 | `post_synth` | (recorded, not gated) | post-synthesis WNS/TNS, utilisation, clock networks and interaction, high-fanout nets | `timing_summary_synth.rpt`, `utilization_synth.rpt`, `clock_*_synth.rpt`, `high_fanout_synth.rpt` |
-| `post_place` | `post_place_hold` | WHS > -0.5 ns after `phys_opt_design` (WNS recorded). Brief 531: a warning with both figures when routing closed it and every path that failed starts or ends at a pin | `timing_summary_place.rpt`, `hold_paths_place.txt`, `timing_summary.rpt` |
+| `post_place` | `post_place_hold` | WHS > -0.5 ns after `phys_opt_design` (WNS recorded). Brief 531: a warning with both figures when routing closed it and every path below the limit starts or ends at a pin | `timing_summary_place.rpt`, `hold_paths_place.txt`, `timing_summary.rpt` |
 | `post_route` | the table below, plus `power_junction_ok` | `report_power` made for the board's thermal environment (still air, no heat sink) with the junction <= 85 C; post-route QoR score recorded | `power.rpt`, `qor_assessment_route.rpt` |
 | `bitstream` | `bitstream_present` (+ `debug_probes_present` for `ila`) | files present | build directory |
 
